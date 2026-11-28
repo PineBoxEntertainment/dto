@@ -1,5 +1,5 @@
 import type { LeavingCard, LeavingPlayer } from './movementActions.js';
-import type { SelectableCard, SelectionContext } from './selectors.js';
+import type { SelectableCard, SelectionContext, SelectorProperties, CardPredicate } from './selectors.js';
 import type { ChoosingPlayer, CardSelectionProperties } from './prompts.js';
 import type { ThenGame } from './actionComposition.js';
 
@@ -41,3 +41,8 @@ export interface CardCostAction<Context extends CardCostContext = CardCostContex
     pay(cards: CostCard[], context: Context): unknown;
     unpay?(cards: CostCard[], context: Context): unknown;
 }
+export interface CardCostResolution<Value = unknown> {resolved: boolean; value?: Value}
+export type CardCostPromptProperties<Context> = SelectorProperties<CostCard, Context> & {
+    activePromptTitle?: string;
+    cardCondition: CardPredicate<CostCard, Context>;
+};
