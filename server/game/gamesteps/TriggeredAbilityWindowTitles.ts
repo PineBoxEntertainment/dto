@@ -26,8 +26,12 @@ const AbilityTypeToWord: Record<string, string | undefined> = {
 
 const AbilityWindowTitles = {
     getTitle: function<Name extends string>(abilityType: string, event: {name: Name} & (Name extends keyof WindowTitlePayloads ? WindowTitlePayloads[Name] : object)) {
+        return AbilityWindowTitles.getTitleRuntime(abilityType, event);
+    },
+    getTitleRuntime(abilityType: string, event: {name?: string} | undefined) {
+        if(!event) { throw new TypeError('An ability window title requires a primary event'); }
         let abilityWord = AbilityTypeToWord[abilityType] || abilityType;
-        const titleFunc: unknown = Reflect.get(EventToTitleFunc, event.name);
+        const titleFunc: unknown = event.name ? Reflect.get(EventToTitleFunc, event.name) : undefined;
 
         if(event.name === 'onSetupFinished' && abilityType === 'reaction') {
             return 'Choose Grifter to resolve';

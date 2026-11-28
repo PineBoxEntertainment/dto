@@ -1,10 +1,23 @@
-const uuid = require('uuid');
+import type Game = require('../game.js');
+import type Player = require('../player.js');
+import type DrawCard = require('../drawcard.js');
+import type {EventNode, TriggeredAbilityType} from '../types/events.js';
+import type {AbilityTriggerEvent} from '../types/triggeredAbilities.js';
+import type {WindowProperties, WindowChoice, WindowAbility, WindowContext} from '../types/abilityWindows.js';
+function isNamedEvent(event: EventNode): event is EventNode & AbilityTriggerEvent {return typeof event.name === 'string';}
+import uuid = require('uuid');
 
-const BaseStep = require('./basestep');
-const Event = require('../event');
+import BaseStep = require('./basestep.js');
+import Event = require('../event.js');
 
-class BaseAbilityWindow extends BaseStep {
-    constructor(game, properties) {
+class BaseAbilityWindow extends BaseStep<Game, Player, DrawCard> {
+    abilityChoices: WindowChoice[];
+    event: EventNode;
+    aggregateEvents: (Event<{events: EventNode[]}> & {events: EventNode[]})[];
+    abilityType: TriggeredAbilityType;
+    resolvedAbilities: {ability: WindowAbility; event: AbilityTriggerEvent}[];
+
+    constructor(game: Game, properties: WindowProperties) {
         super(game);
         this.abilityChoices = [];
         this.event = properties.event;
@@ -13,11 +26,11 @@ class BaseAbilityWindow extends BaseStep {
         this.resolvedAbilities = [];
     }
 
-    canTriggerAbility(ability) {
+    canTriggerAbility(ability: WindowAbility) {
         return (
             ability.eventType === this.abilityType &&
             (
-                this.event.getConcurrentEvents().some(event => ability.isTriggeredByEvent(event)) ||
+                this.event.getConcurrentEvents().some(event => isNamedEvent(event) && ability.isTriggeredByEvent(event)) ||
                 this.aggregateEvents.some(event => ability.isTriggeredByEvent(event))
             )
         );
@@ -34,23 +47,23 @@ class BaseAbilityWindow extends BaseStep {
     createAggregateEvents() {
         const needsAggregate = ['onCardDiscarded', 'onCardAced'];
 
-        let aggregates = new Map();
-        let concurrentEvents = this.event.getConcurrentEvents().filter(event => needsAggregate.includes(event.name));
+        let aggregates = new Map<string, EventNode[]>();
+        let concurrentEvents = this.event.getConcurrentEvents().filter(event => event.name !== undefined && needsAggregate.includes(event.name));
         for(let event of concurrentEvents) {
-            let eventsByName = aggregates.get(event.name) || [];
+            let eventsByName = aggregates.get(event.name || '') || [];
             eventsByName.push(event);
-            aggregates.set(event.name, eventsByName);
+            aggregates.set(event.name || '', eventsByName);
         }
 
-        let aggregateEvents = [];
+        let aggregateEvents: (Event<{events: EventNode[]}> & {events: EventNode[]})[] = [];
         for(let [eventName, events] of aggregates) {
-            aggregateEvents.push(new Event(`${eventName}:aggregate`, { events }));
+            aggregateEvents.push(new Event(`${eventName}:aggregate`, { events }).withPayload());
         }
 
         return aggregateEvents;
     }
 
-    registerAbility(ability, event) {
+    registerAbility(ability: WindowAbility, event: AbilityTriggerEvent) {
         if(this.hasResolvedAbility(ability, event)) {
             return;
         }
@@ -72,20 +85,20 @@ class BaseAbilityWindow extends BaseStep {
             }));
     }
 
-    hasResolvedAbility(ability, event) {
+    hasResolvedAbility(ability: WindowAbility, event: AbilityTriggerEvent) {
         return this.resolvedAbilities.some(resolved => resolved.ability === ability && resolved.event === event);
     }
 
-    resolveAbility(ability, context) {
+    resolveAbility(ability: WindowAbility, context: WindowContext) {
         this.game.resolveAbility(ability, context);
         this.markAbilityAsResolved(ability, context.event);
     }
 
-    markAbilityAsResolved(ability, event) {
+    markAbilityAsResolved(ability: WindowAbility, event: AbilityTriggerEvent) {
         this.resolvedAbilities.push({ ability: ability, event: event });
     }
 
-    clearAbilityResolution(ability) {
+    clearAbilityResolution(ability: WindowAbility) {
         this.resolvedAbilities = this.resolvedAbilities.filter(resolvedAbility => resolvedAbility.ability !== ability);
     }
 
@@ -94,7 +107,7 @@ class BaseAbilityWindow extends BaseStep {
             return false;
         }
 
-        return this.event.getConcurrentEvents().some(event => event.attachedEvents.length !== 0);
+        return this.event.getConcurrentEvents().some(event => (event.attachedEvents?.length || 0) !== 0);
     }
 
     openWindowForAttachedEvents() {
@@ -106,4 +119,4 @@ class BaseAbilityWindow extends BaseStep {
     }
 }
 
-module.exports = BaseAbilityWindow;
+export = BaseAbilityWindow;

@@ -1,5 +1,7 @@
-const BaseAbilityWindow = require('./BaseAbilityWindow');
-const TriggeredAbilityWindowTitles = require('./TriggeredAbilityWindowTitles');
+import type Player = require('../player.js');
+import type {WindowChoice} from '../types/abilityWindows.js';
+import BaseAbilityWindow = require('./BaseAbilityWindow.js');
+import TriggeredAbilityWindowTitles = require('./TriggeredAbilityWindowTitles.js');
 
 class TraitTriggeredAbilityWindow extends BaseAbilityWindow {
     continue() {
@@ -26,6 +28,7 @@ class TraitTriggeredAbilityWindow extends BaseAbilityWindow {
 
     promptAbility() {
         let player1 = this.game.getFirstPlayer();
+        if(!player1) { throw new TypeError('Ordering traits requires a first player'); }
         let player1Abilities = this.abilityChoices.filter(abilityChoice => abilityChoice.player === player1);
 
         if(player1Abilities.length > 0) {
@@ -34,31 +37,31 @@ class TraitTriggeredAbilityWindow extends BaseAbilityWindow {
         }
 
         if(player1Abilities.length !== this.abilityChoices.length) {
-            let player2 = this.game.getFirstPlayer().getOpponent();
-            let player2Abilities = this.abilityChoices.filter(abilityChoice => abilityChoice.player === player2);       
-            this.promptPlayerAbilities(player2, player2Abilities);
+            let player2 = player1.getOpponent();
+            let player2Abilities = this.abilityChoices.filter(abilityChoice => abilityChoice.player === player2);
+            if(player2Abilities.length) { this.promptPlayerAbilities(player2Abilities[0].player, player2Abilities); }
         }
     }
 
-    promptPlayerAbilities(player, abilityChoices) {
+    promptPlayerAbilities(player: Player, abilityChoices: WindowChoice[]) {
         if(abilityChoices.length === 1) {
             let abilityChoice = abilityChoices[0];
             this.resolveAbility(abilityChoice.ability, abilityChoice.context);
         } else {
             let buttons = abilityChoices.map(abilityChoice => {
                 return { text: abilityChoice.card.title, method: 'chooseAbility', arg: abilityChoice.id, card: abilityChoice.card };
-            }).sort((a, b) => a.text > b.text ? 1 : -1);
+            }).sort((a, b) => a.text !== undefined && b.text !== undefined && a.text > b.text ? 1 : -1);
             this.game.promptWithMenu(player, this, {
                 activePrompt: {
-                    menuTitle: TriggeredAbilityWindowTitles.getTitle(this.abilityType, this.event.getPrimaryEvent()),
+                    menuTitle: TriggeredAbilityWindowTitles.getTitleRuntime(this.abilityType, this.event.getPrimaryEvent()),
                     buttons: buttons
                 },
                 waitingPromptTitle: 'Waiting for opponents to resolve traits'
             });
-        }        
+        }
     }
 
-    chooseAbility(player, id) {
+    chooseAbility(_player: Player, id: string) {
         let choice = this.abilityChoices.find(ability => ability.id === id);
 
         if(!choice) {
@@ -70,4 +73,4 @@ class TraitTriggeredAbilityWindow extends BaseAbilityWindow {
     }
 }
 
-module.exports = TraitTriggeredAbilityWindow;
+export = TraitTriggeredAbilityWindow;

@@ -15,6 +15,7 @@ export interface EventNode {
     params?: object;
     parent?: EventParent | null;
     parentEvent?: EventNode;
+    attachedEvents?: EventNode[];
     card?: unknown;
     readonly resolved: boolean;
     readonly cancelled: boolean;

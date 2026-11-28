@@ -9,7 +9,7 @@ export interface TimeLimitGame {
     timeExpired(): void;
 }
 export interface ReactableEvent {
-    name: string;
+    name?: string;
     cancelled: boolean;
     getConcurrentEvents(): ReactableEvent[];
     context?: {player: unknown};
@@ -19,7 +19,7 @@ export interface ReactionTimerPlayer<Event> {
     noTimer?: boolean;
     hand: unknown[];
     timerSettings: TimerSettings;
-    allCards: {getType(): string; hasReactionFor(event: Event, abilityType: string): boolean}[];
+    allCards?: {getType(): string | undefined; hasReactionFor(event: {name?: string; cancelled: boolean}, abilityType: string): boolean}[];
     isTimerEnabled(): boolean;
 }
 export interface WindowTitleCard {

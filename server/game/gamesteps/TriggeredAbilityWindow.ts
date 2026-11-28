@@ -1,11 +1,22 @@
-const uuid = require('uuid');
+import type Game = require('../game.js');
+import type Player = require('../player.js');
+import type DrawCard = require('../drawcard.js');
+import type TownsquareCard = require('../townsquarecard.js');
+import type {WindowProperties, WindowChoice, InitiatedPayload, ChosenPayload, TargetingSummary} from '../types/abilityWindows.js';
+import type {EventNode} from '../types/events.js';
+import type {PromptControl, PromptButton} from '../types/prompts.js';
+import uuid = require('uuid');
 
-const BaseAbilityWindow = require('./BaseAbilityWindow');
-const ReactTimer = require('./ReactTimer');
-const TriggeredAbilityWindowTitles = require('./TriggeredAbilityWindowTitles');
+import BaseAbilityWindow = require('./BaseAbilityWindow.js');
+import ReactTimer = require('./ReactTimer.js');
+import TriggeredAbilityWindowTitles = require('./TriggeredAbilityWindowTitles.js');
 
 class TriggeredAbilityWindow extends BaseAbilityWindow {
-    constructor(game, properties) {
+    reactTimer: ReactTimer<EventNode>;
+    forceReactPerPlayer: Record<string, boolean | undefined>;
+    declare players?: Player[];
+
+    constructor(game: Game, properties: WindowProperties) {
         super(game, properties);
 
         this.reactTimer = new ReactTimer(this.event, this.abilityType);
@@ -37,12 +48,12 @@ class TriggeredAbilityWindow extends BaseAbilityWindow {
         return false;
     }
 
-    filterChoicelessPlayers(players) {
+    filterChoicelessPlayers(players: Player[]) {
         return players.filter(player => this.reactTimer.isEnabled(player) ||
             this.abilityChoices.some(abilityChoice => abilityChoice.player === player && !abilityChoice.ability.usage.isUsed()));
     }
 
-    promptPlayer(player) {
+    promptPlayer(player: Player) {
         let choicesForPlayer = this.abilityChoices.filter(choice => choice.player === player);
         let cardsForPlayer = choicesForPlayer.map(choice => choice.card);
 
@@ -53,20 +64,20 @@ class TriggeredAbilityWindow extends BaseAbilityWindow {
             }
         } else {
             this.game.promptForSelect(player, {
-                activePromptTitle: TriggeredAbilityWindowTitles.getTitle(this.abilityType, this.event.getPrimaryEvent()),
+                activePromptTitle: TriggeredAbilityWindowTitles.getTitleRuntime(this.abilityType, this.event.getPrimaryEvent()),
                 isCardEffect: false,
-                cardCondition: card => cardsForPlayer.includes(card),
+                cardCondition: (card: DrawCard | TownsquareCard) => cardsForPlayer.some(source => source === card),
                 cardType: ['dude', 'deed', 'action', 'goods', 'spell', 'outfit', 'legend'],
                 additionalButtons: this.getButtons(player),
                 additionalControls: this.getAdditionalPromptControls(),
                 doneButtonText: 'Pass',
-                onSelect: (player, card) => {
+                onSelect: (_player: Player, card: DrawCard | TownsquareCard | (DrawCard | TownsquareCard)[] | undefined) => {
                     let choice = choicesForPlayer.find(choice => choice.card === card);
                     this.chooseAbility(choice);
                     return true;
                 },
                 onCancel: () => this.pass(),
-                onMenuCommand: (player, arg) => {
+                onMenuCommand: (player: Player, arg: unknown) => {
                     if(arg === 'pass') {
                         this.pass();
                     } else if(arg === 'passAndPauseForRound') {
@@ -82,8 +93,8 @@ class TriggeredAbilityWindow extends BaseAbilityWindow {
         this.forceReactPerPlayer[player.name] = false;
     }
 
-    getButtons(player) {
-        const buttons = [];
+    getButtons(player: Player) {
+        const buttons: (PromptButton<DrawCard> & {timer?: boolean; timerCancel?: boolean; id?: string})[] = [];
 
         if(this.reactTimer.isEnabled(player)) {
             buttons.push({ timer: true, arg: 'pass', id: uuid.v1() });
@@ -95,18 +106,26 @@ class TriggeredAbilityWindow extends BaseAbilityWindow {
     }
 
     getAdditionalPromptControls() {
-        let controls = [];
+        let controls: PromptControl[] = [];
         for(let event of this.event.getConcurrentEvents()) {
-            if(event.name === 'onCardAbilityInitiated' && event.targets.length > 0) {
-                controls.push({
-                    type: 'targeting',
-                    source: event.source.getShortSummary(),
-                    targets: event.targets.map(target => target.getShortSummary())
-                });
+            if(event.name === 'onCardAbilityInitiated') {
+                if(!isInitiated(event)) { throw new TypeError('An initiated ability requires source and target summaries'); }
+                if(event.targets.length > 0) {
+                    controls.push({
+                        type: 'targeting',
+                        source: event.source.getShortSummary(),
+                        targets: event.targets.map(target => target.getShortSummary())
+                    });
+                }
             } else if(event.name === 'onTargetsChosen') {
-                let targets = event.targets ? event.targets.getTargets() : event.cards;
+                if(!isChosen(event)) { throw new TypeError('A chosen-target event requires ability and target summaries'); }
+                let targets: unknown = event.targets ? event.targets.getTargets() : event.cards;
                 if(!Array.isArray(targets)) {
+                    if(!targets) { throw new TypeError('Target selection event has no selected targets'); }
                     targets = [targets];
+                }
+                if(!Array.isArray(targets) || !targets.every(isSummary)) {
+                    throw new TypeError('Target selection controls require card summaries');
                 }
                 controls.push({
                     type: 'targeting',
@@ -119,7 +138,8 @@ class TriggeredAbilityWindow extends BaseAbilityWindow {
         return controls;
     }
 
-    chooseAbility(choice) {
+    chooseAbility(choice: WindowChoice | undefined) {
+        if(!choice) { throw new TypeError('The chosen reaction is no longer available'); }
         this.resolveAbility(choice.ability, choice.context);
 
         // Always rotate player order without filtering, in case an ability is
@@ -129,11 +149,12 @@ class TriggeredAbilityWindow extends BaseAbilityWindow {
     }
 
     pass() {
+        if(!this.players) { throw new TypeError('A reaction window has no active player order'); }
         this.players.shift();
         return true;
     }
 
-    rotatedPlayerOrder(player) {
+    rotatedPlayerOrder(player: Player) {
         let players = this.game.getPlayersInFirstPlayerOrder();
         let splitIndex = players.indexOf(player);
         let beforePlayer = players.slice(0, splitIndex);
@@ -142,4 +163,17 @@ class TriggeredAbilityWindow extends BaseAbilityWindow {
     }
 }
 
-module.exports = TriggeredAbilityWindow;
+function isSummary(value: unknown): value is TargetingSummary {return !!value && typeof value === 'object' && typeof Reflect.get(value, 'getShortSummary') === 'function';}
+function isInitiated(event: EventNode): event is EventNode & InitiatedPayload {
+    const targets: unknown = Reflect.get(event, 'targets');
+    return Array.isArray(targets) && targets.every(isSummary) && isSummary(Reflect.get(event, 'source'));
+}
+function isChosen(event: EventNode): event is EventNode & ChosenPayload {
+    const ability: unknown = Reflect.get(event, 'ability');
+    const targets: unknown = Reflect.get(event, 'targets');
+    const cards: unknown = Reflect.get(event, 'cards');
+    return !!ability && typeof ability === 'object' && isSummary(Reflect.get(ability, 'card')) &&
+        (!!targets && typeof targets === 'object' && typeof Reflect.get(targets, 'getTargets') === 'function' ||
+        isSummary(cards) || Array.isArray(cards) && cards.every(isSummary));
+}
+export = TriggeredAbilityWindow;
