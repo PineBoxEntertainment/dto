@@ -52,7 +52,7 @@ class NullCard {
         return '';
     }
 
-    getPrintedStat(..._args: unknown[]): number | null | undefined {
+    getPrintedStat(..._args: unknown[]): string | number | null | undefined {
         return null;
     }
 

@@ -16,5 +16,5 @@ definition.action({title: 3, handler: () => true});
 // @ts-expect-error Applied cards must create the expected action type.
 definition.apply({location: 'play area', action: () => 'invalid', abilities: {actions: []}});
 const occupants: {uuid: string}[] = new NullLocation<{uuid: string}>().getDudes();
-const stat: number | null | undefined = new NullCard().getPrintedStat('bullets');
+const stat: string | number | null | undefined = new NullCard().getPrintedStat('bullets');
 void [occupants, stat];
