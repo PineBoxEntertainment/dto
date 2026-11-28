@@ -113,8 +113,8 @@ class CardAction<Card extends SelectableCard = ActionCard,
         return true;
     }
     
-    isLocationValid(location: string) {
-        return this.location.includes(location);
+    isLocationValid(location: string | undefined) {
+        return this.location.some(value => value === location);
     }
 
     allowMenu() {
@@ -287,7 +287,7 @@ class CardAction<Card extends SelectableCard = ActionCard,
         this.activationContexts = [];
     }
 
-    isEventListeningLocation(location: string) {
+    isEventListeningLocation(location: string | undefined) {
         return this.isLocationValid(location);
     }
 

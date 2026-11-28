@@ -7,7 +7,7 @@ class ReturnCardToHand extends GameAction<CardActionProperties> {
     }
 
     canChangeGameState({ card }: CardActionProperties) {
-        return ['dead pile', 'discard pile', 'play area'].includes(card.location);
+        return ['dead pile', 'discard pile', 'play area'].some(location => location === card.location);
     }
 
     createEvent({ card }: CardActionProperties) {

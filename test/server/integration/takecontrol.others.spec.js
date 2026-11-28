@@ -1,31 +1,49 @@
-// TODO M2 test taking control of cards ofther than deeds
-// finish once some card allowing taking control will be implemented
-xdescribe('take control of card other than deed', function() {
-    integration(function() {
-        describe('when using an ability to take control', function() {
-            beforeEach(function() {
+const GameActions = require('../../../server/game/GameActions/index.js');
 
-            });
-
-            it('should allow card to be taken control', function() {
-
-            });
-
-            describe('when the card would be aced', function() {
-                beforeEach(function() {
-
-                });
-
-                it('should give control back', function() {
-
-                });
-
-                it('should put into owners boot hill', function() {
-
-                });
-            });
+describe('Taking control of a dude through a game action', function() {
+    integration({numOfPlayers: 2}, function() {
+        beforeEach(function() {
+            this.player1.selectDeck(this.buildDeck({outfitTitle: 'Law Dogs',
+                cardTitles: ['Law Dogs', 'Tommy Harden'], startingTitles: ['Tommy Harden']}));
+            this.player2.selectDeck(this.buildDeck({outfitTitle: 'The Sloane Gang',
+                cardTitles: ['The Sloane Gang', 'Barton Everest'], startingTitles: ['Barton Everest']}));
+            this.startGame();
+            this.skipToHighNoonPhase();
+            this.tommy = this.player1.findCardByName('Tommy Harden', 'play area');
+            this.barton = this.player2.findCardByName('Barton Everest', 'play area');
+            this.context = {game: this.game, player: this.player1Object, source: this.tommy};
+            this.game.resolveGameAction(GameActions.takeControl({card: this.barton,
+                player: this.player1Object, context: this.context}), this.context);
+            this.game.continue();
         });
 
-        // and various other combinations
+        it('transfers controller and card collections while retaining ownership', function() {
+            expect(this.barton.controller).toBe(this.player1Object);
+            expect(this.barton.owner).toBe(this.player2Object);
+            expect(this.player1Object.cardsInPlay).toContain(this.barton);
+            expect(this.player2Object.cardsInPlay).not.toContain(this.barton);
+            expect(this.player1Object.allCards).toContain(this.barton);
+            expect(this.player2Object.allCards).not.toContain(this.barton);
+        });
+
+        describe('when the controlled dude is aced', function() {
+            beforeEach(function() {
+                this.game.resolveGameAction(GameActions.aceCard({card: this.barton}), this.context);
+                this.game.continue();
+            });
+
+            it('returns control to the owner', function() {
+                expect(this.barton.controller).toBe(this.player2Object);
+                expect(this.player1Object.allCards).not.toContain(this.barton);
+                expect(this.player2Object.allCards).toContain(this.barton);
+            });
+
+            it('puts the dude in the owner\'s Boot Hill', function() {
+                expect(this.barton.location).toBe('dead pile');
+                expect(this.player2Object.deadPile).toContain(this.barton);
+                expect(this.player1Object.deadPile).not.toContain(this.barton);
+                expect(this.player1Object.cardsInPlay).not.toContain(this.barton);
+            });
+        });
     });
 });

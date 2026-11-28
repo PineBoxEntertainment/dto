@@ -1,3 +1,4 @@
+import type {VisibilityCard} from '../types/visibility.js';
 import type { HandInspectionProperties, SearchCard } from '../types/searchActions.js';
 
 import MathHelper = require('../MathHelper.js');
@@ -32,7 +33,7 @@ class LookAtHand extends GameAction<HandInspectionProperties> {
             cardsToLook.push(selectedCard);
         }
         return this.event('onLookAtHand', { player, opponent }, event => {
-            const revealFunc = (card: SearchCard) => cardsToLook.includes(card);
+            const revealFunc = (card: VisibilityCard) => cardsToLook.some(candidate => candidate === card);
             context.game.cardVisibility.addRule(revealFunc);
             context.game.promptForSelect(event.player, {
                 activePromptTitle: params.title,

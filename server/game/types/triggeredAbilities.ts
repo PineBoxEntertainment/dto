@@ -12,7 +12,7 @@ export interface AbilityTriggerEvent {name: string; cancelled: boolean; cancel()
 export interface HandlerReplacingEvent<Event> {replaceHandler(handler: (event: Event) => unknown): void}
 export type TriggerConditions<Event extends AbilityTriggerEvent> = Partial<Record<Event['name'], (event: Event) => boolean>>;
 export interface ReactionCard<Player = unknown> extends SelectableCard {
-    location: string;
+    location: string | undefined;
     controller: MatchingController & {availableGrifterActions: number};
     canUseControllerAbilities(player: Player): boolean | null | undefined;
     isAnyBlank(): boolean;

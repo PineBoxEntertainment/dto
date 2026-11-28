@@ -9,7 +9,7 @@ class AceCard extends GameAction<LeavingProperties> {
     }
 
     canChangeGameState({ card }: LeavingProperties) {
-        return ['draw deck', 'hand', 'play area', 'draw hand', 'discard pile', 'being played'].includes(card.location);
+        return ['draw deck', 'hand', 'play area', 'draw hand', 'discard pile', 'being played'].some(location => location === card.location);
     }
 
     createEvent({ card, canPrevent = true, options = { isCardEffect: true }, context }: LeavingProperties) {
@@ -28,6 +28,7 @@ class AceCard extends GameAction<LeavingProperties> {
         return this.event('onCardAced', params, event => {
             if(event.originalLocation === 'play area' && event.card.bounty) {
                 if((event.isCardEffect && event.isFromOpponent) || event.isCasualty) {
+                    if(!event.card.collectBounty) { throw new TypeError('A bounty-bearing card requires a bounty collector'); }
                     event.card.collectBounty(event.card.controller.getOpponent());
                 }
             }

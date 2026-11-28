@@ -12,7 +12,7 @@ class RemoveFromPosse extends GameAction<MovementProperties> {
         return (
             card.game.shootout &&
             card.getType() === 'dude' &&
-            ['outfit', 'play area'].includes(card.location) &&
+            ['outfit', 'play area'].some(location => location === card.location) &&
             card.allowGameAction('removeFromPosse', context)
         );
     }

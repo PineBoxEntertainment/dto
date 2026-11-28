@@ -8,7 +8,7 @@ export interface EffectController { equals(other: unknown): boolean | null | und
 export interface EffectSource extends EffectTarget {
     controller: EffectController;
     facedown: boolean;
-    location: string;
+    location: string | undefined;
     uuid: string;
 }
 export interface EffectTarget {
@@ -83,7 +83,7 @@ export interface ManagedEffect {
     isAppliedTo(target: EffectTarget): boolean;
 }
 export interface EffectEngineGame extends EffectTarget {
-    allCards: (EffectTarget & { location: string; isDirty: boolean; clearDirty(): void })[];
+    allCards: (EffectTarget & { location: string | undefined; isDirty: boolean; clearDirty(): void })[];
     shootout?: EffectTarget | null;
     getPlayers(): (EffectTarget & { resetCheatinResInfo(): void })[];
     queueSimpleStep(handler: () => void): void;

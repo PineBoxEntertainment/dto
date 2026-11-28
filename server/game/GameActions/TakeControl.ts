@@ -14,7 +14,7 @@ class TakeControl extends GameAction<ControlProperties> {
 
     createEvent({ player, card, context }: ControlProperties) {
         return this.event('__PLACEHOLDER_EVENT__', { player, card }, event => {
-            context.game.takeControl(event.player, event.card, context.source);
+            context.game.takeControl(event.player, event.card);
         });
     }
 }

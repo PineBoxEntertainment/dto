@@ -11,7 +11,7 @@ class SendHome extends GameAction<MovementProperties> {
     canChangeGameState({ card, options = {}, context }: MovementProperties) {
         return (
             card && card.getType() === 'dude' &&
-            ['outfit', 'play area'].includes(card.location) &&
+            ['outfit', 'play area'].some(location => location === card.location) &&
             (options.isAfterJob || card.isAtHome() || (card.allowGameAction('moveDude', context, options))) &&
             (options.isAfterJob || !options.needToBoot || card.allowGameAction('boot', context, options)) &&
             (!options.fromPosse || card.allowGameAction('removeFromPosse', context, options))

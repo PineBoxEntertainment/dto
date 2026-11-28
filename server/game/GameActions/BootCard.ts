@@ -7,7 +7,7 @@ class BootCard extends GameAction<CardActionProperties> {
     }
 
     canChangeGameState({ card }: CardActionProperties) {
-        return ['outfit', 'play area'].includes(card.location) && !card.booted;
+        return ['outfit', 'play area'].some(location => location === card.location) && !card.booted;
     }
 
     createEvent({ card, context }: CardActionProperties) {

@@ -51,7 +51,7 @@ class EffectEngine<Game extends EffectEngineGame = EffectEngineGame> {
 
     getTargets() {
         const validLocations = ['being played', 'dead pile', 'discard pile', 'draw deck', 'hand', 'play area', 'draw hand'];
-        let validTargets: EffectTarget[] = this.game.allCards.filter(card => validLocations.includes(card.location));
+        let validTargets: EffectTarget[] = this.game.allCards.filter(card => validLocations.some(location => location === card.location));
         if(this.game.shootout) {
             validTargets = validTargets.concat([this.game.shootout]);
         }

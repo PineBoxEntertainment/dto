@@ -53,13 +53,13 @@ export interface EventPayloads<Card = unknown, Player = unknown, Context = unkno
     onCardReturnedToHand: { card: Card; cardStateWhenReturned?: unknown };
     onChoose: object;
     __PLACEHOLDER_EVENT__: object;
-    onCardAced: {card: Card; canPrevent: boolean; originalLocation: CardLocation; isCardEffect?: boolean; isCasualty?: boolean; fromPosse: boolean; context?: Context; isFromOpponent?: boolean; cardStateWhenAced?: unknown};
-    onCardDiscarded: {card: Card; originalLocation: CardLocation; originalGameLocation: string; isCardEffect?: boolean; isCasualty?: boolean; isUpkeep?: boolean; isFromOpponent?: boolean; cardStateWhenDiscarded?: unknown};
+    onCardAced: {card: Card; canPrevent: boolean; originalLocation: CardLocation | undefined; isCardEffect?: boolean; isCasualty?: boolean; fromPosse: boolean | null | undefined; context?: Context; isFromOpponent?: boolean; cardStateWhenAced?: unknown};
+    onCardDiscarded: {card: Card; originalLocation: CardLocation | undefined; originalGameLocation: string; isCardEffect?: boolean; isCasualty?: boolean; isUpkeep?: boolean; isFromOpponent?: boolean; cardStateWhenDiscarded?: unknown};
     onCardCallOutFinished: {caller: Card; callee: Card; isCardEffect: boolean; canReject: boolean};
     onDudeMoved: {card: Card; target: string; options: MovementOptions<Context>};
     onDudeSentHome: {card: Card; options: MovementOptions<Context>; context?: Context};
     onDudeLeftPosse: {card: Card; shootout: ActionShootout; context?: Context};
-    _DO_NOT_USE_: {card: Card; leaderPosse: boolean; options: MovementOptions<Context>};
+    _DO_NOT_USE_: {card: Card; leaderPosse: boolean | null | undefined; options: MovementOptions<Context>};
     onCardPutIntoPlay: {player: Player; card: Card; options: PutIntoPlayOptions};
     onCardsShuffledIntoDeck: {cards: Card[]};
     onLookAtDeck: {player: Player; lookingAt: Player; amount: number; topCards?: Card[]};

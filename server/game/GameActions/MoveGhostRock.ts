@@ -10,8 +10,8 @@ class MoveGhostRock extends GameAction<TransferProperties> {
         return (
             amount > 0 &&
             from.ghostrock > 0 &&
-            ['play area'].includes(from.location) &&
-            ['play area'].includes(to.location)
+            ['play area'].some(location => location === from.location) &&
+            ['play area'].some(location => location === to.location)
         );
     }
 

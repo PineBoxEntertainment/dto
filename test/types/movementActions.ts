@@ -3,14 +3,14 @@ import Join = require('../../server/game/GameActions/JoinPosse.js');
 import Ace = require('../../server/game/GameActions/AceCard.js');
 import Discard = require('../../server/game/GameActions/DiscardCard.js');
 import Control = require('../../server/game/GameActions/TakeControl.js');
-import type { MovementCard, MovementPlayer, MovementGame } from '../../server/game/types/movementActions.js';
+import type { MovementCard, MovementPlayer, ControlGame } from '../../server/game/types/movementActions.js';
 
-export function checkMovement(card: MovementCard, player: MovementPlayer, game: MovementGame): void {
+export function checkMovement(card: MovementCard, player: MovementPlayer, game: ControlGame): void {
     Move.createEvent({card, targetUuid: 'townsquare', options: {isCardEffect: false}}).thenExecute(event => event.card.canJoinWithoutBooting());
     Join.createEvent({card, context: {player}}).thenExecute(event => event.card.requirementsToJoinPosse().canJoin);
     Ace.createEvent({card}).thenExecute(event => event.cardStateWhenAced);
     Discard.createEvent({card}).thenExecute(event => event.originalGameLocation);
-    Control.createEvent({card, player, context: {game, player, source: card}});
+    Control.createEvent({card, player, context: {game, player}});
     // @ts-expect-error Moves require a target location identity.
     Move.createEvent({card});
     // @ts-expect-error Boot requirements are boolean.

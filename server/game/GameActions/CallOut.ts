@@ -9,8 +9,8 @@ class CallOut extends GameAction<CallOutProperties> {
     }
 
     canChangeGameState({ caller, callee, isCardEffect = true }: CallOutProperties) {
-        return ['outfit', 'play area'].includes(caller.location) && 
-            ['outfit', 'play area'].includes(callee.location) && 
+        return ['outfit', 'play area'].some(location => location === caller.location) &&
+            ['outfit', 'play area'].some(location => location === callee.location) &&
             this.passesLocationCondition(caller, callee) &&
             (isCardEffect || !caller.booted) &&
             callee.canBeCalledOut();

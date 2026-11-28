@@ -1,3 +1,4 @@
+import type {CardLocation} from './types/gameActions.js';
 import type Player = require('./player.js');
 import type DudeCard = require('./dudecard.js');
 import type Spectator = require('./spectator.js');
@@ -241,7 +242,7 @@ class DrawCard extends BaseCard {
         return this.minCost;
     }
     
-    moveTo(targetLocation: string, raiseEvents = true, parent?: DrawCard | null) {
+    moveTo(targetLocation: CardLocation, raiseEvents = true, parent?: DrawCard | null) {
         let originalLocation = this.location;
         let originalParent = this.parent;
 
@@ -259,9 +260,9 @@ class DrawCard extends BaseCard {
         this.location = targetLocation;
         this.parent = parent;
 
-        if(LocationsWithEventHandling.includes(targetLocation) && !LocationsWithEventHandling.includes(originalLocation)) {
+        if(LocationsWithEventHandling.includes(targetLocation) && !LocationsWithEventHandling.some(location => location === originalLocation)) {
             this.events.registerRuntime(this.eventsForRegistration);
-        } else if(LocationsWithEventHandling.includes(originalLocation) && !LocationsWithEventHandling.includes(targetLocation)) {
+        } else if(LocationsWithEventHandling.some(location => location === originalLocation) && !LocationsWithEventHandling.includes(targetLocation)) {
             this.events.unregisterAll();
         }
 

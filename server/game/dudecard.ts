@@ -1,4 +1,5 @@
 import type TownsquareCard = require('./townsquarecard.js');
+import type {BountyCollector, ActionContext} from './types/gameActions.js';
 import type Player = require('./player.js');
 import type Spectator = require('./spectator.js');
 import type AnonymousSpectator = require('./anonymousspectator.js');
@@ -317,7 +318,7 @@ class DudeCard extends DrawCard {
         this.studReferenceArray = this.studReferenceArray.filter(studRef => studRef.source !== source);
     }
 
-    sendHome(options: MovementOptions<object> = {}, context?: object) {
+    sendHome(options: MovementOptions = {}, context?: ActionContext) {
         if(this.isAtHome()) {
             if(options.needToBoot) {
                 this.game.resolveGameAction(GameActions.bootCard({ card: this }), context).thenExecute(() =>
@@ -331,7 +332,7 @@ class DudeCard extends DrawCard {
         } 
     }
 
-    moveToLocation(destinationUuid: string, options: MovementOptions<object> = {}) {
+    moveToLocation(destinationUuid: string, options: MovementOptions = {}) {
         let origin = this.getGameLocation();
         if(origin) {
             origin.removeDude(this);
@@ -484,7 +485,7 @@ class DudeCard extends DrawCard {
     }    
 
     // what can be in `moveOptions` can be found in `player.moveDude()`
-    canMoveWithoutBooting(moveOptions: MovementOptions<object> & {dude?: DudeCard; origin?: MoveLocation; destination?: MoveLocation}) {
+    canMoveWithoutBooting(moveOptions: MovementOptions & {dude?: DudeCard; origin?: MoveLocation; destination?: MoveLocation}) {
         return this.options.contains('canMoveWithoutBooting', moveOptions);
     }
 
@@ -520,7 +521,7 @@ class DudeCard extends DrawCard {
         };
     }
 
-    requirementsToMove(origin: MoveLocation, destination: MoveLocation, options: MovementOptions<object> = {}) {
+    requirementsToMove(origin: MoveLocation, destination: MoveLocation, options: MovementOptions = {}) {
         if(origin.uuid === destination.uuid) {
             return { canMove: false };
         }
@@ -605,7 +606,7 @@ class DudeCard extends DrawCard {
         return true;
     }
 
-    moveToShootoutLocation(options: MovementOptions<object> = {}) {
+    moveToShootoutLocation(options: MovementOptions = {}) {
         let shootout = this.game.shootout;
         if(this.gamelocation === shootout.gamelocation) {
             return true;
@@ -651,8 +652,9 @@ class DudeCard extends DrawCard {
         this.game.raiseEvent('onCardBountyChanged', { card: this, amount: realAmount * -1 });
     }
 
-    collectBounty(player: Player) {
-        this.game.raiseEvent('onBountyCollected', { card: this, collector: player }, (event: {collector: Player; card: DudeCard}) => {
+    collectBounty(player?: BountyCollector) {
+        this.game.raiseEvent('onBountyCollected', { card: this, collector: player }, (event: {collector?: BountyCollector; card: DudeCard}) => {
+            if(!event.collector) { throw new TypeError('Collecting bounty requires a collector'); }
             event.collector.modifyGhostRock(event.card.bounty);
             event.card.game.addMessage('{0} collects {1} GR bounty for {2}.', event.collector, event.card.bounty, event.card);
         });

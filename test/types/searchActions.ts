@@ -7,7 +7,7 @@ interface Context extends SearchContext {discount: number}
 export function checkSearch(context: Context, player: SearchPlayer, card: SearchCard): void {
     const search = new Search<Context>({
         location: 'discard pile', numToSelect: 1,
-        match: {condition: (card, context) => card.bounty > context.discount},
+        match: {condition: (card, context) => (card.bounty ?? 0) > context.discount},
         handler: (cards, context) => context.game.addMessage('Found {0}', cards)
     });
     search.createEvent({context}).thenExecute(event => event.searchedPlayer.searchDrawDeck(1));

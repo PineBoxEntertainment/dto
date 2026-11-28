@@ -9,7 +9,7 @@ class AddBounty extends GameAction<BountyProperties> {
     }
 
     canChangeGameState({ card }: BountyProperties) {
-        return ['play area'].includes(card.location) && card.getType() === 'dude';
+        return ['play area'].some(location => location === card.location) && card.getType() === 'dude';
     }
 
     createEvent({ card, amount = 1, maxAmount = 999, reason = BountyType.default }: BountyProperties) {

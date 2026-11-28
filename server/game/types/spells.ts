@@ -7,7 +7,7 @@ import type {ReactionPlayer} from './triggeredAbilities.js';
 
 export interface SpellCard extends SelectableCard {
     title?: string;
-    location: string;
+    location: string | undefined;
     canCastSpell?(spell: SpellCard): boolean | null | undefined;
     getSkillForCard?(spell: SpellCard): string | undefined;
 }

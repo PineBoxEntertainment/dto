@@ -132,7 +132,7 @@ class TriggeredAbility<Card extends SelectableCard = ReactionCard,
             return false;
         }
 
-        if(!isPlayableActionAbility && !this.location.includes(this.card.location)) {
+        if(!isPlayableActionAbility && !this.location.some(value => value === this.card.location)) {
             return false;
         }
 
@@ -143,16 +143,16 @@ class TriggeredAbility<Card extends SelectableCard = ReactionCard,
         return true;
     }
 
-    isEventListeningLocation(location: string) {
+    isEventListeningLocation(location: string | undefined) {
         // Reactions for playable event cards need to listen for
         // game events in all open information locations plus while in hand.
         // The location property of the ability will prevent it from firing in
         // inappropriate locations when requirements are checked for the ability.
         if(this.isPlayableActionAbility()) {
-            return ['hand', 'play area'].includes(location);
+            return ['hand', 'play area'].some(value => value === location);
         }
 
-        return this.location.includes(location);
+        return this.location.some(value => value === location);
     }
 
     isPlayableActionAbility() {
@@ -164,7 +164,7 @@ class TriggeredAbility<Card extends SelectableCard = ReactionCard,
     }
 
     incrementLimit() {
-        if(!this.location.includes(this.card.location)) {
+        if(!this.location.some(value => value === this.card.location)) {
             return;
         }
 

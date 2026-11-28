@@ -1,4 +1,5 @@
-import type { RevealActionProperties, RevealProperties, SearchCard } from '../types/searchActions.js';
+import type {VisibilityCard} from '../types/visibility.js';
+import type { RevealActionProperties, RevealProperties } from '../types/searchActions.js';
 
 import GameAction = require('./GameAction.js');
 
@@ -21,7 +22,7 @@ class RevealTopCards extends GameAction<RevealActionProperties> {
             player.drawDeck = savedCards.concat(player.drawDeck);
         }
         const topCards = player.drawDeck.slice(0, amount);
-        const revealFunc = (card: SearchCard) => topCards.includes(card);
+        const revealFunc = (card: VisibilityCard) => topCards.some(candidate => candidate === card);
         const revealEvent = this.event('onCardsRevealed', { player, topCards, context }, event => {
             event.context.game.addMessage('{0} uses {1} to reveal top 5 cards of their deck: {2}', 
                 event.player, event.context.source, event.topCards);

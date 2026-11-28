@@ -1,6 +1,7 @@
+import type {VisibilityCard, VisibilityPlayer, VisibilityRule} from './visibility.js';
 import type { SelectableCard, SelectorMode, CardMatchProperties } from './selectors.js';
 import type { ChoosingPlayer, PromptSource, PromptButton, CardSelectionProperties } from './prompts.js';
-import type { LeavingCard, LeavingPlayer } from './movementActions.js';
+import type { LeavingCard, LeavingPlayer, LeavingOpponent } from './movementActions.js';
 import type { ActionProperties, ActionContext, CardLocation } from './gameActions.js';
 import type { ThenGame, ActionContract } from './actionComposition.js';
 import type { AbilityMessageSpec } from './abilities.js';
@@ -9,8 +10,8 @@ import type { EventNode } from './events.js';
 export type SearchCard = LeavingCard & SelectableCard & {controller: SearchPlayer; owner: SearchPlayer};
 export interface SearchPlayer extends LeavingPlayer, Omit<ChoosingPlayer<SearchCard>, 'getOpponent'> {
     name: string;
-    getOpponent(): SearchPlayer;
-    equals(other: unknown): boolean;
+    getOpponent(): SearchPlayer | LeavingOpponent;
+    equals(other: unknown): boolean | null | undefined;
     hand: SearchCard[];
     drawDeck: SearchCard[];
     drawDeckAction(amount: number, handler: (card: SearchCard) => unknown): SearchCard[];
@@ -19,8 +20,8 @@ export interface SearchPlayer extends LeavingPlayer, Omit<ChoosingPlayer<SearchC
 }
 export interface SearchGame extends ThenGame<SearchCard, SearchPlayer> {
     cardVisibility: {
-        addRule(rule: (card: SearchCard, viewer: unknown) => boolean | null | undefined): void;
-        removeRule(rule: (card: SearchCard, viewer: unknown) => boolean | null | undefined): void;
+        addRule(rule: VisibilityRule<VisibilityCard, VisibilityPlayer>): void;
+        removeRule(rule: VisibilityRule<VisibilityCard, VisibilityPlayer>): void;
     };
     getArrayAsText(values: CardLocation | CardLocation[]): string;
     isCardVisible(card: SearchCard, player: SearchPlayer): boolean;

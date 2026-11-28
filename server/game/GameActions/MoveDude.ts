@@ -16,7 +16,7 @@ class MoveDude extends GameAction<MoveProperties> {
         return (
             card && card.getType() === 'dude' &&
             card.gamelocation !== targetUuid &&
-            ['outfit', 'play area'].includes(card.location) &&
+            ['outfit', 'play area'].some(location => location === card.location) &&
             card.allowGameAction('moveDude', context, options) &&
             (!params.needToBoot || card.allowGameAction('boot', context, options) || 
             (params.toPosse && card.canJoinWithoutBooting())) &&

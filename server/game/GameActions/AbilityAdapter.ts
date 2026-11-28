@@ -6,7 +6,7 @@ import type { ActionContract, ActionEvent, ThenGame, SelfPlayer, ParentContext, 
 
 class AbilityAdapter<Card extends SelectableCard = SelectableCard,
     Player extends SelfPlayer<Card, Player> = ChoosingPlayer<Card>, Game extends ThenGame<Card, Player> = ThenGame<Card, Player>,
-    Context extends ParentContext<Card, Player, Game> = ParentContext<Card, Player, Game>, Properties extends object = object,
+    Context extends ParentContext<Card, Player, Game> | undefined = ParentContext<Card, Player, Game>, Properties extends object = object,
     Event extends ActionEvent<Event> = EventNode, Name extends string = string> {
     action: ActionContract<Properties & {context: Context}, Event>;
     propertyFactory: Properties | ((context: Context) => Properties);
@@ -26,8 +26,8 @@ class AbilityAdapter<Card extends SelectableCard = SelectableCard,
         const baseProps = typeof this.propertyFactory === 'function' ? this.propertyFactory(context) : this.propertyFactory;
         return Object.assign({context}, baseProps);
     }
-    then(factory: ThenFactory<Card, Player, Game, Context, Event, Name>) {
-        return new ThenAbilityAction<Card, Player, Game, Context, Event, Name>(this, factory);
+    then(factory: ThenFactory<Card, Player, Game, NonNullable<Context>, Event, Name>) {
+        return new ThenAbilityAction<Card, Player, Game, NonNullable<Context>, Event, Name>(this, factory);
     }
     thenExecute(handler: EventHandler<Event>) {
         this.thenExecuteHandlers.push(handler);

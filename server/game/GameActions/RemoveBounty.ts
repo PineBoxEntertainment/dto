@@ -7,7 +7,7 @@ class RemoveBounty extends GameAction<BountyProperties> {
     }
 
     canChangeGameState({ card }: BountyProperties) {
-        return ['play area'].includes(card.location) && card.bounty > 0;
+        return ['play area'].some(location => location === card.location) && card.bounty > 0;
     }
 
     createEvent({ card, options = { removeAll: false, amount: 1 } }: BountyProperties) {

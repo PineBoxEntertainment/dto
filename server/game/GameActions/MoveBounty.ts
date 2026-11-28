@@ -1,23 +1,23 @@
-import type { TransferProperties } from '../types/gameActions.js';
+import type { BountyTransferProperties } from '../types/gameActions.js';
 import AddBounty = require('./AddBounty.js');
 import GameAction = require('./GameAction.js');
 import RemoveBounty = require('./RemoveBounty.js');
 
-class MoveBounty extends GameAction<TransferProperties> {
+class MoveBounty extends GameAction<BountyTransferProperties> {
     constructor() {
         super('moveBounty');
     }
 
-    canChangeGameState({ from, to, amount = 1 }: TransferProperties) {
+    canChangeGameState({ from, to, amount = 1 }: BountyTransferProperties) {
         return (
             amount > 0 &&
             from.bounty > 0 &&
-            ['play area'].includes(from.location) &&
-            ['play area'].includes(to.location)
+            ['play area'].some(location => location === from.location) &&
+            ['play area'].some(location => location === to.location)
         );
     }
 
-    createEvent({ from, to, amount = 1 }: TransferProperties) {
+    createEvent({ from, to, amount = 1 }: BountyTransferProperties) {
         let appliedBounty = Math.min(from.bounty, amount);
         return this.event('onCardBountyMoved', { source: from, target: to, bounty: appliedBounty }, event => {
             event.thenAttachEvent(RemoveBounty.createEvent({ 

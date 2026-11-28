@@ -3,6 +3,7 @@ import NullCard = require('./nullcard.js');
 import KeywordsProperty = require('./PropertyTypes/KeywordsProperty.js');
 import ReferenceCountedSetProperty = require('./PropertyTypes/ReferenceCountedSetProperty.js');
 import Constants = require('./Constants/index.js');
+import type {CardLocation} from './types/gameActions.js';
 import type Game = require('./game.js');
 import type Player = require('./player.js');
 import type { EngineCardData, NumericStat, PrintedNumber } from './types/physicalCards.js';
@@ -40,7 +41,7 @@ abstract class CardState extends NullCard {
     maxBullets: number | null;
     minBullets: number;
     tokens: Record<string, number>;
-    declare location: string;
+    declare location: CardLocation | undefined;
     declare new: boolean;
     declare isDirty: boolean;
 

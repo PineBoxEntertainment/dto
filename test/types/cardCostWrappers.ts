@@ -5,7 +5,7 @@ import type { CardCostContext, CostCard } from '../../server/game/types/cardCost
 
 interface Context extends CardCostContext {maxBounty: number}
 export function checkCostWrappers(context: Context): void {
-    Builders.boot.select<Context>((card, context) => card.bounty < context.maxBounty).resolve(context);
+    Builders.boot.select<Context>((card, context) => (card.bounty ?? 0) < context.maxBounty).resolve(context);
     Builders.boot.specific<Context>(context => context.source).pay(context);
     Builders.reveal.selectMultiple<Context>(2, {location: 'hand'}).resolve(context);
     const self = new Self<Context>(new Boot());
