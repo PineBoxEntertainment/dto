@@ -1,47 +1,28 @@
 import React from 'react';
-import { shallow } from 'enzyme';
-
+import { render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import RadioButton from './RadioButton';
 
-describe('The RadioButton component', () => {
-    let wrapper;
-
-    test('renders without crashing', () => {
-        shallow(<RadioButton />);
+describe('RadioButton', () => {
+    test('renders its accessible label and input name', () => {
+        render(<RadioButton label='Casual' name='game-type' />);
+        expect(screen.getByRole('radio', { name: 'Casual' })).toHaveAttribute('name', 'game-type');
     });
 
-    describe('when the selected property is set', () => {
-
-        beforeEach(() => {
-            wrapper = shallow(<RadioButton selected />);
-        });
-
-        test('it should set the checked property', () => {
-            expect(wrapper.find('input').prop('checked')).toEqual(true);
-        });
+    test('checks the input when selected', () => {
+        render(<RadioButton selected />);
+        expect(screen.getByRole('radio')).toBeChecked();
     });
 
-    describe('when the selected property is not set', () => {
-        beforeEach(() => {
-            wrapper = shallow(<RadioButton />);
-        });
-
-        test('it should set the checked property to false', () => {
-            expect(wrapper.find('input').prop('checked')).toEqual(false);
-        });
+    test('leaves the input unchecked when not selected', () => {
+        render(<RadioButton />);
+        expect(screen.getByRole('radio')).not.toBeChecked();
     });
 
-    describe('when the button is clicked', () => {
+    test('calls the click handler once for a user click', async () => {
         const onClick = jest.fn();
-
-        beforeEach(() => {
-            wrapper = shallow(<RadioButton onClick={ onClick }/>);
-
-            wrapper.find('input').simulate('click');
-        });
-
-        test('it should raise the onClick handler', () => {
-            expect(onClick).toHaveBeenCalled();
-        });
+        render(<RadioButton label='Casual' onClick={ onClick } />);
+        await userEvent.setup().click(screen.getByRole('radio', { name: 'Casual' }));
+        expect(onClick).toHaveBeenCalledTimes(1);
     });
 });

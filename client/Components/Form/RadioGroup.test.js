@@ -1,119 +1,71 @@
 import React from 'react';
-import { shallow } from 'enzyme';
+import { render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import RadioGroup from './RadioGroup';
-import RadioButton from './RadioButton';
 
-describe('The RadioGroup component', () => {
-    let buttons;
+const buttons = [{ value: 'casual', label: 'Casual' }, { value: 'competitive', label: 'Competitive' }];
 
-    beforeEach(() => {
-        buttons = [];
+describe('RadioGroup', () => {
+    test('renders an empty group without crashing', () => {
+        const { container } = render(<RadioGroup buttons={ [] } />);
+        expect(container.firstChild).toBeEmptyDOMElement();
     });
 
-    test('renders without crashing', () => {
-        shallow(<RadioGroup buttons={ buttons }/>);
+    test('renders no radio inputs for an empty group', () => {
+        render(<RadioGroup buttons={ [] } />);
+        expect(screen.queryAllByRole('radio')).toHaveLength(0);
     });
 
-    test('renders no radio buttons when none are passed in', () => {
-        let wrapper = shallow(<RadioGroup buttons={ buttons } />);
-
-        expect(wrapper.find(RadioButton).length).toEqual(0);
+    test('renders a single option with its label', () => {
+        render(<RadioGroup buttons={ [buttons[0]] } />);
+        expect(screen.getByRole('radio', { name: 'Casual' })).toBeInTheDocument();
     });
 
-    describe('when one button is passed in', () => {
-        let wrapper;
-
-        beforeEach(() => {
-            buttons = [];
-            buttons.push({ value: 'test', label: 'Test Button' });
-
-            wrapper = shallow(<RadioGroup buttons={ buttons } />);
-        });
-
-        test('a button is rendered with the correct properties', () => {
-            let radioButtons = wrapper.find(RadioButton);
-            expect(radioButtons.length).toEqual(1);
-
-            let firstButton = radioButtons.first();
-            expect(firstButton.prop('label')).toEqual('Test Button');
-        });
-
-        describe('and a button is clicked', () => {
-            beforeEach(() => {
-                wrapper = shallow(<RadioGroup buttons={ buttons } />);
-                wrapper.find(RadioButton).prop('onClick')();
-            });
-
-            describe('and a callback is not specified', () => {
-                test('it does not crash', () => {});
-            });
-
-            describe('and a callback is specified', () => {
-                const onValueSelected = jest.fn();
-                beforeEach(() => {
-                    wrapper = shallow(<RadioGroup buttons={ buttons } onValueSelected={ onValueSelected } />);
-                    wrapper.find(RadioButton).first().prop('onClick')();
-                });
-
-                test('the selected event is raised', () => {
-                    expect(onValueSelected).toHaveBeenCalled();
-                });
-            });
-
-            test('the button is set to selected', () => {
-                let button = wrapper.find(RadioButton);
-
-                expect(button.prop('selected')).toEqual(true);
-            });
-
-            describe('and is clicked again', () => {
-                test('when a button is clicked twice it is still selected', () => {
-                    wrapper.find(RadioButton).first().prop('onClick')();
-                    let button = wrapper.find(RadioButton);
-
-                    expect(button.prop('selected')).toEqual(true);
-                });
-            });
-        });
+    test('allows clicking without a selection callback', async () => {
+        render(<RadioGroup buttons={ [buttons[0]] } />);
+        await userEvent.setup().click(screen.getByRole('radio', { name: 'Casual' }));
+        expect(screen.getByRole('radio', { name: 'Casual' })).toBeChecked();
     });
 
-    describe('when multiple buttons are passed in', () => {
-        let wrapper;
+    test('reports the selected option value', async () => {
+        const onValueSelected = jest.fn();
+        render(<RadioGroup buttons={ buttons } onValueSelected={ onValueSelected } />);
+        await userEvent.setup().click(screen.getByRole('radio', { name: 'Competitive' }));
+        expect(onValueSelected).toHaveBeenCalledWith('competitive');
+        expect(onValueSelected).toHaveBeenCalledTimes(1);
+    });
 
-        beforeEach(() => {
-            buttons = [];
-            buttons.push({ value: 'test', label: 'Test Button' });
-            buttons.push({ value: 'test2' });
-            buttons.push({ value: 'test3' });
+    test('checks a clicked option', async () => {
+        render(<RadioGroup buttons={ buttons } />);
+        await userEvent.setup().click(screen.getByRole('radio', { name: 'Casual' }));
+        expect(screen.getByRole('radio', { name: 'Casual' })).toBeChecked();
+    });
 
-            wrapper = shallow(<RadioGroup buttons={ buttons } />);
-        });
+    test('keeps an option selected after a second click', async () => {
+        render(<RadioGroup buttons={ buttons } />);
+        const user = userEvent.setup();
+        const option = screen.getByRole('radio', { name: 'Casual' });
+        await user.click(option);
+        await user.click(option);
+        expect(option).toBeChecked();
+    });
 
-        test('all of the buttons are rendered', () => {
-            let radioButtons = wrapper.find(RadioButton);
-            expect(radioButtons.length).toEqual(3);
-        });
+    test('renders every option, including one without a label', () => {
+        render(<RadioGroup buttons={ [...buttons, { value: 'other' }] } />);
+        expect(screen.getAllByRole('radio')).toHaveLength(3);
+    });
 
-        describe('and a button is clicked', () => {
-            beforeEach(() => {
-                wrapper.find(RadioButton).first().prop('onClick')();
-            });
+    test('starts with no selected option', () => {
+        render(<RadioGroup buttons={ buttons } />);
+        expect(screen.getAllByRole('radio').every(option => !option.checked)).toBe(true);
+    });
 
-            test('the button is selected', () => {
-                let button = wrapper.find(RadioButton).first();
-
-                expect(button.prop('selected')).toEqual(true);
-            });
-
-            test('the other buttons are not selected', () => {
-                let buttons = wrapper.find(RadioButton);
-
-                let button2 = buttons.at(1);
-                let button3 = buttons.at(2);
-
-                expect(button2.prop('selected')).toEqual(false);
-                expect(button3.prop('selected')).toEqual(false);
-            });
-        });
+    test('switches selection without leaving the first option checked', async () => {
+        render(<RadioGroup buttons={ buttons } />);
+        const user = userEvent.setup();
+        await user.click(screen.getByRole('radio', { name: 'Casual' }));
+        await user.click(screen.getByRole('radio', { name: 'Competitive' }));
+        expect(screen.getByRole('radio', { name: 'Casual' })).not.toBeChecked();
+        expect(screen.getByRole('radio', { name: 'Competitive' })).toBeChecked();
     });
 });
