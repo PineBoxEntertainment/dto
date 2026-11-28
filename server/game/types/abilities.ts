@@ -10,6 +10,8 @@ export interface TargetSelection<Choice = unknown, Player = unknown, Name extend
     resolved: boolean;
     cancelled: boolean;
     value: TargetValue<Choice>;
+    resolve?(value: TargetValue<Choice>): void;
+    isEligible?(choice: Choice): boolean;
     hasValue(): this is TargetSelection<Choice, Player, Name> & { value: Choice | Choice[] };
 }
 export type TargetName<Choices extends object> = Extract<keyof Choices, string>;

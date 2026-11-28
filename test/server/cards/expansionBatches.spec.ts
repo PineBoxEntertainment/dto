@@ -1,4 +1,13 @@
 import AmazingGrace = require('../../../server/game/cards/10-BMR/AmazingGrace.js');
+import FallenStar = require('../../../server/game/cards/15-W2D/FallenStar.js');
+import MantisPinch = require('../../../server/game/cards/15-W2D/MantisPinch.js');
+import HuangLi = require('../../../server/game/cards/15-W2D/HuangLi.js');
+import YasminTian = require('../../../server/game/cards/15-W2D/YasminTian.js');
+import RosaleenByrne = require('../../../server/game/cards/15-W2D/RosaleenByrne.js');
+import DrJTGoodenough = require('../../../server/game/cards/15-W2D/DrJTGoodenough.js');
+import AbilityChoiceSelection = require('../../../server/game/AbilityChoiceSelection.js');
+import ResolvedTargets = require('../../../server/game/gamesteps/ResolvedTargets.js');
+import type {EngineCardTarget, EngineTargets} from '../../../server/game/types/core.js';
 import BlueLightnin = require('../../../server/game/cards/14-HCWM/BlueLightnin.js');
 import DrDelphiWallis = require('../../../server/game/cards/14-HCWM/DrDelphiWallis.js');
 import FrontierFeud = require('../../../server/game/cards/14-HCWM/FrontierFeud.js');
@@ -85,6 +94,60 @@ function shootoutFixture() {
 }
 
 describe('Converted expansion card continuations', () => {
+    it('Deadwood redirects Fallen Stars named selection and resumes the original handler', () => {
+        const {game, player, dude, opponent} = shootoutFixture();
+        const redirect = new DudeCard(player, {type_code: 'dude'}); redirect.location = 'play area'; game.allCards.push(redirect);
+        const card = new FallenStar(player, {type_code: 'action'}), reaction = card.abilities.reactions[0]; card.location = 'hand';
+        const selection = new AbilityChoiceSelection<EngineCardTarget, Player>({name: 'target', choosingPlayer: opponent, eligibleChoices: [dude, redirect], targetingType: 'choose'});
+        selection.resolve(dude);
+        const targets = new ResolvedTargets<EngineTargets, Player>(); targets.setSelections([selection]); targets.updateTargets();
+        const original = jasmine.createSpy('original handler');
+        const event = new Event('onTargetsChosen', {player: opponent, ability: {playTypePlayed: () => 'shootout'}, targets}, original).withPayload();
+        const context = reaction.createContext(event)[0]; Reflect.set(context.targets, 'original', dude); Reflect.set(context.targets, 'redirect', redirect);
+        expect(card.hasReactionFor(event, reaction.eventType)).toBe(true);
+        reaction.executeHandler(context); game.continue(); event.executeHandler(); game.continue();
+        expect(selection.value).toBe(redirect); expect(original).toHaveBeenCalled(); expect(redirect.booted).toBe(true);
+    });
+    it('Deadwood redirects Fallen Stars follow-up prompt in place and calls onSelect', () => {
+        const {game, player, dude, opponent} = shootoutFixture();
+        const redirect = new DudeCard(player, {type_code: 'dude'}); redirect.location = 'play area'; game.allCards.push(redirect);
+        const card = new FallenStar(player, {type_code: 'action'}), reaction = card.abilities.reactions[0], onSelect = jasmine.createSpy('onSelect'); card.location = 'hand';
+        const cards = [dude], event = new Event('onTargetsChosen', {player: opponent, ability: {playTypePlayed: () => 'shootout'}, cards, properties: {onSelect}}).withPayload();
+        const context = reaction.createContext(event)[0]; Reflect.set(context.targets, 'original', dude); Reflect.set(context.targets, 'redirect', redirect);
+        expect(card.hasReactionFor(event, reaction.eventType)).toBe(true);
+        reaction.executeHandler(context); game.continue(); event.executeHandler(); game.continue();
+        expect(event.cards).toBe(cards); expect(cards).toEqual([redirect]); expect(onSelect).toHaveBeenCalledWith(player, cards); expect(redirect.booted).toBe(true);
+    });
+    it('Deadwood keeps Mantis Pinchs deferred printed-ability choice and expiry', () => {
+        const {game, player, dude} = fixture();
+        dude.action({title: 'First', playType: 'noon', handler: () => true}); dude.action({title: 'Second', playType: 'noon', handler: () => true});
+        const first = dude.abilities.actions.find(action => action.title === 'First'), second = dude.abilities.actions.find(action => action.title === 'Second');
+        if(!first || !second) { throw new Error('Expected printed actions'); }
+        const card = new MantisPinch(player, {type_code: 'action'}), action = card.abilities.actions[0]; spyOn(game, 'promptWithMenu').and.stub();
+        card.mantisBlank(Object.assign(action.createContext(player), {target: dude})); card.blankAbility(player, 'Second');
+        expect(first.cannotBeUsed).toBe(false); expect(second.cannotBeUsed).toBe(true);
+        game.effectEngine.onRoundEnded(); expect(second.cannotBeUsed).toBe(false);
+    });
+    it('Deadwood checks Goodenoughs weapon codes without replacing the selected collection', () => {
+        const {player} = fixture(), card = new DrJTGoodenough(player, {type_code: 'dude'});
+        const selected = new GoodsCard(player, {type_code: 'goods', code: 'same'}), duplicate = new GoodsCard(player, {type_code: 'goods', code: 'same'}), other = new GoodsCard(player, {type_code: 'goods', code: 'other'});
+        const reaction = card.abilities.reactions[0], context = reaction.createContext(new Event('onCardEntersPlay', {card}).withPayload())[0]; context.selectedCards = [selected];
+        expect(card.isNotAlreadySelected(duplicate, context)).toBe(false); expect(card.isNotAlreadySelected(other, context)).toBe(true); expect(context.selectedCards[0]).toBe(selected);
+    });
+    for(const [name, Card, count] of [['Huang Li', HuangLi, 1], ['Rosaleen Byrne', RosaleenByrne, 2], ['Yasmin Tian', YasminTian, 1]] as const) {
+        it(`Deadwood logs ${name}s discarded cards from the single redraw collection`, () => {
+            const {game, player, dude} = fixture(), card = new Card(player, {type_code: 'dude'}), log = spyOn(game, 'addMessage').and.stub(), discarded = [dude];
+            spyOn(player, 'redrawFromHand').and.callFake((amount: number, callback: Parameters<Player['redrawFromHand']>[1]) => {expect(amount).toBe(count); callback?.(discarded);});
+            if(card instanceof HuangLi) {
+                const action = card.abilities.actions.find(action => action.title === 'Shootout: Huang Li'); if(!action) { throw new Error('Expected Huang Li action'); }
+                const context = action.createContext(player); context.costs.boot = dude; action.executeHandler(context);
+            } else {
+                const reaction = card.abilities.reactions[0]; reaction.executeHandler(reaction.createContext(new Event('onCardEntersPlay', {card}).withPayload())[0]);
+            }
+            expect(() => game.continue()).not.toThrow();
+            expect(log).toHaveBeenCalledWith(count === 2 ? '{0} uses {1} to discard {2} and draw 2 cards' : '{0} uses {1} to discard {2} and draw a card', player, card, card instanceof YasminTian ? dude : discarded);
+        });
+    }
     it('Hell preserves both Blue Lightnin choices and their shootout expiry', () => {
         for(const choice of ['bulletBonus', 'hucksterBonus']) {
             const {game, player, shootout} = shootoutFixture(); const card = new BlueLightnin(player, {type_code: 'goods'});

@@ -6,6 +6,16 @@ import type Player = require('../player.js');
 import type TownsquareCard = require('../townsquarecard.js');
 import type {CardActionContext} from './cardActions.js';
 import type {PullInfo} from './techniques.js';
+import type {EffectLocation} from './effects.js';
+
+export function requireEffectLocation(location: unknown): EffectLocation {
+    switch(location) {
+        case 'any': case 'outfit': case 'legend': case 'play area': case 'hand':
+        case 'being played': case 'dead pile': case 'discard pile': case 'draw deck': case 'draw hand':
+            return location;
+        default: throw new TypeError('This card effect requires a supported effect location');
+    }
+}
 
 export type ScriptContext = CardActionContext<DrawCard | TownsquareCard, Player, Game, string, DrawCard>;
 export type DudeScriptContext = ScriptContext & {target: DudeCard};
