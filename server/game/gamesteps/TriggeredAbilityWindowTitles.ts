@@ -1,4 +1,6 @@
-const EventToTitleFunc = {
+import type {WindowTitlePayloads} from '../types/timers.js';
+
+const EventToTitleFunc: {[Name in keyof WindowTitlePayloads]: (event: WindowTitlePayloads[Name]) => string} = {
     onAbilityResolutionStarted: event => `the use of ${event.ability.card.title} being declared`,
     onCardAbilityInitiated: event => `the effects of ${event.source.title}`,
     onCardEntersPlay: event => `${event.card.title} entering play`,
@@ -16,35 +18,35 @@ const EventToTitleFunc = {
     onTargetsChosen: event => `targets being chosen by ${event.ability.card.title}`
 };
 
-const AbilityTypeToWord = {
+const AbilityTypeToWord: Record<string, string | undefined> = {
     reaction: 'reaction',
     traitreaction: 'trait reaction',
     beforereaction: 'reaction'
 };
 
 const AbilityWindowTitles = {
-    getTitle: function(abilityType, event) {
+    getTitle: function<Name extends string>(abilityType: string, event: {name: Name} & (Name extends keyof WindowTitlePayloads ? WindowTitlePayloads[Name] : object)) {
         let abilityWord = AbilityTypeToWord[abilityType] || abilityType;
-        let titleFunc = EventToTitleFunc[event.name];
+        const titleFunc: unknown = Reflect.get(EventToTitleFunc, event.name);
 
         if(event.name === 'onSetupFinished' && abilityType === 'reaction') {
             return 'Choose Grifter to resolve';
         }
 
         if(['traitreaction'].includes(abilityType)) {
-            if(titleFunc) {
-                return `Choose ${abilityWord} order for ${titleFunc(event)}`;
+            if(typeof titleFunc === 'function') {
+                return `Choose ${abilityWord} order for ${Reflect.apply(titleFunc, undefined, [event])}`;
             }
 
             return `Choose ${abilityWord} order`;
         }
 
-        if(titleFunc) {
-            return `Any ${abilityWord}s to ${titleFunc(event)}?`;
+        if(typeof titleFunc === 'function') {
+            return `Any ${abilityWord}s to ${Reflect.apply(titleFunc, undefined, [event])}?`;
         }
 
         return `Any ${abilityWord}s?`;
     }
 };
 
-module.exports = AbilityWindowTitles;
+export = AbilityWindowTitles;
