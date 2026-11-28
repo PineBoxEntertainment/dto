@@ -1,38 +1,51 @@
-const BaseStep = require('./basestep.js');
-const Event = require('../event');
-const GamePipeline = require('../gamepipeline.js');
-const SimpleStep = require('./simplestep.js');
-const AbilityMessage = require('../AbilityMessage.js');
+import BaseStep = require('./basestep.js');
+import Event = require('../event');
+import GamePipeline = require('../gamepipeline.js');
+import SimpleStep = require('./simplestep.js');
+import AbilityMessage = require('../AbilityMessage.js');
 
-/** @typedef {import('../baseability')} BaseAbility */
-/** @typedef {import('../AbilityContext')} AbilityContext */
+import type { ResolverCard, ResolverPlayer, ResolverContext, ResolverAbility, ResolverGame,
+    AbilityCancelReason, CostResolution, ResolutionEvents } from '../types/resolution.js';
+import type { NamedSelection, TargetSelection } from '../types/abilities.js';
+import type { QueuedStep, PromptMethod, PromptId } from '../types/pipeline.js';
 
-class AbilityResolver extends BaseStep {
-    constructor(game, ability, context) {
+class AbilityResolver<Card extends ResolverCard<Card> = ResolverCard,
+    Player extends ResolverPlayer<Card> = ResolverPlayer<Card>, Choices extends object = Record<string, Card>,
+    Context extends ResolverContext<Card, Player, Choices> = ResolverContext<Card, Player, Choices>,
+    Ability extends ResolverAbility<Context, Card, Player, Choices> = ResolverAbility<Context, Card, Player, Choices>,
+    Game extends ResolverGame<Card, Player, Context, Ability, Choices> = ResolverGame<Card, Player, Context, Ability, Choices>, MenuArg = unknown>
+    extends BaseStep<Game, Player, Card, MenuArg> {
+    ability: Ability;
+    context: Context;
+    pipeline: GamePipeline<Player, Card, MenuArg>;
+    cancelled?: boolean;
+    cancelReason?: AbilityCancelReason;
+    canPayResults?: CostResolution[];
+    playerResult?: TargetSelection<Player, Player>;
+    targetResults?: NamedSelection<Choices, Player>[];
+    constructor(game: Game, ability: Ability, context: Context) {
         super(game);
 
-        /** @type {BaseAbility} */
         this.ability = ability;
-        /** @type {AbilityContext} */
         this.context = context;
-        this.pipeline = new GamePipeline();
+        this.pipeline = new GamePipeline<Player, Card, MenuArg>();
         this.pipeline.initialise([
             new SimpleStep(game, () => this.raiseOnAbilityResolutionStartedEvent()),
             new SimpleStep(game, () => this.createSnapshot()),
             new SimpleStep(game, () => this.updatePlayTypeCause()),
             new SimpleStep(game, () => this.game.pushAbilityContext(this.context)),
-            new SimpleStep(game, () => this.context.resolutionStage = 'target'),
+            new SimpleStep(game, () => { this.context.resolutionStage = 'target'; }),
             new SimpleStep(game, () => this.checkifCondition()),
             new SimpleStep(game, () => this.choosePlayer()),
             new SimpleStep(game, () => this.waitForChoosePlayerResolution()),
             new SimpleStep(game, () => this.raiseOnAbilityTargetsResolutionEvent()),
             new SimpleStep(game, () => this.resolveTargets()),
             new SimpleStep(game, () => this.waitForTargetResolution()),
-            new SimpleStep(game, () => this.context.resolutionStage = 'cost'),
+            new SimpleStep(game, () => { this.context.resolutionStage = 'cost'; }),
             new SimpleStep(game, () => this.resolveCosts()),
             new SimpleStep(game, () => this.waitForCostResolution()),
             new SimpleStep(game, () => this.payCosts()),
-            new SimpleStep(game, () => this.context.resolutionStage = 'effect'),     
+            new SimpleStep(game, () => { this.context.resolutionStage = 'effect'; }),     
             new SimpleStep(game, () => this.markActionAsTaken()),
             new SimpleStep(game, () => this.executeHandler()),
             new SimpleStep(game, () => this.postResolveAbilityUpdates()),
@@ -54,7 +67,7 @@ class AbilityResolver extends BaseStep {
         });
     }
 
-    queueStep(step) {
+    queueStep(step: QueuedStep<Player, Card, MenuArg>): void {
         this.pipeline.queueStep(step);
     }
 
@@ -62,11 +75,11 @@ class AbilityResolver extends BaseStep {
         return this.pipeline.length === 0;
     }
 
-    onCardClicked(player, card) {
+    onCardClicked(player: Player, card: Card): boolean {
         return this.pipeline.handleCardClicked(player, card);
     }
 
-    onMenuCommand(player, arg, method, promptId) {
+    onMenuCommand(player: Player, arg: MenuArg, method?: PromptMethod, promptId?: PromptId): boolean {
         return this.pipeline.handleMenuCommand(player, arg, method, promptId);
     }
 
@@ -96,12 +109,13 @@ class AbilityResolver extends BaseStep {
 
     createSnapshot() {
         if(this.context.source && ['goods', 'spell', 'dude', 'action', 'deed'].includes(this.context.source.getType())) {
-            this.context.cardStateWhenInitiated = this.context.source.createSnapshot();
+            // Retain the concrete source method's return type across the generic constraint.
+            this.context.cardStateWhenInitiated = this.context.source.createSnapshot() as ReturnType<Card['createSnapshot']>;
         }
     }
 
     markActionAsTaken() {
-        if((this.cancelled && !['ifCondition', 'abilityCancel'].includes(this.cancelReason)) || 
+        if((this.cancelled && this.cancelReason !== 'ifCondition' && this.cancelReason !== 'abilityCancel') || 
             this.ability.options.doNotMarkActionAsTaken) {
             return;
         }
@@ -123,15 +137,17 @@ class AbilityResolver extends BaseStep {
             return;
         }
 
-        this.cancelled = this.cancelled || this.canPayResults.some(result => result.resolved && !result.value);
+        const results = this.canPayResults;
+        if(!results) { throw new TypeError('Cost resolution must start before waiting for its results'); }
+        this.cancelled = this.cancelled || results.some(result => result.resolved && !result.value);
 
-        if(!this.canPayResults.every(result => result.resolved)) {
+        if(!results.every(result => result.resolved)) {
             return false;
         }
     }
 
     payCosts() {
-        if(this.cancelled && !['ifCondition', 'abilityCancel'].includes(this.cancelReason)) {
+        if(this.cancelled && this.cancelReason !== 'ifCondition' && this.cancelReason !== 'abilityCancel') {
             return;
         }
 
@@ -200,7 +216,9 @@ class AbilityResolver extends BaseStep {
             return;
         }
 
-        let cancelledTargeting = this.targetResults.some(result => result.cancelled);
+        const results = this.targetResults;
+        if(!results) { throw new TypeError('Target resolution must start before waiting for its results'); }
+        let cancelledTargeting = results.some(result => result.cancelled);
         if(cancelledTargeting) {
             this.cancelled = true;
             if(this.ability.abilitySourceType !== 'game') {
@@ -209,11 +227,11 @@ class AbilityResolver extends BaseStep {
             return;
         }
 
-        if(!this.targetResults.every(result => result.resolved)) {
+        if(!results.every(result => result.resolved)) {
             return false;
         }
 
-        this.context.targets.setSelections(this.targetResults);
+        this.context.targets.setSelections(results);
 
         if(this.context.targets.hasTargets()) {
             this.game.raiseEvent('onTargetsChosen', { ability: this.ability, player: this.context.player, targets: this.context.targets }, () => {
@@ -263,19 +281,24 @@ class AbilityResolver extends BaseStep {
         // then this event will need to wrap the execution of the entire
         // ability instead.
         if(this.ability.isPlayableActionAbility()) {
-            if(this.context.source.location === 'being played') {
-                if(this.context.source.isTaoTechnique && this.context.source.isTaoTechnique() && !this.ability.cancelled) {
-                    this.context.player.handleTaoTechniques(this.context.source, this.context.kfDude, this.context.pull.isSuccessful);
+            const source = this.context.source;
+            if(!source) { throw new TypeError('A playable action ability requires a source card'); }
+            if(source.location === 'being played') {
+                if(source.isTaoTechnique && source.isTaoTechnique() && !this.ability.cancelled) {
+                    if(!this.context.pull || !this.context.ability?.resetKfOptions) {
+                        throw new TypeError('A Tao technique requires its pull and technique ability');
+                    }
+                    this.context.player.handleTaoTechniques(source, this.context.kfDude, this.context.pull.isSuccessful);
                     this.context.ability.resetKfOptions();
                 } else {
-                    this.context.source.owner.moveCard(this.context.source, this.context.source.actionPlacementLocation);
+                    source.owner.moveCard(source, source.actionPlacementLocation);
                 }
-                this.context.source.resetAbilities();
+                source.resetAbilities();
             }
 
-            let event = new Event('onCardPlayed', { 
+            let event = new Event<ResolutionEvents<Card, Player, Context, Ability, Choices>['onCardPlayed']>('onCardPlayed', { 
                 player: this.context.player, 
-                card: this.context.source, 
+                card: source, 
                 originalLocation: this.context.originalLocation,
                 ability: this.ability 
             });
@@ -283,7 +306,9 @@ class AbilityResolver extends BaseStep {
             this.game.resolveEvent(event);
         }
         if(this.context.pull && !this.context.pull.doNotHandlePulledCard) {
-            this.context.pull.pulledCard.owner.handlePulledCard(this.context.pull.pulledCard);
+            const pulledCard = this.context.pull.pulledCard;
+            if(!pulledCard) { throw new TypeError('A completed pull requires its pulled card'); }
+            pulledCard.owner.handlePulledCard(pulledCard);
         }
         if(this.ability.isCardAbility()) {
             this.game.raiseEvent('onCardAbilityResolved', { ability: this.ability, context: this.context });
@@ -296,4 +321,4 @@ class AbilityResolver extends BaseStep {
     }
 }
 
-module.exports = AbilityResolver;
+export = AbilityResolver;

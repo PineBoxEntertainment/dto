@@ -48,14 +48,52 @@ describe('ability limits', function() {
             //TODO M2 add here some card with react on shootout start that is not repeatable
         });
 
-        //TODO M2 add here test when shootout ability is canceled
-        xdescribe('when a non repeatable ability is canceled', function() {
+        describe('when a non repeatable ability is canceled', function() {
             beforeEach(function() {
-
+                const deck = this.buildDeck({
+                    outfitTitle: 'Law Dogs',
+                    cardTitles: ['Allie Hensman', 'Jake Smiley'],
+                    startingTitles: ['Allie Hensman', 'Jake Smiley']
+                });
+                this.player1.selectDeck(deck);
+                this.player2.selectDeck(deck);
+                this.startGame();
+                this.skipToHighNoonPhase();
+                this.allie = this.player1.findCardByName('Allie Hensman', 'play area');
+                this.action = this.allie.abilities.actions.find(action => action.title === 'Allie Hensman');
+                this.originalControl = this.allie.control;
+                // Isolate the resolver's response to an actual cancellation,
+                // without coupling this scenario to a second card's costs.
+                this.game.beforeEventHandlers.onAbilityResolutionStarted = [{
+                    condition: event => event.ability === this.action,
+                    handler: event => event.ability.cancel(true),
+                    useOnce: true
+                }];
+                this.player1.clickMenu(this.allie, 'Use ability');
             });
 
             it('should not allow the ability to be triggered again', function() {
-                expect(this.player2).not.toAllowAbilityTrigger('some card');
+                const menu = this.allie.getMenu(this.player1Object).find(item => item.text === 'Use ability');
+                expect(menu.disabled).toBe(true);
+                expect(this.action.usage.isUsed()).toBe(true);
+                expect(this.action.execute(this.player1Object)).toBe(false);
+            });
+
+            it('does not execute the effect or pay the boot cost', function() {
+                expect(this.allie.control).toBe(this.originalControl);
+                expect(this.allie.booted).toBe(false);
+            });
+
+            it('cleans up the cancellation flag and ability context', function() {
+                expect(this.action.cancelled).toBe(false);
+                expect(this.game.currentAbilityContext.resolutionStage).toBe('framework');
+            });
+
+            it('allows the ability again after its round usage resets', function() {
+                this.game.emit('onRoundEnded', {});
+                const menu = this.allie.getMenu(this.player1Object).find(item => item.text === 'Use ability');
+                expect(menu.disabled).toBe(false);
+                expect(this.action.usage.isUsed()).toBe(false);
             });
         });
     });
