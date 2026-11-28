@@ -79,6 +79,7 @@ export interface UserData extends UserPreferences {
     enableGravatar?: boolean | null;
     verified?: boolean | null;
     registered?: Date | string | number;
+    registerIp?: string;
     discord?: { server?: string; channel?: string };
 }
 

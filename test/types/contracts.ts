@@ -11,6 +11,10 @@ import type DeckService = require('../../server/services/DeckService.js');
 import type CardService = require('../../server/services/CardService.js');
 import type MessageService = require('../../server/services/MessageService.js');
 import type ServiceFactory = require('../../server/services/ServiceFactory.js');
+import type { HttpRequest, HttpResponse, AuthenticatedRequest } from '../../server/types/http.js';
+import { read, deckBody } from '../../server/api/validation.js';
+import { wrapAuthenticated } from '../../server/api/http.js';
+import { httpRequest } from '../../server/util.js';
 
 type Assert<T extends true> = T;
 type IsTyped<T> = 0 extends (1 & T) ? false : true;
@@ -25,6 +29,34 @@ export type BulkInsertReturnsArray = Assert<Awaited<ReturnType<CardService['repl
 export type BulkInsertIdIsTyped = Assert<IsTyped<Awaited<ReturnType<CardService['replaceCards']>>[number]['_id']>>;
 export type CardReadMayFail = Assert<undefined extends Awaited<ReturnType<CardService['getAllCards']>> ? true : false>;
 export type FactoryUserServiceIsTyped = Assert<IsTyped<ReturnType<typeof ServiceFactory.userService>>>;
+export type HttpBodiesAreUnknown = Assert<unknown extends HttpRequest['body'] ? IsTyped<HttpRequest['body']> : false>;
+export type AuthenticatedUserIsTyped = Assert<IsTyped<AuthenticatedRequest['user']>>;
+
+export function verifyHttpContracts(req: HttpRequest, res: HttpResponse): void {
+    // @ts-expect-error Incoming bodies must be validated before accessing fields.
+    req.body.username;
+    // @ts-expect-error Authentication must be checked before using the principal.
+    req.user.username;
+    // @ts-expect-error Known responses do not allow misspelled fields.
+    res.send({ succes: true });
+    // @ts-expect-error Token responses contain strings.
+    res.send({ token: 42 });
+    const deck = read(deckBody, req.body).deck;
+    const cardCode: string = deck.outfit.code;
+    // @ts-expect-error Validated deck card counts are numeric.
+    deck.drawCards[0].count = '2';
+    wrapAuthenticated(async (authenticated, response) => {
+        const name: string = authenticated.user.username;
+        // @ts-expect-error Authenticated principals exclude passwords.
+        authenticated.user.password;
+        response.send({ success: true, username: name });
+    });
+    const binary: Promise<Buffer> = httpRequest('https://example.com/avatar', { encoding: null });
+    const text: Promise<string> = httpRequest('https://example.com/text');
+    // @ts-expect-error Binary downloads cannot be consumed as text.
+    const incorrect: Promise<string> = httpRequest('https://example.com/avatar', { encoding: null });
+    void [cardCode, binary, text, incorrect];
+}
 
 export function verifyServiceContracts(users: UserService, decks: DeckService, cards: CardService, messages: MessageService): void {
     // @ts-expect-error Numeric identifiers are not MongoDB IDs.

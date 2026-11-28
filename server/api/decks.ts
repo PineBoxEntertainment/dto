@@ -1,12 +1,16 @@
-const passport = require('passport');
+import type { Application } from 'express';
+import type { ApiOptions } from '../types/http.js';
+import passport = require('passport');
 
-const DeckService = require('../services/DeckService.js');
-const { wrapAsync } = require('../util.js');
+import DeckService = require('../services/DeckService.js');
+import { wrapAsync } from '../util.js';
+import { wrapAuthenticated } from './http.js';
+import * as validation from './validation.js';
 
-module.exports.init = function(server, options) {
+export function init(server: Application, options: ApiOptions) {
     let deckService = new DeckService(options.db);
 
-    server.get('/api/decks/:id', passport.authenticate('jwt', { session: false }), wrapAsync(async function(req, res) {
+    server.get('/api/decks/:id', passport.authenticate('jwt', { session: false }), wrapAuthenticated(async function(req, res) {
         if(!req.params.id || req.params.id === '') {
             return res.status(404).send({ message: 'No such deck' });
         }
@@ -24,12 +28,12 @@ module.exports.init = function(server, options) {
         res.send({ success: true, deck: deck });
     }));
 
-    server.get('/api/decks', passport.authenticate('jwt', { session: false }), wrapAsync(async function(req, res) {
+    server.get('/api/decks', passport.authenticate('jwt', { session: false }), wrapAuthenticated(async function(req, res) {
         let decks = await deckService.findByUserName(req.user.username);
         res.send({ success: true, decks: decks });
     }));
 
-    server.put('/api/decks/:id', passport.authenticate('jwt', { session: false }), wrapAsync(async function(req, res) {
+    server.put('/api/decks/:id', passport.authenticate('jwt', { session: false }), wrapAuthenticated(async function(req, res) {
         let deck = await deckService.getById(req.params.id);
 
         if(!deck) {
@@ -40,20 +44,22 @@ module.exports.init = function(server, options) {
             return res.status(401).send({ message: 'Unauthorized' });
         }
 
-        let data = Object.assign({ id: req.params.id }, req.body.deck);
+        const body = validation.read(validation.deckBody, req.body);
+        const data = { ...body.deck, id: req.params.id, username: req.user.username };
 
-        deckService.update(data);
+        await deckService.update(data);
 
         res.send({ success: true, message: 'Saved' });
     }));
 
-    server.post('/api/decks', passport.authenticate('jwt', { session: false }), wrapAsync(async function(req, res) {
-        let deck = Object.assign(req.body.deck, { username: req.user.username });
+    server.post('/api/decks', passport.authenticate('jwt', { session: false }), wrapAuthenticated(async function(req, res) {
+        const body = validation.read(validation.deckBody, req.body);
+        const deck = { ...body.deck, username: req.user.username };
         await deckService.create(deck);
         res.send({ success: true });
     }));
 
-    server.delete('/api/decks/:id', passport.authenticate('jwt', { session: false }), wrapAsync(async function(req, res) {
+    server.delete('/api/decks/:id', passport.authenticate('jwt', { session: false }), wrapAuthenticated(async function(req, res) {
         let id = req.params.id;
 
         let deck = await deckService.getById(id);
@@ -70,13 +76,7 @@ module.exports.init = function(server, options) {
         res.send({ success: true, message: 'Deck deleted successfully', deckId: id });
     }));
 
-    server.get('/api/standalone-decks', function(req, res, next) {
-        deckService.getStandaloneDecks()
-            .then(decks => {
-                res.send({ success: true, decks: decks });
-            })
-            .catch(err => {
-                next(err);
-            });
-    });
+    server.get('/api/standalone-decks', wrapAsync(async (_req, res) => {
+        res.send({ success: true, decks: await deckService.getStandaloneDecks() });
+    }));
 };

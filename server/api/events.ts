@@ -1,9 +1,13 @@
-const passport = require('passport');
+import type { Application } from 'express';
+import type { ApiOptions } from '../types/http.js';
+import passport = require('passport');
 
-const { wrapAsync } = require('../util');
-const ServiceFactory = require('../services/ServiceFactory.js');
+import { wrapAsync } from '../util.js';
+import { wrapAuthenticated } from './http.js';
+import * as validation from './validation.js';
+import ServiceFactory = require('../services/ServiceFactory.js');
 
-module.exports.init = function(server, options) {
+export function init(server: Application, options: ApiOptions) {
     const eventService = ServiceFactory.eventService(options.db);
 
     server.get('/api/events', wrapAsync(async function(req, res) {
@@ -12,15 +16,15 @@ module.exports.init = function(server, options) {
         return res.send({ success: true, events });
     }));
 
-    server.post('/api/events', passport.authenticate('jwt', { session: false }), wrapAsync(async function(req, res) {
+    server.post('/api/events', passport.authenticate('jwt', { session: false }), wrapAuthenticated(async function(req, res) {
         if(!req.user.permissions || !req.user.permissions.canManageEvents) {
             return res.status(403).send({ message: 'Forbidden' });
         }
 
-        const { name, restricted, banned } = req.body.event;
+        const { name, restricted, banned } = validation.read(validation.eventBody, req.body).event;
         const event = { name, restricted, banned };
 
-        eventService.create(event)
+        return eventService.create(event)
             .then(e => {
                 res.send({ success: true, event: e });
             })
@@ -29,12 +33,12 @@ module.exports.init = function(server, options) {
             });
     }));
 
-    server.put('/api/events/:id', passport.authenticate('jwt', { session: false }), wrapAsync(async function(req, res) {
+    server.put('/api/events/:id', passport.authenticate('jwt', { session: false }), wrapAuthenticated(async function(req, res) {
         if(!req.user.permissions || !req.user.permissions.canManageEvents) {
             return res.status(403).send({ message: 'Forbidden' });
         }
 
-        const { name, restricted, banned } = req.body.event;
+        const { name, restricted, banned } = validation.read(validation.eventBody, req.body).event;
         const event = {
             id: req.params.id,
             name,
@@ -42,7 +46,7 @@ module.exports.init = function(server, options) {
             banned
         };
 
-        eventService.update(event)
+        return eventService.update(event)
             .then(e => {
                 res.send({ success: true, event: e });
             })
@@ -51,14 +55,14 @@ module.exports.init = function(server, options) {
             });
     }));
 
-    server.delete('/api/events/:id', passport.authenticate('jwt', { session: false }), wrapAsync(async function(req, res) {
+    server.delete('/api/events/:id', passport.authenticate('jwt', { session: false }), wrapAuthenticated(async function(req, res) {
         if(!req.user.permissions || !req.user.permissions.canManageEvents) {
             return res.status(403).send({ message: 'Forbidden' });
         }
 
         const eventId = req.params.id;
 
-        eventService.delete(eventId)
+        return eventService.delete(eventId)
             .then(() => {
                 res.send({ success: true, eventId });
             })
