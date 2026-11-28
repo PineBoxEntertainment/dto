@@ -1,7 +1,12 @@
-const AllPlayerPrompt = require('./allplayerprompt');
+import AllPlayerPrompt = require('./allplayerprompt.js');
+import type {PromptPlayer} from '../types/prompts.js';
+import type {RematchGame} from '../types/specializedPrompts.js';
 
-class RematchPrompt extends AllPlayerPrompt {
-    constructor(game, requestingPlayer) {
+class RematchPrompt<Player extends PromptPlayer = PromptPlayer, Game extends RematchGame<Player> = RematchGame<Player>> extends AllPlayerPrompt<unknown, Player, Game> {
+    requestingPlayer: Player;
+    completedPlayers: Set<Player>;
+    cancelled: boolean;
+    constructor(game: Game, requestingPlayer: Player) {
         super(game);
 
         this.requestingPlayer = requestingPlayer;
@@ -9,7 +14,7 @@ class RematchPrompt extends AllPlayerPrompt {
         this.cancelled = false;
     }
 
-    completionCondition(player) {
+    completionCondition(player: Player) {
         return this.cancelled || this.completedPlayers.has(player);
     }
 
@@ -29,7 +34,7 @@ class RematchPrompt extends AllPlayerPrompt {
         };
     }
 
-    onMenuCommand(player, arg) {
+    onMenuCommand(player: Player, arg: unknown) {
         if(arg === 'yes') {
             this.game.addAlert('info', '{0} agrees to a rematch, setting it up now', player);
             this.completedPlayers.add(player);
@@ -51,4 +56,4 @@ class RematchPrompt extends AllPlayerPrompt {
     }
 }
 
-module.exports = RematchPrompt;
+export = RematchPrompt;

@@ -54,13 +54,15 @@ export type SelectorGameAction<Card, Context> = ActionNames | ActionCombination 
 export interface SelectableCard extends MatchableCard {
     allowGameAction(action: ActionNames | ActionCombination, context: unknown): boolean;
 }
-export interface SelectionContext<Card> extends MatchingContext {
+export interface SelectionState<Card> extends MatchingContext {
+    selectedCards?: Card[];
+}
+export interface SelectionContext<Card> extends SelectionState<Card> {
     game: {
         allCards: Card[];
         townsquare: { locationCard: Card };
         getPlayers(): unknown[];
     };
-    selectedCards?: Card[];
 }
 export type SelectorMode = 'eachPlayer' | 'exactly' | 'maxStat' | 'single' | 'unlimited' | 'upTo';
 export type SelectorCardType = CardType | 'townsquare' | 'location' | 'currentHome';

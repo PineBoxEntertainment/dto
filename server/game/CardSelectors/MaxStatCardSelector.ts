@@ -1,7 +1,7 @@
-import type { SelectableCard, SelectionContext, DefaultedSelectorProperties, StatLimits } from '../types/selectors.js';
+import type { SelectableCard, SelectionContext, SelectionState, DefaultedSelectorProperties, StatLimits } from '../types/selectors.js';
 import BaseCardSelector = require('./BaseCardSelector.js');
 
-class MaxStatCardSelector<Card extends SelectableCard = SelectableCard, Context extends SelectionContext<Card> | undefined = SelectionContext<Card>> extends BaseCardSelector<Card, Context> {
+class MaxStatCardSelector<Card extends SelectableCard = SelectableCard, Context extends SelectionState<Card> | undefined = SelectionContext<Card>> extends BaseCardSelector<Card, Context> {
     cardStat: (card: Card) => number;
     maxStat: () => number;
 

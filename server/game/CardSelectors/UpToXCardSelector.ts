@@ -1,7 +1,7 @@
-import type { SelectableCard, SelectionContext, DefaultedSelectorProperties } from '../types/selectors.js';
+import type { SelectableCard, SelectionContext, SelectionState, DefaultedSelectorProperties } from '../types/selectors.js';
 import BaseCardSelector = require('./BaseCardSelector.js');
 
-class UpToXCardSelector<Card extends SelectableCard = SelectableCard, Context extends SelectionContext<Card> | undefined = SelectionContext<Card>> extends BaseCardSelector<Card, Context> {
+class UpToXCardSelector<Card extends SelectableCard = SelectableCard, Context extends SelectionState<Card> | undefined = SelectionContext<Card>> extends BaseCardSelector<Card, Context> {
     numCards: number;
 
     constructor(numCards: number, properties: DefaultedSelectorProperties<Card, Context>) {

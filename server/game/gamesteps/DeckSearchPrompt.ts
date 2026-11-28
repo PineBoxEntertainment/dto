@@ -1,4 +1,8 @@
-const BaseStep = require('./basestep');
+import BaseStep = require('./basestep.js');
+import type {SelectableCard, SelectorCardType} from '../types/selectors.js';
+import type {CardLocation} from '../types/gameActions.js';
+import type {CardSelectionProperties} from '../types/prompts.js';
+import type {DeckSearchProperties, DeckSearchContext, DeckSearchingPlayer, DeckSearchingGame} from '../types/specializedPrompts.js';
 
 /**
  * Prompt that will search the player's deck, present them with matching cards,
@@ -30,8 +34,16 @@ const BaseStep = require('./basestep');
  * source             - what is at the origin of the user prompt, usually a card;
  *                      used to provide a default waitingPromptTitle, if missing
  */
-class DeckSearchPrompt extends BaseStep {
-    constructor(game, choosingPlayer, properties) {
+class DeckSearchPrompt<Card extends SelectableCard = SelectableCard, Player extends DeckSearchingPlayer<Card> = DeckSearchingPlayer<Card>, Game extends DeckSearchingGame<Card, Player> = DeckSearchingGame<Card, Player>> extends BaseStep<Game, Player, Card> {
+    choosingPlayer: Player;
+    properties: DeckSearchProperties<Card, Player> & {
+        additionalLocations: CardLocation[];
+        cardCondition: NonNullable<DeckSearchProperties<Card, Player>['cardCondition']>;
+        cardType: SelectorCardType[];
+        onSelect: NonNullable<DeckSearchProperties<Card, Player>['onSelect']>;
+        onCancel: NonNullable<DeckSearchProperties<Card, Player>['onCancel']>;
+    };
+    constructor(game: Game, choosingPlayer: Player, properties: DeckSearchProperties<Card, Player>) {
         super(game);
 
         this.choosingPlayer = choosingPlayer;
@@ -42,36 +54,39 @@ class DeckSearchPrompt extends BaseStep {
     }
 
     defaultProperties() {
+        const additionalLocations: CardLocation[] = [];
+        const cardType: SelectorCardType[] = ['goods', 'spell', 'dude', 'action', 'deed'];
         return {
-            additionalLocations: [],
+            additionalLocations,
             cardCondition: () => true,
-            cardType: ['goods', 'spell', 'dude', 'action', 'deed'],
-            onSelect: () => true,
-            onCancel: () => true
+            cardType,
+            onSelect: (_player: Player, _cards: Card | Card[] | undefined) => true,
+            onCancel: (_player: Player, _cards: undefined) => true
         };
     }
 
     continue() {
-        let context = { selectedCards: [] };
+        let context: DeckSearchContext<Card> = { selectedCards: [] };
         let validCards = this.searchCards(context);
         let revealFunc = this.revealDrawDeckCards.bind(this);
-        let modeProps = this.properties.numToSelect ? { mode: 'upTo', numCards: this.properties.numToSelect } : {};
+        let modeProps: {mode?: 'upTo'; numCards?: number} = this.properties.numToSelect ? { mode: 'upTo', numCards: this.properties.numToSelect } : {};
 
         this.game.cardVisibility.addRule(revealFunc);
-        this.game.promptForSelect(this.choosingPlayer, Object.assign(modeProps, {
+        const prompt: CardSelectionProperties<Card, Player, DeckSearchContext<Card>> = Object.assign(modeProps, {
             activePromptTitle: this.properties.activePromptTitle,
             context: context,
-            cardCondition: (card, context) => (validCards.includes(card) || this.inAdditionalLocation(card)) && this.checkCardCondition(card, context),
-            onSelect: (player, result) => {
+            cardCondition: (card: Card, context: DeckSearchContext<Card>) => (validCards.includes(card) || this.inAdditionalLocation(card)) && this.checkCardCondition(card, context),
+            onSelect: (player: Player, result: Card | Card[] | undefined) => {
                 this.properties.onSelect(player, result);
                 return true;
             },
-            onCancel: (player, result) => {
-                this.properties.onCancel(player, result);
+            onCancel: (player: Player) => {
+                this.properties.onCancel(player, undefined);
                 return true;
             },
             source: this.properties.source
-        }));
+        });
+        this.game.promptForSelect(this.choosingPlayer, prompt);
         this.game.queueSimpleStep(() => {
             this.game.cardVisibility.removeRule(revealFunc);
             this.choosingPlayer.shuffleDrawDeck();
@@ -79,7 +94,7 @@ class DeckSearchPrompt extends BaseStep {
         });
     }
 
-    revealDrawDeckCards(card, player) {
+    revealDrawDeckCards(card: Card, player: unknown) {
         if(player !== this.choosingPlayer) {
             return false;
         }
@@ -92,7 +107,7 @@ class DeckSearchPrompt extends BaseStep {
         return card.location === 'draw deck' && card.controller.equals(this.choosingPlayer);
     }
 
-    searchCards(context) {
+    searchCards(context: DeckSearchContext<Card>) {
         if(this.properties.numCards) {
             return this.choosingPlayer.searchDrawDeck(this.properties.numCards, card => this.checkCardCondition(card, context));
         }
@@ -100,13 +115,13 @@ class DeckSearchPrompt extends BaseStep {
         return this.choosingPlayer.searchDrawDeck(card => this.checkCardCondition(card, context));
     }
 
-    inAdditionalLocation(card) {
-        return this.properties.additionalLocations.includes(card.location) && card.controller.equals(this.choosingPlayer);
+    inAdditionalLocation(card: Card) {
+        return this.properties.additionalLocations.some(location => location === card.location) && card.controller.equals(this.choosingPlayer);
     }
 
-    checkCardCondition(card, context) {
-        return this.properties.cardType.includes(card.getType()) && this.properties.cardCondition(card, context);
+    checkCardCondition(card: Card, context: DeckSearchContext<Card>) {
+        return this.properties.cardType.some(type => type === card.getType()) && this.properties.cardCondition(card, context);
     }
 }
 
-module.exports = DeckSearchPrompt;
+export = DeckSearchPrompt;

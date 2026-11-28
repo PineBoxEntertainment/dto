@@ -1,7 +1,7 @@
 import UiPrompt = require('./uiprompt.js');
 import CardSelector = require('../CardSelector.js');
 import type BaseCardSelector = require('../CardSelectors/BaseCardSelector.js');
-import type { SelectableCard, SelectionContext } from '../types/selectors.js';
+import type { SelectableCard, SelectionContext, SelectionState } from '../types/selectors.js';
 import type { CardSelectionPlayer, CardSelectionGame, CardSelectionProperties, PromptInfo, SelectionVisibilityRule } from '../types/prompts.js';
 
 type Defaults<Card, Player, MenuArg> = {
@@ -58,7 +58,7 @@ type Defaults<Card, Player, MenuArg> = {
  */
 class SelectCardPrompt<Card extends SelectableCard = SelectableCard,
     Player extends Omit<CardSelectionPlayer<Card>, 'getOpponent'> & { getOpponent(): Player } = CardSelectionPlayer<Card>,
-    Context extends SelectionContext<Card> | undefined = undefined,
+    Context extends SelectionState<Card> | undefined = undefined,
     Game extends CardSelectionGame<Card, Player> = CardSelectionGame<Card, Player>, MenuArg = unknown>
     extends UiPrompt<Card, Player, Game, MenuArg> {
     numPlayers: number;

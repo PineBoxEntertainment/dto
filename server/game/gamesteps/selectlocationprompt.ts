@@ -1,4 +1,6 @@
-const SelectCardPrompt = require('./selectcardprompt.js');
+import SelectCardPrompt = require('./selectcardprompt.js');
+import type {SelectableCard, SelectionContext, SelectionState, CardCondition} from '../types/selectors.js';
+import type {CardSelectionPlayer, CardSelectionGame, CardSelectionProperties} from '../types/prompts.js';
 
 /**
  * General purpose prompt that asks the user to select a location (also townsquare).
@@ -30,8 +32,13 @@ const SelectCardPrompt = require('./selectcardprompt.js');
  * source             - what is at the origin of the user prompt, usually a card;
  *                      used to provide a default waitingPromptTitle, if missing
  */
-class SelectLocationPrompt extends SelectCardPrompt {
-    constructor(game, choosingPlayer, properties) {
+class SelectLocationPrompt<Card extends SelectableCard = SelectableCard,
+    Player extends Omit<CardSelectionPlayer<Card>, 'getOpponent'> & {getOpponent(): Player} = CardSelectionPlayer<Card>,
+    Context extends SelectionState<Card> | undefined = undefined,
+    Game extends CardSelectionGame<Card, Player> & {townsquare: {locationCard: Card}} = CardSelectionGame<Card, Player> & {townsquare: {locationCard: Card}}, MenuArg = unknown>
+    extends SelectCardPrompt<Card, Player, Context, Game, MenuArg> {
+    activePromptTitle: string;
+    constructor(game: Game, choosingPlayer: Player, properties: CardSelectionProperties<Card, Player, Context, MenuArg>) {
         super(game, choosingPlayer, properties);
         if(this.isTownsquareValid(properties.cardCondition)) {
             this.properties.additionalButtons.push({ text: 'Town Square', arg: 'townsquare' });
@@ -47,7 +54,7 @@ class SelectLocationPrompt extends SelectCardPrompt {
         }, cardPrompt);
     }
 
-    onMenuCommand(player, arg) {
+    onMenuCommand(player: Player, arg: MenuArg) {
         if(player !== this.choosingPlayer) {
             return false;
         }
@@ -61,18 +68,19 @@ class SelectLocationPrompt extends SelectCardPrompt {
         super.onMenuCommand(player, arg);
     }
 
-    isTownsquareValid(propertiesOrFunc) {
+    isTownsquareValid(propertiesOrFunc: CardCondition<Card, Context> | undefined): unknown {
         if(!propertiesOrFunc) {
             return true;        
         }
         if(typeof(propertiesOrFunc) === 'function') {
-            return propertiesOrFunc(this.game.townsquare.locationCard);
+            return Reflect.apply(propertiesOrFunc, undefined, [this.game.townsquare.locationCard]);
         }
         if(propertiesOrFunc.condition) {
-            return propertiesOrFunc.condition(this.game.townsquare.locationCard);
+            if(typeof propertiesOrFunc.condition !== 'function') { throw new TypeError('Location condition must be callable'); }
+            return Reflect.apply(propertiesOrFunc.condition, propertiesOrFunc, [this.game.townsquare.locationCard]);
         }
         return true;
     }
 }
 
-module.exports = SelectLocationPrompt;
+export = SelectLocationPrompt;

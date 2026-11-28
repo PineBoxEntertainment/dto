@@ -1,7 +1,7 @@
-import type { SelectableCard, SelectionContext, DefaultedSelectorProperties } from '../types/selectors.js';
+import type { SelectableCard, SelectionContext, SelectionState, DefaultedSelectorProperties } from '../types/selectors.js';
 import BaseCardSelector = require('./BaseCardSelector.js');
 
-class EachPlayerCardSelector<Card extends SelectableCard = SelectableCard, Context extends SelectionContext<Card> | undefined = SelectionContext<Card>> extends BaseCardSelector<Card, Context> {
+class EachPlayerCardSelector<Card extends SelectableCard = SelectableCard, Context extends SelectionState<Card> | undefined = SelectionContext<Card>> extends BaseCardSelector<Card, Context> {
     numCardsPerPlayer: number;
 
     constructor(properties: DefaultedSelectorProperties<Card, Context>) {
@@ -27,7 +27,7 @@ class EachPlayerCardSelector<Card extends SelectableCard = SelectableCard, Conte
         return selectedCards.length === 0 && this.optional || selectedCards.length === (numPlayers * this.numCardsPerPlayer);
     }
 
-    hasEnoughTargets(context: NonNullable<Context>): boolean {
+    hasEnoughTargets(context: NonNullable<Context> & SelectionContext<Card>): boolean {
         return this.optional || context.game.getPlayers().every(player => {
             let playerCards = context.game.allCards.filter(card => card.controller.equals(player));
             let matchingCards = playerCards.filter(card => super.canTarget(card, context));

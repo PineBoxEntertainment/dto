@@ -1,7 +1,15 @@
-const BaseStep = require('./basestep');
+import BaseStep = require('./basestep.js');
+import type {NamedCardData, CardNameProperties, CardNameGame} from '../types/specializedPrompts.js';
 
-class CardNamePrompt extends BaseStep {
-    constructor(game, {player, source, title, match, onSelect, onCancel}) {
+class CardNamePrompt<Player, Data extends NamedCardData = NamedCardData, Game extends CardNameGame<Player, Data> = CardNameGame<Player, Data>> extends BaseStep<Game, Player> {
+    player: Player;
+    source: CardNameProperties<Player, Data>['source'];
+    title: string;
+    match: (data: Data) => boolean;
+    onSelect: CardNameProperties<Player, Data>['onSelect'];
+    onCancel: CardNameProperties<Player, Data>['onCancel'];
+    cards: Data[];
+    constructor(game: Game, {player, source, title, match, onSelect, onCancel}: CardNameProperties<Player, Data>) {
         super(game);
 
         this.player = player;
@@ -25,7 +33,7 @@ class CardNamePrompt extends BaseStep {
         });
     }
 
-    handleSelectCardName(player, cardName) {
+    handleSelectCardName(player: Player, cardName: string | null | undefined) {
         if(!cardName || cardName.length === 0) {
             this.handleCancel();
             return true;
@@ -40,7 +48,7 @@ class CardNamePrompt extends BaseStep {
         return true;
     }
 
-    isMatch(cardName) {
+    isMatch(cardName: string) {
         return this.cards.some(cardData => (
             cardData.name === cardName &&
             this.match(cardData)
@@ -56,4 +64,4 @@ class CardNamePrompt extends BaseStep {
     }
 }
 
-module.exports = CardNamePrompt;
+export = CardNamePrompt;

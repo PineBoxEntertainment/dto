@@ -1,7 +1,17 @@
-const UiPrompt = require('./uiprompt.js');
+import UiPrompt = require('./uiprompt.js');
+import type {UiPromptGame} from '../types/prompts.js';
+import type {ValueChoosingPlayer} from '../types/specializedPrompts.js';
 
-class ValuePrompt extends UiPrompt {
-    constructor(game, player, title, method, context, source, condition = () => true) {
+class ValuePrompt<Player extends ValueChoosingPlayer<Player>, Method extends string,
+    Context extends Record<Method, (player: Player, value: number) => unknown>, Game extends UiPromptGame<Player> = UiPromptGame<Player>> extends UiPrompt<unknown, Player, Game> {
+    player: Player;
+    title: string;
+    method: Method;
+    context: Context;
+    condition: (player: Player, value: number) => boolean;
+    currentValue: number;
+    valueIsSet: boolean;
+    constructor(game: Game, player: Player, title: string, method: Method, context: Context, _source: unknown, condition: (player: Player, value: number) => boolean = () => true) {
         super(game);
         this.player = player;
         this.title = title;
@@ -12,14 +22,14 @@ class ValuePrompt extends UiPrompt {
         this.valueIsSet = false;
     }
 
-    activeCondition(player) {
+    activeCondition(player: Player) {
         if(this.player === this.game.automaton) {
             return player === this.player.getOpponent() && !this.valueIsSet;
         }        
         return player === this.player && !this.valueIsSet;
     }
 
-    activePrompt(player) {
+    activePrompt(player: Player) {
         let promptInfo;
         if(this.player === this.game.automaton) {
             player = this.player;
@@ -40,7 +50,7 @@ class ValuePrompt extends UiPrompt {
         return this.valueIsSet;
     }
 
-    getButtons(player) {
+    getButtons(player: Player) {
         const currentValueButton = {
             text: this.getValueText(),
             arg: 'returnValue',
@@ -73,7 +83,7 @@ class ValuePrompt extends UiPrompt {
         return [minButton, lessButton, currentValueButton, moreButton, maxButton];
     }
 
-    onMenuCommand(player, arg) {
+    onMenuCommand(player: Player, arg: unknown) {
         if(this.player === this.game.automaton) {
             player = this.player;
         }        
@@ -120,4 +130,4 @@ class ValuePrompt extends UiPrompt {
     }
 }
 
-module.exports = ValuePrompt;
+export = ValuePrompt;

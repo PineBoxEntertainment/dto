@@ -1,6 +1,6 @@
 import type { QueuedStep } from './pipeline.js';
 import type { AbilityMessageContext, AbilityMessageOutputter, TargetSelection, TargetValue, AbilityTargetMessageProperties } from './abilities.js';
-import type { SelectableCard, SelectionContext, SelectorProperties, SelectorCardType } from './selectors.js';
+import type { SelectableCard, SelectionContext, SelectionState, SelectorProperties, SelectorCardType } from './selectors.js';
 import type BaseCardSelector = require('../CardSelectors/BaseCardSelector.js');
 
 // Prompt capabilities and mutable input data; these are not the full Game/Player classes.
@@ -11,7 +11,7 @@ export interface PromptCard extends PromptSource {
     getShortSummary(): unknown;
 }
 export interface PromptButton<Card = unknown> {
-    text?: string;
+    text?: string | number;
     arg?: unknown;
     command?: string;
     method?: string;
@@ -171,7 +171,7 @@ export interface CardSelectionCallbacks<Card, Player, MenuArg> {
 }
 // Context-free prompts pass undefined to predicates; supplied contexts keep their
 // concrete type. Whole-game target enumeration still requires a real context.
-export type CardSelectionProperties<Card extends SelectableCard, Player, Context extends SelectionContext<Card> | undefined, MenuArg = unknown> =
+export type CardSelectionProperties<Card extends SelectableCard, Player, Context extends SelectionState<Card> | undefined, MenuArg = unknown> =
     SelectorProperties<Card, Context> & CardSelectionCallbacks<Card, Player, MenuArg> &
     (undefined extends Context ? { context?: Context } : { context: Context }) & {
         selector?: BaseCardSelector<Card, Context> & { numCards?: number };

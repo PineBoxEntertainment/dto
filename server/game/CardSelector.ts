@@ -5,22 +5,22 @@ import SingleCardSelector = require('./CardSelectors/SingleCardSelector.js');
 import UnlimitedCardSelector = require('./CardSelectors/UnlimitedCardSelector.js');
 import UpToXCardSelector = require('./CardSelectors/UpToXCardSelector.js');
 import BaseCardSelector = require('./CardSelectors/BaseCardSelector.js');
-import type { SelectableCard, SelectionContext, SelectorProperties, DefaultedSelectorProperties } from './types/selectors.js';
+import type { SelectableCard, SelectionContext, SelectionState, SelectorProperties, DefaultedSelectorProperties } from './types/selectors.js';
 
 class CardSelector {
-    static for<Card extends SelectableCard = SelectableCard, Context extends SelectionContext<Card> | undefined = SelectionContext<Card>>(
+    static for<Card extends SelectableCard = SelectableCard, Context extends SelectionState<Card> | undefined = SelectionContext<Card>>(
         properties: SelectorProperties<Card, Context> & { mode: 'eachPlayer' }
     ): EachPlayerCardSelector<Card, Context>;
-    static for<Card extends SelectableCard = SelectableCard, Context extends SelectionContext<Card> | undefined = SelectionContext<Card>>(
+    static for<Card extends SelectableCard = SelectableCard, Context extends SelectionState<Card> | undefined = SelectionContext<Card>>(
         properties: SelectorProperties<Card, Context> & { mode: 'maxStat' }
     ): MaxStatCardSelector<Card, Context>;
-    static for<Card extends SelectableCard = SelectableCard, Context extends SelectionContext<Card> | undefined = SelectionContext<Card>>(
+    static for<Card extends SelectableCard = SelectableCard, Context extends SelectionState<Card> | undefined = SelectionContext<Card>>(
         properties: SelectorProperties<Card, Context> & { mode: 'single' }
     ): SingleCardSelector<Card, Context>;
-    static for<Card extends SelectableCard = SelectableCard, Context extends SelectionContext<Card> | undefined = SelectionContext<Card>>(
+    static for<Card extends SelectableCard = SelectableCard, Context extends SelectionState<Card> | undefined = SelectionContext<Card>>(
         properties?: SelectorProperties<Card, Context>
     ): BaseCardSelector<Card, Context>;
-    static for<Card extends SelectableCard = SelectableCard, Context extends SelectionContext<Card> | undefined = SelectionContext<Card>>(
+    static for<Card extends SelectableCard = SelectableCard, Context extends SelectionState<Card> | undefined = SelectionContext<Card>>(
         properties: SelectorProperties<Card, Context> = {}
     ): BaseCardSelector<Card, Context> {
         const p = CardSelector.getDefaultedProperties(properties);
@@ -40,7 +40,7 @@ class CardSelector {
         }
     }
 
-    static getDefaultedProperties<Card extends SelectableCard = SelectableCard, Context extends SelectionContext<Card> | undefined = SelectionContext<Card>>(
+    static getDefaultedProperties<Card extends SelectableCard = SelectableCard, Context extends SelectionState<Card> | undefined = SelectionContext<Card>>(
         properties: SelectorProperties<Card, Context> = {}
     ): DefaultedSelectorProperties<Card, Context> {
         const p: DefaultedSelectorProperties<Card, Context> = Object.assign({

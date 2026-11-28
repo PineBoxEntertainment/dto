@@ -1,4 +1,4 @@
-import type { SelectableCard, SelectionContext, DefaultedSelectorProperties, CardPredicate, SelectorGameAction } from '../types/selectors.js';
+import type { SelectableCard, SelectionContext, SelectionState, DefaultedSelectorProperties, CardPredicate, SelectorGameAction } from '../types/selectors.js';
 import CardMatcher = require('../CardMatcher.js');
 
 const AllowedSpecialTargets = [
@@ -12,7 +12,7 @@ const TownsquareTargets = ['townsquare', 'location'];
  * Base class that represents card selection requirements and the behaviours of
  * their associated prompts.
  */
-class BaseCardSelector<Card extends SelectableCard = SelectableCard, Context extends SelectionContext<Card> | undefined = SelectionContext<Card>> {
+class BaseCardSelector<Card extends SelectableCard = SelectableCard, Context extends SelectionState<Card> | undefined = SelectionContext<Card>> {
     cardType: string[];
     gameAction: SelectorGameAction<Card, Context>;
     singleController: boolean;
@@ -125,7 +125,7 @@ class BaseCardSelector<Card extends SelectableCard = SelectableCard, Context ext
      * @param {AbilityContext} context
      * @returns {BaseCard[]}
      */
-    getEligibleTargets(context: NonNullable<Context>): Card[] {
+    getEligibleTargets(context: NonNullable<Context> & SelectionContext<Card>): Card[] {
         return context.game.allCards.filter(card => this.canTarget(card, context));
     }
 
@@ -148,7 +148,7 @@ class BaseCardSelector<Card extends SelectableCard = SelectableCard, Context ext
      * @param {AbilityContext} context
      * @returns {boolean}
      */
-    hasEnoughTargets(context: NonNullable<Context>): boolean {
+    hasEnoughTargets(context: NonNullable<Context> & SelectionContext<Card>): boolean {
         if(this.cardType.some(cardType => TownsquareTargets.includes(cardType)) && 
             this.canTarget(context.game.townsquare.locationCard, context)) {
             return true;
