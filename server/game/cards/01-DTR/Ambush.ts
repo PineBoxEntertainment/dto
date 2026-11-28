@@ -1,8 +1,11 @@
-const ActionCard = require('../../actioncard.js');
-const GameActions = require('../../GameActions/index.js');
+import type AbilityDsl = require('../../abilitydsl.js');
+import ActionCard = require('../../actioncard.js');
+import GameActions = require('../../GameActions/index.js');
+import DudeCard = require('../../dudecard.js');
 
 class Ambush extends ActionCard {
-    setupCardAbilities(ability) {
+    static code = "01114";
+    setupCardAbilities(ability: typeof AbilityDsl) {
         this.job({
             title: 'Ambush',
             playType: 'noon',
@@ -14,6 +17,7 @@ class Ambush extends ActionCard {
                 cardType: ['dude']
             },
             handler: (context) => {
+                if(!(context.target instanceof DudeCard)) { return; }
                 if(!context.target.isWanted()) {
                     this.game.once('onLeaderPosseFormed', event => 
                         event.shootout.actOnLeaderPosse(dude => this.game.resolveGameAction(GameActions.addBounty({ card: dude }), context)));
@@ -23,6 +27,7 @@ class Ambush extends ActionCard {
             message: context => 
                 this.game.addMessage('{0} uses {1} to lead an ambush against {2}', context.player, this, context.target),
             onSuccess: (job, context) => {
+                if(!context || !(job.mark instanceof DudeCard)) { return; }
                 if(job.mark.location === 'play area') {
                     this.game.resolveGameAction(GameActions.aceCard({ card: job.mark }), context).thenExecute(() => {
                         this.game.addMessage('{0} successfuly ambushed and aced {1}', context.player, job.mark);
@@ -33,6 +38,5 @@ class Ambush extends ActionCard {
     }
 }
 
-Ambush.code = '01114';
 
-module.exports = Ambush;
+export = Ambush;

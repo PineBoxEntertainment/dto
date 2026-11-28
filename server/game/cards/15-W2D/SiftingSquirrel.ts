@@ -1,9 +1,9 @@
-const DudeCard = require('../../dudecard.js');
-/** @typedef {import('../../AbilityDsl')} AbilityDsl */
+import type AbilityDsl = require('../../abilitydsl.js');
+import DudeCard = require('../../dudecard.js');
 
 class SiftingSquirrel extends DudeCard {
-    /** @param {AbilityDsl} ability */
-    setupCardAbilities(ability) {
+    static code = "23013";
+    setupCardAbilities(ability: typeof AbilityDsl) {
         this.reaction({
             title: 'React: Sifting Squirrel',
             grifter: true,
@@ -25,6 +25,5 @@ class SiftingSquirrel extends DudeCard {
     }
 }
 
-SiftingSquirrel.code = '23013';
 
-module.exports = SiftingSquirrel;
+export = SiftingSquirrel;

@@ -8,6 +8,8 @@ import type {EngineFrame} from './core.js';
 import type {AbilityPlayType} from './resolution.js';
 import type {ShootoutEvents} from './shootouts.js';
 import type {PhaseIdentifier} from './phases.js';
+import type PlayWindow = require('../gamesteps/playwindow.js');
+import type Game = require('../game.js');
 
 export interface EventAbility {
     isAction(): boolean;
@@ -33,6 +35,9 @@ export interface GameEventPayloads extends EventPayloads<DrawCard, Player, Actio
     onLeaderPosseFormed: {shootout: Shootout};
     onHandResultDetermined: {player: Player};
     onTimeExpired: Record<never, never>;
+    onPlayWindowOpened: {playWindow: PlayWindow<DrawCard, Player, Game>};
+    onPlayWindowClosed: {playWindow: PlayWindow<DrawCard, Player, Game>};
+    onSetupFinished: Record<never, never>;
 }
 export type GameEventName = keyof GameEventPayloads;
 export type GameEvent<Name extends GameEventName = GameEventName> = {
