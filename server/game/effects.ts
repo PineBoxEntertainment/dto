@@ -20,7 +20,7 @@ type Viewer = Player | import('./spectator.js') | import('./anonymousspectator.j
 type Action = CardAction<DrawCard | TownsquareCard, Player, Game, string, DrawCard>;
 type ActionProperties = CardActionProperties<DrawCard | TownsquareCard, Player, Game, string, DrawCard>;
 type RestrictionController = 'any' | 'current' | 'opponent';
-interface RestrictionContext {player: Player; source?: DrawCard; ability?: {playTypePlayed(context?: RestrictionContext): AbilityPlayType | undefined; isCardAbility(): boolean} | null}
+interface RestrictionContext {player: Player; source?: DrawCard; ability?: {card?: DrawCard; playTypePlayed(context?: RestrictionContext): AbilityPlayType | undefined; isCardAbility(): boolean} | null}
 type Restriction = CannotRestriction<RestrictionContext>;
 type RestrictionFactory<Target> = (controller?: RestrictionController, predicate?: ((context: RestrictionContext) => unknown) | null,
     overrideType?: string, overridePlayType?: AbilityPlayType | 'game') => {title: string; targetType?: 'shootout'; apply(target: Target): void; unapply(target: Target): void};

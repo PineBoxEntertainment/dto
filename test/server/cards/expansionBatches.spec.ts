@@ -1,4 +1,9 @@
 import AmazingGrace = require('../../../server/game/cards/10-BMR/AmazingGrace.js');
+import BlueLightnin = require('../../../server/game/cards/14-HCWM/BlueLightnin.js');
+import DrDelphiWallis = require('../../../server/game/cards/14-HCWM/DrDelphiWallis.js');
+import FrontierFeud = require('../../../server/game/cards/14-HCWM/FrontierFeud.js');
+import Scratch = require('../../../server/game/cards/14-HCWM/Scratch.js');
+import VirgilEarp = require('../../../server/game/cards/14-HCWM/VirgilEarp.js');
 import AdelaideRose = require('../../../server/game/cards/13-O4B/AdelaideRose.js');
 import DocHolliday = require('../../../server/game/cards/13-O4B/DocHolliday.js');
 import FleetFooted = require('../../../server/game/cards/13-O4B/FleetFooted.js');
@@ -80,6 +85,51 @@ function shootoutFixture() {
 }
 
 describe('Converted expansion card continuations', () => {
+    it('Hell preserves both Blue Lightnin choices and their shootout expiry', () => {
+        for(const choice of ['bulletBonus', 'hucksterBonus']) {
+            const {game, player, shootout} = shootoutFixture(); const card = new BlueLightnin(player, {type_code: 'goods'});
+            const caster = new DudeCard(player, {type_code: 'dude', bullets: 2, rank: 4, influence: 1, keywords: 'Huckster 1'});
+            caster.location = card.location = 'play area'; caster.gamelocation = player.requireOutfit().uuid; card.parent = caster;
+            player.cardsInPlay.push(caster); game.allCards.push(caster, card); shootout.leaderPosse.addToPosse(caster);
+            const action = card.abilities.actions[0]; spyOn(game, 'promptWithMenu').and.stub();
+            action.executeHandler(action.createContext(player)); game.continue(); card.giveBonus(player, choice);
+            expect(caster.bullets).toBe(choice === 'bulletBonus' ? 3 : 2); expect(caster.getSkillRating('huckster')).toBe(choice === 'hucksterBonus' ? 2 : 1);
+            game.effectEngine.onShootoutPhaseFinished(); expect(caster.bullets).toBe(2); expect(caster.getSkillRating('huckster')).toBe(1);
+        }
+    });
+    it('Hell preserves Dr Wallis selected printed reaction through her deferred blanking menu', () => {
+        const {game, player, opposingDude} = shootoutFixture(); const card = new DrDelphiWallis(player, {type_code: 'dude'});
+        opposingDude.action({title: 'First ability', handler: () => true}); opposingDude.reaction({title: 'Second ability', when: {onRoundEnded: () => true}, handler: () => true});
+        const action = card.abilities.actions.find(action => action.title === 'Dr. Delphi Wallis'); if(!action) { throw new Error('Expected Wallis action'); }
+        spyOn(player, 'pullForSkill').and.callFake((difficulty: number | null | undefined, skill: string, properties: Parameters<Player['pullForSkill']>[2], context: ScriptContext) => { properties.successHandler?.(context); });
+        spyOn(game, 'promptWithMenu').and.stub(); action.executeHandler(Object.assign(action.createContext(player), {target: opposingDude})); game.continue();
+        card.blankAbility(player, 'Second ability'); expect(opposingDude.abilities.reactions[0].cannotBeUsed).toBe(true);
+        expect(opposingDude.abilities.actions.find(action => action.title === 'First ability')?.cannotBeUsed).toBe(false);
+        game.effectEngine.onRoundEnded(); expect(opposingDude.abilities.reactions[0].cannotBeUsed).toBe(false);
+    });
+    it('Hell preserves Frontier Feuds selected dude through the opponents control-point choice', () => {
+        const {game, player, dude} = shootoutFixture(); game.shootout = null;
+        const card = new FrontierFeud(player, {type_code: 'action'}), action = card.abilities.actions[0]; spyOn(game, 'promptWithMenu').and.stub();
+        action.executeHandler(Object.assign(action.createContext(player), {target: dude})); game.continue(); card.giveCP();
+        expect(dude.gamelocation).toBe(game.townsquare.uuid); expect(dude.booted).toBe(true); expect(dude.control).toBe(1);
+    });
+    it('Hell preserves Virgils chosen bounty amount through his rank-change decision', () => {
+        const {game, player, opponent, opposingDude} = shootoutFixture(); const card = new VirgilEarp(player, {type_code: 'dude'});
+        opposingDude.increaseBounty(4, 99); spyOn(player, 'isCheatin').and.returnValue(false); spyOn(opponent, 'getTotalRank').and.returnValue(5);
+        spyOn(game, 'promptForSelect').and.callFake((selectedPlayer: Player, properties: Parameters<Game['promptForSelect']>[1]) => { properties.onSelect?.(selectedPlayer, opposingDude); });
+        spyOn(game, 'promptWithMenu').and.stub(); const removalChoice = spyOn(game, 'promptForYesNo').and.stub();
+        const action = card.abilities.actions.find(action => action.title === "Cheatin' Resolution: Virgil Earp"); if(!action) { throw new Error('Expected Virgil action'); }
+        const before = opponent.rankModifier; action.executeHandler(action.createContext(player)); game.continue(); card.chooseBounty(player, '3');
+        expect(opponent.rankModifier).toBe(before - 3); expect(opposingDude.bounty).toBe(4); expect(removalChoice).toHaveBeenCalled();
+    });
+    it('logs Scratchs discarded card collection from its redraw callback', () => {
+        const {game, player, dude} = fixture(); const card = new Scratch(player, {type_code: 'goods'}); card.location = 'discard pile';
+        spyOn(player, 'redrawFromHand').and.callFake((amount: number, callback: Parameters<Player['redrawFromHand']>[1]) => callback?.([dude]));
+        const log = spyOn(game, 'addMessage').and.stub(), reaction = card.abilities.reactions[0];
+        const event = new Event('onCardDiscarded', {player, card, originalLocation: 'play area'}).withPayload();
+        reaction.executeHandler(reaction.createContext(event)[0]); game.continue();
+        expect(log).toHaveBeenCalledWith('{0} discards {1} and draws a card thanks to {2}', player, [dude], card);
+    });
     it('Blood preserves Adelaide Roses experimental goods payment and secondary bullet choice', () => {
         const {game, player, dude, opposingDude} = shootoutFixture(); const card = new AdelaideRose(player, {type_code: 'dude'});
         const gadget = new GoodsCard(player, {type_code: 'goods', keywords: 'Gadget • Experimental'}); gadget.location = 'play area'; gadget.parent = card;

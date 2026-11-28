@@ -10,8 +10,8 @@ import type GameActions = require('../GameActions/index.js');
 export type PlayTarget = DrawCard | TownsquareCard;
 export type StandardPlayContext = CardActionContext<PlayTarget, Player, Game, string, DrawCard>;
 export interface StandardPlayProperties extends PutIntoPlayOptions {
-    playType: PlayingType;
-    abilitySourceType: string;
+    playType?: PlayingType;
+    abilitySourceType?: string;
     targetProperties?: TargetProperties<PlayTarget, Player, StandardPlayContext>;
     targetParent?: DrawCard;
     scientist?: import('../dudecard.js');
