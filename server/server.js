@@ -4,7 +4,7 @@ const bodyParser = require('body-parser');
 const passport = require('passport');
 const logger = require('./log.js');
 const api = require('./api');
-const path = require('path');
+const paths = require('./paths');
 const http = require('http');
 const Raven = require('raven');
 const monk = require('monk');
@@ -57,10 +57,10 @@ class Server {
 
         api.init(app, options);
 
-        app.use(express.static(__dirname + '/../public'));
+        app.use(express.static(paths.resolve('public')));
 
         app.get('*', (req, res) => {
-            res.sendFile(path.join(__dirname, '..', 'public', 'index.html'));
+            res.sendFile(paths.resolve('public', 'index.html'));
         });
 
         // Define error middleware last

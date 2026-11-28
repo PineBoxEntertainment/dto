@@ -1,0 +1,41 @@
+const fs = require('fs');
+const os = require('os');
+const path = require('path');
+const loadCards = require('../../../server/game/cards/loadCards');
+
+describe('Card registry loader', function() {
+    beforeEach(function() {
+        this.directory = fs.mkdtempSync(path.join(os.tmpdir(), 'townsquare-card-loader-'));
+        this.pack = path.join(this.directory, 'pack');
+        fs.mkdirSync(this.pack);
+    });
+
+    afterEach(function() {
+        const resolved = path.resolve(this.directory);
+        if(path.dirname(resolved) !== path.resolve(os.tmpdir()) || !path.basename(resolved).startsWith('townsquare-card-loader-')) {
+            throw new Error('Invalid test fixture directory');
+        }
+        fs.rmSync(resolved, { recursive: true, force: true });
+    });
+
+    it('ignores source maps, declarations, and TypeScript sources', function() {
+        fs.writeFileSync(path.join(this.pack, 'Card.js'), 'class Card {} Card.code = \'test-card\'; module.exports = Card;');
+        for(const filename of ['Card.js.map', 'Card.d.ts', 'Card.ts', 'notes.txt']) {
+            fs.writeFileSync(path.join(this.pack, filename), 'This must never be required');
+        }
+        expect(Object.keys(loadCards(this.directory))).toEqual(['test-card']);
+    });
+
+    it('loads nested expansions and keeps the last duplicate implementation', function() {
+        fs.writeFileSync(path.join(this.pack, 'A.js'), 'class Original {} Original.code = \'duplicate\'; module.exports = Original;');
+        const nested = path.join(this.pack, 'nested');
+        fs.mkdirSync(nested);
+        fs.writeFileSync(path.join(nested, 'Variant.js'), 'class Variant {} Variant.code = \'duplicate\'; module.exports = Variant;');
+        expect(loadCards(this.directory).duplicate.name).toBe('Variant');
+    });
+
+    it('rejects invalid runtime exports instead of registering an undefined code', function() {
+        fs.writeFileSync(path.join(this.pack, 'Invalid.js'), 'module.exports = {};');
+        expect(() => loadCards(this.directory)).toThrowError(/Invalid card constructor or code/);
+    });
+});

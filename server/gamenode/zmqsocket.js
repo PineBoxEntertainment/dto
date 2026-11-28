@@ -1,6 +1,6 @@
 const EventEmitter = require('events');
 const zmq = require('zeromq/v5-compat');
-const config = require('config');
+const config = require('../config');
 const logger = require('../log.js');
 const { spawnSync } = require('child_process');
 

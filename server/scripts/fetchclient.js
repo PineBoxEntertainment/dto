@@ -1,10 +1,11 @@
 /*eslint no-console:0 */
 const request = require('request');
 const fs = require('fs');
+const paths = require('../paths');
 
 function writeFile (path, data, opts = 'utf8') {
     return new Promise((resolve, reject) => {
-        fs.writeFile(path, data, opts, (err) => {
+        fs.writeFile(paths.resolve(path), data, opts, (err) => {
             if(err) {
                 return reject(err);
             }

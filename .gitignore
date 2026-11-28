@@ -12,6 +12,6 @@ server/logs/*.json
 features/conf/*
 testoutput/*
 dist/*
-.vscode/tasks.json
+.test-dist/
 local.json5
 .nyc_output

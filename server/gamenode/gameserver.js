@@ -5,8 +5,9 @@ const Raven = require('raven');
 const http = require('http');
 const https = require('https');
 const fs = require('fs');
+const paths = require('../paths');
 
-const config = require('config');
+const config = require('../config');
 const { detectBinary } = require('../util');
 const logger = require('../log.js');
 const ZmqSocket = require('./zmqsocket.js');
@@ -28,8 +29,8 @@ class GameServer {
         this.protocol = 'https';
 
         try {
-            var privateKey = fs.readFileSync(config.keyPath).toString();
-            var certificate = fs.readFileSync(config.certPath).toString();
+            var privateKey = fs.readFileSync(paths.resolve(config.keyPath)).toString();
+            var certificate = fs.readFileSync(paths.resolve(config.certPath)).toString();
         } catch(e) {
             this.protocol = 'http';
         }
