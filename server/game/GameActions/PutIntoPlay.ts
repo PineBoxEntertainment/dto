@@ -1,25 +1,29 @@
-const PlayingTypes = require('../Constants/PlayingTypes');
-const GameAction = require('./GameAction');
+import type { PutIntoPlayOptions } from '../types/movementActions.js';
+import type { PutIntoPlayProperties } from '../types/movementActions.js';
 
-class PutIntoPlay extends GameAction {
+
+import PlayingTypes = require('../Constants/PlayingTypes.js');
+import GameAction = require('./GameAction.js');
+
+class PutIntoPlay extends GameAction<PutIntoPlayProperties> {
     constructor() {
         super('putIntoPlay');
     }
 
-    canChangeGameState({ player, card, params = {} }) {
+    canChangeGameState({ player, card, params = {} }: PutIntoPlayProperties) {
         player = player || card.controller;
         return card.location !== 'play area' &&
             player.canPutIntoPlay(card, this.getDefaultParams(params));
     }
 
-    createEvent({ player, card, params = {} }) {
+    createEvent({ player, card, params = {} }: PutIntoPlayProperties) {
         player = player || card.controller;
         return this.event('onCardPutIntoPlay', { player, card, options: this.getDefaultParams(params) }, event => {
             event.player.putIntoPlay(event.card, event.options);
         });
     }
 
-    getDefaultParams(params) {
+    getDefaultParams(params: PutIntoPlayOptions) {
         const defaultParams = {
             targetLocationUuid: params.targetLocationUuid || '',
             playingType: params.playingType || PlayingTypes.Play,
@@ -29,4 +33,4 @@ class PutIntoPlay extends GameAction {
     }
 }
 
-module.exports = new PutIntoPlay();
+export = new PutIntoPlay();

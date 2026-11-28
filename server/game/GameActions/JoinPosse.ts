@@ -1,13 +1,17 @@
-const GameAction = require('./GameAction');
-const AddBounty = require('./AddBounty');
-const { BountyType } = require('../Constants');
+import type { MovementOptions, MovementProperties } from '../types/movementActions.js';
 
-class JoinPosse extends GameAction {
+
+import GameAction = require('./GameAction.js');
+import AddBounty = require('./AddBounty.js');
+import Constants = require('../Constants/index.js');
+const { BountyType } = Constants;
+
+class JoinPosse extends GameAction<MovementProperties> {
     constructor() {
         super('joinPosse');
     }
 
-    canChangeGameState({ card, options = {} }) {
+    canChangeGameState({ card, options = {} }: MovementProperties) {
         let params = this.getDefaultOptions(options);
         return (
             card.game.shootout &&
@@ -17,9 +21,10 @@ class JoinPosse extends GameAction {
         );
     }
 
-    createEvent({ card, options = {}, context }) {
+    createEvent({ card, options = {}, context }: MovementProperties) {
         let params = this.getDefaultOptions(options);
         params.context = context;
+        if(!card.game.shootout) { throw new TypeError('Joining a posse requires a shootout'); }
         if(card.game.shootout.isJob() && !params.needToBoot && !params.isCardEffect) {
             params.needToBoot = card.requirementsToJoinPosse(params.allowBooted).needToBoot;
         }
@@ -29,6 +34,7 @@ class JoinPosse extends GameAction {
         return this.event('_DO_NOT_USE_', { card, leaderPosse: toLeaderPosse, options: params }, event => {
             let bootingReq = 'not-needed';
             const shootout = event.card.game.shootout;
+            if(!shootout) { throw new TypeError('Joining a posse requires a shootout'); }
             if(shootout.isJob() && event.options.needToBoot && !event.card.canJoinWithoutBooting()) {
                 if(event.card.allowGameAction('boot', context, options)) {
                     bootingReq = 'do-boot';
@@ -55,8 +61,8 @@ class JoinPosse extends GameAction {
         });
     }
 
-    getDefaultOptions(options = {}) {
-        const defaultOptions = {
+    getDefaultOptions(options: MovementOptions = {}): MovementOptions {
+        const defaultOptions: MovementOptions = {
             isCardEffect: options.isCardEffect || options.isCardEffect === false ? options.isCardEffect : true,
             moveToPosse: options.moveToPosse || options.moveToPosse === false ? options.moveToPosse : true,
             needToBoot: options.needToBoot || options.needToBoot === false ? options.needToBoot : false,
@@ -66,4 +72,4 @@ class JoinPosse extends GameAction {
     }
 }
 
-module.exports = new JoinPosse();
+export = new JoinPosse();

@@ -1,11 +1,14 @@
-const GameAction = require('./GameAction');
+import type { MovementOptions, MovementProperties } from '../types/movementActions.js';
 
-class SendHome extends GameAction {
+
+import GameAction = require('./GameAction.js');
+
+class SendHome extends GameAction<MovementProperties> {
     constructor() {
         super('sendHome');
     }
 
-    canChangeGameState({ card, options = {}, context }) {
+    canChangeGameState({ card, options = {}, context }: MovementProperties) {
         return (
             card && card.getType() === 'dude' &&
             ['outfit', 'play area'].includes(card.location) &&
@@ -15,7 +18,7 @@ class SendHome extends GameAction {
         );
     }
 
-    createEvent({ card, options = {}, context }) {
+    createEvent({ card, options = {}, context }: MovementProperties) {
         let params = this.getDefaultOptions(options);
         params.originalLocation = card.gamelocation;
         return this.event('onDudeSentHome', { card, options: params, context }, event => {
@@ -23,8 +26,8 @@ class SendHome extends GameAction {
         });
     }
 
-    getDefaultOptions(options = {}) {
-        const defaultOptions = {
+    getDefaultOptions(options: MovementOptions = {}): MovementOptions {
+        const defaultOptions: MovementOptions = {
             isCardEffect: options.isCardEffect || options.isCardEffect === false ? options.isCardEffect : true,
             moveType: 'toHome',
             needToBoot: options.needToBoot || options.needToBoot === false ? options.needToBoot : true,
@@ -36,4 +39,4 @@ class SendHome extends GameAction {
     }
 }
 
-module.exports = new SendHome();
+export = new SendHome();

@@ -12,6 +12,7 @@ describe('Doomtown lasting effects on a group of dudes', function() {
             this.skipToHighNoonPhase();
             [this.jake] = this.player1.filterCardsByName('Jake Smiley', 'play area');
             [this.tommy] = this.player1.filterCardsByName('Tommy Harden');
+            this.player1.dragCard(this.tommy, 'hand');
             this.beforeInfluence = this.jake.influence;
             this.game.addEffect(this.jake, {
                 duration: 'untilEndOfRound', match: card => card.getType() === 'dude',
@@ -23,6 +24,7 @@ describe('Doomtown lasting effects on a group of dudes', function() {
             expect(this.jake.influence).toBe(this.beforeInfluence + 1);
             const original = this.tommy.influence;
             this.player1.dragCard(this.tommy, 'play area');
+            this.player1.clickPrompt('No');
             expect(this.tommy.influence).toBe(original + 1);
             this.game.effectEngine.onRoundEnded();
             expect(this.jake.influence).toBe(this.beforeInfluence);
@@ -32,6 +34,7 @@ describe('Doomtown lasting effects on a group of dudes', function() {
         it('removes a leaving target without removing the effect from other dudes', function() {
             const original = this.tommy.influence;
             this.player1.dragCard(this.tommy, 'play area');
+            this.player1.clickPrompt('No');
             this.player1.dragCard(this.tommy, 'hand');
             expect(this.tommy.influence).toBe(original);
             expect(this.jake.influence).toBe(this.beforeInfluence + 1);

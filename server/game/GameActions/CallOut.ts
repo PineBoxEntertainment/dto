@@ -1,11 +1,14 @@
-const GameAction = require('./GameAction');
+import type { MovementCard, CallOutProperties } from '../types/movementActions.js';
 
-class CallOut extends GameAction {
+
+import GameAction = require('./GameAction.js');
+
+class CallOut extends GameAction<CallOutProperties> {
     constructor() {
         super('callout');
     }
 
-    canChangeGameState({ caller, callee, isCardEffect = true }) {
+    canChangeGameState({ caller, callee, isCardEffect = true }: CallOutProperties) {
         return ['outfit', 'play area'].includes(caller.location) && 
             ['outfit', 'play area'].includes(callee.location) && 
             this.passesLocationCondition(caller, callee) &&
@@ -13,7 +16,7 @@ class CallOut extends GameAction {
             callee.canBeCalledOut();
     }
 
-    createEvent({ caller, callee, isCardEffect = true, canReject = true }) {
+    createEvent({ caller, callee, isCardEffect = true, canReject = true }: CallOutProperties) {
         return this.event('onCardCallOutFinished', { caller: caller, callee: callee, isCardEffect: isCardEffect, canReject: canReject }, event => {
             event.caller.callOut(event.callee, event.canReject);
         }).thenExecute(event => {
@@ -23,7 +26,7 @@ class CallOut extends GameAction {
         });
     }
 
-    passesLocationCondition(caller, callee) {
+    passesLocationCondition(caller: MovementCard, callee: MovementCard) {
         if(caller.gamelocation === callee.gamelocation) {
             return true;
         }
@@ -34,4 +37,4 @@ class CallOut extends GameAction {
     }
 }
 
-module.exports = new CallOut();
+export = new CallOut();

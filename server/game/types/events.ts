@@ -1,4 +1,5 @@
 import type { CardLocation } from './gameActions.js';
+import type { MovementOptions, ActionShootout, PutIntoPlayOptions } from './movementActions.js';
 
 export interface EventEmitter {
     emit(name: string, event: EventNode): unknown;
@@ -52,6 +53,15 @@ export interface EventPayloads<Card = unknown, Player = unknown, Context = unkno
     onCardReturnedToHand: { card: Card; cardStateWhenReturned?: unknown };
     onChoose: object;
     __PLACEHOLDER_EVENT__: object;
+    onCardAced: {card: Card; canPrevent: boolean; originalLocation: CardLocation; isCardEffect?: boolean; isCasualty?: boolean; fromPosse: boolean; context?: Context; isFromOpponent?: boolean; cardStateWhenAced?: unknown};
+    onCardDiscarded: {card: Card; originalLocation: CardLocation; originalGameLocation: string; isCardEffect?: boolean; isCasualty?: boolean; isUpkeep?: boolean; isFromOpponent?: boolean; cardStateWhenDiscarded?: unknown};
+    onCardCallOutFinished: {caller: Card; callee: Card; isCardEffect: boolean; canReject: boolean};
+    onDudeMoved: {card: Card; target: string; options: MovementOptions<Context>};
+    onDudeSentHome: {card: Card; options: MovementOptions<Context>; context?: Context};
+    onDudeLeftPosse: {card: Card; shootout: ActionShootout; context?: Context};
+    _DO_NOT_USE_: {card: Card; leaderPosse: boolean; options: MovementOptions<Context>};
+    onCardPutIntoPlay: {player: Player; card: Card; options: PutIntoPlayOptions};
+    onCardsShuffledIntoDeck: {cards: Card[]};
 }
 export type KnownEventName = keyof EventPayloads;
 export type TriggeredAbilityType = 'traitbeforereaction' | 'beforereaction' | 'traitreaction' | 'reaction';

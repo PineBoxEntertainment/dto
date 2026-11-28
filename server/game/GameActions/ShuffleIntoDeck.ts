@@ -1,18 +1,21 @@
-const GameAction = require('./GameAction');
-const Shuffle = require('./Shuffle');
 
-class ShuffleIntoDeck extends GameAction {
+import type { ActionProperties, ActionCard, ActionPlayer } from '../types/gameActions.js';
+
+import GameAction = require('./GameAction.js');
+import Shuffle = require('./Shuffle.js');
+
+class ShuffleIntoDeck extends GameAction<ActionProperties & {cards: ActionCard | ActionCard[]}> {
     constructor() {
         super('shuffleIntoDeck');
     }
 
-    canChangeGameState({ cards }) {
+    canChangeGameState({ cards }: ActionProperties & {cards: ActionCard | ActionCard[]}) {
         return this.makeCardArray(cards).some(card => card.location !== 'draw deck');
     }
 
-    createEvent({ cards }) {
+    createEvent({ cards }: ActionProperties & {cards: ActionCard | ActionCard[]}) {
         return this.event('onCardsShuffledIntoDeck', { cards: this.makeCardArray(cards) }, event => {
-            const players = new Set();
+            const players = new Set<ActionPlayer>();
 
             for(const card of event.cards) {
                 card.owner.moveCard(card, 'draw deck');
@@ -25,7 +28,7 @@ class ShuffleIntoDeck extends GameAction {
         });
     }
 
-    makeCardArray(cards) {
+    makeCardArray(cards: ActionCard | ActionCard[]) {
         if(!Array.isArray(cards)) {
             return [cards];
         }
@@ -33,4 +36,4 @@ class ShuffleIntoDeck extends GameAction {
     }
 }
 
-module.exports = new ShuffleIntoDeck();
+export = new ShuffleIntoDeck();

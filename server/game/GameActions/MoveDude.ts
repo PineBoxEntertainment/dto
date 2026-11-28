@@ -1,12 +1,17 @@
-const GameAction = require('./GameAction');
-const RemoveFromPosse = require('./RemoveFromPosse');
+import type { MovementCard } from '../types/movementActions.js';
+import type { ActionContext } from '../types/gameActions.js';
+import type { MovementOptions, MoveProperties } from '../types/movementActions.js';
 
-class MoveDude extends GameAction {
+
+import GameAction = require('./GameAction.js');
+import RemoveFromPosse = require('./RemoveFromPosse.js');
+
+class MoveDude extends GameAction<MoveProperties> {
     constructor() {
         super('moveDude');
     }
 
-    canChangeGameState({ card, targetUuid, options = {}, context }) {
+    canChangeGameState({ card, targetUuid, options = {}, context }: MoveProperties) {
         let params = this.getDefaultOptions(options);
         return (
             card && card.getType() === 'dude' &&
@@ -19,7 +24,7 @@ class MoveDude extends GameAction {
         );
     }
 
-    createEvent({ card, targetUuid, options = {}, context }) {
+    createEvent({ card, targetUuid, options = {}, context }: MoveProperties) {
         let params = this.getDefaultOptions(options);
         params.originalLocation = card.gamelocation;
         params.context = context;
@@ -32,8 +37,8 @@ class MoveDude extends GameAction {
         });
     }
 
-    getDefaultOptions(options = {}) {
-        const defaultOptions = {
+    getDefaultOptions(options: MovementOptions = {}): MovementOptions {
+        const defaultOptions: MovementOptions = {
             isCardEffect: options.isCardEffect || options.isCardEffect === false ? options.isCardEffect : true,
             moveType: options.moveType || 'default',
             needToBoot: options.needToBoot || options.needToBoot === false ? options.needToBoot : false,
@@ -46,7 +51,7 @@ class MoveDude extends GameAction {
         return options;
     }
 
-    canLeaveShootout(card, context, options) {
+    canLeaveShootout(card: MovementCard, context: ActionContext | undefined, options: MovementOptions) {
         if(!card.isParticipating()) {
             return true;
         }
@@ -54,4 +59,4 @@ class MoveDude extends GameAction {
     }
 }
 
-module.exports = new MoveDude();
+export = new MoveDude();

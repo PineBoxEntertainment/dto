@@ -59,7 +59,9 @@ class GameAction<Properties extends object = ActionProperties> {
         throw new Error('abstract method `createEvent`');
     }
 
-    event<Name extends keyof EventPayloads>(name: Name, params: EventPayloads<ActionCard, ActionPlayer, ActionContext>[NoInfer<Name>], handler: EventHandler<Event<EventPayloads<ActionCard, ActionPlayer, ActionContext>[Name]> & EventPayloads<ActionCard, ActionPlayer, ActionContext>[Name]>) {
+    event<Name extends keyof EventPayloads, Payload extends object>(name: Name,
+        params: Payload & EventPayloads<ActionCard, ActionPlayer, ActionContext>[NoInfer<Name>],
+        handler: EventHandler<Event<Payload & EventPayloads<ActionCard, ActionPlayer, ActionContext>[Name]> & Payload & EventPayloads<ActionCard, ActionPlayer, ActionContext>[Name]>) {
         return new Event(name, params, handler).withPayload();
     }
 

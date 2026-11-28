@@ -1,11 +1,14 @@
-const GameAction = require('./GameAction');
+import type { MovementProperties } from '../types/movementActions.js';
 
-class RemoveFromPosse extends GameAction {
+
+import GameAction = require('./GameAction.js');
+
+class RemoveFromPosse extends GameAction<MovementProperties> {
     constructor() {
         super('removeFromPosse');
     }
 
-    canChangeGameState({ card, context }) {
+    canChangeGameState({ card, context }: MovementProperties) {
         return (
             card.game.shootout &&
             card.getType() === 'dude' &&
@@ -14,11 +17,12 @@ class RemoveFromPosse extends GameAction {
         );
     }
 
-    createEvent({ card, context }) {
+    createEvent({ card, context }: MovementProperties) {
+        if(!card.game.shootout) { throw new TypeError('Leaving a posse requires a shootout'); }
         return this.event('onDudeLeftPosse', { card, shootout: card.game.shootout, context }, event => {
             event.shootout.removeFromPosse(event.card);
         });
     }
 }
 
-module.exports = new RemoveFromPosse();
+export = new RemoveFromPosse();

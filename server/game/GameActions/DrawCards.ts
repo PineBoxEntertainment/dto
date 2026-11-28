@@ -1,4 +1,4 @@
-import type { DrawProperties } from '../types/gameActions.js';
+import type { DrawProperties, ActionCard } from '../types/gameActions.js';
 import GameAction = require('./GameAction.js');
 import TextHelper = require('../TextHelper.js');
 
@@ -22,7 +22,7 @@ class DrawCards extends GameAction<DrawProperties> {
     }
 
     createEvent({ player, amount, reason = 'ability', source, target = 'hand' }: DrawProperties) {
-        const eventProps = {
+        const eventProps: {amount: number; cards: ActionCard[]; player: DrawProperties['player']; reason: string; source: ActionCard | undefined; target: NonNullable<DrawProperties['target']>} = {
             amount,
             cards: [],
             player,

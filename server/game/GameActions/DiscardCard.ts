@@ -1,16 +1,19 @@
-const GameAction = require('./GameAction');
+import type { LeavingProperties, LeavingCard, LeavingPlayer } from '../types/movementActions.js';
+import type { ActionContext } from '../types/gameActions.js';
+import type { EventPayloads } from '../types/events.js';
+import GameAction = require('./GameAction.js');
 
-class DiscardCard extends GameAction {
+class DiscardCard extends GameAction<LeavingProperties> {
     constructor() {
         super('discard');
     }
 
-    canChangeGameState({ card }) {
+    canChangeGameState({ card }: LeavingProperties) {
         return ['draw deck', 'hand', 'play area', 'draw hand', 'being played'].includes(card.location);
     }
 
-    createEvent({ card, options = { isCardEffect: true }, context }) {
-        let params = {
+    createEvent({ card, options = { isCardEffect: true }, context }: LeavingProperties) {
+        let params: EventPayloads<LeavingCard, LeavingPlayer, ActionContext>['onCardDiscarded'] = {
             card: card,
             originalLocation: card.location,
             originalGameLocation: card.gamelocation,
@@ -33,4 +36,4 @@ class DiscardCard extends GameAction {
     }
 }
 
-module.exports = new DiscardCard();
+export = new DiscardCard();

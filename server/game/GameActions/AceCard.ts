@@ -1,16 +1,19 @@
-const GameAction = require('./GameAction');
+import type { LeavingProperties, LeavingCard, LeavingPlayer } from '../types/movementActions.js';
+import type { ActionContext } from '../types/gameActions.js';
+import type { EventPayloads } from '../types/events.js';
+import GameAction = require('./GameAction.js');
 
-class AceCard extends GameAction {
+class AceCard extends GameAction<LeavingProperties> {
     constructor() {
         super('ace');
     }
 
-    canChangeGameState({ card }) {
+    canChangeGameState({ card }: LeavingProperties) {
         return ['draw deck', 'hand', 'play area', 'draw hand', 'discard pile', 'being played'].includes(card.location);
     }
 
-    createEvent({ card, canPrevent = true, options = { isCardEffect: true }, context }) {
-        let params = {
+    createEvent({ card, canPrevent = true, options = { isCardEffect: true }, context }: LeavingProperties) {
+        let params: EventPayloads<LeavingCard, LeavingPlayer, ActionContext>['onCardAced'] = {
             card: card,
             canPrevent: canPrevent,
             originalLocation: card.location,
@@ -34,4 +37,4 @@ class AceCard extends GameAction {
     }
 }
 
-module.exports = new AceCard();
+export = new AceCard();
