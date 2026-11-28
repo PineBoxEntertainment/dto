@@ -1,8 +1,13 @@
-const DeedCard = require('../../deedcard.js');
-const GameActions = require('../../GameActions/index.js');
-
+import type Player = require('../../player.js');
+import type { DudeScriptContext } from '../../types/cardScripts.js';
+import { requireContext, requireDude, requireAbility } from '../../types/cardScripts.js';
+import type AbilityDsl = require('../../abilitydsl.js');
+import DeedCard = require('../../deedcard.js');
+import GameActions = require('../../GameActions/index.js');
 class BBAttorneys extends DeedCard {
-    setupCardAbilities(ability) {
+    static code = '01061';
+    declare abilityContext?: DudeScriptContext;
+    setupCardAbilities(ability: typeof AbilityDsl) {
         this.action({
             title: 'B & B Attorneys',
             playType: ['noon'],
@@ -13,7 +18,7 @@ class BBAttorneys extends DeedCard {
                 cardType: ['dude']
             },
             handler: context => {
-                this.abilityContext = context;
+                this.abilityContext = Object.assign(context, { target: requireDude(context.target) });
                 this.game.promptWithMenu(context.player, this, {
                     activePrompt: {
                         menuTitle: 'Raise or lower the bounty by one?',
@@ -33,30 +38,25 @@ class BBAttorneys extends DeedCard {
             }
         });
     }
-
-    raise(player) {
+    raise(player: Player) {
         this.applyBountyEffect(player, 1);
         return true;
     }
-
-    lower(player) {
+    lower(player: Player) {
         this.applyBountyEffect(player, -1);
         return true;
     }
-
-    applyBountyEffect(player, amount) {
+    applyBountyEffect(player: Player, amount: number) {
+        const stored = requireContext(this.abilityContext);
         let text = 'raise';
-        if(amount < 0) {
+        if (amount < 0) {
             text = 'lower';
-            this.game.resolveGameAction(GameActions.removeBounty({ card: this.abilityContext.target }), this.abilityContext);
-        } else {
-            this.game.resolveGameAction(GameActions.addBounty({ card: this.abilityContext.target }), this.abilityContext);
+            this.game.resolveGameAction(GameActions.removeBounty({ card: stored.target }), stored);
         }
-
-        this.game.addMessage('{0} uses {1} to {2} {3}\'s bounty by one', player, this, text, this.abilityContext.target);
+        else {
+            this.game.resolveGameAction(GameActions.addBounty({ card: stored.target }), stored);
+        }
+        this.game.addMessage('{0} uses {1} to {2} {3}\'s bounty by one', player, this, text, stored.target);
     }
 }
-
-BBAttorneys.code = '01061';
-
-module.exports = BBAttorneys;
+export = BBAttorneys;

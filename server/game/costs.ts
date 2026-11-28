@@ -174,7 +174,7 @@ const Costs = {
      * Cost that requires discarding a card from hand matching the passed
      * condition predicate function.
      */
-    discardFromHand: <Context extends CardCostContext = CardCostContext>(condition: CardCondition<CostCard, Context>) => CostBuilders.discardFromHand.select<NoInfer<Context>>(condition),
+    discardFromHand: <Context extends CardCostContext = CardCostContext>(condition: CardCondition<CostCard, Context> = () => true) => CostBuilders.discardFromHand.select<NoInfer<Context>>(condition),
     /**
      * Cost that requires discarding multiple cards from hand matching the passed
      * condition predicate function.

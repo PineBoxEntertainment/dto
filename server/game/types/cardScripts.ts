@@ -8,6 +8,11 @@ import type {CardActionContext} from './cardActions.js';
 import type {PullInfo} from './techniques.js';
 
 export type ScriptContext = CardActionContext<DrawCard | TownsquareCard, Player, Game, string, DrawCard>;
+export type DudeScriptContext = ScriptContext & {target: DudeCard};
+export function requireContext<Context>(context: Context | null | undefined): Context {
+    if(context == null) { throw new TypeError('This card menu requires its captured ability context'); }
+    return context;
+}
 export function requireDude(value: unknown): DudeCard {
     if(!(value instanceof DudeCard)) { throw new TypeError('This card ability requires a dude'); }
     return value;
@@ -30,9 +35,11 @@ export function requireAbility<Ability>(context: {ability?: Ability}): NonNullab
     if(context.ability == null) { throw new TypeError('This card effect requires its resolving ability'); }
     return context.ability;
 }
-export function requirePull(context: {pull?: PullInfo}): PullInfo {
+export function requirePull(context: {pull?: PullInfo}): PullInfo & {pulledSuit: NonNullable<PullInfo['pulledSuit']>} {
     if(!context.pull) { throw new TypeError('This card ability requires a resolved pull'); }
-    return context.pull;
+    const suit = context.pull.pulledSuit;
+    if(typeof suit !== 'string') { throw new TypeError('This card ability requires its resolved pull suit'); }
+    return Object.assign(context.pull, {pulledSuit: suit});
 }
 export function requireShootout(game: Game) {
     if(!game.shootout) { throw new TypeError('This card ability requires an active shootout'); }
