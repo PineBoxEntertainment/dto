@@ -1,16 +1,20 @@
-class ReferenceConditionalSetProperty {
+interface Source { uuid?: string }
+interface Reference<Context> { source: string | undefined; condition: ((context: Context) => unknown) | null }
+class ReferenceConditionalSetProperty<Context = unknown> {
+    references: Map<string, Reference<Context>[]>;
+
     constructor() {
-        this.references = new Map();
+        this.references = new Map<string, Reference<Context>[]>();
     }
 
-    add(key, source, condition = () => true) {
+    add(key: string, source?: Source | null, condition: ((context: Context) => unknown) | null = () => true) {
         let lowerCaseKey = key.toLowerCase();
         let currentRefArray = this.references.get(lowerCaseKey) || [];
         currentRefArray.unshift({ source: (source ? source.uuid : ''), condition });
         this.references.set(lowerCaseKey, currentRefArray);
     }
 
-    remove(key, source) {
+    remove(key: string, source?: Source | null) {
         let lowerCaseKey = key.toLowerCase();
         let currentRefArray = this.references.get(lowerCaseKey);
         if(currentRefArray) {
@@ -23,7 +27,7 @@ class ReferenceConditionalSetProperty {
         }
     }
 
-    contains(key, conditionContext) {
+    contains(key: string, conditionContext: Context) {
         let lowerCaseValue = key.toLowerCase();
         let currentRefArray = this.references.get(lowerCaseValue);
         if(!currentRefArray || currentRefArray.length === 0) {
@@ -32,7 +36,7 @@ class ReferenceConditionalSetProperty {
         return !currentRefArray[0].condition || currentRefArray[0].condition(conditionContext);
     }
 
-    getReferenceArray(key) {
+    getReferenceArray(key: string) {
         let lowerCaseValue = key.toLowerCase();
         return this.references.get(lowerCaseValue) || [];
     }
@@ -45,7 +49,7 @@ class ReferenceConditionalSetProperty {
         let size = 0;
 
         for(let count of this.references.values()) {
-            if(count > 0) {
+            if(Number(count) > 0) {
                 size += 1;
             }
         }
@@ -54,10 +58,10 @@ class ReferenceConditionalSetProperty {
     }
 
     clone() {
-        let clonedSet = new ReferenceConditionalSetProperty();
+        let clonedSet = new ReferenceConditionalSetProperty<Context>();
         clonedSet.references = new Map(this.references);
         return clonedSet;
     }
 }
 
-module.exports = ReferenceConditionalSetProperty;
+export = ReferenceConditionalSetProperty;

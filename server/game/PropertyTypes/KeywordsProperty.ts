@@ -1,6 +1,12 @@
-const ReferenceCountedSetProperty = require('./ReferenceCountedSetProperty');
+interface Modifier { printed: number | null; modifier: number }
+type Modifiers = Record<'difficulty' | 'experienced' | 'mad scientist' | 'blessed' | 'huckster' | 'shaman' | 'kung fu', Modifier> & { [skill: string]: Modifier | undefined };
+import ReferenceCountedSetProperty = require('./ReferenceCountedSetProperty.js');
 
 class KeywordsProperty {
+    data: ReferenceCountedSetProperty;
+    printedData: string[];
+    modifiers: Modifiers;
+
     constructor(keywordsString = '') {
         this.data = new ReferenceCountedSetProperty();
         this.printedData = [];
@@ -19,7 +25,7 @@ class KeywordsProperty {
         this.parseKeywords(keywordsString);
     }
 
-    parseKeywords(keywords) {
+    parseKeywords(keywords: string) {
         if(keywords === '') {
             return;
         }
@@ -33,14 +39,14 @@ class KeywordsProperty {
         }
     }
 
-    setPrintedValues(results) {
+    setPrintedValues(results: RegExpExecArray) {
         let keywordName = results[1].toLowerCase().trim();
         this.printedData.push(keywordName);   
         if(!results[2]) {
             return;
         }
         let value = parseInt(results[2]);
-        if(isNaN(results[2])) {
+        if(isNaN(Number(results[2]))) {
             return;
         }
         if(!this.modifiers[keywordName]) {
@@ -50,7 +56,7 @@ class KeywordsProperty {
         }
     }
 
-    addKeyword(keyword, isPrinted = false) {
+    addKeyword(keyword: string, isPrinted = false) {
         let results = /([a-z A-Z-]+)(\d*)$/.exec(keyword.toLowerCase().trim());  
         if(results) {
             this.add(results[1].trim());
@@ -60,22 +66,22 @@ class KeywordsProperty {
         }
     } 
 
-    removeKeyword(keyword) {
+    removeKeyword(keyword: string) {
         this.remove(keyword);
         if(!this.contains(keyword) && this.modifiers[keyword]) {
             this.modifiers[keyword].modifier = 0;
         }
     }
 
-    add(value) {
+    add(value: string) {
         this.data.add(value);
     }
 
-    remove(value) {
+    remove(value: string) {
         this.data.remove(value);
     }
 
-    contains(value) {
+    contains(value: string) {
         return this.data.contains(value);
     }
 
@@ -83,7 +89,7 @@ class KeywordsProperty {
         return this.data.getValues();
     }
 
-    getValue(keyword) {
+    getValue(keyword: string) {
         return this.data.getValue(keyword);
     }
 
@@ -99,11 +105,11 @@ class KeywordsProperty {
         return cloned;
     }
 
-    hasPrintedKeyword(keyword) {
+    hasPrintedKeyword(keyword: string) {
         return this.printedData && this.printedData.includes(keyword);
     }
 
-    getSkillRating(skillName, printed = false) {
+    getSkillRating(skillName: string, printed = false) {
         if(!this.data.contains(skillName)) {
             return;
         }
@@ -114,14 +120,18 @@ class KeywordsProperty {
         if(printed) {
             return skill.printed;
         } 
-        if(skill.printed + skill.modifier < 0) {
+        if(Number(skill.printed) + skill.modifier < 0) {
             return 0;
         } 
-        return skill.printed + skill.modifier;
+        return Number(skill.printed) + skill.modifier;
     }
 
-    modifySkillRating(skillName, amount) {
-        this.modifiers[skillName].modifier += amount;   
+    modifySkillRating(skillName: string, amount: number) {
+        const skill = this.modifiers[skillName];
+        if(!skill) {
+            throw new TypeError('Unknown skill modifier');
+        }
+        skill.modifier += amount;   
     }
 
     getDifficulty(printed = false) {
@@ -132,13 +142,13 @@ class KeywordsProperty {
         if(printed) {
             return difficulty.printed;
         } 
-        if(difficulty.printed + difficulty.modifier < 0) {
+        if(Number(difficulty.printed) + difficulty.modifier < 0) {
             return 0;
         } 
-        return difficulty.printed + difficulty.modifier;
+        return Number(difficulty.printed) + difficulty.modifier;
     }
 
-    modifyDifficulty(amount) {
+    modifyDifficulty(amount: number) {
         this.modifiers['difficulty'].modifier += amount;   
     }
 
@@ -150,15 +160,15 @@ class KeywordsProperty {
         if(printed) {
             return experienced.printed;
         } 
-        if(experienced.printed + experienced.modifier < 0) {
+        if(Number(experienced.printed) + experienced.modifier < 0) {
             return 0;
         } 
-        return experienced.printed + experienced.modifier;
+        return Number(experienced.printed) + experienced.modifier;
     }
 
-    modifyExperienceLevel(amount) {
+    modifyExperienceLevel(amount: number) {
         this.modifiers['experienced'].modifier += amount;   
     }
 }
 
-module.exports = KeywordsProperty;
+export = KeywordsProperty;

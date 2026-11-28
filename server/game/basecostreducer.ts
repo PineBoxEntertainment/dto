@@ -1,7 +1,15 @@
-const PlayingTypes = require('./Constants/PlayingTypes');
+import type { ReducerCard, ReducerProperties, ReducerGame, ReducerPlayer, PlayingType } from './types/reducers.js';
+import PlayingTypes = require('./Constants/PlayingTypes.js');
 
-class BaseCostReducer {
-    constructor(game, source, properties) {
+class BaseCostReducer<Card extends ReducerCard = ReducerCard, Context = unknown, Game = unknown, Source = unknown> {
+    game: Game;
+    source: Source;
+    playingTypes: PlayingType[] | 'any';
+    amount: number | ((card: Card) => number);
+    minimum: number | undefined;
+    isIncrease: boolean | undefined;
+
+    constructor(game: Game, source: Source, properties: ReducerProperties<Card, Context>) {
         this.game = game;
         this.source = source;
         this.playingTypes = this.buildPlayingTypes(properties);
@@ -10,7 +18,7 @@ class BaseCostReducer {
         this.isIncrease = false;
     }
 
-    buildPlayingTypes(properties) {
+    buildPlayingTypes(properties: ReducerProperties<Card, Context>) {
         if(!properties.playingTypes || properties.playingTypes === PlayingTypes.Any) {
             return PlayingTypes.Any;
         }
@@ -18,11 +26,12 @@ class BaseCostReducer {
         return playingTypes;
     }
 
-    canReduce() {
+    canReduce(_playingType: PlayingType, _card: Card, _context?: Context): boolean | undefined {
+        return undefined;
     }
 
-    getAmount(card) {
-        let currentAmount = (this.isIncrease ? -1 : 1) * this.amount;
+    getAmount(card: Card) {
+        let currentAmount = (this.isIncrease ? -1 : 1) * Number(this.amount);
         if(typeof(this.amount) === 'function') {
             currentAmount = ((this.isIncrease ? -1 : 1) * this.amount(card)) || 0;
         }
@@ -39,7 +48,8 @@ class BaseCostReducer {
     markUnused() {
     }
 
-    isExpired() {
+    isExpired(): boolean | undefined {
+        return undefined;
     }
 
     registerEvents() {
@@ -49,4 +59,4 @@ class BaseCostReducer {
     }
 }
 
-module.exports = BaseCostReducer;
+export = BaseCostReducer;

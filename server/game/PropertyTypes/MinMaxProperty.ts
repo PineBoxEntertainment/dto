@@ -1,27 +1,33 @@
+interface Options { defaultMin: number; defaultMax: number }
 class MinMaxProperty {
-    constructor(options) {
+    minValues: number[];
+    maxValues: number[];
+    defaultMin: number;
+    defaultMax: number;
+
+    constructor(options: Options) {
         this.minValues = [];
         this.maxValues = [];
         this.defaultMin = options.defaultMin;
         this.defaultMax = options.defaultMax;
     }
 
-    setMin(value) {
+    setMin(value: number) {
         this.minValues.push(value);
     }
 
-    removeMin(value) {
+    removeMin(value: number) {
         let index = this.minValues.indexOf(value);
         if(index !== -1) {
             this.minValues.splice(index, 1);
         }
     }
 
-    setMax(value) {
+    setMax(value: number) {
         this.maxValues.push(value);
     }
 
-    removeMax(value) {
+    removeMax(value: number) {
         let index = this.maxValues.indexOf(value);
         if(index !== -1) {
             this.maxValues.splice(index, 1);
@@ -45,4 +51,4 @@ class MinMaxProperty {
     }
 }
 
-module.exports = MinMaxProperty;
+export = MinMaxProperty;
