@@ -54,7 +54,7 @@ export default [
         }
     },
     {
-        files: ['*.config.{js,cjs,mjs}', 'webpack.*.js', 'OctoWebpackPlugin.js', 'tools/**/*.{js,cjs,mjs}', 'features/**/*.js'],
+        files: ['*.config.{js,cjs,mjs}', 'webpack.*.js', 'OctoWebpackPlugin.js', 'tools/**/*.{js,cjs,mjs}', 'features/**/*.js', 'e2e/**/*.cjs'],
         languageOptions: { sourceType: 'commonjs', globals: globals.node }
     },
     { files: ['**/*.mjs'], languageOptions: { sourceType: 'module' } },

@@ -4,4 +4,6 @@ dist
 assets/img/cards
 features/conf
 out
+test-results
+playwright-report
 packagever.js
