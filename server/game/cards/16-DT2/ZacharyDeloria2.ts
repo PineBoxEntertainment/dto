@@ -1,8 +1,9 @@
-const Factions = require('../../Constants/Factions.js');
-const DudeCard = require('../../dudecard.js');
-
+import type AbilityDsl = require('../../abilitydsl.js');
+import Factions = require('../../Constants/Factions.js');
+import DudeCard = require('../../dudecard.js');
 class ZacharyDeloria2 extends DudeCard {
-    setupCardAbilities(ability) {
+    static code = '24060';
+    setupCardAbilities(ability: typeof AbilityDsl) {
         this.persistentEffect({
             condition: () => this.isInTownSquare(),
             match: this,
@@ -14,15 +15,11 @@ class ZacharyDeloria2 extends DudeCard {
             effect: ability.effects.dynamicBullets(() => this.getHighestInfluenceHere())
         });
     }
-
     getHighestInfluenceHere() {
         const gameLocation = this.getGameLocation();
-        const dudesHere = gameLocation ? gameLocation.getDudes(dude => dude.controller.equals(this.controller)) : [];
-        const highestInfHere = dudesHere.reduce((memo, dude) => dude.influence > memo ? dude.influence : memo, 0);
+        const dudesHere = gameLocation ? gameLocation.getDudes(dude => Boolean(dude.controller.equals(this.controller))) : [];
+        const highestInfHere = dudesHere.reduce((memo, dude) => Number(dude.influence) > memo ? Number(dude.influence) : memo, 0);
         return Math.min(highestInfHere, 4);
     }
 }
-
-ZacharyDeloria2.code = '24060';
-
-module.exports = ZacharyDeloria2;
+export = ZacharyDeloria2;

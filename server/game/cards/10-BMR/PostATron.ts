@@ -1,7 +1,12 @@
-const DudeCard = require('../../dudecard.js');
+import { requireDude } from '../../types/cardScripts.js';
+import type Player = require('../../player.js');
+import type {EngineCardData} from '../../types/physicalCards.js';
+import type AbilityDsl = require('../../abilitydsl.js');
+import DudeCard = require('../../dudecard.js');
 
 class PostATron extends DudeCard {
-    constructor(owner, cardData) {
+    static code = '18018';
+    constructor(owner: Player, cardData: EngineCardData) {
         super(owner, cardData);
         this.game.onceConditional('onSetupDrawDeckShuffled', { condition: event => event.player === this.owner }, () => {
             if(this.location === 'play area') {
@@ -9,17 +14,17 @@ class PostATron extends DudeCard {
                     activePromptTitle: 'Select a dude to make Post-A-Tron',
                     waitingPromptTitle: 'Waiting for opponent to select dude to make Post-A-Tron',
                     cardCondition: card => card.location === 'play area' &&
-                        card.controller.equals(this.owner) && !card.booted && card.hasKeyword('mad scientist'),
+                        card.controller.equals(this.owner) && card.getType() === 'dude' && !requireDude(card).booted && card.hasKeyword('mad scientist'),
                     cardType: 'dude',
                     onSelect: (player, card) => {
-                        player.pullToInvent(card, this, () => true);
+                        player.pullToInvent(requireDude(card), this, () => true);
                         return true;
                     }
                 });
             }
         });
     }
-    setupCardAbilities(ability) {
+    setupCardAbilities(ability: typeof AbilityDsl) {
         this.action({
             title: 'POST-A-TRON',
             playType: ['noon'],
@@ -34,6 +39,4 @@ class PostATron extends DudeCard {
     }
 }
 
-PostATron.code = '18018';
-
-module.exports = PostATron;
+export = PostATron;

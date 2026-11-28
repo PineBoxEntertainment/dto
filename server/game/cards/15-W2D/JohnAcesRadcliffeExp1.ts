@@ -1,21 +1,21 @@
-const DudeCard = require('../../dudecard.js');
-const GameActions = require('../../GameActions/index.js');
-const StandardActions = require('../../PlayActions/StandardActions.js');
-
+import { requireEffectLocation, requireCard, requireAbility } from '../../types/cardScripts.js';
+import type AbilityDsl = require('../../abilitydsl.js');
+import DudeCard = require('../../dudecard.js');
+import GameActions = require('../../GameActions/index.js');
+import StandardActions = require('../../PlayActions/StandardActions.js');
 class JohnAcesRadcliffeExp1 extends DudeCard {
-    setupCardAbilities(ability) {
+    static code = '23026';
+    setupCardAbilities(ability: typeof AbilityDsl) {
         this.persistentEffect({
             condition: () => this.hasAttachmentWithKeywords(['gadget', 'weapon']),
             match: this,
             effect: ability.effects.setAsStud()
         });
-
         this.persistentEffect({
             condition: () => true,
             match: card => this.equals(card.parent),
             effect: ability.effects.cannotBeTraded()
         });
-
         this.reaction({
             title: 'React: John "Aces" Radcliffe',
             when: {
@@ -24,27 +24,31 @@ class JohnAcesRadcliffeExp1 extends DudeCard {
             target: {
                 activePromptTitle: 'Select a Gadget Weapon',
                 choosingPlayer: 'current',
-                cardCondition: { 
-                    location: ['hand', 'discard pile'], 
-                    controller: 'current', 
+                cardCondition: {
+                    location: ['hand', 'discard pile'],
+                    controller: 'current',
                     condition: card => card.hasAllOfKeywords(['gadget', 'weapon'])
                 },
                 cardType: ['goods']
             },
-            message: context => 
-                this.game.addMessage('{0} uses {1} to equip him with a {2}', context.player, this, context.target),
+            message: context => {
+                const chosenTarget = requireCard(context.target);
+                return this.game.addMessage('{0} uses {1} to equip him with a {2}', context.player, this, chosenTarget);
+            },
             handler: context => {
-                this.lastingEffect(context.ability, ability => ({
+                const chosenTarget = requireCard(context.target);
+                const resolvedAbility = requireAbility(context);
+                this.lastingEffect(resolvedAbility, ability => ({
                     until: {
-                        onCardAbilityResolved: event => event.ability === context.ability
+                        onCardAbilityResolved: event => event.ability === resolvedAbility
                     },
-                    match: context.target,
+                    match: chosenTarget,
                     effect: ability.effects.doesNotHaveToBeInvented()
-                }), null, context.target.location);
-                if(context.target.location === 'hand') {
+                }), undefined, requireEffectLocation(chosenTarget.location));
+                if(chosenTarget.location === 'hand') {
                     this.game.resolveGameAction(GameActions.putIntoPlay({
                         player: context.player,
-                        card: context.target,
+                        card: chosenTarget,
                         params: {
                             playingType: 'ability',
                             targetParent: this,
@@ -56,13 +60,10 @@ class JohnAcesRadcliffeExp1 extends DudeCard {
                         playType: 'ability',
                         abilitySourceType: 'ability',
                         targetParent: this
-                    }), context.player, context.target);                     
+                    }), context.player, chosenTarget);
                 }
             }
         });
     }
 }
-
-JohnAcesRadcliffeExp1.code = '23026';
-
-module.exports = JohnAcesRadcliffeExp1;
+export = JohnAcesRadcliffeExp1;

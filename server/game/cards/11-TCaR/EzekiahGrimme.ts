@@ -1,9 +1,14 @@
-const GameActions = require('../../GameActions/index.js');
-const LegendCard = require('../../legendcard.js');
-const StandardActions = require('../../PlayActions/StandardActions.js');
-
+import { requireDude, requireCard } from '../../types/cardScripts.js';
+import type DrawCard = require('../../drawcard.js');
+import type { CardScriptEvent } from '../../types/gameEvents.js';
+import { isDudeCard } from '../../types/physicalCards.js';
+import type AbilityDsl = require('../../abilitydsl.js');
+import GameActions = require('../../GameActions/index.js');
+import LegendCard = require('../../legendcard.js');
+import StandardActions = require('../../PlayActions/StandardActions.js');
 class EzekiahGrimme extends LegendCard {
-    setupCardAbilities(ability) {       
+    static code = '19002';
+    setupCardAbilities(ability: typeof AbilityDsl) {
         this.persistentEffect({
             targetController: 'current',
             condition: () => true,
@@ -15,30 +20,28 @@ class EzekiahGrimme extends LegendCard {
                 })
             ]
         });
-        
-        this.reaction({
+        this.reaction<CardScriptEvent<'onPullSuccess'>>({
             title: 'React: Attach pulled spell',
             when: {
                 onPullSuccess: event => event.source && event.source.isSpell() &&
-                    event.pullingDude.controller === this.controller &&
+                    event.pullingDude?.controller === this.controller &&
                     event.source.parent === event.pullingDude &&
                     event.pulledCard.isSpell()
             },
             cost: [ability.costs.bootSelf()],
             handler: context => {
-                if(context.event.context.pull) {
+                if(context.event.context?.pull) {
                     // set the flag to prevent discarding of pulled card in abilityresolver
                     context.event.context.pull.doNotHandlePulledCard = true;
                 }
                 this.game.promptForYesNo(context.player, {
                     title: 'Do you want to attach pulled Spell?',
                     onYes: player => {
-                        this.game.addMessage('{0} uses {1} to attach pulled card {2} booted to {3}', 
-                            player, this, context.event.pulledCard, context.event.pullingDude),
+                        this.game.addMessage('{0} uses {1} to attach pulled card {2} booted to {3}', player, this, context.event.pulledCard, context.event.pullingDude);
                         this.game.resolveStandardAbility(StandardActions.putIntoPlay({
                             playType: 'ability',
                             abilitySourceType: 'card',
-                            targetParent: context.event.pullingDude,
+                            targetParent: requireDude(context.event.pullingDude),
                             booted: true
                         }), player, context.event.pulledCard);
                     },
@@ -49,19 +52,17 @@ class EzekiahGrimme extends LegendCard {
                 });
             }
         });
-
         this.action({
             title: 'Noon: Reveal top 5 cards',
             playType: ['noon'],
             cost: [
                 ability.costs.bootSelf(),
-                ability.costs.boot(card =>
-                    card.getType() === 'dude' &&
-                    card.isSkilled()
-                )
+                ability.costs.boot(card => isDudeCard(card) &&
+                    card.isSkilled())
             ],
             handler: context => {
                 this.game.resolveGameAction(GameActions.revealTopCards({
+                    context,
                     player: context.player,
                     amount: 5,
                     properties: {
@@ -70,20 +71,23 @@ class EzekiahGrimme extends LegendCard {
                             if(!revealedCard.isSpell()) {
                                 return false;
                             }
-                            const copies = this.getNumOfCopiesInPlay(revealedCard, context.player);
+                            const copies = this.getNumOfCopiesInPlay(revealedCard);
                             if(copies < 2) {
-                                return revealedCard.canAttach(context.player, context.costs.boot);
+                                return Boolean(revealedCard.canAttach(context.player, requireDude(context.costs.boot)));
                             }
                             return false;
                         },
                         onSelect: (player, spells) => {
-                            this.game.addMessage('{0} uses {1} to attach {2} from revealed cards to {3} paying all costs', 
-                                context.player, this, spells[0], context.costs.boot);
+                            if(!Array.isArray(spells)) {
+                                throw new TypeError('This selection requires a card collection');
+                            }
+                            const selectedSpells = spells.map(requireCard);
+                            this.game.addMessage('{0} uses {1} to attach {2} from revealed cards to {3} paying all costs', context.player, this, selectedSpells[0], context.costs.boot);
                             this.game.resolveStandardAbility(StandardActions.putIntoPlay({
                                 playType: 'ability',
                                 abilitySourceType: 'card',
-                                targetParent: context.costs.boot
-                            }), player, spells[0]);  
+                                targetParent: requireDude(context.costs.boot)
+                            }), player, selectedSpells[0]);
                         }
                     }
                 }), context).thenExecute(() => {
@@ -92,12 +96,8 @@ class EzekiahGrimme extends LegendCard {
             }
         });
     }
-
-    getNumOfCopiesInPlay(spell) {
+    getNumOfCopiesInPlay(spell: DrawCard) {
         return this.game.filterCardsInPlay(card => card.title === spell.title && card.controller.equals(this.controller)).length;
     }
 }
-
-EzekiahGrimme.code = '19002';
-
-module.exports = EzekiahGrimme;
+export = EzekiahGrimme;

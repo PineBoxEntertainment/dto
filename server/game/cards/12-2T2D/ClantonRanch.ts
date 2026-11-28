@@ -1,9 +1,8 @@
-const DeedCard = require('../../deedcard.js');
-/** @typedef {import('../../AbilityDsl')} AbilityDsl */
-
+import type AbilityDsl = require('../../abilitydsl.js');
+import DeedCard = require('../../deedcard.js');
 class ClantonRanch extends DeedCard {
-    /** @param {AbilityDsl} ability */
-    setupCardAbilities(ability) {
+    static code = '20032';
+    setupCardAbilities(ability: typeof AbilityDsl) {
         this.action({
             title: 'Noon: Clanton Ranch',
             playType: ['noon'],
@@ -16,7 +15,4 @@ class ClantonRanch extends DeedCard {
         });
     }
 }
-
-ClantonRanch.code = '20032';
-
-module.exports = ClantonRanch;
+export = ClantonRanch;
