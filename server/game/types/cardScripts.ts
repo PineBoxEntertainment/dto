@@ -21,6 +21,14 @@ export function requireCard(value: unknown): DrawCard {
     if(!(value instanceof DrawCard)) { throw new TypeError('This card ability requires a physical card'); }
     return value;
 }
+export function requireCards(value: unknown): DrawCard[] {
+    if(!Array.isArray(value) || !value.every((card): card is DrawCard => card instanceof DrawCard)) { throw new TypeError('This card ability requires a physical card collection'); }
+    return value;
+}
+export function requireDudes(value: unknown): DudeCard[] {
+    if(!Array.isArray(value) || !value.every((card): card is DudeCard => card instanceof DudeCard)) { throw new TypeError('This card ability requires a dude collection'); }
+    return value;
+}
 export function requireBoardCard(value: unknown): DrawCard | TownsquareCard {
     if(!(value instanceof DrawCard) && !(value instanceof Townsquare)) { throw new TypeError('This card ability requires a board card'); }
     return value;

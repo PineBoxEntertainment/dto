@@ -1,9 +1,12 @@
-const DudeCard = require('../../dudecard.js');
-const JokerPrompt = require('../../gamesteps/jokerprompt.js');
-
+import { requireCard } from '../../types/cardScripts.js';
+import type { CardScriptEvent } from '../../types/gameEvents.js';
+import { requireAbility } from '../../types/cardScripts.js';
+import DudeCard = require('../../dudecard.js');
+import JokerPrompt = require('../../gamesteps/jokerprompt.js');
 class EmreTheTurkishBear extends DudeCard {
+    static code = '10005';
     setupCardAbilities() {
-        this.reaction({
+        this.reaction<CardScriptEvent<'onCardPulled'>>({
             title: 'Emre, The Turkish Bear',
             triggerBefore: true,
             when: {
@@ -13,25 +16,26 @@ class EmreTheTurkishBear extends DudeCard {
                     event.props.source.hasKeyword('technique')
             },
             handler: context => {
+                const resolvedAbility = requireAbility(context);
                 const saveEventHandler = context.event.handler;
                 context.replaceHandler(event => {
                     const originalCard = event.card;
-                    event.card = context.player.pull(null, false, event.props);
-                    this.game.addMessage('{0} uses {1} to replace the pulled {2}of{3}({4} ) with a new pull and make him a stud', 
-                        context.player, this, originalCard.value, originalCard.suit, originalCard);
+                    event.card = requireCard(context.player.pull(undefined, false, event.props));
+                    this.game.addMessage('{0} uses {1} to replace the pulled {2}of{3}({4} ) with a new pull and make him a stud', context.player, this, originalCard.value, originalCard.suit, originalCard);
                     originalCard.owner.handlePulledCard(originalCard);
-                    if(event.card.getType() === 'joker') {
+                    if (event.card.getType() === 'joker') {
                         this.game.queueStep(new JokerPrompt(this.game, event.card, (pulledCard, chosenValue, chosenSuit) => {
                             event.card = pulledCard;
                             event.suit = chosenSuit;
                             event.value = chosenValue;
                             saveEventHandler(event);
                         }));
-                    } else {
+                    }
+                    else {
                         saveEventHandler(event);
                     }
                 });
-                this.untilEndOfRound(context.ability, ability => ({
+                this.untilEndOfRound(resolvedAbility, ability => ({
                     match: this,
                     effect: ability.effects.setAsStud()
                 }));
@@ -39,7 +43,4 @@ class EmreTheTurkishBear extends DudeCard {
         });
     }
 }
-
-EmreTheTurkishBear.code = '10005';
-
-module.exports = EmreTheTurkishBear;
+export = EmreTheTurkishBear;

@@ -1,3 +1,8 @@
+import EmreTheTurkishBear = require('../../../server/game/cards/06-TLS/EmreTheTurkishBear.js');
+import TummyTwister = require('../../../server/game/cards/06-TLS/TummyTwister.js');
+import GoodsCard = require('../../../server/game/goodscard.js');
+import DeedCard = require('../../../server/game/deedcard.js');
+import SimultaneousEvents = require('../../../server/game/SimultaneousEvents.js');
 import Nunchucks = require('../../../server/game/cards/05-IOUF/Nunchucks.js');
 import SpiritTrail = require('../../../server/game/cards/05-IOUF/SpiritTrail.js');
 import Event = require('../../../server/game/event.js');
@@ -28,6 +33,29 @@ function fixture() {
 }
 
 describe('Converted expansion card continuations', () => {
+    it('keeps Emres original event while replacing and retiring its pulled card', () => {
+        const {game, player} = fixture(); const card = new EmreTheTurkishBear(player, {type_code: 'dude'});
+        const originalCard = new GoodsCard(player, {type_code: 'goods', rank: 6, suit: 'Clubs'}), replacement = new GoodsCard(player, {type_code: 'goods', rank: 10, suit: 'Hearts'});
+        originalCard.location = 'being played'; replacement.location = 'draw deck'; player.drawDeck = [replacement]; game.allCards.push(originalCard, replacement);
+        const original = jasmine.createSpy('original pull');
+        const event = new Event('onCardPulled', {card: originalCard, value: 6, suit: 'Clubs', props: {}}, original).withPayload();
+        const reaction = card.abilities.reactions[0]; reaction.executeHandler(reaction.createContext(event)[0]); game.continue();
+        event.executeHandler(); game.continue();
+        expect(event.card).toBe(replacement); expect(original).toHaveBeenCalledWith(event); expect(player.discardPile).toContain(originalCard);
+    });
+    it('prompts once for Tummy Twister when two dudes move simultaneously to its deed', () => {
+        const {game, player, dude} = fixture(); player.firstPlayer = true;
+        const second = new DudeCard(player, {type_code: 'dude', title: 'Second'}), deed = new DeedCard(player, {type_code: 'deed', title: 'Infected deed'});
+        const card = new TummyTwister(player, {type_code: 'action', keywords: 'Condition'}); card.parent = deed; deed.attachments.push(card);
+        for(const candidate of [second, deed, card]) { candidate.location = 'play area'; game.allCards.push(candidate); player.cardsInPlay.push(candidate); }
+        dude.gamelocation = second.gamelocation = deed.gamelocation = deed.uuid;
+        const first = new Event('onDudeMoved', {card: dude, target: deed.uuid, options: {}}).withPayload(), next = new Event('onDudeMoved', {card: second, target: deed.uuid, options: {}}).withPayload();
+        const simultaneous = new SimultaneousEvents(); simultaneous.addChildEvent(first); simultaneous.addChildEvent(next);
+        expect(card.hasReactionFor(first, 'traitreaction')).toBe(true); expect(card.hasReactionFor(next, 'traitreaction')).toBe(false);
+        const menu = spyOn(game, 'promptWithMenu').and.stub(), reaction = card.abilities.reactions[0];
+        reaction.executeHandler(reaction.createContext(first)[0]); game.continue(); expect(menu).toHaveBeenCalledTimes(1);
+        card.tummyTwisterInfect(player, second.uuid); game.continue(); expect(card.parent).toBe(second); expect(deed.attachments).not.toContain(card);
+    });
     it('replaces a Nunchucks pull handler and preserves its event identity', () => {
         const {game, player} = fixture(); const dude = new DudeCard(player, {type_code: 'dude', keywords: 'Kung Fu 2'});
         const card = new Nunchucks(player, {type_code: 'goods'}); card.parent = dude;

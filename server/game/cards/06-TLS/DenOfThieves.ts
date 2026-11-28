@@ -1,9 +1,9 @@
-const OutfitCard = require('../../outfitcard.js');
-/** @typedef {import('../../AbilityDsl')} AbilityDsl */
-
+import { requireContext } from '../../types/cardScripts.js';
+import type AbilityDsl = require('../../abilitydsl.js');
+import OutfitCard = require('../../outfitcard.js');
 class DenOfThieves extends OutfitCard {
-    /** @param {AbilityDsl} ability */
-    setupCardAbilities(ability) {
+    static code = '10003';
+    setupCardAbilities(ability: typeof AbilityDsl) {
         this.owner.availableGrifterActions = 2;
         this.persistentEffect({
             targetController: 'current',
@@ -13,7 +13,6 @@ class DenOfThieves extends OutfitCard {
                 match: card => card.hasKeyword('grifter')
             })
         });
-
         this.reaction({
             title: 'React: Den of Thieves',
             when: {
@@ -25,18 +24,14 @@ class DenOfThieves extends OutfitCard {
                     card.controller === this.owner &&
                     card.hasKeyword('grifter'))
             ],
-            message: context => 
-                this.game.addMessage('{0} uses {1} and adds bounty to {2} to increase their rank by 1 and gain 1 GR ; ' +
-                    '{0}\'s hand is now considered illegal', context.player, this, context.costs.raiseBounty),
+            message: context => this.game.addMessage('{0} uses {1} and adds bounty to {2} to increase their rank by 1 and gain 1 GR ; ' +
+                '{0}\'s hand is now considered illegal', context.player, this, context.costs.raiseBounty),
             handler: context => {
                 context.player.modifyRank(1, context);
-                context.player.getHandRank().cheatin = true;
+                requireContext(context.player.getHandRank()).cheatin = true;
                 context.player.modifyGhostRock(1);
             }
         });
     }
 }
-
-DenOfThieves.code = '10003';
-
-module.exports = DenOfThieves;
+export = DenOfThieves;

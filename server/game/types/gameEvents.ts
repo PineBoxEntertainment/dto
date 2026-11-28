@@ -48,6 +48,8 @@ export interface GameEventPayloads extends EventPayloads<DrawCard, Player, Actio
     onCardEntersPlay: {card: DrawCard; player: Player; originalLocation?: string; playingType?: import('./reducers.js').PlayingType; target?: unknown; context?: EngineFrame};
     onDudeLeftLocation: {card: DudeCard; gameLocation: import('../gamelocation.js').GameLocation; options: MovementOptions};
     onCardPulled: {card: DrawCard; value: DrawCard['value']; suit: DrawCard['suit']; props: import('./core.js').StoredPullProperties};
+    onGadgetInventing: {gadget: DrawCard; scientist: DudeCard; bootedToInvent: boolean};
+    onPlayersAntedForLowball: {gamblingPhase: {lowballPot: number}};
     onProductionReceived: Record<never, never>;
     onRoundEnded: Record<never, never>;
     onDudeEnteredLocation: {card: DudeCard; gameLocation: import('../gamelocation.js').GameLocation; options: MovementOptions};

@@ -1,7 +1,8 @@
-const DeedCard = require('../../deedcard.js');
-
+import type AbilityDsl = require('../../abilitydsl.js');
+import DeedCard = require('../../deedcard.js');
 class CookesNightcap extends DeedCard {
-    setupCardAbilities(ability) {
+    static code = '10023';
+    setupCardAbilities(ability: typeof AbilityDsl) {
         this.persistentEffect({
             condition: () => !this.controller.equals(this.owner),
             match: this,
@@ -11,7 +12,4 @@ class CookesNightcap extends DeedCard {
         });
     }
 }
-
-CookesNightcap.code = '10023';
-
-module.exports = CookesNightcap;
+export = CookesNightcap;
