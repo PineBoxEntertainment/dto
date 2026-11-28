@@ -39,7 +39,7 @@ class DrawCard extends BaseCard {
     permanentControl: number;
     permanentUpkeep: number;
     shootoutStatus: typeof ShootoutStatuses[keyof typeof ShootoutStatuses];
-    controlDeterminator: string;
+    controlDeterminator: string | undefined;
     declare isBeingRemoved?: boolean;
     attachmentLimits: AttachmentLimit[];
     actionPlacementLocation: string;

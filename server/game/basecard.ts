@@ -24,8 +24,9 @@ type Action = CardAction<CardTarget, Player, Game, string, PhysicalSource>;
 type Reaction = TriggeredAbility<CardTarget, Player, AbilityTriggerEvent, Game, string, PhysicalSource>;
 type ActionProperties = CardActionProperties<CardTarget, Player, Game, string, PhysicalSource>;
 type ReactProperties = ReactionProperties<CardTarget, Player, Game, AbilityTriggerEvent, string, PhysicalSource>;
-type LastingProperties = Omit<EffectProperties<EffectTarget, BaseCard, Game>, 'duration'> & {duration?: EffectProperties['duration']; recalculateWhen?: string[]};
-type EffectFactory = (ability: typeof AbilityDsl) => LastingProperties;
+type LastingProperties<Target extends EffectTarget = EffectTarget> = Omit<EffectProperties<Target, BaseCard, Game>, 'duration'> & {duration?: EffectProperties['duration']; recalculateWhen?: string[]};
+type EffectFactory<Target extends EffectTarget> = (ability: typeof AbilityDsl) => LastingProperties<Target>;
+type StoredProperties = Omit<LastingProperties<never>, 'match'> & {match?: EffectTarget | EffectTarget[] | ((target: never, context: import('./types/effects.js').EffectContext<BaseCard, Game>) => unknown)};
 type Ability = {playTypePlayed(): AbilityPlayType | undefined};
 type MethodName<Context> = {[Name in keyof Context]: Context[Name] extends (...args: never[]) => unknown ? Name : never}[keyof Context] & string;
 type RegisteredMethods<Context> = (MethodName<Context> | Record<string, MethodName<Context>>)[];
@@ -59,7 +60,7 @@ class BaseCard extends CardState {
     eventsForRegistration: (string | Record<string, string>)[];
     abilityRestrictions: Restriction[];
     events: EventRegistrar<BaseCard>;
-    abilities: {actions: (Action | TechniqueAction)[]; reactions: Reaction[]; persistentEffects: (LastingProperties & {duration: NonNullable<LastingProperties['duration']>})[]; playActions: CustomPlayAction<CardTarget, Player, Game, string, PhysicalSource>[]};
+    abilities: {actions: (Action | TechniqueAction)[]; reactions: Reaction[]; persistentEffects: (StoredProperties & {duration: NonNullable<LastingProperties['duration']>})[]; playActions: CustomPlayAction<CardTarget, Player, Game, string, PhysicalSource>[]};
     declare cardTypeSet?: string;
     declare losesAspects?: {contains(name: string): boolean};
     declare traits?: {contains(name: string): boolean};
@@ -227,7 +228,7 @@ class BaseCard extends CardState {
      * Applies an effect that continues as long as the card providing the effect
      * is both in play and not blank.
      */
-    persistentEffect(properties: LastingProperties) {
+    persistentEffect<Target extends EffectTarget>(properties: LastingProperties<Target>) {
         const allowedLocations = ['legend', 'any', 'play area'];
         const defaultLocationForType = this.getType() === 'legend' ? 'legend' : undefined;
 
@@ -275,7 +276,7 @@ class BaseCard extends CardState {
      * @param {AbilityDsl} ability
      * @param {(ability: AbilityDsl) => void} propertyFactory
      */    
-    applyAbilityEffect(ability: Ability, propertyFactory: EffectFactory, causedByPlayType?: AbilityPlayType) {
+    applyAbilityEffect<Target extends EffectTarget>(ability: Ability, propertyFactory: EffectFactory<Target>, causedByPlayType?: AbilityPlayType) {
         if(this.game.shootout) {
             this.untilEndOfShootoutPhase(ability, propertyFactory, causedByPlayType);
         } else {
@@ -303,7 +304,7 @@ class BaseCard extends CardState {
      * Applies an immediate effect which lasts until the end of the current
      * shootout round.
      */
-    untilEndOfShootoutRound(ability: Ability | null | undefined, propertyFactory: EffectFactory, targetLocation: EffectLocation = 'play area', causedByPlayType?: AbilityPlayType) {
+    untilEndOfShootoutRound<Target extends EffectTarget>(ability: Ability | null | undefined, propertyFactory: EffectFactory<Target>, targetLocation: EffectLocation = 'play area', causedByPlayType?: AbilityPlayType) {
         var properties = propertyFactory(AbilityDsl);
         this.game.addEffect(this, Object.assign({ 
             duration: 'untilEndOfShootoutRound', 
@@ -318,7 +319,7 @@ class BaseCard extends CardState {
      * Applies an immediate effect which lasts until the end of the current
      * shootout phase.
      */
-    untilEndOfShootoutPhase(ability: Ability | null | undefined, propertyFactory: EffectFactory, causedByPlayType?: AbilityPlayType) {
+    untilEndOfShootoutPhase<Target extends EffectTarget>(ability: Ability | null | undefined, propertyFactory: EffectFactory<Target>, causedByPlayType?: AbilityPlayType) {
         var properties = propertyFactory(AbilityDsl);
         this.game.addEffect(this, Object.assign({ 
             duration: 'untilEndOfShootoutPhase', 
@@ -331,7 +332,7 @@ class BaseCard extends CardState {
     /**
      * Applies an immediate effect which lasts until the end of the phase.
      */
-    untilEndOfPhase(ability: Ability | null | undefined, propertyFactory: EffectFactory, phaseName: EffectPhase | '' = '', causedByPlayType?: AbilityPlayType) {
+    untilEndOfPhase<Target extends EffectTarget>(ability: Ability | null | undefined, propertyFactory: EffectFactory<Target>, phaseName: EffectPhase | '' = '', causedByPlayType?: AbilityPlayType) {
         var properties = propertyFactory(AbilityDsl);
         this.game.addEffect(this, Object.assign({ 
             duration: 'untilEndOfPhase', 
@@ -346,7 +347,7 @@ class BaseCard extends CardState {
      * Applies an immediate effect which expires at the end of the phase. Per
      * game rules this duration is outside of the phase.
      */
-    atEndOfPhase(ability: Ability | null | undefined, propertyFactory: EffectFactory, phaseName: EffectPhase | '' = '', causedByPlayType?: AbilityPlayType) {
+    atEndOfPhase<Target extends EffectTarget>(ability: Ability | null | undefined, propertyFactory: EffectFactory<Target>, phaseName: EffectPhase | '' = '', causedByPlayType?: AbilityPlayType) {
         var properties = propertyFactory(AbilityDsl);
         this.game.addEffect(this, Object.assign({ 
             duration: 'atEndOfPhase', 
@@ -360,7 +361,7 @@ class BaseCard extends CardState {
     /**
      * Applies an immediate effect which lasts until the end of the round.
      */
-    untilEndOfRound(ability: Ability | null | undefined, propertyFactory: EffectFactory, causedByPlayType?: AbilityPlayType) {
+    untilEndOfRound<Target extends EffectTarget>(ability: Ability | null | undefined, propertyFactory: EffectFactory<Target>, causedByPlayType?: AbilityPlayType) {
         var properties = propertyFactory(AbilityDsl);
         this.game.addEffect(this, Object.assign({ 
             duration: 'untilEndOfRound', 
@@ -374,7 +375,7 @@ class BaseCard extends CardState {
      * Applies a lasting effect which lasts until an event contained in the
      * `until` property for the effect has occurred.
      */
-    lastingEffect(ability: Ability | null | undefined, propertyFactory: EffectFactory, causedByPlayType?: AbilityPlayType, targetLocation: EffectLocation = 'play area') {
+    lastingEffect<Target extends EffectTarget>(ability: Ability | null | undefined, propertyFactory: EffectFactory<Target>, causedByPlayType?: AbilityPlayType, targetLocation: EffectLocation = 'play area') {
         let properties = propertyFactory(AbilityDsl);
         this.game.addEffect(this, Object.assign({ 
             duration: 'custom', 
@@ -645,7 +646,7 @@ class BaseCard extends CardState {
         return this.game.shootout && this.game.shootout.mark === card;
     }
 
-    setCardType(cardType: string) {
+    setCardType(cardType: string | undefined) {
         this.cardTypeSet = cardType;
     }
 

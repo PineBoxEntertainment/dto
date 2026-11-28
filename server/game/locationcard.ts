@@ -11,7 +11,7 @@ const AllowedConditionTypes = ['adjacent', 'prevent'];
 class LocationCard extends DrawCard {
     gameLocationObject: Locations.GameLocation<DudeCard, Game, LocationCard> | null;
     defaultAdjacencyEffects: {location: AdjacencyLocation; source: unknown; type: string}[];
-    declare productionToBeReceivedBy?: BoardController;
+    declare productionToBeReceivedBy?: BoardController | null;
 
     constructor(owner: Player, cardData: EngineCardData) {
         super(owner, cardData);

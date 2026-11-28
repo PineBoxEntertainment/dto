@@ -1,5 +1,6 @@
 import type TownsquareCard = require('./townsquarecard.js');
 import type {BountyCollector, ActionContext} from './types/gameActions.js';
+import type BaseCard = require('./basecard.js');
 import type Player = require('./player.js');
 import type Spectator = require('./spectator.js');
 import type AnonymousSpectator = require('./anonymousspectator.js');
@@ -28,7 +29,7 @@ class DudeCard extends DrawCard {
     currentDeedInfluence: number;
     acceptedCallout: boolean;
     skillKfBonuses: {bonus: SkillBonus; source: unknown}[];
-    skillKfConditions: {condition: (card: DrawCard) => unknown; skillnameOrKF: string}[];
+    skillKfConditions: {condition: (card: DrawCard) => unknown; skillnameOrKF: string; source?: BaseCard}[];
     studReferenceArray: {source: unknown; shooter: string | null | undefined}[];
     spellFunc: (spell: SpellCard) => boolean | null | undefined;
     constructor(owner: Player, cardData: EngineCardData) {
