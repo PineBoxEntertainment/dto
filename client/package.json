@@ -5,6 +5,7 @@
   "main": "index.jsx",
   "scripts": {
     "prebuild": "node tools/sync-version.js",
+    "postbuild": "node tools/record-version.js",
     "prestart": "node tools/sync-version.js",
     "test:version": "node --test tools/sync-version.test.cjs",
     "lint": "eslint . --ext=js --ext=jsx",
