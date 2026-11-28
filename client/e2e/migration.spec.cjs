@@ -219,6 +219,7 @@ test('administrator can inspect users/nodes and create, edit and delete an event
 });
 
 test('development refresh updates a component without reloading or replacing lobby connections', async ({ page }) => {
+    test.skip(process.env.TOWNSQUARE_E2E_CLIENT_MODE === 'production', 'React Refresh applies only to the development build');
     const active = new Set();
     page.on('websocket', socket => {
         active.add(socket); socket.on('close', () => active.delete(socket));

@@ -6,7 +6,7 @@ import hooks from 'eslint-plugin-react-hooks';
 import globals from 'globals';
 
 export default [
-    { ignores: ['node_modules/**', 'dist/**', 'out/**', 'coverage/**', 'playwright-report/**', 'test-results/**'] },
+    { ignores: ['server-source/**', 'node_modules/**', 'dist/**', 'out/**', 'coverage/**', 'playwright-report/**', 'test-results/**'] },
     {
         files: ['**/*.{js,jsx,cjs,mjs,ts,tsx,mts,cts}'],
         languageOptions: {

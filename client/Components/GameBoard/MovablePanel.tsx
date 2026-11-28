@@ -49,6 +49,7 @@ export default function MovablePanel({ children, name, side, title, onCloseClick
     }, [isDragging, offset]);
     return <div ref={ popup } className='popup' style={ position }>
         <div ref={ handle } className={ 'panel-title' + (side === 'top' ? ' other-side' : '') }
+            onDragStart={ event => event.preventDefault() }
             onClick={ event => event.stopPropagation() }>
             <span className='text-center'>{ title }</span><span className='pull-right'>
                 <a className='close-button glyphicon glyphicon-remove' onClick={ onCloseClick } />

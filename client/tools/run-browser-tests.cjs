@@ -9,6 +9,7 @@ const { setTimeout: delay } = require('node:timers/promises');
 const root = path.resolve(__dirname, '..');
 const browserEnv = { ...process.env,
     PLAYWRIGHT_BROWSERS_PATH: process.env.PLAYWRIGHT_BROWSERS_PATH || path.join(root, 'out', 'playwright') };
+const productionClient = process.env.TOWNSQUARE_E2E_CLIENT_MODE === 'production';
 const children = [];
 let interrupted = false;
 
@@ -194,7 +195,13 @@ async function main() {
             appName: 'Doomtown Online', minLobbyChatTime: 0, requireActivation: false,
             discordServer: '', discordChannel: '' };
         fs.writeFileSync(path.join(configDirectory, 'default.json'), JSON.stringify(configuration));
-        const serviceEnv = { ...process.env, NODE_ENV: 'development', NODE_CONFIG_DIR: configDirectory,
+        if(productionClient) {
+            require('./verify-release.cjs')();
+            fs.cpSync(path.join(root, 'assets'), path.join(directory, 'public'), { recursive: true });
+            fs.cpSync(path.join(root, 'dist'), path.join(directory, 'public'), { recursive: true });
+        }
+        const serviceEnv = { ...process.env,
+            TOWNSQUARE_E2E_PUBLIC_DIR: productionClient ? path.join(directory, 'public') : '', NODE_ENV: 'development', NODE_CONFIG_DIR: configDirectory,
             NODE_CONFIG: JSON.stringify(configuration), TOWNSQUARE_ROOT: serverRoot,
             TOWNSQUARE_LOG_DIR: path.join(directory, 'application-logs'), HOST: '127.0.0.1', SERVER: 'node1' };
         const lobbyURL = `http://127.0.0.1:${lobbyPort}`;
@@ -235,9 +242,11 @@ module.exports = { ...config, output: { ...config.output, path: ${JSON.stringify
         if(clientRelease.releaseDate !== release.releaseDate || clientRelease.build !== release.build) {
             throw new Error('Build/synchronize the client version before browser testing; version.json is not changed by this runner');
         }
-        launch('client', process.execPath, [require.resolve('webpack-cli/bin/cli.js'), 'serve', '--config', clientConfig],
-            root, { ...browserEnv, NODE_ENV: 'development' }, directory);
-        const baseURL = `http://127.0.0.1:${clientPort}`;
+        if(!productionClient) {
+            launch('client', process.execPath, [require.resolve('webpack-cli/bin/cli.js'), 'serve', '--config', clientConfig],
+                root, { ...browserEnv, NODE_ENV: 'development' }, directory);
+        }
+        const baseURL = productionClient ? lobbyURL : `http://127.0.0.1:${clientPort}`;
         await waitFor('compiled client', async () => (await fetchLocal(baseURL)).ok, 120000);
         const tests = launch('playwright', process.execPath, [cli, 'test', ...process.argv.slice(2)], root,
             { ...browserEnv, TOWNSQUARE_E2E_URL: baseURL, TOWNSQUARE_E2E_RUN_DIR: directory,

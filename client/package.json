@@ -10,7 +10,7 @@
   "packageManager": "npm@11.6.4",
   "scripts": {
     "prebuild": "node tools/sync-version.js && node tools/check-types.mts",
-    "postbuild": "node tools/record-version.js",
+    "postbuild": "node tools/record-version.js && npm run verify-build",
     "prestart": "node tools/sync-version.js && node tools/check-types.mts",
     "test:version": "node --test tools/sync-version.test.cjs",
     "lint": "eslint . --max-warnings=0",
@@ -25,7 +25,8 @@
     "test:contracts:server": "node --test tools/contracts.test.cjs",
     "pretest": "node tools/check-types.mts",
     "check:source": "node tools/check-source.mts",
-    "test:tooling": "node --max-old-space-size=3072 --test --test-timeout=60000 tools/source.test.cjs tools/typecheck.test.cjs tools/contracts.test.cjs tools/sync-version.test.cjs"
+    "test:tooling": "node --max-old-space-size=3072 --test --test-timeout=60000 tools/source.test.cjs tools/typecheck.test.cjs tools/contracts.test.cjs tools/sync-version.test.cjs tools/release.test.cjs",
+    "verify-build": "node tools/verify-release.cjs"
   },
   "jest": {
     "testEnvironment": "jsdom",
@@ -40,11 +41,13 @@
       "/out/",
       "/dist/",
       "/e2e/",
-      "/tools/"
+      "/tools/",
+      "/server-source/"
     ],
     "modulePathIgnorePatterns": [
       "<rootDir>/out/",
-      "<rootDir>/dist/"
+      "<rootDir>/dist/",
+      "/server-source/"
     ]
   },
   "repository": {

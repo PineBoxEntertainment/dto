@@ -3,6 +3,9 @@ const path = require('node:path');
 const paths = require(path.join(process.env.TOWNSQUARE_ROOT, 'dist/server/paths.js'));
 const resolvePath = paths.resolve;
 paths.resolve = (...segments) => {
+    if(process.env.TOWNSQUARE_E2E_PUBLIC_DIR && segments[0] === 'public') {
+        return path.resolve(process.env.TOWNSQUARE_E2E_PUBLIC_DIR, ...segments.slice(1));
+    }
     if(typeof segments[0] === 'string' && segments[0].replaceAll('\\', '/').startsWith('public/img/avatar/')) {
         return path.resolve(process.cwd(), ...segments);
     }
