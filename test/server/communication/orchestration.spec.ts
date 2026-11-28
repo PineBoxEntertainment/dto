@@ -159,6 +159,15 @@ describe('Typed lobby orchestration', () => {
         const outgoing = JSON.parse(send.calls.mostRecent().args[0][2]);
         expect(startGame(outgoing.arg)).toBe(true); expect(outgoing.arg.rematch).toBe(true);
     });
+    it('keeps a pending game when an older lobby connection times out', async () => {
+        const game = await create();
+        const previous = socketFor(socket.user, 'previous');
+        lobby.sockets[previous.id] = previous;
+        lobby.onSocketDisconnected(previous, 'ping timeout');
+        expect(lobby.games[game.id]).toBe(game);
+        expect(game.getPlayerOrSpectator(socket.user.username)?.id).toBe(socket.id);
+        expect(lobby.sockets[previous.id]).toBeUndefined();
+    });
     it('updates the lobby socket ID on authentication after a reload so the owner can rematch', async () => {
         const game = await create(); await lobby.onSelectDeck(socket, game.id, 'deck1'); game.started = true; game.node = router.workers.node1;
         lobby.onSocketDisconnected(socket, 'reload');

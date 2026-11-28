@@ -227,7 +227,6 @@ export class GameBoard extends React.Component<Props, State> {
             toastr.confirm('Your game is not finished, are you sure you want to leave?', {
                 onOk: () => {
                     this.props.sendGameMessage('leavegame');
-                    this.props.closeGameSocket();
                 }
             });
 
@@ -235,7 +234,6 @@ export class GameBoard extends React.Component<Props, State> {
         }
 
         this.props.sendGameMessage('leavegame');
-        this.props.closeGameSocket();
     }
 
     onMouseOver(object?: HoverObject | null) {

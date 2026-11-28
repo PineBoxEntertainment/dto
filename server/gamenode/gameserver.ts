@@ -368,6 +368,7 @@ class GameServer {
         const game = this.findGameForUser(socket.user.username);
         if(!game) {
             logger.info('No game for', socket.user.username, 'disconnecting');
+            socket.send('cleargamestate');
             socket.disconnect();
             return;
         }
@@ -435,6 +436,7 @@ class GameServer {
     onLeaveGame(socket: AuthenticatedSocket) {
         const game = this.findGameForUser(socket.user.username);
         if(!game) {
+            socket.send('cleargamestate');
             return;
         }
 
@@ -474,12 +476,13 @@ class GameServer {
         if(!gameCommandArguments(message)) {
             return;
         }
+        if(message[0] === 'leavegame') {
+            this.onLeaveGame(socket);
+            return;
+        }
         const game = this.findGameForUser(socket.user.username);
         if(!game) {
             return;
-        }
-        if(message[0] === 'leavegame') {
-            this.onLeaveGame(socket); return;
         }
         this.runAndCatchErrors(game, () => {
             const username = socket.user.username;

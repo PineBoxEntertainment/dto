@@ -456,16 +456,15 @@ class Lobby {
             return;
         }
 
-        this.broadcastUserMessage(socket.user, 'userleft');
-
         if(!Object.values(this.sockets).some(other => other.user?.username === socket.user?.username)) {
+            this.broadcastUserMessage(socket.user, 'userleft');
             delete this.users[socket.user.username];
         }
 
         logger.info(`user '${socket.user.username}' disconnected from the lobby: ${reason}`);
 
         const game = this.findGameForUser(socket.user.username);
-        if(!game) {
+        if(!game || game.getPlayerOrSpectator(socket.user.username)?.id !== socket.id) {
             return;
         }
 

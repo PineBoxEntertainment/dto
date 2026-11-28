@@ -72,7 +72,7 @@ The normal unit tests cover visible owner cards versus hidden card views.
 incoming event names with the selected server sources. It also checks optional
 JSON slots against the compiled server's actual validation functions. This is an
 integration command: install/build the matching local server first. Select a
-different checkout with `TOWNSQUARE_E2E_SERVER_ROOT`; the default is `../townsquare`.
+different checkout with `TOWNSQUARE_E2E_SERVER_ROOT`; the default is the parent DTO repository (`..`).
 Do not run this command concurrently with a build that replaces the server's
 `dist` directory.
 

@@ -151,6 +151,19 @@ test('game Manager reconnect/failure events and current lobby error notification
     expect(store.getState().games).toMatchObject({ connecting: false, connected: false, gameHost: undefined });
 });
 
+test('keeps the game socket open until the worker confirms departure', () => {
+    const game = new TestSocket();
+    connect.mockReturnValueOnce(game);
+    const store = createAppStore();
+    store.dispatch(connectGameSocket('http://127.0.0.1:5000', 'node1'));
+    store.dispatch(sendGameMessage('leavegame'));
+    expect(game.sent).toContainEqual(['game', 'leavegame']);
+    expect(game.disconnects).toBe(0);
+    game.fire('cleargamestate');
+    expect(game.disconnects).toBe(1);
+    expect(store.getState().games.socket).toBeUndefined();
+});
+
 test('game state listener reads the current user rather than connection-time account state', () => {
     const game = new TestSocket(); connect.mockReturnValueOnce(game);
     const store = createAppStore();

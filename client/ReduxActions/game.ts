@@ -176,8 +176,8 @@ export function connectGameSocket(url: string, name: string): AppThunk {
         });
 
         connection.on('cleargamestate', () => {
-            dispatch(actions.stopAbilityTimer());
             dispatch(clearGameState());
+            dispatch(closeGameSocket());
         });
     };
 }
