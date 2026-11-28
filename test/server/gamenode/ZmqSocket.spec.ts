@@ -1,18 +1,30 @@
-const { Router } = require('zeromq');
-const zmq = require('zeromq/v5-compat');
-const ZmqSocket = require('../../../server/gamenode/zmqsocket');
+import {Router} from 'zeromq';
+import type {NodeToRouterPayloads, RouterToNodePayloads, StartGameDto} from '../../../server/types/protocol.js';
+import {defined} from '../../helpers/assertions.js';
+import {serialize} from '../../../server/communication/serialize.js';
+import {parseWorkerMessage} from '../../../server/communication/validation.js';
+import User = require('../../../server/models/User.js');
+interface Fixture {
+    router: Router;
+    client: ZmqSocket;
+    identity: Buffer;
+    hello: {command: 'HELLO';
+    arg: NodeToRouterPayloads['HELLO']
+}}
+import zmq = require('zeromq/v5-compat');
+import ZmqSocket = require('../../../server/gamenode/zmqsocket');
 
-describe('ZmqSocket transport', function() {
-    beforeEach(function(done) {
+describe('ZmqSocket transport', function(this: Fixture) {
+    beforeEach(function(this: Fixture, done: DoneFn) {
         this.router = new Router({ linger: 0 });
         this.router.bind('tcp://127.0.0.1:0').then(() => {
             const createSocket = zmq.socket;
-            spyOn(zmq, 'socket').and.callFake(type => {
+            spyOn(zmq, 'socket').and.callFake((type: Parameters<typeof zmq.socket>[0]) => {
                 const socket = createSocket(type);
                 socket.linger = 0;
                 const connect = socket.connect.bind(socket);
                 // Use an ephemeral loopback port without changing application config.
-                spyOn(socket, 'connect').and.callFake(() => connect(this.router.lastEndpoint));
+                spyOn(socket, 'connect').and.callFake(() => connect(defined(this.router.lastEndpoint)));
                 return socket;
             });
 
@@ -21,19 +33,21 @@ describe('ZmqSocket transport', function() {
             return this.router.receive();
         }).then(([identity, message]) => {
             this.identity = identity;
-            this.hello = JSON.parse(message.toString());
+            const hello = parseWorkerMessage([identity, message]);
+            if(hello.command !== 'HELLO') { throw new Error('Expected worker registration'); }
+            this.hello = hello;
             done();
         }).catch(done.fail);
     });
 
-    afterEach(function() {
+    afterEach(function(this: Fixture) {
         if(this.client) {
             this.client.socket.close();
         }
         this.router.close();
     });
 
-    it('registers the worker identity and game details after connecting', function() {
+    it('registers the worker identity and game details after connecting', function(this: Fixture) {
         expect(this.identity.toString()).toBe(this.client.socket.identity);
         expect(this.hello.command).toBe('HELLO');
         expect(this.hello.arg.address).toBe('game.example');
@@ -42,7 +56,7 @@ describe('ZmqSocket transport', function() {
         expect(this.hello.arg.games).toEqual([]);
     });
 
-    it('replies to a multipart PING with PONG', function(done) {
+    it('replies to a multipart PING with PONG', function(this: Fixture, done: DoneFn) {
         this.router.send([this.identity, '', JSON.stringify({ command: 'PING' })])
             .then(() => this.router.receive())
             .then(([identity, message]) => {
@@ -52,10 +66,9 @@ describe('ZmqSocket transport', function() {
             }).catch(done.fail);
     });
 
-    it('dispatches the game payload from a multipart STARTGAME', function(done) {
-        const User = require('../../../server/models/User');
-        const game = { id: 'test-game', name: 'Test game', createdAt: new Date().toISOString(),
-            owner: new User({ username: 'Alice', email: 'alice@example.com' }).getDetails(), players: {}, spectators: {} };
+    it('dispatches the game payload from a multipart STARTGAME', function(this: Fixture, done: DoneFn) {
+        const game: StartGameDto = { id: 'test-game', name: 'Test game', createdAt: new Date().toISOString(),
+            owner: serialize(new User({ username: 'Alice', email: 'alice@example.com' }).getDetails()), players: {}, spectators: {} };
         this.client.once('onStartGame', actual => {
             expect(actual).toEqual(game);
             done();
@@ -64,8 +77,8 @@ describe('ZmqSocket transport', function() {
             .catch(done.fail);
     });
 
-    it('dispatches card data without changing the payload', function(done) {
-        const cards = { cardData: { '01084': { code: '01084', title: 'Shotgun', type: 'Goods', type_code: 'goods' } }, packData: [], restrictedListData: [] };
+    it('dispatches card data without changing the payload', function(this: Fixture, done: DoneFn) {
+        const cards: RouterToNodePayloads['CARDDATA'] = { cardData: { '01084': { code: '01084', title: 'Shotgun', type: 'Goods', type_code: 'goods' } }, packData: [], restrictedListData: [] };
         this.client.once('onCardData', actual => {
             expect(actual).toEqual(cards);
             done();
@@ -74,7 +87,7 @@ describe('ZmqSocket transport', function() {
             .catch(done.fail);
     });
 
-    it('ignores malformed commands and framing, then still answers a valid PING', function(done) {
+    it('ignores malformed commands and framing, then still answers a valid PING', function(this: Fixture, done: DoneFn) {
         const started = jasmine.createSpy('onStartGame');
         this.client.on('onStartGame', started);
         this.router.send([this.identity, '', '{invalid'])
@@ -90,8 +103,8 @@ describe('ZmqSocket transport', function() {
             }).catch(done.fail);
     });
 
-    it('registers again with the same identity after the router restarts', function(done) {
-        const endpoint = this.router.lastEndpoint;
+    it('registers again with the same identity after the router restarts', function(this: Fixture, done: DoneFn) {
+        const endpoint = defined(this.router.lastEndpoint);
         this.router.close();
         this.router = new Router({ linger: 0 });
         this.router.bind(endpoint)
