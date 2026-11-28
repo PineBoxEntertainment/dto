@@ -6,7 +6,7 @@ class AllPlayerPrompt<Card = unknown, Player extends PromptPlayer<Card> = Prompt
         return !this.completionCondition(player);
     }
 
-    completionCondition(_player: Player) {
+    completionCondition(_player: Player): boolean | undefined {
         return false;
     }
 

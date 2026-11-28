@@ -1,19 +1,24 @@
-const PlayingTypes = require('../../Constants/PlayingTypes.js');
-const AllPlayerPrompt = require('../allplayerprompt.js');
+import {requireAutomaton} from '../../types/roundPrompts.js';
+import type {PromptData, PromptInfo} from '../../types/prompts.js';
+import type {RoundPromptCard, RoundPromptPlayer, RoundPromptGame} from '../../types/roundPrompts.js';
+import PlayingTypes = require('../../Constants/PlayingTypes.js');
+import AllPlayerPrompt = require('../allplayerprompt.js');
 
-class StartingPossePrompt extends AllPlayerPrompt {
-    constructor(game) {
+class StartingPossePrompt<Card extends RoundPromptCard = RoundPromptCard, Player extends RoundPromptPlayer<Card> = RoundPromptPlayer<Card>,
+    Game extends RoundPromptGame<Card, Player> = RoundPromptGame<Card, Player>> extends AllPlayerPrompt<Card, Player, Game> {
+    validPosse: boolean;
+    constructor(game: Game) {
         super(game);
         this.validPosse = false;
     }
 
-    completionCondition(player) {
+    completionCondition(player: Player) {
         return player.posse;
     }
 
-    activePrompt(player) {
+    activePrompt(player: Player): PromptData<Card> {
         const errMessage = this.validateStartingPosse(player);
-        const promptInfo = {};
+        const promptInfo: PromptInfo = {};
         if(errMessage) {
             this.validPosse = false;
             promptInfo.type = 'danger';
@@ -34,17 +39,17 @@ class StartingPossePrompt extends AllPlayerPrompt {
         return { menuTitle: 'Waiting for opponent to select starting posse' };
     }
 
-    onMenuCommand(player) {
+    onMenuCommand(player: Player) {
         if(this.validPosse) {
             this.roundUpPosse(player);
         }
     }
 
     handleSolo() {
-        this.roundUpPosse(this.game.automaton);
+        this.roundUpPosse(requireAutomaton<Card, Player>(this.game));
     }
 
-    validateStartingPosse(player) {
+    validateStartingPosse(player: Player) {
         const startingDudesSize = player.hand.reduce((size, card) => {
             if(card.getType() === 'dude') {
                 return size + card.startingSize;
@@ -73,11 +78,13 @@ class StartingPossePrompt extends AllPlayerPrompt {
         if(startingGrifterSize > player.availableGrifterActions) {
             return `Too many Grifters (${startingGrifterSize}) in starting gang`;
         }
-        const posseCost = player.hand.reduce((aggregator, card) => {
+        // Preserve the existing reducer, which does not return its sum.
+        const posseCost = player.hand.reduce<number | undefined>((aggregator, card) => {
             let reducedCost = player.getReducedCost(PlayingTypes.Setup, card, player.createContext());
-            aggregator + reducedCost;
+            Number(aggregator) + reducedCost;
+            return undefined;
         }, 0);
-        if(posseCost > player.ghostrock) {
+        if(Number(posseCost) > player.ghostrock) {
             return `Starting gang cost (${posseCost}) is greater than starting GR (${player.ghostrock})`;
         }
         for(let startingCard of player.hand) {
@@ -90,10 +97,10 @@ class StartingPossePrompt extends AllPlayerPrompt {
         }
     }
 
-    roundUpPosse(player) {
+    roundUpPosse(player: Player) {
         player.startPosse();
         this.game.addMessage('{0} has rounded up their starting posse', player);
     }
 }
 
-module.exports = StartingPossePrompt;
+export = StartingPossePrompt;

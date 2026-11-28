@@ -1,7 +1,11 @@
-const BaseStep = require('../basestep');
+import {requireAutomaton, requireCardArray} from '../../types/roundPrompts.js';
+import type {RoundPromptCard, RoundPromptPlayer, RoundPromptGame} from '../../types/roundPrompts.js';
+import BaseStep = require('../basestep.js');
 
-class DiscardToHandSizePrompt extends BaseStep {
-    constructor(game) {
+class DiscardToHandSizePrompt<Card extends RoundPromptCard = RoundPromptCard, Player extends RoundPromptPlayer<Card> = RoundPromptPlayer<Card>,
+    Game extends RoundPromptGame<Card, Player> = RoundPromptGame<Card, Player>> extends BaseStep<Game, Player, Card> {
+    players: Player[];
+    constructor(game: Game) {
         super(game);
         this.players = this.game.getPlayersInFirstPlayerOrder();
     }
@@ -9,8 +13,9 @@ class DiscardToHandSizePrompt extends BaseStep {
     continue() {
         while(this.players.length) {
             let currentPlayer = this.players.shift();
+            if(!currentPlayer) { throw new TypeError("Discard queue lost its current player"); }
             if(currentPlayer.isOverHandsizeLimit()) {
-                if(this.game.isSolo() && currentPlayer === this.game.automaton) {
+                if(this.game.isSolo() && currentPlayer === requireAutomaton<Card, Player>(this.game)) {
                     this.handleSolo();
                 } else {
                     this.promptPlayerToDiscard(currentPlayer);
@@ -21,7 +26,7 @@ class DiscardToHandSizePrompt extends BaseStep {
         this.game.raiseEvent('onHandsizeLimitChecked');
     }
 
-    promptPlayerToDiscard(currentPlayer) {
+    promptPlayerToDiscard(currentPlayer: Player) {
         let overHandsize = currentPlayer.hand.length - currentPlayer.handSize;
         let cardOrCards = overHandsize === 1 ? 'card' : 'cards';
         this.game.promptForSelect(currentPlayer, {
@@ -30,12 +35,12 @@ class DiscardToHandSizePrompt extends BaseStep {
             activePromptTitle: `Select ${overHandsize} ${cardOrCards} to discard down to hand size`,
             waitingPromptTitle: 'Waiting for opponent to discard down to hand size',
             cardCondition: card => card.location === 'hand' && card.controller.equals(currentPlayer),
-            onSelect: (player, cards) => this.discardCards(player, cards),
+            onSelect: (player, cards) => this.discardCards(player, requireCardArray(cards)),
             onCancel: (player) => this.cancelSelection(player)
         });
     }
 
-    discardCards(player, cards) {
+    discardCards(player: Player, cards: Card[]) {
         // Reverse the order selection so that the first card selected ends up
         // on the top of the discard pile.
         cards = cards.reverse();
@@ -45,17 +50,17 @@ class DiscardToHandSizePrompt extends BaseStep {
         return true;
     }
 
-    cancelSelection(player) {
+    cancelSelection(player: Player) {
         this.game.addAlert('danger', '{0} continues without discarding down to hand size', player, this);
         return true;
     }
 
     handleSolo() {
-        const cardsToDiscard = this.game.automaton.getCardsToDiscardDownToHandSize();
+        const cardsToDiscard = requireAutomaton<Card, Player>(this.game).getCardsToDiscardDownToHandSize();
         if(cardsToDiscard.length) {
-            this.discardCards(this.game.automaton, cardsToDiscard);
+            this.discardCards(requireAutomaton<Card, Player>(this.game), cardsToDiscard);
         }
     }
 }
 
-module.exports = DiscardToHandSizePrompt;
+export = DiscardToHandSizePrompt;

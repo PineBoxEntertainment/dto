@@ -1,16 +1,15 @@
 import type {PhaseName} from '../../types/cards.js';
 import type {QueuedStep} from './pipeline.js';
-import type {PromptPlayer, PlayerOrderGame} from './prompts.js';
+import type {RoundPromptCard, RoundPromptPlayer, RoundPromptGame} from './roundPrompts.js';
 
 export type PhaseIdentifier = PhaseName | 'setup';
 
-export interface PhaseCard {
-    getType(): string | undefined;
+export interface PhaseCard extends RoundPromptCard {
     options: {contains(name: string): unknown};
     applyAnyLocationPersistentEffects(): void;
     applyPersistentEffects(): void;
 }
-export interface PhasePlayer<Card extends PhaseCard = PhaseCard> extends PromptPlayer<Card> {
+export interface PhasePlayer<Card extends PhaseCard = PhaseCard> extends RoundPromptPlayer<Card> {
     phase: PhaseIdentifier | '';
     cardsInPlay: Card[];
     outfit?: Card;
@@ -48,8 +47,9 @@ export interface PhaseEvents<Player> {
     onSetupFinished: undefined;
     onDecksPrepared: undefined;
     onSetupDrawDeckShuffled: {player: Player};
+    onHandsizeLimitChecked: undefined;
 }
-export interface PhaseGame<Card extends PhaseCard = PhaseCard, Player extends PhasePlayer<Card> = PhasePlayer<Card>> extends PlayerOrderGame<Player> {
+export interface PhaseGame<Card extends PhaseCard = PhaseCard, Player extends PhasePlayer<Card> = PhasePlayer<Card>> extends RoundPromptGame<Card, Player> {
     currentPhase: PhaseIdentifier | '';
     allCards: Card[];
     getPlayers(): Player[];

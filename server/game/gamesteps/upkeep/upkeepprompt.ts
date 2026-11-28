@@ -1,22 +1,29 @@
-const PlayerOrderPrompt = require('../playerorderprompt.js');
+import {requireAutomaton} from '../../types/roundPrompts.js';
+import type {PromptData} from '../../types/prompts.js';
+import type {RoundPromptCard, RoundPromptPlayer, RoundPromptGame} from '../../types/roundPrompts.js';
+import PlayerOrderPrompt = require('../playerorderprompt.js');
 
-class UpkeepPrompt extends PlayerOrderPrompt {
-    constructor(game) {
+class UpkeepPrompt<Card extends RoundPromptCard = RoundPromptCard, Player extends RoundPromptPlayer<Card> = RoundPromptPlayer<Card>,
+    Game extends RoundPromptGame<Card, Player> = RoundPromptGame<Card, Player>> extends PlayerOrderPrompt<Card, Player, Game> {
+    title: string;
+    selectedCards: Card[];
+    constructor(game: Game) {
         super(game);
         this.title = 'Select Cards to fire' ;
         this.selectedCards = [];
     }
 
-    activeCondition(player) {
+    activeCondition(player: Player) {
         return super.activeCondition(player) && 
             !player.upkeepPaid && this.getCardsWithUpkeep(player).length > 0;
     }
 
-    skipCondition(player) {
-        return player.upkeepPaid || this.getCardsWithUpkeep(player).length === 0;
+    skipCondition(player: Player | null | undefined) {
+        if(!player) { throw new TypeError("Upkeep prompt requires a player"); }
+        return !!player.upkeepPaid || this.getCardsWithUpkeep(player).length === 0;
     }
 
-    activePrompt(player) {
+    activePrompt(player: Player): PromptData<Card> {
         let requiredGR = this.getRequiredUpkeep(player);
         let promptInfo = requiredGR > 0 ? { type: 'danger', message: `${requiredGR} GR missing`} : {};
         return {
@@ -38,11 +45,12 @@ class UpkeepPrompt extends PlayerOrderPrompt {
         if(super.continue()) {
             return true;
         }
+        if(!this.currentPlayer) { throw new TypeError("Upkeep prompt requires a current player"); }
         this.highlightSelectableCards(this.currentPlayer);
         return false;
     }
 
-    onCardClicked(player, card) {
+    onCardClicked(player: Player, card: Card) {
         if(!card.controller.equals(player) || card.location !== 'play area' || !card.upkeep) {
             return false;
         }
@@ -55,14 +63,14 @@ class UpkeepPrompt extends PlayerOrderPrompt {
         player.setSelectedCards(this.selectedCards);
     }
 
-    highlightSelectableCards(player) {
+    highlightSelectableCards(player: Player) {
         player.selectCard = true;
         player.setSelectableCards(this.getCardsWithUpkeep(player));
     }
 
-    onMenuCommand(player, arg) {
+    onMenuCommand(player: Player, arg?: unknown) {
         if(arg === 'manualForAutomaton') {
-            player = this.game.automaton;
+            player = requireAutomaton<Card, Player>(this.game);
         }
         let upkeep = player.determineUpkeep(this.selectedCards);
         let difference = this.getRequiredUpkeep(player, upkeep);
@@ -79,7 +87,7 @@ class UpkeepPrompt extends PlayerOrderPrompt {
         return true;
     }
 
-    payUpkeepAndComplete(player, upkeep) {
+    payUpkeepAndComplete(player: Player, upkeep: number) {
         if(upkeep === 0) {
             this.game.addMessage('{0} does not pay any upkeep', this.currentPlayer);
         } else {
@@ -89,36 +97,36 @@ class UpkeepPrompt extends PlayerOrderPrompt {
         this.selectedCards = [];
         player.clearSelectedCards();
         player.clearSelectableCards();
-        super.completePlayer(player);
+        super.completePlayer();
     }
 
-    discardCards(player, cards, callback) {
+    discardCards(player: Player, cards: Card[], callback: () => void) {
         if(cards.length > 0) {
             player.discardCards(cards, callback, { isUpkeep: true });
             this.game.addMessage('{0} discards {1} so that they do not have to pay upkeep for them', player, cards);
         }
     }
 
-    getRequiredUpkeep(player, upkeep) {
+    getRequiredUpkeep(player: Player, upkeep?: number) {
         let totalUpkeep = upkeep || player.determineUpkeep(this.selectedCards);
         const difference = totalUpkeep - player.ghostrock;
         return difference < 0 ? 0 : difference;
     }
 
-    getCardsWithUpkeep(player) {
+    getCardsWithUpkeep(player: Player) {
         return player.cardsInPlay.filter(card => card.upkeep);
     }
 
     handleSolo() {
-        const requiredUpkeep = this.getRequiredUpkeep(this.game.automaton);
+        const requiredUpkeep = this.getRequiredUpkeep(requireAutomaton<Card, Player>(this.game));
         if(requiredUpkeep > 0) {
-            this.selectedCards = this.game.automaton.getCardsToDiscardForUpkeep(this.getCardsWithUpkeep(this.game.automaton));
+            this.selectedCards = requireAutomaton<Card, Player>(this.game).getCardsToDiscardForUpkeep(this.getCardsWithUpkeep(requireAutomaton<Card, Player>(this.game)));
         }
-        if(!this.onMenuCommand(this.game.automaton)) {
+        if(!this.onMenuCommand(requireAutomaton<Card, Player>(this.game))) {
             this.game.addAlert('warn', '{0} could not pay the upkeep, please resolve manually', this.currentPlayer);
-            this.game.promptWithMenu(this.game.automaton.getOpponent(), this, {
+            this.game.promptWithMenu(requireAutomaton<Card, Player>(this.game).getOpponent(), this, {
                 activePrompt: {
-                    menuTitle: `Resolve upkeep for ${this.game.automaton.name} manually`,
+                    menuTitle: `Resolve upkeep for ${requireAutomaton<Card, Player>(this.game).name} manually`,
                     buttons: [
                         { text: 'Done', method: 'onMenuCommand', arg: 'manualForAutomaton' }
                     ]
@@ -133,4 +141,4 @@ class UpkeepPrompt extends PlayerOrderPrompt {
     }
 }
 
-module.exports = UpkeepPrompt;
+export = UpkeepPrompt;
