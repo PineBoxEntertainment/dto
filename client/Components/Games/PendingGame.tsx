@@ -13,7 +13,6 @@ import SelectDeckModal from './SelectDeckModal';
 import $ from 'jquery';
 import * as actions from '../../actions';
 // The shared board renderer is converted in 6.2; this pending view sends chat only.
-const PendingMessages = ({ messages }: { messages?: import('../../contracts/data').GameMessage[] }) => <Messages messages={ messages } />;
 type PendingPlayer = PlayerSummary | NonNullable<PendingGameState['soloPlayer']>;
 type OwnProps = object;
 type Props = ReturnType<typeof mapStateToProps> & BoundActions<typeof actions>;
@@ -105,7 +104,7 @@ class PendingGame extends TimedComponent<Props, State> {
             <Panel title='Players'>{ Object.values(game.players).map(player => this.player(player, user.username)) }
                 { game.gameType === 'solo' && game.soloPlayer && this.player(game.soloPlayer, user.username) }</Panel>
             <Panel title={ 'Spectators(' + game.spectators.length + ')' }>{ game.spectators.map(spectator => <div key={ spectator.name }>{ spectator.name }</div>) }</Panel>
-            <Panel title='Chat'><div className='message-list'><PendingMessages messages={ game.messages || [] } /></div>
+            <Panel title='Chat'><div className='message-list'><Messages messages={ game.messages || [] } /></div>
                 <form className='form form-hozitontal' onSubmit={ event => {
                     event.preventDefault(); this.send();
                 } }><div className='form-group'>

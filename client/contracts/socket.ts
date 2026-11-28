@@ -35,7 +35,7 @@ export interface GameCommandPayloads {
     drop: [cardId: string, target: string, gameLocation?: string | null, targetPlayerName?: string | null];
     menuButton: [arg: unknown, method?: string | null, promptId?: string | null];
     menuItemClick: [cardId: string, menuItem: CardMenuItem];
-    toggleTimerSetting: [setting: 'actions' | 'abilities' | 'shootoutAbilities', value: boolean];
+    toggleTimerSetting: [setting: 'actions' | 'abilities' | 'shootoutAbilities', value: boolean] | [setting: 'windowTimer', value: number];
     togglePauseTimer: [];
     changeStat: [stat: string, value: number, forAutomaton?: boolean | null];
 }

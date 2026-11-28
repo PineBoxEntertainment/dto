@@ -1,6 +1,6 @@
 import React from 'react';
 
-const tokens = {
+const tokens: Record<string, {className: string; imageSrc: string; title: string}> = {
     card: { className: 'icon-card', imageSrc: '/img/cards/cardback.jpg', title: 'Card' },
     cards: { className: 'icon-card', imageSrc: '/img/cards/cardback.jpg', title: 'Cards' },
     GR: { className: 'icon-token', imageSrc: '/img/icons/ghostrock.png', title: 'Ghost Rock' },
@@ -14,17 +14,17 @@ const tokens = {
     Spades: { className: 'icon-token', imageSrc: '/img/icons/spade.png', title: 'Spades' }
 };
 
-export function processKeywords(message) {
-    let messages = [];
+export function processKeywords(message = '') {
+    const messages: React.ReactNode[] = [];
     let i = 0;
 
-    for(let token of message.split(' ')) {
+    for(const token of message.split(' ')) {
         if(tokens[token]) {
-            let tokenEntry = tokens[token];
-            messages.push(<img 
-                key={ `${token}-${i++}` } 
-                className={ tokenEntry.className } 
-                src={ tokenEntry.imageSrc } 
+            const tokenEntry = tokens[token];
+            messages.push(<img
+                key={ `${token}-${i++}` }
+                className={ tokenEntry.className }
+                src={ tokenEntry.imageSrc }
                 title={ tokenEntry.title }
             />);
             messages.push(' ');

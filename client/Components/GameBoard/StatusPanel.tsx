@@ -1,11 +1,14 @@
+import type {RunningGameState, ShootoutView} from '../../contracts/game';
+import type {BoardPlayer} from './types';
+interface Props {currentGame: RunningGameState; thisPlayer: BoardPlayer; otherPlayer: BoardPlayer; spectating?: boolean; onPauseClick?: () => void; onEffectsClick?: () => void; onMouseOver?: (shootout: ShootoutView | null) => void; onMouseOut?: () => void}
+interface State {showShootoutStatus: number}
 import React from 'react';
-import PropTypes from 'prop-types';
 import TimeLimitClock from './TimeLimitClock';
 import classNames from 'classnames';
 
-class StatusPanel extends React.Component {
-    constructor() {
-        super();
+class StatusPanel extends React.Component<Props, State> {
+    constructor(props: Props) {
+        super(props);
 
         this.onShootoutStatusClick = this.onShootoutStatusClick.bind(this);
 
@@ -23,18 +26,18 @@ class StatusPanel extends React.Component {
     }
 
     onPauseClick() {
-        this.props.onPauseClick();
+        this.props.onPauseClick?.();
     }
 
-    onEffectsClick(event) {
+    onEffectsClick(event: React.MouseEvent) {
         event.preventDefault();
 
         if(this.props.onEffectsClick) {
             this.props.onEffectsClick();
         }
-    }    
+    }
 
-    getShootoutStatus(player, showCheatin = false) {
+    getShootoutStatus(player: ShootoutView['playerStats'][number] | null, showCheatin = false) {
         if(!player) {
             return (<div/>);
         }
@@ -80,8 +83,8 @@ class StatusPanel extends React.Component {
         if(this.state.showShootoutStatus === 2) {
             buttonColor = 'green';
         }
-        let thisPlayerStats = null;
-        let otherPlayerStats = null;
+        let thisPlayerStats: ShootoutView['playerStats'][number] | null = this.props.currentGame.shootout?.playerStats.find(player => player.player === this.props.thisPlayer.name) || null;
+        let otherPlayerStats: ShootoutView['playerStats'][number] | null = this.props.currentGame.shootout?.playerStats.find(player => player.player === this.props.otherPlayer.name) || null;
         if(this.props.currentGame.shootout) {
             this.props.currentGame.shootout.playerStats.forEach(playerStat => {
                 if(playerStat.player === this.props.thisPlayer.name) {
@@ -92,7 +95,7 @@ class StatusPanel extends React.Component {
                 }
             });
         }
-        let playerClassName = classNames('shootout-player', 'panel', {
+        const playerClassName = classNames('shootout-player', 'panel', {
             'hiddenStatus': !showPanel
         });
         return (
@@ -100,13 +103,13 @@ class StatusPanel extends React.Component {
                 { this.getTimer() }
                 <div className='shootout-status'>
                     <div className={ playerClassName }
-                        onMouseOver={ this.props.onMouseOver.bind(this, this.props.currentGame.shootout) } onMouseOut={ this.props.onMouseOut }>
+                        onMouseOver={ () => this.props.onMouseOver?.(this.props.currentGame.shootout) } onMouseOut={ this.props.onMouseOut }>
                         <div className={ showPanel ? '' : ' hidden' }>
                             { this.getShootoutStatus(otherPlayerStats) }
                         </div>
                     </div>
                     <div className={ 'shootout-main panel' + (showPanel ? '' : ' hiddenStatus') }
-                        onMouseOver={ this.props.onMouseOver.bind(this, this.props.currentGame.shootout) } onMouseOut={ this.props.onMouseOut }>
+                        onMouseOver={ () => this.props.onMouseOver?.(this.props.currentGame.shootout) } onMouseOut={ this.props.onMouseOut }>
                         <div className='shootout-status-icon' onClick={ this.onShootoutStatusClick }>
                             <button className='btn btn-transparent'>
                                 <span className='glyphicon glyphicon-screenshot' style={ { color: buttonColor } }/>
@@ -117,9 +120,9 @@ class StatusPanel extends React.Component {
                         </div>
                     </div>
                     <div className={ playerClassName }
-                        onMouseOver={ this.props.onMouseOver.bind(this, this.props.currentGame.shootout) } onMouseOut={ this.props.onMouseOut }>
+                        onMouseOver={ () => this.props.onMouseOver?.(this.props.currentGame.shootout) } onMouseOut={ this.props.onMouseOut }>
                         <div className={ showPanel ? '' : ' hidden' }>
-                            { this.getShootoutStatus(thisPlayerStats, thisPlayerStats && thisPlayerStats.cheatinResNum > 0) }
+                            { this.getShootoutStatus(thisPlayerStats, !!thisPlayerStats && thisPlayerStats.cheatinResNum > 0) }
                             <button className='btn btn-transparent' onClick={ this.onEffectsClick.bind(this) }>
                                 <span className='glyphicon glyphicon-flash' />
                                 { 'Effects(' + (this.props.currentGame.shootout && this.props.currentGame.shootout.effects ? this.props.currentGame.shootout.effects.length : '0') + ')' }
@@ -130,17 +133,5 @@ class StatusPanel extends React.Component {
             </div>);
     }
 }
-
-StatusPanel.displayName = 'StatusPanel';
-StatusPanel.propTypes = {
-    currentGame: PropTypes.object,
-    onEffectsClick: PropTypes.func,
-    onMouseOut: PropTypes.func,
-    onMouseOver: PropTypes.func,
-    onPauseClick: PropTypes.func,
-    otherPlayer: PropTypes.object,
-    spectating: PropTypes.bool,
-    thisPlayer: PropTypes.object
-};
 
 export default StatusPanel;

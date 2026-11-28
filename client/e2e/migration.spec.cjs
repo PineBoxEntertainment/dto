@@ -299,6 +299,18 @@ test('deck selection starts a real game through lobby and game sockets', async (
     fs.mkdirSync(test.info().outputDir, { recursive: true });
     fs.writeFileSync(path.join(test.info().outputDir, 'wire-fixtures.json'), JSON.stringify(fixtures, null, 2));
     expect(checkWireFixtures(fixtures)).toHaveLength(8);
+    // Game settings use the real wire protocol, including the numeric timeout.
+    await page.getByRole('button', {name:/Settings$/}).click();
+    const settings = page.locator('#settings-modal');
+    await expect(settings).toBeVisible();
+    const timeout = settings.getByRole('slider');
+    await timeout.press('Home');
+    await timeout.press('ArrowRight');
+    await expect.poll(() => packets.filter(([event,game]) => event === 'gamestate' && game.started).at(-1)?.[1].players.client_e2e.timerSettings.windowTimer).toBe(1);
+    await settings.getByRole('button', {name:'Close', exact:true}).click();
+    const beforeStat = packets.filter(([event,game]) => event === 'gamestate' && game.started).at(-1)[1].players.client_e2e.stats.ghostrock;
+    await page.locator('.player-stats-row:not(.other-side) .btn-stat').last().click();
+    await expect.poll(() => packets.filter(([event,game]) => event === 'gamestate' && game.started).at(-1)?.[1].players.client_e2e.stats.ghostrock).toBe(beforeStat + 1);
 
     const draw = page.locator('[data-drop-source="draw deck"]').first();
     const drawHand = page.locator('[data-drop-source="draw hand"]').first();

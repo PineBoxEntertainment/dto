@@ -1,12 +1,14 @@
+import type {MessageProps} from './Messages';
+interface Props extends MessageProps {onSendChat: (message: string) => void}
+interface State {canScroll: boolean; minLength: number}
+interface Command {label: string; desc: string; syntax?: string}
 import React, { Fragment } from 'react';
-import PropTypes from 'prop-types';
-import $ from 'jquery';
 
 import Messages from './Messages';
 import Typeahead from '../Form/Typeahead';
 import { Highlighter } from 'react-bootstrap-typeahead';
 
-const commands = [
+const commands: Command[] = [
     { label: '/ace ', desc: 'Ace a card' },
     { label: '/add-keyword ', syntax: '/add-keyword k', desc: 'Add keyword k to a card' },
     { label: '/add-card ', syntax: '/add-card [code | title]', desc: 'Add card to the top of the Draw deck' },
@@ -66,9 +68,12 @@ const commands = [
     { label: '/value ', syntax: '/value [x | +/-mod]', desc: 'Sets value to x or modifies it by +/-mod' }
 ];
 
-class GameChat extends React.Component {
-    constructor() {
-        super();
+class GameChat extends React.Component<Props, State> {
+    messagePanel = React.createRef<HTMLDivElement>();
+    message = React.createRef<Typeahead<Command>>();
+    scrollTimer?: number;
+    constructor(props: Props) {
+        super(props);
 
         this.onInputChange = this.onInputChange.bind(this);
         this.onKeyPress = this.onKeyPress.bind(this);
@@ -83,17 +88,25 @@ class GameChat extends React.Component {
 
     componentDidMount() {
         if(this.state.canScroll) {
-            $(this.refs.messagePanel).scrollTop(999999);
+            if(this.messagePanel.current) {
+                this.messagePanel.current.scrollTop = 999999;
+            }
         }
     }
 
     componentDidUpdate() {
         if(this.state.canScroll) {
-            $(this.refs.messagePanel).scrollTop(999999);
+            if(this.messagePanel.current) {
+                this.messagePanel.current.scrollTop = 999999;
+            }
         }
     }
 
-    renderMenuItemChildren(option, { text }) {
+    componentWillUnmount() {
+        window.clearTimeout(this.scrollTimer);
+    }
+
+    renderMenuItemChildren(option: Command, { text }: {text: string}) {
         return (<Fragment>
             <div className='chat-command-syntax'>
                 <Highlighter search={ text }>
@@ -109,9 +122,13 @@ class GameChat extends React.Component {
     }
 
     onScroll() {
-        let messages = this.refs.messagePanel;
+        const messages = this.messagePanel.current;
+        if(!messages) {
+            return;
+        }
+        window.clearTimeout(this.scrollTimer);
 
-        setTimeout(() => {
+        this.scrollTimer = window.setTimeout(() => {
             if(messages.scrollTop >= messages.scrollHeight - messages.offsetHeight - 20) {
                 this.setState({ canScroll: true });
             } else {
@@ -120,7 +137,7 @@ class GameChat extends React.Component {
         }, 500);
     }
 
-    onInputChange(event) {
+    onInputChange(event: string) {
         if(event[0] === '/') {
             this.setState({ minLength: 1 });
         } else {
@@ -128,15 +145,15 @@ class GameChat extends React.Component {
         }
     }
 
-    onKeyPress(event) {
+    onKeyPress(event: React.KeyboardEvent<HTMLInputElement>) {
         if(event.key === 'Enter') {
-            this.sendMessage(event.target.value);
-            this.refs.message.clear();
+            this.sendMessage(event.currentTarget.value);
+            this.message.current?.clear();
             event.preventDefault();
         }
     }
 
-    sendMessage(message) {
+    sendMessage(message: string) {
         if(!message) {
             return;
         }
@@ -147,23 +164,15 @@ class GameChat extends React.Component {
     render() {
         return (
             <div className='chat'>
-                <div className='messages panel' ref='messagePanel' onScroll={ this.onScroll }>
+                <div className='messages panel' ref={ this.messagePanel } onScroll={ this.onScroll }>
                     <Messages messages={ this.props.messages } onCardMouseOver={ this.props.onCardMouseOver } onCardMouseOut={ this.props.onCardMouseOut } />
                 </div>
                 <form className='form chat-form'>
-                    <Typeahead id='game-chat' ref='message' options={ commands } labelKey={ option => option.label } emptyLabel={ '' } minLength={ this.state.minLength } dropup
+                    <Typeahead id='game-chat' ref={ this.message } options={ commands } labelKey={ option => option.label } emptyLabel={ '' } minLength={ this.state.minLength } dropup
                         placeholder='Chat...' onKeyDown={ this.onKeyPress } onInputChange={ this.onInputChange } renderMenuItemChildren={ this.renderMenuItemChildren } />
                 </form>
             </div>);
     }
 }
-
-GameChat.displayName = 'GameChat';
-GameChat.propTypes = {
-    messages: PropTypes.array,
-    onCardMouseOut: PropTypes.func,
-    onCardMouseOver: PropTypes.func,
-    onSendChat: PropTypes.func
-};
 
 export default GameChat;

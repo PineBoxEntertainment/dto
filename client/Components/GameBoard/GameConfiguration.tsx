@@ -1,18 +1,21 @@
+import type {TimerSettings, UserDetails} from '../../contracts/data';
+import type {GameCommandPayloads} from '../../contracts/socket';
+export interface ConfigurationProps {timerSettings: TimerSettings; user: UserDetails; onTimerSettingToggle: (...args: GameCommandPayloads['toggleTimerSetting']) => void}
+type Props = ConfigurationProps;
 import React from 'react';
-import PropTypes from 'prop-types';
 
 import Checkbox from '../Form/Checkbox';
 import Panel from '../Site/Panel';
 import Slider from '../Form/Range';
 
-class GameConfiguration extends React.Component {
-    constructor(props) {
+class GameConfiguration extends React.Component<Props> {
+    constructor(props: Props) {
         super(props);
 
-        this.onLoadFromProfile = this.onResetFromProfile.bind(this);
+        this.onResetFromProfile = this.onResetFromProfile.bind(this);
     }
 
-    onSlideStop(event) {
+    onSlideStop(event: React.ChangeEvent<HTMLInputElement>) {
         let value = parseInt(event.target.value);
 
         if(isNaN(value)) {
@@ -31,17 +34,17 @@ class GameConfiguration extends React.Component {
         }
     }
 
-    onTimerSettingToggle(option, event) {
+    onTimerSettingToggle(option: 'actions' | 'shootoutAbilities', event: React.ChangeEvent<HTMLInputElement>) {
         if(this.props.onTimerSettingToggle) {
             this.props.onTimerSettingToggle(option, event.target.checked);
         }
     }
 
-    onResetFromProfile(event) {
+    onResetFromProfile(event: React.MouseEvent) {
         event.preventDefault();
-        this.props.onTimerSettingToggle('windowTimer', this.props.user.settings.windowTimer);
-        this.props.onTimerSettingToggle('actions', this.props.user.settings.timerSettings.actions);
-        this.props.onTimerSettingToggle('shootoutAbilities', this.props.user.settings.timerSettings.shootoutAbilities);
+        this.props.onTimerSettingToggle('windowTimer', this.props.user.settings.windowTimer ?? 0);
+        this.props.onTimerSettingToggle('actions', !!this.props.user.settings.timerSettings?.actions);
+        this.props.onTimerSettingToggle('shootoutAbilities', !!this.props.user.settings.timerSettings?.shootoutAbilities);
     }
 
     render() {
@@ -52,7 +55,7 @@ class GameConfiguration extends React.Component {
                         <div className='form-group'>
                             <label className='col-xs-3 control-label'>Reaction timeout</label>
                             <div className='col-xs-5 control-label'>
-                                <Slider value={ this.props.timerSettings.windowTimer }
+                                <Slider value={ this.props.timerSettings.windowTimer ?? 0 }
                                     slideStop={ this.onSlideStop.bind(this) }
                                     step={ 1 }
                                     max={ 10 }
@@ -77,12 +80,5 @@ class GameConfiguration extends React.Component {
         );
     }
 }
-
-GameConfiguration.displayName = 'GameConfiguration';
-GameConfiguration.propTypes = {
-    onTimerSettingToggle: PropTypes.func,
-    timerSettings: PropTypes.object,
-    user: PropTypes.object
-};
 
 export default GameConfiguration;

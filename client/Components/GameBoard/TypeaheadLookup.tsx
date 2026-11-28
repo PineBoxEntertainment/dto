@@ -1,4 +1,4 @@
-interface Props { id: string; values: string[]; defaultSelected?: string[]; onValuesSelected?: (values: string[]) => void; autoFocus?: boolean; buttonTitle?: string }
+interface Props { multiple?: boolean; id: string; values: string[]; defaultSelected?: string[]; onValuesSelected?: (values: string[]) => void; autoFocus?: boolean; buttonTitle?: string }
 interface State {selectedValues: string[]}
 import React from 'react';
 
@@ -35,7 +35,7 @@ class TypeaheadLookup extends React.Component<Props, State> {
                     labelKey={ 'label' }
                     options={ this.props.values }
                     defaultSelected={ this.props.defaultSelected }
-                    multiple
+                    multiple={ this.props.multiple ?? true }
                     onChange={ this.handleChange }
                     autoFocus={ this.props.autoFocus }
                 />

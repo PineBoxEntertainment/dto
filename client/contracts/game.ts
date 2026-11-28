@@ -109,7 +109,8 @@ export function isVisibleCard(card: CardView): card is VisibleCard {
 }
 
 export interface PromptCard {
-    uuid: string;
+    uuid?: string;
+    facedown?: boolean;
     title?: string;
     code?: string;
     type?: CardType;
@@ -123,6 +124,7 @@ export interface PromptButton {
     promptId?: string;
     disabled?: boolean;
     card?: PromptCard;
+    icon?: string;
     mapCard?: boolean;
     menuIcon?: string;
     timer?: boolean;
@@ -132,8 +134,8 @@ export interface PromptButton {
 export interface PromptControl {
     promptId?: string;
     type?: string;
-    source?: JsonValue;
-    targets?: JsonValue[];
+    source?: PromptCard;
+    targets?: PromptCard[];
     title?: string;
     command?: string;
     method?: string;

@@ -1,10 +1,11 @@
+import type {ConfigurationProps} from './GameConfiguration';
+interface Props extends ConfigurationProps {id: string}
 import React from 'react';
-import PropTypes from 'prop-types';
 
 import GameConfiguration from './GameConfiguration';
 import Modal from '../Site/Modal';
 
-export class GameConfigurationModal extends React.Component {
+export class GameConfigurationModal extends React.Component<Props> {
     render() {
         return (
             <Modal id={ this.props.id } className='settings-popup row' bodyClassName='col-xs-12' title='Game Configuration'>
@@ -16,13 +17,5 @@ export class GameConfigurationModal extends React.Component {
             </Modal>);
     }
 }
-
-GameConfigurationModal.displayName = 'GameConfigurationModal';
-GameConfigurationModal.propTypes = {
-    id: PropTypes.string,
-    onTimerSettingToggle: PropTypes.func,
-    timerSettings: PropTypes.object,
-    user: PropTypes.object
-};
 
 export default GameConfigurationModal;

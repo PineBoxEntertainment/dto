@@ -1,44 +1,46 @@
+import type {PromptState, PromptButton, PromptCard} from '../../contracts/game';
+import type {CardData} from '../../contracts/data';
+interface Props {cards: Record<string,CardData>; buttons?: PromptButton[]; controls?: PromptState['controls']; promptInfo?: PromptState['promptInfo']; promptText?: string; promptTitle?: string; phase?: string; timerLimit?: number; timerStartTime?: Date; stopAbilityTimer: () => void; onButtonClick?: (button: PromptButton) => void; onMouseOver?: (card: PromptCard) => void; onMouseOut?: () => void; onTitleClick?: () => void}
 import React from 'react';
-import PropTypes from 'prop-types';
 import Draggable from 'react-draggable';
 
 import CardPrompt from './CardPrompt';
 import AbilityTimer from './AbilityTimer';
 import CardNameLookup from './CardNameLookup';
-import KeywordLookup from './KeywordLookup';
+import TypeaheadLookup from './TypeaheadLookup';
 import { processKeywords } from './MessagesTokens';
 
-class ActivePlayerPrompt extends React.Component {
-    promptNode = React.createRef();
-    onButtonClick(event, button) {
+class ActivePlayerPrompt extends React.Component<Props> {
+    promptNode = React.createRef<HTMLDivElement>();
+    onButtonClick(event: React.MouseEvent, button: PromptButton) {
         event.preventDefault();
 
         this.props.stopAbilityTimer();
 
         if(this.props.onButtonClick) {
-            this.props.onButtonClick(button);
+            this.props.onButtonClick?.(button);
         }
     }
 
-    onCancelTimerClick(event, button) {
+    onCancelTimerClick(event: React.MouseEvent, button: PromptButton) {
         event.preventDefault();
 
         this.props.stopAbilityTimer();
 
         if(button.method || button.arg) {
-            this.props.onButtonClick(button);
+            this.props.onButtonClick?.(button);
         }
     }
 
-    onMouseOver(event, card) {
+    onMouseOver(event: React.MouseEvent, card?: PromptCard) {
         if(card && this.props.onMouseOver) {
             this.props.onMouseOver(card);
         }
     }
 
-    onMouseOut(event, card) {
+    onMouseOut(event: React.MouseEvent, card?: PromptCard) {
         if(card && this.props.onMouseOut) {
-            this.props.onMouseOut(card);
+            this.props.onMouseOut();
         }
     }
 
@@ -76,7 +78,7 @@ class ActivePlayerPrompt extends React.Component {
     getButtons() {
         let buttonIndex = 0;
 
-        let buttons = [];
+        const buttons: React.ReactNode[] = [];
 
         if(!this.props.buttons) {
             return null;
@@ -89,14 +91,14 @@ class ActivePlayerPrompt extends React.Component {
 
             let className = 'btn btn-default prompt-button';
 
-            let clickCallback = button.timerCancel ? event => this.onCancelTimerClick(event, button) :
-                event => this.onButtonClick(event, button);
+            const clickCallback = button.timerCancel ? (event: React.MouseEvent) => this.onCancelTimerClick(event, button) :
+                (event: React.MouseEvent) => this.onButtonClick(event, button);
 
             if(button.menuIcon) {
                 className += ' glyphicon glyphicon-' + button.menuIcon;
             }
 
-            let option = (
+            const option = (
                 <button key={ button.command + buttonIndex.toString() }
                     className={ className }
                     onClick={ clickCallback }
@@ -112,7 +114,7 @@ class ActivePlayerPrompt extends React.Component {
         return buttons;
     }
 
-    handleLookupValueSelected(command, method, promptId, cardName) {
+    handleLookupValueSelected(command: string | undefined, method: string | undefined, promptId: string | undefined, cardName: string | string[]) {
         if(this.props.onButtonClick) {
             this.props.onButtonClick({ command: command, arg: cardName, method: method, promptId: promptId });
         }
@@ -123,25 +125,25 @@ class ActivePlayerPrompt extends React.Component {
             return null;
         }
 
-        return this.props.controls.map(control => {
+        return this.props.controls.map((control,index) => {
             switch(control.type) {
                 case 'card-image':
                     return (
-                        <CardPrompt
+                        <CardPrompt key={ index }
                             onMouseOut={ this.props.onMouseOut }
                             onMouseOver={ this.props.onMouseOver }
                             source={ control.source } />);
                 case 'targeting':
                     return (
-                        <CardPrompt
+                        <CardPrompt key={ index }
                             onMouseOut={ this.props.onMouseOut }
                             onMouseOver={ this.props.onMouseOver }
                             source={ control.source }
                             targets={ control.targets } />);
                 case 'card-name':
-                    return <CardNameLookup cards={ this.props.cards } onValueSelected={ this.handleLookupValueSelected.bind(this, control.command, control.method, control.promptId) } />;
+                    return <CardNameLookup key={ index } cards={ this.props.cards } onValueSelected={ this.handleLookupValueSelected.bind(this, control.command, control.method, control.promptId) } />;
                 case 'trait-name':
-                    return <KeywordLookup cards={ this.props.cards } onKeywordsSelected={ this.handleLookupValueSelected.bind(this, control.command, control.method, control.promptId) } />;
+                    return <TypeaheadLookup key={ index } id='trait-name-lookup' values={ [...new Set(Object.values(this.props.cards).flatMap(card => (card.keywords || '').split('.').map(keyword => keyword.trim()).filter(Boolean)))] } onValuesSelected={ this.handleLookupValueSelected.bind(this, control.command, control.method, control.promptId) } />;
             }
         });
     }
@@ -155,12 +157,12 @@ class ActivePlayerPrompt extends React.Component {
 
         let timer = null;
 
-        let promptText = [];
+        const promptText: React.ReactNode[] = [];
         if(this.props.promptText && this.props.promptText.includes('\n')) {
-            let split = this.props.promptText.split('\n');
-            for(let token of split) {
+            const split = this.props.promptText.split('\n');
+            for(const [index, token] of split.entries()) {
                 promptText.push(token);
-                promptText.push(<br />);
+                promptText.push(<br key={ index } />);
             }
         } else {
             promptText.push(this.props.promptText);
@@ -168,10 +170,10 @@ class ActivePlayerPrompt extends React.Component {
 
         if(this.props.timerStartTime) {
             timer = (
-                <AbilityTimer startTime={ this.props.timerStartTime } limit={ this.props.timerLimit } />);
+                <AbilityTimer startTime={ this.props.timerStartTime } limit={ this.props.timerLimit ?? 0 } />);
         }
 
-        var activePromptBounds = {
+        const activePromptBounds = {
             top: -1 * Math.max(document.documentElement.clientHeight || 0, window.innerHeight || 0) + 290,
             bottom: 100,
             left: 0,
@@ -200,25 +202,5 @@ class ActivePlayerPrompt extends React.Component {
         </Draggable>);
     }
 }
-
-ActivePlayerPrompt.displayName = 'ActivePlayerPrompt';
-ActivePlayerPrompt.propTypes = {
-    buttons: PropTypes.array,
-    cards: PropTypes.object,
-    controls: PropTypes.array,
-    onButtonClick: PropTypes.func,
-    onMouseOut: PropTypes.func,
-    onMouseOver: PropTypes.func,
-    onTitleClick: PropTypes.func,
-    phase: PropTypes.string,
-    promptInfo: PropTypes.object,
-    promptText: PropTypes.string,
-    promptTitle: PropTypes.string,
-    socket: PropTypes.object,
-    stopAbilityTimer: PropTypes.func,
-    timerLimit: PropTypes.number,
-    timerStartTime: PropTypes.instanceOf(Date),
-    user: PropTypes.object
-};
 
 export default ActivePlayerPrompt;
