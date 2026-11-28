@@ -1,3 +1,6 @@
+import CominUpRoses = require('../../../server/game/cards/09.1-TCR/CominUpRoses.js');
+import AntoinePeterson = require('../../../server/game/cards/09.2-AGE/AntoinePeterson.js');
+import SiegeOfTheOrphanage = require('../../../server/game/cards/09.2-AGE/SiegeOfTheOrphanage.js');
 import WaltersCreekDistillery = require('../../../server/game/cards/08-GT/WaltersCreekDistillery.js');
 import OlHoward = require('../../../server/game/cards/08-GT/OlHoward.js');
 import MorganStables = require('../../../server/game/cards/07.1-DDeeds/MorganStables.js');
@@ -39,6 +42,25 @@ function fixture() {
 }
 
 describe('Converted expansion card continuations', () => {
+    it('retains Comin Up Roses selected card through its deferred suit choice', () => {
+        const {game, player} = fixture(); const card = new CominUpRoses(player, {type_code: 'action'}), target = new GoodsCard(player, {type_code: 'goods', rank: 4, suit: 'Clubs'});
+        target.location = 'draw hand'; player.drawHand.push(target); game.allCards.push(target, card);
+        spyOn(game, 'promptForSuit').and.stub(); spyOn(player, 'determineHandResult').and.stub();
+        const action = card.abilities.actions[0]; action.executeHandler(Object.assign(action.createContext(player), {target})); game.continue();
+        card.chooseSuit(player, 'Hearts'); expect(target.suit).toBe('Hearts');
+        game.effectEngine.onShootoutRoundFinished(); expect(target.suit).toBe('Clubs');
+    });
+    it('continues Antoines discard choice when no optional job target exists', () => {
+        const {game, player} = fixture(); const card = new AntoinePeterson(player, {type_code: 'dude'});
+        const discard = spyOn(player, 'discardFromHand').and.callFake((amount: number, callback: Parameters<Player['discardFromHand']>[1]) => callback?.([]));
+        const event = new Event('onCardEntersPlay', {card, player}).withPayload(), reaction = card.abilities.reactions[0];
+        expect(() => {reaction.executeHandler(reaction.createContext(event)[0]); game.continue();}).not.toThrow(); expect(discard).toHaveBeenCalled();
+    });
+    it('treats Town Squares null owner as no owner for Siege of the Orphanage', () => {
+        const {game, player, dude} = fixture(); const card = new SiegeOfTheOrphanage(player, {type_code: 'action'}), action = card.abilities.actions[0];
+        game.shootout = new Shootout(game, 'high noon', dude, game.townsquare.locationCard, {isJob: true});
+        expect(() => {action.executeHandler(action.createContext(player)); game.continue();}).not.toThrow();
+    });
     it('logs Walters Creeks discarded card from the redraw callback collection', () => {
         const {game, player, dude} = fixture(); const card = new WaltersCreekDistillery(player, {type_code: 'deed'});
         const saloon = new DeedCard(player, {type_code: 'deed', keywords: 'Saloon'}); saloon.location = 'play area';
