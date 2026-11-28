@@ -287,6 +287,87 @@ test('deck selection starts a real game through lobby and game sockets', async (
     fs.writeFileSync(path.join(test.info().outputDir, 'wire-fixtures.json'), JSON.stringify(fixtures, null, 2));
     expect(checkWireFixtures(fixtures)).toHaveLength(8);
 
+    const draw = page.locator('[data-drop-source="draw deck"]').first();
+    const drawHand = page.locator('[data-drop-source="draw hand"]').first();
+    const discard = page.locator('[data-drop-source="discard pile"]').first();
+    async function visiblePoint(locator) {
+        return locator.evaluate(node => {
+            const rect = node.getBoundingClientRect();
+            for(const fx of [0.5, 0.15, 0.85]) {
+                for(const fy of [0.5, 0.15, 0.85]) {
+                    const x = rect.x + rect.width * fx, y = rect.y + rect.height * fy;
+                    const hit = document.elementFromPoint(x, y);
+                    if(hit && node.contains(hit)) {
+                        return { x, y };
+                    }
+                }
+            }
+            throw new Error('Drag target has no unobscured test point');
+        });
+    }
+    async function mouseDrag(source, target, allowed) {
+        const from = await source.boundingBox();
+        const to = await visiblePoint(target);
+        await page.mouse.move(from.x + from.width / 2, from.y + from.height / 2);
+        await page.mouse.down();
+        await page.mouse.move(from.x + from.width / 2 + 12, from.y + from.height / 2 + 12, { steps: 3 });
+        await page.mouse.move(to.x, to.y, { steps: 10 });
+        await test.info().attach('drag-geometry', { contentType: 'application/json', body: JSON.stringify({ from, to,
+            hit: await page.evaluate(point => document.elementsFromPoint(point.x, point.y).map(node => ({ tag: node.tagName, cls: node.className })), { x: to.x, y: to.y }) }) });
+        if(allowed) {
+            await expect(target.locator(':scope > .overlay')).toHaveClass(/drop-ok/);
+        } else {
+            await expect(target.locator(':scope > .overlay')).not.toHaveClass(/drop-ok/);
+        }
+        await page.mouse.up();
+    }
+    const top = draw.locator('[data-card-uuid]').first();
+    const movedID = await top.getAttribute('data-card-uuid');
+    await mouseDrag(top, drawHand, true);
+    await expect(drawHand.locator(`[data-card-uuid="${movedID}"]`)).toBeVisible();
+    await mouseDrag(drawHand.locator(`[data-card-uuid="${movedID}"]`), draw, false);
+    await expect(drawHand.locator(`[data-card-uuid="${movedID}"]`)).toBeVisible();
+
+    // Send actual touch input through Chromium's input dispatcher and the touch backend.
+    const touch = await page.context().newCDPSession(page);
+    await touch.send('Emulation.setTouchEmulationEnabled', { enabled: true });
+    try {
+        const from = await top.boundingBox();
+        const to = await visiblePoint(discard);
+        const touchID = await top.getAttribute('data-card-uuid');
+        const start = { x: from.x + from.width / 2, y: from.y + from.height / 2 };
+        await touch.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ ...start, id: 1 }] });
+        for(let step = 1; step <= 10; step++) {
+            await touch.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ id: 1,
+                x: start.x + (to.x - start.x) * step / 10,
+                y: start.y + (to.y - start.y) * step / 10 }] });
+        }
+        await expect(discard.locator(':scope > .overlay')).toHaveClass(/drop-ok/);
+        await touch.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+        await expect(discard.locator(`[data-card-uuid="${touchID}"]`)).toBeVisible();
+    } finally {
+        await touch.send('Emulation.setTouchEmulationEnabled', { enabled: false });
+        await touch.detach();
+    }
+    await discard.locator('.card-pile').click();
+    const popup = page.locator('.popup').filter({ hasText: 'Discard' }).first();
+    await expect(popup).toBeVisible();
+    const handle = popup.locator('.panel-title').first();
+    const box = await handle.boundingBox();
+    await page.mouse.move(box.x + 20, box.y + 10);
+    await page.mouse.down();
+    await page.mouse.move(350, 220, { steps: 10 });
+    await page.mouse.up();
+    await expect.poll(() => page.evaluate(() => localStorage.getItem('discard pile-bottom'))).not.toBeNull();
+    const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('discard pile-bottom')));
+    await popup.locator('.close-button').click();
+    await discard.locator('.card-pile').click();
+    await expect(popup).toBeVisible();
+    const restored = await popup.boundingBox();
+    expect(Math.abs(restored.x - saved.left)).toBeLessThan(2);
+    expect(Math.abs(restored.y - saved.top)).toBeLessThan(2);
+    await popup.locator('.close-button').click();
+
     // Exercise Socket.IO's real Manager lifecycle with both owned connections.
     await page.context().setOffline(true);
     await expect(page.getByTitle('Game server is connected', { exact: true })).toHaveCount(0);

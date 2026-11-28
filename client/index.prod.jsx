@@ -6,8 +6,7 @@ import configureStore from './configureStore';
 import { navigate } from './actions';
 import 'bootstrap/dist/js/bootstrap';
 import Notifications from './Components/Site/Notifications';
-import { DragDropContext } from 'react-dnd';
-import { default as TouchBackend } from 'react-dnd-touch-backend';
+import GameDragProvider from './Components/GameBoard/GameDragProvider';
 import ErrorBoundary from './Components/Site/ErrorBoundary';
 
 const store = configureStore();
@@ -18,14 +17,12 @@ window.onpopstate = function(e) {
     store.dispatch(navigate(e.target.location.pathname));
 };
 
-const DnDContainer = DragDropContext(TouchBackend({ enableMouseEvents: true }))(Application);
-
 render(
     <Provider store={ store }>
         <div className='body'>
             <Notifications />
             <ErrorBoundary message={ 'We\'re sorry, a critical error has occured in the client and we\'re unable to show you anything.  Please try refreshing your browser after filling out a report.' }>
-                <DnDContainer />
+                <GameDragProvider><Application /></GameDragProvider>
             </ErrorBoundary>
         </div>
     </Provider>, document.getElementById('component'));

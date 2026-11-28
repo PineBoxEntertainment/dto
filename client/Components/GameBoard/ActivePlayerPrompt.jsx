@@ -9,6 +9,7 @@ import KeywordLookup from './KeywordLookup';
 import { processKeywords } from './MessagesTokens';
 
 class ActivePlayerPrompt extends React.Component {
+    promptNode = React.createRef();
     onButtonClick(event, button) {
         event.preventDefault();
 
@@ -59,17 +60,17 @@ class ActivePlayerPrompt extends React.Component {
                         <span className='glyphicon glyphicon-exclamation-sign' />&nbsp;
                         { processKeywords(this.props.promptInfo.message) }
                     </div>
-                </div>);                
+                </div>);
             case 'warning':
                 return (<div className='menu-pane-source'>
                     <div className='alert alert-warning'>
                         <span className='glyphicon glyphicon-warning-sign' />&nbsp;
                         { processKeywords(this.props.promptInfo.message) }
                     </div>
-                </div>);                 
+                </div>);
             default:
                 break;
-        }      
+        }
     }
 
     getButtons() {
@@ -129,7 +130,7 @@ class ActivePlayerPrompt extends React.Component {
                         <CardPrompt
                             onMouseOut={ this.props.onMouseOut }
                             onMouseOver={ this.props.onMouseOver }
-                            source={ control.source } />);                
+                            source={ control.source } />);
                 case 'targeting':
                     return (
                         <CardPrompt
@@ -177,9 +178,9 @@ class ActivePlayerPrompt extends React.Component {
             right: Math.max(document.documentElement.clientWidth || 0, window.innerWidth || 0) - 210
         };
 
-        return (<Draggable handle='grip'
+        return (<Draggable nodeRef={ this.promptNode } handle='grip'
             bounds={ activePromptBounds }>
-            <div>
+            <div ref={ this.promptNode }>
                 { timer }
                 <grip style={ { cursor: 'grab' } }>
                     <div className={ 'phase-indicator ' + this.props.phase } onClick={ this.props.onTitleClick }>
@@ -210,7 +211,7 @@ ActivePlayerPrompt.propTypes = {
     onMouseOver: PropTypes.func,
     onTitleClick: PropTypes.func,
     phase: PropTypes.string,
-    promptInfo: PropTypes.object,    
+    promptInfo: PropTypes.object,
     promptText: PropTypes.string,
     promptTitle: PropTypes.string,
     socket: PropTypes.object,

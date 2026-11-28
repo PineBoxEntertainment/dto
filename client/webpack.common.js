@@ -12,7 +12,8 @@ if(process.env.TEAMCITY_VERSION) {
 }
 
 module.exports = {
-    resolve: { extensions: ['.ts', '.tsx', '.js', '.jsx'] },
+    resolve: { extensions: ['.ts', '.tsx', '.js', '.jsx'],
+        alias: { 'react/jsx-runtime$': require.resolve('react/jsx-runtime') } },
     plugins: (process.env.TEAMCITY_VERSION ? [new OctoWebpackPlugin({ version: version.build })] : []).concat([
         new CleanWebpackPlugin(),
         new HtmlWebpackPlugin({

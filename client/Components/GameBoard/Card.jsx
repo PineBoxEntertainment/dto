@@ -2,29 +2,10 @@ import React from 'react';
 import PropTypes from 'prop-types';
 import classNames from 'classnames';
 import 'jquery-migrate';
-import { DragSource } from 'react-dnd';
+import { useCardDrag } from './useCardDrag';
 
 import CardMenu from './CardMenu';
 import CardCounters from './CardCounters';
-import { ItemTypes } from '../../constants';
-
-const cardSource = {
-    beginDrag(props) {
-        return {
-            card: props.card,
-            source: props.source
-        };
-    }
-};
-
-function collect(connect, monitor) {
-    return {
-        connectDragPreview: connect.dragPreview(),
-        connectDragSource: connect.dragSource(),
-        isDragging: monitor.isDragging(),
-        dragOffset: monitor.getSourceClientOffset()
-    };
-}
 
 class InnerCard extends React.Component {
     constructor() {
@@ -63,7 +44,7 @@ class InnerCard extends React.Component {
         if(this.props.onMouseOver) {
             this.props.onMouseOver(card);
         }
-        this.setState({ 
+        this.setState({
             isHovered: true
         });
     }
@@ -72,7 +53,7 @@ class InnerCard extends React.Component {
         if(this.props.onMouseOut) {
             this.props.onMouseOut();
         }
-        this.setState({ 
+        this.setState({
             isHovered: false
         });
     }
@@ -129,16 +110,16 @@ class InnerCard extends React.Component {
             counters.push({ name: 'card-control', count: card.control, fade: true, shortName: 'C' });
         }
         if(card.influence !== null && card.influence !== (card.printedStats.influence || 0)) {
-            counters.push({ name: 'card-influence', count: card.influence, fade: true, shortName: 'I' });        
+            counters.push({ name: 'card-influence', count: card.influence, fade: true, shortName: 'I' });
         }
         if(card.value !== null && card.value !== (card.printedStats.value || 0)) {
-            counters.push({ name: 'card-value', count: card.value, fade: true, shortName: 'V' });        
+            counters.push({ name: 'card-value', count: card.value, fade: true, shortName: 'V' });
         }
         if(card.upkeep !== null && card.upkeep !== (card.printedStats.upkeep || 0)) {
-            counters.push({ name: 'card-upkeep', count: card.upkeep, fade: true, shortName: 'U' });        
+            counters.push({ name: 'card-upkeep', count: card.upkeep, fade: true, shortName: 'U' });
         }
         if(card.production !== null && card.production !== (card.printedStats.production || 0)) {
-            counters.push({ name: 'card-production', count: card.production, fade: true, shortName: 'P' });        
+            counters.push({ name: 'card-production', count: card.production, fade: true, shortName: 'P' });
         }
 
         for(const [key, token] of Object.entries(card.tokens || {})) {
@@ -162,7 +143,7 @@ class InnerCard extends React.Component {
             var index = 1;
             return this.props.card.attachments.map(attachment => {
                 var returnedAttachment = (<Card key={ attachment.uuid } source={ this.props.source } card={ attachment }
-                    className={ classNames('attachment', `attachment-${index}`, { 'opponent': this.props.isOpponent, 'hovered': this.state.isHovered }) } 
+                    className={ classNames('attachment', `attachment-${index}`, { 'opponent': this.props.isOpponent, 'hovered': this.state.isHovered }) }
                     wrapped={ false }
                     hideTokens
                     handleMenuChange={ this.props.handleMenuChange }
@@ -174,9 +155,9 @@ class InnerCard extends React.Component {
                     onClick={ this.props.onClick }
                     onMenuItemClick={ this.props.onMenuItemClick }
                     size={ this.props.size } />);
-    
+
                 index += 1;
-    
+
                 return returnedAttachment;
             });
         }
@@ -218,7 +199,7 @@ class InnerCard extends React.Component {
         }
 
         return true;
-    }    
+    }
 
     showMenu() {
         if(!this.isAllowedMenuSource()) {
@@ -268,7 +249,7 @@ class InnerCard extends React.Component {
 
         return (<div className='card-unscripted'>
             <img className={ unscriptImageClass } src='/img/tokens/scripted_skull.png' />;
-        </div>);        
+        </div>);
     }
 
     showEffects(card, classOrientation) {
@@ -298,7 +279,7 @@ class InnerCard extends React.Component {
 
         return (<div className='card-effects'>
             <img className={ effectsImageClass } src='/img/tokens/effects.png' />;
-        </div>);        
+        </div>);
     }
 
     isFiltered() {
@@ -311,7 +292,7 @@ class InnerCard extends React.Component {
         if(!this.getCardKeywords().length && this.props.filter.keywords && this.props.filter.keywords.length) {
             return true;
         }
-        return this.props.filter.keywords && !this.props.filter.keywords.every(keyword => 
+        return this.props.filter.keywords && !this.props.filter.keywords.every(keyword =>
             this.getCardKeywords().includes(keyword));
     }
 
@@ -341,7 +322,7 @@ class InnerCard extends React.Component {
             'unselectable': this.props.card.unselectable,
             'dragging': this.props.isDragging,
             'opponent': this.props.isOpponent,
-            'play-area': this.props.source === 'play area', 
+            'play-area': this.props.source === 'play area',
             'hovered': this.state.isHovered,
             'booted': this.props.orientation === 'booted' || this.props.card.booted || this.props.orientation === 'horizontal'
         });
@@ -350,7 +331,7 @@ class InnerCard extends React.Component {
         let image = <img className={ imageClass } src={ this.imageUrl } />;
 
         let content = this.props.connectDragSource(
-            <div className='card-frame'>
+            <div className='card-frame' data-card-uuid={ this.props.card.uuid }>
                 { this.getDragFrame(image) }
                 { this.getCardOrder() }
                 <div className={ cardClass }
@@ -370,9 +351,9 @@ class InnerCard extends React.Component {
                     { this.showUnscripted(classOrientation) }
                     { this.showEffects(this.props.card, classOrientation) }
                 </div>
-                { this.showMenu() ? 
+                { this.showMenu() ?
                     <CardMenu menu={ this.props.card.menu } isBottom={ !this.props.isOpponent && this.props.side === 'our-side' }
-                        isBooted={ this.props.card.booted } onMenuItemClick={ this.onMenuItemClick } /> 
+                        isBooted={ this.props.card.booted } onMenuItemClick={ this.onMenuItemClick } />
                     : null }
             </div>);
 
@@ -506,7 +487,9 @@ InnerCard.defaultProps = {
     wrapped: true
 };
 
-const Card = DragSource(ItemTypes.CARD, cardSource, collect)(InnerCard);
+function Card(props) {
+    const drag = useCardDrag(props.card, props.source);
+    return <InnerCard { ...props } { ...drag } />;
+}
 
 export default Card;
-

@@ -6,8 +6,7 @@ import configureStore from './configureStore';
 import { navigate } from './actions';
 import 'bootstrap/dist/js/bootstrap';
 import Notifications from './Components/Site/Notifications';
-import { DragDropContext } from 'react-dnd';
-import { default as TouchBackend } from 'react-dnd-touch-backend';
+import GameDragProvider from './Components/GameBoard/GameDragProvider';
 
 const store = configureStore();
 
@@ -17,17 +16,15 @@ window.onpopstate = function(e) {
     store.dispatch(navigate(e.target.location.pathname));
 };
 
-const DnDContainer = DragDropContext(TouchBackend({ enableMouseEvents: true }))(({children}) => <>{ children }</>);
-
 const render = () => {
-    ReactDOM.render(<DnDContainer>
+    ReactDOM.render(<GameDragProvider>
         <Provider store={ store }>
             <div className='body'>
                 <Notifications />
                 <Application />
             </div>
         </Provider>
-    </DnDContainer>, document.getElementById('component'));
+    </GameDragProvider>, document.getElementById('component'));
 };
 
 render();
