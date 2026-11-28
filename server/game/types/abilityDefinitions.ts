@@ -7,6 +7,7 @@ import type { TargetingGame, TargetContext, TargetProperties, PlayerChoiceProper
 
 // Capabilities used by ability definitions, not full engine classes.
 export interface AbilityCost<Context> {
+    action?: {name: import('./cardCosts.js').PrimitiveCardCostName};
     name?: string;
     canPay(context: Context): unknown;
     resolve?(context: Context): {resolved: boolean; value?: unknown};

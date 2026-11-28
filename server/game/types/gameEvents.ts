@@ -17,6 +17,8 @@ import type {PullContext} from './core.js';
 
 export interface EventAbility {
     abilitySourceType?: string;
+    card?: DrawCard;
+    cancel?(markAsUsed?: boolean): unknown;
     isAction(): boolean;
     isCardAbility(): boolean;
     playTypePlayed(): AbilityPlayType | undefined;
@@ -50,6 +52,8 @@ export interface GameEventPayloads extends EventPayloads<DrawCard, Player, Actio
     onCardPulled: {card: DrawCard; value: DrawCard['value']; suit: DrawCard['suit']; props: import('./core.js').StoredPullProperties};
     onGadgetInventing: {gadget: DrawCard; scientist: DudeCard; bootedToInvent: boolean};
     onPlayersAntedForLowball: {gamblingPhase: {lowballPot: number}};
+    onGadgetInvented: {gadget: DrawCard; scientist: DudeCard; context?: EngineFrame};
+    onAtStartOfSundown: Record<never, never>;
     onProductionReceived: Record<never, never>;
     onRoundEnded: Record<never, never>;
     onDudeEnteredLocation: {card: DudeCard; gameLocation: import('../gamelocation.js').GameLocation; options: MovementOptions};

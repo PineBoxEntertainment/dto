@@ -1,3 +1,7 @@
+import MorganStables = require('../../../server/game/cards/07.1-DDeeds/MorganStables.js');
+import LukeTheErrandBoy = require('../../../server/game/cards/07.3-BadM/LukeTheErrandBoy.js');
+import VasilisTheBoar = require('../../../server/game/cards/07.3-BadM/VasilisTheBoar.js');
+import AbilityDsl = require('../../../server/game/abilitydsl.js');
 import EmreTheTurkishBear = require('../../../server/game/cards/06-TLS/EmreTheTurkishBear.js');
 import TummyTwister = require('../../../server/game/cards/06-TLS/TummyTwister.js');
 import GoodsCard = require('../../../server/game/goodscard.js');
@@ -33,6 +37,33 @@ function fixture() {
 }
 
 describe('Converted expansion card continuations', () => {
+    it('uses the original movement frame for Morgan Stables extra-play restrictions', () => {
+        const {game, player, dude} = fixture(); const card = new MorganStables(player, {type_code: 'outfit'});
+        const drawn = new GoodsCard(player, {type_code: 'goods', rank: 4, suit: 'Clubs'}); drawn.location = 'draw deck'; player.drawDeck = [drawn]; game.allCards.push(drawn);
+        const movementFrame = {player, ability: {isCardAbility: () => true, playTypePlayed: () => 'noon'}};
+        const event = new Event('onDudeMoved', {card: dude, target: 'townsquare', options: {context: movementFrame}}).withPayload();
+        expect(card.hasReactionFor(event, 'reaction')).toBe(true);
+        spyOn(player, 'discardFromHand').and.callFake((amount: number, callback: Parameters<Player['discardFromHand']>[1]) => callback?.([]));
+        const extraPlay = spyOn(game, 'makePlayOutOfOrder').and.stub(), reaction = card.abilities.reactions[0];
+        reaction.executeHandler(reaction.createContext(event)[0]); game.continue();
+        expect(extraPlay).toHaveBeenCalledWith(player, card, jasmine.objectContaining({title: "Make another play (cannot be Actin')"}));
+    });
+    it('moves Lukes named gadget target between the selected dudes', () => {
+        const {game, player, dude} = fixture(); const recipient = new DudeCard(player, {type_code: 'dude'}); recipient.location = 'play area'; recipient.gamelocation = dude.gamelocation;
+        const gadget = new GoodsCard(player, {type_code: 'goods', keywords: 'Gadget'}); gadget.location = 'play area'; gadget.parent = dude; dude.attachments.push(gadget);
+        const card = new LukeTheErrandBoy(player, {type_code: 'dude'}), action = card.abilities.actions.find(action => action.title === 'Noon/Shootout: Luke, the Errand Boy');
+        if(!action) { throw new Error('Expected Luke action'); } game.allCards.push(recipient, gadget); player.cardsInPlay.push(recipient);
+        const context = action.createContext(player); Reflect.set(context.targets, 'tGadget', gadget); Reflect.set(context.targets, 'tDude', recipient);
+        action.executeHandler(context); game.continue(); expect(gadget.parent).toBe(recipient); expect(dude.attachments).not.toContain(gadget);
+    });
+    it('skips only weapon boot costs for Vasilis and keeps ghost-rock costs eligible', () => {
+        const {game, player} = fixture(); const weapon = new GoodsCard(player, {type_code: 'goods'}), card = new VasilisTheBoar(player, {type_code: 'dude'});
+        const action = card.abilities.actions.find(action => action.title === 'Vasilis the Boar'); if(!action) { throw new Error('Expected Vasilis action'); }
+        const use = spyOn(weapon, 'useAbility').and.callFake((usingPlayer: Player, options: Parameters<GoodsCard['useAbility']>[1]) => {
+            expect(options?.skipCost?.(AbilityDsl.costs.bootSelf())).toBe(true); expect(options?.skipCost?.(AbilityDsl.costs.payGhostRock(1))).toBe(false);
+        });
+        action.executeHandler(Object.assign(action.createContext(player), {target: weapon})); game.continue(); expect(use).toHaveBeenCalled();
+    });
     it('keeps Emres original event while replacing and retiring its pulled card', () => {
         const {game, player} = fixture(); const card = new EmreTheTurkishBear(player, {type_code: 'dude'});
         const originalCard = new GoodsCard(player, {type_code: 'goods', rank: 6, suit: 'Clubs'}), replacement = new GoodsCard(player, {type_code: 'goods', rank: 10, suit: 'Hearts'});
