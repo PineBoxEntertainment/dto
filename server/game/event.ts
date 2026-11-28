@@ -37,7 +37,7 @@ class Event<Payload extends object = object> implements EventNode, EventParent {
         return new Event(name, params, handler, postHandler).withPayload();
     }
 
-    private withPayload(): this & Payload {
+    withPayload(): this & Payload {
         // assignParamProperties has copied these fields onto this instance.
         return this as this & Payload;
     }

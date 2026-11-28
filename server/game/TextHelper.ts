@@ -1,4 +1,4 @@
-const pluralize = require('pluralize');
+import pluralize = require('pluralize');
 
 const TextHelper = {
     /**
@@ -7,9 +7,9 @@ const TextHelper = {
      * TextHelper.count(1, 'card') === '1 card'
      * TextHelper.count(2, 'card') === '2 cards'
      */
-    count: function(count, word) {
+    count: function(count: number, word: string) {
         return pluralize(word, count, true);
     }
 };
 
-module.exports = TextHelper;
+export = TextHelper;

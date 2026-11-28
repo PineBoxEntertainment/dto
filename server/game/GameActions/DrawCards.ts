@@ -1,12 +1,13 @@
-const GameAction = require('./GameAction');
-const TextHelper = require('../TextHelper');
+import type { DrawProperties } from '../types/gameActions.js';
+import GameAction = require('./GameAction.js');
+import TextHelper = require('../TextHelper.js');
 
-class DrawCards extends GameAction {
+class DrawCards extends GameAction<DrawProperties> {
     constructor() {
         super('drawCards');
     }
 
-    message({ player, amount }) {
+    message({ player, amount }: DrawProperties) {
         const actualAmount = player.getNumCardsToDraw(amount);
         return {
             format: 'draw {cards}',
@@ -16,11 +17,11 @@ class DrawCards extends GameAction {
         };
     }
 
-    canChangeGameState({ player, amount }) {
+    canChangeGameState({ player, amount }: DrawProperties) {
         return amount > 0 && (player.getNumCardsToDraw(amount) > 0 || player.discardPile.length > 0);
     }
 
-    createEvent({ player, amount, reason = 'ability', source, target = 'hand' }) {
+    createEvent({ player, amount, reason = 'ability', source, target = 'hand' }: DrawProperties) {
         const eventProps = {
             amount,
             cards: [],
@@ -37,4 +38,4 @@ class DrawCards extends GameAction {
     }
 }
 
-module.exports = new DrawCards();
+export = new DrawCards();

@@ -1,15 +1,16 @@
-const GameAction = require('./GameAction');
+import type { RemoveProperties } from '../types/gameActions.js';
+import GameAction = require('./GameAction.js');
 
-class RemoveFromGame extends GameAction {
+class RemoveFromGame extends GameAction<RemoveProperties> {
     constructor() {
         super('removeFromGame');
     }
 
-    canChangeGameState({ card }) {
+    canChangeGameState({ card }: RemoveProperties) {
         return card.location !== 'out of game';
     }
 
-    createEvent({ card, player }) {
+    createEvent({ card, player }: RemoveProperties) {
         player = player || card.controller;
         return this.event('onCardRemovedFromGame', { player, card }, event => {
             event.cardStateWhenRemoved = event.card.createSnapshot();
@@ -18,4 +19,4 @@ class RemoveFromGame extends GameAction {
     }
 }
 
-module.exports = new RemoveFromGame();
+export = new RemoveFromGame();

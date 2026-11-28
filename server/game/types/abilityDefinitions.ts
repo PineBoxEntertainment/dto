@@ -15,7 +15,7 @@ export interface AbilityCost<Context> {
     unpay?(context: Context): unknown;
 }
 export interface AbilityGameAction<Context> {
-    name: string;
+    name: string | undefined;
     allow(context: Context): boolean;
     createEvent(context: Context): EventNode;
 }

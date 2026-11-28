@@ -1,5 +1,7 @@
-const AtomicEvent = require('../AtomicEvent');
-const Event = require('../event');
+import type { ActionProperties, ActionCard, ActionPlayer, ActionContext, GameActionName } from '../types/gameActions.js';
+import type { EventPayloads, EventHandler, EventNode } from '../types/events.js';
+import AtomicEvent = require('../AtomicEvent.js');
+import Event = require('../event.js');
 
 /**
  * A game action is anything that changes the state of the game, e.g. draw X
@@ -12,8 +14,9 @@ const Event = require('../event');
  * module.exports = new PlaceCard();
  * ```
  */
-class GameAction {
-    constructor(name) {
+class GameAction<Properties extends ActionProperties = ActionProperties> {
+    name: GameActionName | undefined;
+    constructor(name?: GameActionName) {
         this.name = name;
     }
 
@@ -23,7 +26,7 @@ class GameAction {
      *
      * @param {*} props
      */
-    allow(props) {
+    allow(props: Properties) {
         return this.canChangeGameState(props) && (!this.isImmune(props) || !!props.force);
     }
 
@@ -34,7 +37,7 @@ class GameAction {
      *
      * @param {*} props
      */
-    canChangeGameState() {
+    canChangeGameState(_props: Properties): unknown {
         return true;
     }
 
@@ -43,7 +46,7 @@ class GameAction {
      *
      * @param {*} props
      */
-    isImmune(props) {
+    isImmune(props: Properties) {
         let { card, context, options } = props;
         return !!card && !card.allowGameAction(this.name, context, options);
     }
@@ -52,15 +55,15 @@ class GameAction {
      * Creates an event object related to the triggering condition for the
      * action being applied. Inheritors must override.
      */
-    createEvent() {
+    createEvent(_props: Properties): EventNode {
         throw new Error('abstract method `createEvent`');
     }
 
-    event(name, params, handler) {
-        return new Event(name, params, handler);
+    event<Name extends keyof EventPayloads>(name: Name, params: EventPayloads<ActionCard, ActionPlayer, ActionContext>[NoInfer<Name>], handler: EventHandler<Event<EventPayloads<ActionCard, ActionPlayer, ActionContext>[Name]> & EventPayloads<ActionCard, ActionPlayer, ActionContext>[Name]>) {
+        return new Event(name, params, handler).withPayload();
     }
 
-    atomic(...events) {
+    atomic(...events: EventNode[]) {
         let event = new AtomicEvent();
         for(let childEvent of events) {
             event.addChildEvent(childEvent);
@@ -69,4 +72,4 @@ class GameAction {
     }
 }
 
-module.exports = GameAction;
+export = GameAction;

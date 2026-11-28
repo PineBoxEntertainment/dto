@@ -1,15 +1,16 @@
-const GameAction = require('./GameAction');
+import type { CardActionProperties } from '../types/gameActions.js';
+import GameAction = require('./GameAction.js');
 
-class ReturnCardToHand extends GameAction {
+class ReturnCardToHand extends GameAction<CardActionProperties> {
     constructor() {
         super('returnToHand');
     }
 
-    canChangeGameState({ card }) {
+    canChangeGameState({ card }: CardActionProperties) {
         return ['dead pile', 'discard pile', 'play area'].includes(card.location);
     }
 
-    createEvent({ card }) {
+    createEvent({ card }: CardActionProperties) {
         let params = {
             card: card
         };
@@ -20,4 +21,4 @@ class ReturnCardToHand extends GameAction {
     }
 }
 
-module.exports = new ReturnCardToHand();
+export = new ReturnCardToHand();

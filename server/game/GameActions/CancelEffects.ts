@@ -1,6 +1,7 @@
-const GameAction = require('./GameAction');
+import type { CancelProperties } from '../types/gameActions.js';
+import GameAction = require('./GameAction.js');
 
-class CancelEffects extends GameAction {
+class CancelEffects extends GameAction<CancelProperties> {
     constructor() {
         super('cancelEffects');
     }
@@ -9,11 +10,11 @@ class CancelEffects extends GameAction {
         return true;
     }
 
-    createEvent({ event }) {
+    createEvent({ event }: CancelProperties) {
         return this.event('onEffectsCanceled', { canceledEvent: event }, event => {
             event.canceledEvent.cancel();
         });
     }
 }
 
-module.exports = new CancelEffects();
+export = new CancelEffects();

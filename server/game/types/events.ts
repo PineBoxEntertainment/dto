@@ -1,3 +1,5 @@
+import type { CardLocation } from './gameActions.js';
+
 export interface EventEmitter {
     emit(name: string, event: EventNode): unknown;
 }
@@ -34,9 +36,20 @@ export interface EventPayloads<Card = unknown, Player = unknown, Context = unkno
     onCardUnbooted: { card: Card };
     onCardLeftHand: { player: Player; card: Card };
     onCardAttached: { attachment: Card; target: Card };
-    onCardsDrawn: { amount: number; cards: Card[]; player: Player; reason: string; source?: Card; target: string };
+    onCardsDrawn: { amount: number; cards: Card[]; player: Player; reason: string; source?: Card; target: CardLocation };
     onGhostRockGained: { player: Player; amount: number };
     onDeckShuffled: { player: Player };
+    onCardBountyAdded: { card: Card; bounty: number; maxAmount: number; reason: 'default' | 'b&e' };
+    onCardBountyRemoved: { card: Card; bounty: number | undefined };
+    onCardAddedToHand: { card: Card };
+    onEffectsCanceled: { canceledEvent: EventNode };
+    onPlayerCasualtiesDecreased: { player: Player; amount: number; context?: Context };
+    onPlayerCasualtiesIncreased: { player: Player; amount: number; context?: Context };
+    onCardBountyMoved: { source: Card; target: Card; bounty: number };
+    onCardGhostRockMoved: { source: Card; target: Card; ghostrock: number };
+    onTokenPlaced: { card: Card; token: string; amount: number };
+    onCardRemovedFromGame: { player: Player; card: Card; cardStateWhenRemoved?: unknown };
+    onCardReturnedToHand: { card: Card; cardStateWhenReturned?: unknown };
 }
 export type KnownEventName = keyof EventPayloads;
 export type TriggeredAbilityType = 'traitbeforereaction' | 'beforereaction' | 'traitreaction' | 'reaction';

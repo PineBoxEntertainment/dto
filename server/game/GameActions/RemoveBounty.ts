@@ -1,15 +1,16 @@
-const GameAction = require('./GameAction');
+import type { BountyProperties } from '../types/gameActions.js';
+import GameAction = require('./GameAction.js');
 
-class RemoveBounty extends GameAction {
+class RemoveBounty extends GameAction<BountyProperties> {
     constructor() {
         super('removeBounty');
     }
 
-    canChangeGameState({ card }) {
+    canChangeGameState({ card }: BountyProperties) {
         return ['play area'].includes(card.location) && card.bounty > 0;
     }
 
-    createEvent({ card, options = { removeAll: false, amount: 1 } }) {
+    createEvent({ card, options = { removeAll: false, amount: 1 } }: BountyProperties) {
         if(options.removeAll) {
             options.amount = 999;
         }
@@ -19,4 +20,4 @@ class RemoveBounty extends GameAction {
     }
 }
 
-module.exports = new RemoveBounty();
+export = new RemoveBounty();
