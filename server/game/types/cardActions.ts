@@ -1,3 +1,4 @@
+import type {PaymentCard, PaymentPlayer, PaymentGame} from './paymentCosts.js';
 import type { NonChoosingOpponent } from './prompts.js';
 import type { SelectableCard, MatchingController, ActionNames } from './selectors.js';
 import type { ChoosingPlayer } from './prompts.js';
@@ -8,21 +9,21 @@ import type PlayTypeAbility = require('../playTypeAbility.js');
 import type BaseAbility = require('../baseability.js');
 
 // Capabilities consumed by card actions, not the full card/shootout engine.
-export interface ActionCard extends SelectableCard {
+export interface ActionCard extends SelectableCard, PaymentCard {
     location: string | undefined;
-    controller: MatchingController & {canPlayCheatinResolution(): boolean | undefined};
+    controller: PaymentCard['controller'] & MatchingController & {canPlayCheatinResolution(): boolean | undefined};
     parent?: {getType(): string | undefined} | null;
     isAnyBlank(): boolean;
     isTotem(): boolean;
     getGameLocation(): unknown;
 }
-export interface ActionPlayer<Card> extends Omit<ChoosingPlayer<Card>, 'getOpponent'>, PlayTypePlayer<Card> {
+export interface ActionPlayer<Card> extends Omit<PaymentPlayer, 'getOpponent' | 'isCardInPlayableLocation'>, Omit<ChoosingPlayer<Card>, 'getOpponent'>, PlayTypePlayer<Card> {
     getOpponent(): ActionPlayer<Card> | NonChoosingOpponent;
     canTrigger(ability: object): boolean;
-    isCardInPlayableLocation(card: Card, playingType: 'play' | 'combo'): boolean;
+    isCardInPlayableLocation(card: Card | PaymentCard, playingType: import('./reducers.js').PlayingType): boolean;
 }
-export type SelfActionPlayer<Card, Player> = Omit<ActionPlayer<Card>, 'getOpponent'> & {getOpponent(): Player | NonChoosingOpponent};
-export interface ActionGame<Card extends SelectableCard, Player> extends PlayTypeGame<Card, Player> {
+export type SelfActionPlayer<Card, Player> = PaymentPlayer & Omit<ActionPlayer<Card>, 'getOpponent'> & {getOpponent(): Player | NonChoosingOpponent};
+export interface ActionGame<Card extends SelectableCard, Player> extends PlayTypeGame<Card, Player>, PaymentGame {
     shootout?: {shootoutLocation: unknown; isInShootout(card: Card): boolean | undefined} | null;
     isShootoutPlayWindow(): boolean;
     wasHeadlineUsed(): boolean;

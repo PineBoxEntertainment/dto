@@ -9,10 +9,15 @@ class AbilityContext<Game = unknown, Player = unknown, Source = unknown, Ability
     game: Game;
     source: Source;
     player: Player;
-    costs: Partial<Costs> & { savedCardsInfo?: SavedCostCardInfo<Source & CostCardState>[]; bootLeader?: Targets[keyof Targets] } = {};
+    costs: Partial<Costs> & { ghostrock?: number; bootKfDude?: boolean; savedCardsInfo?: SavedCostCardInfo<Source & CostCardState>[]; bootLeader?: Targets[keyof Targets] } = {};
     costValues: CostHistory<Costs> = {};
     targets = new ResolvedTargets<Targets, Player>();
     resolutionStage: ResolutionStage = 'effect';
+    declare originalLocation?: string;
+    declare usedGRSources?: Record<string, import('./types/ghostRock.js').GhostRockPayment[]>;
+    declare usedReducers?: Record<string, import('./types/paymentCosts.js').PaidReducer[]>;
+    declare grCost?: number;
+    declare xValue?: number;
     declare causedByPlayType?: AbilityPlayType;
     declare disableIcon?: 'hourglass' | 'usd' | 'screenshot' | 'ban-circle';
     declare abilityDeactivated?: boolean;

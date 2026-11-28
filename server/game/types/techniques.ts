@@ -11,7 +11,7 @@ export interface PullInfo {
     pulledValue: DrawCard['value'];
     pulledSuit: DrawCard['suit'];
     pulledCard: DrawCard;
-    pullBonus: number;
+    pullBonus?: number;
     isSuccessful?: boolean;
     doNotHandlePulledCard?: boolean;
 }

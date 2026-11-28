@@ -1,7 +1,7 @@
 import type {SelectableCard} from './types/selectors.js';
 import BaseAbility = require('./baseability.js');
 import PlayingTypes = require('./Constants/PlayingTypes.js');
-import LegacyCosts = require('./costs.js');
+import Costs = require('./costs.js');
 import HandlerGameActionWrapper = require('./GameActions/HandlerGameActionWrapper.js');
 import TriggeredAbilityContext = require('./TriggeredAbilityContext.js');
 import type { AbilityCost, AbilityGameAction } from './types/abilityDefinitions.js';
@@ -9,9 +9,6 @@ import type { TriggeredAbilityType } from './types/events.js';
 import type { AbilityTriggerEvent, HandlerReplacingEvent, ReactionCard, ReactionPlayer, SelfReactionPlayer,
     TriggerGame, ReactionContext, ReactionProperties } from './types/triggeredAbilities.js';
 
-// Restrict these unchecked factories to the capabilities this class consumes.
-// Their implementations will be converted with costs and GameActions.
-const Costs: {playAction<Context>(): AbilityCost<Context>[]} = LegacyCosts;
 
 class TriggeredAbility<Card extends SelectableCard = ReactionCard,
     Player extends SelfReactionPlayer<Card, Player> = ReactionPlayer<Card>,
@@ -41,7 +38,7 @@ class TriggeredAbility<Card extends SelectableCard = ReactionCard,
         this.location = this.buildLocation(card, properties.location);
 
         if(card.getType() === 'action' && !properties.ignoreActionCosts) {
-            this.cost = this.cost.concat(Costs.playAction());
+            this.cost = this.cost.concat(Costs.playAction<ReactionContext<Card, Player, Game, Event, Name, Source>>());
         }
 
         if(!this.gameAction) {

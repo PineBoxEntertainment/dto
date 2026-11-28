@@ -1,11 +1,15 @@
-const ChooseCost = require('./costs/choosecost.js');
-const CostBuilders = require('./costs/CostBuilders.js');
-const BootCost = require('./costs/BootCost.js');
-const XValuePrompt = require('./costs/XValuePrompt.js');
-const SelfCost = require('./costs/SelfCost.js');
-const UnbootCost = require('./costs/UnbootCost.js');
-const DiscardFromDeckCost = require('./costs/DiscardFromDeckCost');
-const PlayingTypes = require('./Constants/PlayingTypes.js');
+import type {CardCostContext, CostChoiceContext, CostCard, ResolvableCost, CardCostResolution, XCostContext} from './types/cardCosts.js';
+import type {CardCondition, CardPredicate, SelectorGameAction} from './types/selectors.js';
+import type {PlayingType} from './types/reducers.js';
+import type {PaymentContext, PaymentCost, CostAmount, PaymentPlayer} from './types/paymentCosts.js';
+import ChooseCost = require('./costs/choosecost.js');
+import CostBuilders = require('./costs/CostBuilders.js');
+import BootCost = require('./costs/BootCost.js');
+import XValuePrompt = require('./costs/XValuePrompt.js');
+import SelfCost = require('./costs/SelfCost.js');
+import UnbootCost = require('./costs/UnbootCost.js');
+import DiscardFromDeckCost = require('./costs/DiscardFromDeckCost');
+import PlayingTypes = require('./Constants/PlayingTypes.js');
 
 const Costs = {
     /**
@@ -14,107 +18,107 @@ const Costs = {
      * that will be used to prompt the player, with the values being the cost
      * associated with that choice.
      */
-    choose: function(choices) {
+    choose: function<Context extends CostChoiceContext = CostChoiceContext>(choices: Record<string, ResolvableCost<Context>>) {
         return new ChooseCost(choices);
     },
     /**
      * Cost that will boot the card that initiated the ability.
      */
-    bootSelf: function() {
+    bootSelf: function<Context extends CardCostContext = CardCostContext>() {
         let action = new BootCost();
         let unpayAction = new UnbootCost();
-        return new SelfCost(action, unpayAction);
+        return new SelfCost<Context>(action, unpayAction);
     },
     /**
      * Cost that will boot the parent card the current card is attached to.
      */
-    bootParent: () => CostBuilders.boot.parent(),
+    bootParent: <Context extends CardCostContext = CardCostContext>() => CostBuilders.boot.parent<Context>(),
     /**
      * Cost that boots a specific card passed into the function
      */
-    bootSpecific: cardFunc => CostBuilders.boot.specific(cardFunc),
+    bootSpecific: <Context extends CardCostContext = CardCostContext>(cardFunc: (context: Context) => CostCard) => CostBuilders.boot.specific<Context>(cardFunc),
     /**
      * Cost that requires booting a card that matches the passed condition
      * predicate function.
      */
-    boot: (condition, gameAction) => CostBuilders.boot.select(condition, null, gameAction),
+    boot: <Context extends CardCostContext = CardCostContext>(condition: CardCondition<CostCard, Context>, gameAction?: SelectorGameAction<CostCard, Context>) => CostBuilders.boot.select<Context>(condition, null, gameAction),
     /**
      * Cost that requires booting a certain number of cards that match the
      * passed condition predicate function.
      */
-    bootMultiple: (amount, condition) => CostBuilders.boot.selectMultiple(amount, condition),
+    bootMultiple: <Context extends CardCostContext = CardCostContext>(amount: number, condition: CardCondition<CostCard, Context>) => CostBuilders.boot.selectMultiple<Context>(amount, condition),
     /**
      * Cost that requires booting a card that will lead a job and matches the passed condition
      * predicate function.
      */
-    bootLeader: condition => CostBuilders.bootLeader.select(condition, 'dude'),
+    bootLeader: <Context extends CardCostContext = CardCostContext>(condition: CardCondition<CostCard, Context>) => CostBuilders.bootLeader.select<Context>(condition, 'dude'),
     /**
      * Cost that requires booting any number of cards that match the
      * passed condition predicate function.
      */
-    bootAny: (condition, zeroAllowed) => CostBuilders.boot.selectAny(condition, zeroAllowed),
+    bootAny: <Context extends CardCostContext = CardCostContext>(condition: CardPredicate<CostCard, Context>, zeroAllowed?: boolean) => CostBuilders.boot.selectAny<Context>(condition, zeroAllowed),
     /**
      * Cost that will ace the card that initiated the ability.
      */
-    aceSelf: () => CostBuilders.ace.self(),
+    aceSelf: <Context extends CardCostContext = CardCostContext>() => CostBuilders.ace.self<Context>(),
     /**
      * Cost that will ace the parent card the current card is attached to.
      */
-    aceParent: () => CostBuilders.ace.parent(),
+    aceParent: <Context extends CardCostContext = CardCostContext>() => CostBuilders.ace.parent<Context>(),
     /**
      * Cost that requires acing a card that matches the passed condition
      * predicate function.
      */
-    ace: condition => CostBuilders.ace.select(condition),
+    ace: <Context extends CardCostContext = CardCostContext>(condition: CardCondition<CostCard, Context>) => CostBuilders.ace.select<Context>(condition),
     /**
      * Cost that will put into play the card that initiated the ability.
      */
-    putSelfIntoPlay: () => CostBuilders.putIntoPlay.self(),
+    putSelfIntoPlay: <Context extends CardCostContext = CardCostContext>() => CostBuilders.putIntoPlay.self<Context>(),
     /**
      * Cost that will remove from game the card that initiated the ability.
      */
-    removeSelfFromGame: () => CostBuilders.removeFromGame.self(),
+    removeSelfFromGame: <Context extends CardCostContext = CardCostContext>() => CostBuilders.removeFromGame.self<Context>(),
     /**
      * Cost that requires you return a card matching the condition to the
      * player's hand.
      */
-    returnToHand: condition => CostBuilders.returnToHand.select(condition),
+    returnToHand: <Context extends CardCostContext = CardCostContext>(condition: CardCondition<CostCard, Context>) => CostBuilders.returnToHand.select<Context>(condition),
     /**
      * Cost that will return to hand the card that initiated the ability.
      */
-    returnSelfToHand: () => CostBuilders.returnToHand.self(),
+    returnSelfToHand: <Context extends CardCostContext = CardCostContext>() => CostBuilders.returnToHand.self<Context>(),
     /**
      * Cost that will place in the dead pile from hand the card that initiated the ability.
      */
-    placeSelfInDeadPileFromHand: () => CostBuilders.placeInDeadPileFromHand.self(),
+    placeSelfInDeadPileFromHand: <Context extends CardCostContext = CardCostContext>() => CostBuilders.placeInDeadPileFromHand.self<Context>(),
     /**
      * Cost that reveals a specific card passed into the function
      */
-    revealSpecific: cardFunc => CostBuilders.reveal.specific(cardFunc),
+    revealSpecific: <Context extends CardCostContext = CardCostContext>(cardFunc: (context: Context) => CostCard) => CostBuilders.reveal.specific<Context>(cardFunc),
     /**
      * Cost that requires revealing a certain number of cards in hand that match
      * the passed condition predicate function.
      */
-    revealCards: (number, condition) => CostBuilders.reveal.selectMultiple(number, condition),
+    revealCards: <Context extends CardCostContext = CardCostContext>(number: number, condition: CardCondition<CostCard, Context>) => CostBuilders.reveal.selectMultiple<Context>(number, condition),
     /**
      * Cost that will unboot the card that initiated the ability.
      */
-    unbootSelf: () => CostBuilders.unboot.self(),
+    unbootSelf: <Context extends CardCostContext = CardCostContext>() => CostBuilders.unboot.self<Context>(),
     /**
      * Cost that will unboot the parent card the current card is attached to.
      */
-    unbootParent: () => CostBuilders.unboot.parent(),
+    unbootParent: <Context extends CardCostContext = CardCostContext>() => CostBuilders.unboot.parent<Context>(),
     /**
      * Cost that requires unbooting a card that matches the passed condition
      * predicate function.
      */
-    unboot: condition => CostBuilders.unboot.select(condition),
+    unboot: <Context extends CardCostContext = CardCostContext>(condition: CardCondition<CostCard, Context>) => CostBuilders.unboot.select<Context>(condition),
     /**
      * This cost will not boot the Kung Fu dude as it is selected later when targets are
      * selected. It just makes sure there are available unbooted KF dudes and updates
      * context so the KF dudes is booted once they are selected.
      */
-    bootKfDude: function() {
+    bootKfDude: function<Context extends PaymentContext = PaymentContext>(): PaymentCost<Context> {
         return {
             canPay: function(context) {
                 if(context.kfDude) {
@@ -131,11 +135,11 @@ const Costs = {
     /**
      * Cost that will place the played event card in the player's discard pile.
      */
-    expendAction: function() {
+    expendAction: function<Context extends PaymentContext = PaymentContext>(): PaymentCost<Context> {
         return {
             name: 'expendAction',
             canPay: function(context) {
-                return context.player.isCardInPlayableLocation(context.source, context.comboNumber ? PlayingTypes.Combo : PlayingTypes.Play) && 
+                return context.player.isCardInPlayableLocation(context.source, context.comboNumber ? PlayingTypes.Combo : PlayingTypes.Play) &&
                     context.player.canPlay(context.source);
             },
             pay: function(context) {
@@ -151,13 +155,13 @@ const Costs = {
             }
         };
     },
-    pull: function() {
+    pull: function<Context extends PaymentContext = PaymentContext>(): PaymentCost<Context> {
         return {
             canPay: function() {
                 return true;
             },
             pay: function(context) {
-                context.player.pull((pulledCard, pulledValue, pulledSuit) => 
+                context.player.pull((pulledCard, pulledValue, pulledSuit) =>
                     context.pull = { pulledCard, pulledValue, pulledSuit }, true);
             }
         };
@@ -165,59 +169,59 @@ const Costs = {
     /**
      * Cost that requires discarding from hand the card that initiated the ability.
      */
-    discardSelfFromHand: () => CostBuilders.discardFromHand.self(),
+    discardSelfFromHand: <Context extends CardCostContext = CardCostContext>() => CostBuilders.discardFromHand.self<Context>(),
     /**
      * Cost that requires discarding a card from hand matching the passed
      * condition predicate function.
      */
-    discardFromHand: condition => CostBuilders.discardFromHand.select(condition),
+    discardFromHand: <Context extends CardCostContext = CardCostContext>(condition: CardCondition<CostCard, Context>) => CostBuilders.discardFromHand.select<Context>(condition),
     /**
      * Cost that requires discarding multiple cards from hand matching the passed
      * condition predicate function.
      */
-    discardMultipleFromHand: (number, condition) => CostBuilders.discardFromHand.selectMultiple(number, condition),
+    discardMultipleFromHand: <Context extends CardCostContext = CardCostContext>(number: number, condition: CardCondition<CostCard, Context>) => CostBuilders.discardFromHand.selectMultiple<Context>(number, condition),
     /**
      * Cost that requires discarding the top card from the draw deck.
      */
     discardFromDeck: () => new DiscardFromDeckCost(),
     /**
      * Cost that requires discarding a card from play matching the passed
-     * condition predicate function. 
+     * condition predicate function.
      */
-    discardFromPlay: condition => CostBuilders.discardFromPlay.select(condition),
+    discardFromPlay: <Context extends CardCostContext = CardCostContext>(condition: CardCondition<CostCard, Context>) => CostBuilders.discardFromPlay.select<Context>(condition),
     /**
      * Cost that will discard the card that initiated the ability.
      */
-    discardSelf: () => CostBuilders.discardFromPlay.self(),
+    discardSelf: <Context extends CardCostContext = CardCostContext>() => CostBuilders.discardFromPlay.self<Context>(),
     /**
      * Cost that requires raising bounty on a card that matches the passed condition
      * predicate function.
      */
-    raiseBounty: (condition, gameAction) => CostBuilders.raiseBounty.select(condition, 'dude', gameAction),
+    raiseBounty: <Context extends CardCostContext = CardCostContext>(condition: CardCondition<CostCard, Context>, gameAction?: SelectorGameAction<CostCard, Context>) => CostBuilders.raiseBounty.select<Context>(condition, 'dude', gameAction),
     /**
      * Cost that will raise bounty on the card that initiated the ability.
      */
-    raiseBountySelf: () => CostBuilders.raiseBounty.self(),
+    raiseBountySelf: <Context extends CardCostContext = CardCostContext>() => CostBuilders.raiseBounty.self<Context>(),
     /**
      * Cost that will pay the reduceable gold cost associated with an event card
      * and place it in discard.
      */
-    playAction: function() {
+    playAction: function<Context extends PaymentContext = PaymentContext>(): PaymentCost<Context>[] {
         return [
-            Costs.payReduceableGRCost(PlayingTypes.Play, true),
-            Costs.expendAction()
+            Costs.payReduceableGRCost<Context>(PlayingTypes.Play, true),
+            Costs.expendAction<Context>()
         ];
     },
     /**
      * Cost that will discard a fixed amount of a passed type token from the current card.
      */
-    discardTokenFromSelf: (type, amount) => CostBuilders.discardToken(type, amount).self(),
+    discardTokenFromSelf: <Context extends CardCostContext = CardCostContext>(type: string, amount?: number) => CostBuilders.discardToken(type, amount).self<Context>(),
     /**
      * Cost that will pay the printed ghostrock cost on the card minus any active
      * reducer effects the play has activated. Upon playing the card, all
      * matching reducer effects will expire, if applicable.
      */
-    payReduceableGRCost: function(playingType, addCostMessage = false) {
+    payReduceableGRCost: function<Context extends PaymentContext = PaymentContext>(playingType: PlayingType, addCostMessage = false): PaymentCost<Context> {
         return {
             canPay: function(context) {
                 if(context.cardToUpgrade) {
@@ -233,37 +237,37 @@ const Costs = {
                 context.usedGRSources = context.usedGRSources || {};
                 context.usedReducers = context.usedReducers || {};
                 context.costs.ghostrock = context.player.getReducedCost(playingType, context.source, context);
-                context.game.spendGhostRock({ 
-                    amount: context.costs.ghostrock, 
-                    player: context.player, 
-                    playingType: playingType, 
-                    context: context 
-                }, grSources => context.usedGRSources[context.source.uuid] = grSources);
-                const reduction = context.costs.ghostrock - context.source.cost;
+                context.game.spendGhostRock({
+                    amount: context.costs.ghostrock,
+                    player: context.player,
+                    playingType: playingType,
+                    context: context
+                }, grSources => { (context.usedGRSources ||= {})[context.source.uuid] = grSources; });
+                const reduction = context.costs.ghostrock - Number(context.source.cost);
                 if(addCostMessage && (reduction || context.source.cost)) {
                     let redText = '';
                     if(reduction) {
                         redText = reduction < 0 ? `(reduced by ${reduction})` : `(increased by ${reduction})`;
                     }
-                    context.game.addMessage('{0} pays {1} GR to {2} {3} {4}', 
+                    context.game.addMessage('{0} pays {1} GR to {2} {3} {4}',
                         context.player, context.costs.ghostrock, playingType, context.source, redText);
                 }
                 context.usedReducers[context.source.uuid] = context.player.markUsedReducers(playingType, context.source, context);
             },
             unpay: function(context) {
-                context.usedReducers[context.source.uuid].forEach(reducer => {
+                requirePaidReducers(context).forEach(reducer => {
                     if(reducer.isExpired()) {
                         context.player.addCostReducer(reducer);
                         reducer.registerEvents();
                     }
                     reducer.markUnused();
                 });
-                if(context.usedGRSources[context.source.uuid]) {
-                    context.usedGRSources[context.source.uuid].forEach(grSource => 
+                if(context.usedGRSources?.[context.source.uuid]) {
+                    context.usedGRSources[context.source.uuid].forEach(grSource =>
                         grSource.source.modifyGhostRock(grSource.amount));
                     delete context.usedGRSources[context.source.uuid];
                 }
-                delete context.usedReducers[context.source.uuid];
+                if(context.usedReducers) { delete context.usedReducers[context.source.uuid]; };
             }
         };
     },
@@ -273,7 +277,7 @@ const Costs = {
      * @param {boolean} toOpponent - Ghost rock should be paid to opponent instead of bank
      * @param {number | Function} minAmount - minimum amount that will be required to pay this cost
      */
-    payGhostRock: function(amountOrFunc, toOpponent, minAmount) {
+    payGhostRock: function<Context extends PaymentContext = PaymentContext>(amountOrFunc: CostAmount<Context>, toOpponent = false, minAmount?: CostAmount<Context> | null): PaymentCost<Context> {
         return {
             canPay: function(context) {
                 let amount = typeof(minAmount) === 'function' ? minAmount(context) : minAmount;
@@ -283,9 +287,9 @@ const Costs = {
                 if(isNaN(amount)) {
                     return false;
                 }
-                return context.player.getSpendableGhostRock({ 
-                    player: context.player, 
-                    playingType: PlayingTypes.Ability, 
+                return context.player.getSpendableGhostRock({
+                    player: context.player,
+                    playingType: PlayingTypes.Ability,
                     source: context.source,
                     context: context
                 }) >= amount;
@@ -299,14 +303,14 @@ const Costs = {
                         from: context.player,
                         to: context.player.getOpponent(),
                         amount: amount
-                    });                    
+                    });
                 } else {
-                    context.game.spendGhostRock({ 
+                    context.game.spendGhostRock({
                         amount: amount,
-                        player: context.player, 
-                        source: context.source, 
+                        player: context.player,
+                        source: context.source,
                         context: context
-                    }, grSources => context.usedGRSources[context.source.uuid] = grSources);
+                    }, grSources => { (context.usedGRSources ||= {})[context.source.uuid] = grSources; });
                 }
             },
             unpay: function(context) {
@@ -315,10 +319,10 @@ const Costs = {
                         from: context.player.getOpponent(),
                         to: context.player,
                         amount: context.grCost
-                    });                    
+                    });
                 } else {
-                    if(context.usedGRSources[context.source.uuid]) {
-                        context.usedGRSources[context.source.uuid].forEach(grSource => 
+                    if(context.usedGRSources?.[context.source.uuid]) {
+                        context.usedGRSources[context.source.uuid].forEach(grSource =>
                             grSource.source.modifyGhostRock(grSource.amount));
                         delete context.usedGRSources[context.source.uuid];
                     }
@@ -331,7 +335,7 @@ const Costs = {
      * the passed maximum and either the player's or his opponent's ghostrock.
      * Used by Flame-Thrower.
      */
-    payXGhostRock: function(minFunc, maxFunc, playingType = PlayingTypes.Play, opponentFunc) {
+    payXGhostRock: function<Context extends PaymentContext & XCostContext = PaymentContext & XCostContext>(minFunc: (context: Context) => number, maxFunc: (context: Context) => number, playingType: PlayingType = PlayingTypes.Play, opponentFunc?: (context: Context) => PaymentPlayer | null | undefined): PaymentCost<Context> {
         return {
             canPay: function(context) {
                 let reduction = context.player.getCostReduction(playingType, context.source, context);
@@ -342,7 +346,7 @@ const Costs = {
                 }
                 return opponentObj.getSpendableGhostRock({ playingType: playingType, context: context }) >= (minFunc(context) - reduction);
             },
-            resolve: function(context, result = { resolved: false }) {
+            resolve: function(context, result: CardCostResolution = { resolved: false }) {
                 let reduction = context.player.getCostReduction(playingType, context.source, context);
                 let opponentObj = opponentFunc && opponentFunc(context);
                 let player = opponentObj || context.player;
@@ -358,11 +362,11 @@ const Costs = {
             pay: function(context) {
                 let opponentObj = opponentFunc && opponentFunc(context);
                 let player = opponentObj || context.player;
-                context.game.spendGhostRock({ 
-                    player: player, 
-                    amount: context.grCost, 
-                    playingType: playingType, 
-                    context: context 
+                context.game.spendGhostRock({
+                    player: player,
+                    amount: context.grCost,
+                    playingType: playingType,
+                    context: context
                 });
                 context.player.markUsedReducers(playingType, context.source, context);
             }
@@ -370,4 +374,9 @@ const Costs = {
     }
 };
 
-module.exports = Costs;
+function requirePaidReducers(context: PaymentContext) {
+    const reducers = context.usedReducers?.[context.source.uuid];
+    if(!reducers) { throw new TypeError('Cannot refund reducers before the cost is paid'); }
+    return reducers;
+}
+export = Costs;
