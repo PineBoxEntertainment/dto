@@ -1,13 +1,23 @@
-const DrawCard = require('../../../server/game/drawcard.js');
+import {player as playerFixture, spiedGame} from '../../helpers/fixtures.js';
 
-describe('Draw card lifecycle migration regressions', function() {
-    beforeEach(function() {
-        this.game = jasmine.createSpyObj('game', ['on', 'removeListener', 'raiseEvent']);
-        this.owner = {game: this.game};
-        this.makeCard = data => new DrawCard(this.owner, data || {});
+import type Player from '../../../server/game/player.js';
+import type Game from '../../../server/game/game.js';
+import type {EngineCardData} from '../../../server/game/types/physicalCards.js';
+interface Fixture {
+    game: Game;
+    owner: Player;
+    makeCard(data?: EngineCardData): DrawCard
+}
+import DrawCard = require('../../../server/game/drawcard.js');
+
+describe('Draw card lifecycle migration regressions', function(this: Fixture) {
+    beforeEach(function(this: Fixture) {
+        this.game = spiedGame(['on', 'removeListener', 'raiseEvent']);
+        this.owner = playerFixture(this.game);
+        this.makeCard = (data: EngineCardData = {}) => new DrawCard(this.owner, data);
     });
 
-    it('retains absent upkeep and its arithmetic behavior', function() {
+    it('retains absent upkeep and its arithmetic behavior', function(this: Fixture) {
         const card = this.makeCard();
         expect(card.upkeep).toBeUndefined();
         card.modifyUpkeep(2);
@@ -15,7 +25,7 @@ describe('Draw card lifecycle migration regressions', function() {
         expect(card.permanentUpkeep).toBe(2);
     });
 
-    it('preserves token state within an area and detaches from the previous parent', function() {
+    it('preserves token state within an area and detaches from the previous parent', function(this: Fixture) {
         const card = this.makeCard({type_code: 'goods'});
         const oldParent = this.makeCard({type_code: 'dude'});
         const newParent = this.makeCard({type_code: 'dude'});
@@ -30,7 +40,7 @@ describe('Draw card lifecycle migration regressions', function() {
         expect(this.game.raiseEvent).not.toHaveBeenCalled();
     });
 
-    it('clones attachment and token collections while retaining shared permission references', function() {
+    it('clones attachment and token collections while retaining shared permission references', function(this: Fixture) {
         const card = this.makeCard({keywords: 'Private'});
         const attachment = this.makeCard();
         card.attachments.push(attachment);
@@ -43,7 +53,7 @@ describe('Draw card lifecycle migration regressions', function() {
         expect(clone.options).toBe(card.options);
     });
 
-    it('retains missing conditional permissions and boolean precedence', function() {
+    it('retains missing conditional permissions and boolean precedence', function(this: Fixture) {
         const card = this.makeCard();
         card.options.add('cannotFlee', card, () => undefined);
         expect(card.cannotFlee()).toBeUndefined();

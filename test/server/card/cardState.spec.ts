@@ -1,13 +1,23 @@
-const BaseCard = require('../../../server/game/basecard.js');
+import {player as playerFixture, spiedGame} from '../../helpers/fixtures.js';
 
-describe('Physical card data and stat state', function() {
-    beforeEach(function() {
-        this.game = jasmine.createSpyObj('game', ['raiseEvent']);
-        this.owner = {game: this.game};
-        this.makeCard = data => new BaseCard(this.owner, data);
+import type Player from '../../../server/game/player.js';
+import type Game from '../../../server/game/game.js';
+import type {EngineCardData} from '../../../server/game/types/physicalCards.js';
+interface Fixture {
+    game: Game;
+    owner: Player;
+    makeCard(data?: EngineCardData): BaseCard
+}
+import BaseCard = require('../../../server/game/basecard.js');
+
+describe('Physical card data and stat state', function(this: Fixture) {
+    beforeEach(function(this: Fixture) {
+        this.game = spiedGame(['on', 'removeListener', 'raiseEvent']);
+        this.owner = playerFixture(this.game);
+        this.makeCard = (data: EngineCardData = {}) => new BaseCard(this.owner, data);
     });
 
-    it('keeps absent printed stats and metadata absent', function() {
+    it('keeps absent printed stats and metadata absent', function(this: Fixture) {
         const card = this.makeCard({type: 'outfit'});
         expect(card.code).toBeUndefined();
         expect(card.title).toBeUndefined();
@@ -24,7 +34,7 @@ describe('Physical card data and stat state', function() {
         });
     });
 
-    it('preserves null stats until arithmetic and clamps value using the current rules', function() {
+    it('preserves null stats until arithmetic and clamps value using the current rules', function(this: Fixture) {
         const card = this.makeCard({rank: null, bullets: null, influence: null, production: null});
         expect(card.value).toBe(1);
         expect(card.bullets).toBeNull();
@@ -38,7 +48,7 @@ describe('Physical card data and stat state', function() {
         expect(card.production).toBe(4);
     });
 
-    it('resets permanent modifiers while retaining temporary changes', function() {
+    it('resets permanent modifiers while retaining temporary changes', function(this: Fixture) {
         const card = this.makeCard({rank: 7, bullets: 2, influence: 1, production: 2});
         card.modifyValue(2);
         card.modifyValue(-1, true, true);
@@ -51,7 +61,7 @@ describe('Physical card data and stat state', function() {
         expect([card.permanentValue, card.permanentBullets, card.permanentInfluence, card.permanentProduction]).toEqual([0, 0, 0, 0]);
     });
 
-    it('keeps suit source precedence and restores the printed suit', function() {
+    it('keeps suit source precedence and restores the printed suit', function(this: Fixture) {
         const card = this.makeCard({suit: 'Hearts'});
         const first = {};
         const second = {};
@@ -65,7 +75,7 @@ describe('Physical card data and stat state', function() {
         expect(card.getPrintedStat('suit')).toBe('Hearts');
     });
 
-    it('retains the distinct legacy X and dash conversions', function() {
+    it('retains the distinct legacy X and dash conversions', function(this: Fixture) {
         const card = this.makeCard({cost: 'X'});
         expect(card.getPrintedNumberFor(card.cost)).toBe(0);
         expect(card.getPrintedNumberFor('-')).toBe('-');
@@ -74,7 +84,7 @@ describe('Physical card data and stat state', function() {
         expect(card.getPrintedNumberFor(undefined)).toBe(0);
     });
 
-    it('only exposes game locations while the card is in play', function() {
+    it('only exposes game locations while the card is in play', function(this: Fixture) {
         const card = this.makeCard({type_code: 'dude'});
         card.gamelocation = 'townsquare';
         expect(card.gamelocation).toBe('');
@@ -84,7 +94,7 @@ describe('Physical card data and stat state', function() {
         expect(card.gamelocation).toBe(card.uuid);
     });
 
-    it('removes depleted tokens and marks changes for effect recalculation', function() {
+    it('removes depleted tokens and marks changes for effect recalculation', function(this: Fixture) {
         const card = this.makeCard({});
         card.modifyGhostRock(3);
         expect(card.ghostrock).toBe(3);
