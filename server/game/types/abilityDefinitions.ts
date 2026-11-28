@@ -61,6 +61,8 @@ export interface AbilityDefinitionGame<Card extends SelectableCard, Player> exte
     promptForSelect<Context extends SelectionContext<Card>>(player: Player, properties: TargetSelectPrompt<Card, Player, Context>): void;
     promptForSelect<Context extends SelectionContext<Card>, Value extends Card | Card[] | undefined>(player: Player,
         properties: RedirectTargetProperties<Card, Player, Context, Value>): void;
+    promptForSelect<Context extends SelectionContext<Card>>(player: Player,
+        properties: CardSelectionProperties<Card, Player, Context>): void;
 }
 export interface AbilityDefinitionContext<Card extends SelectableCard, Player> extends TargetContext<Card, Player> {
     game: AbilityDefinitionGame<Card, Player>;

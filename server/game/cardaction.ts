@@ -143,7 +143,7 @@ class CardAction<Card extends ActionCard = ActionCard,
         });
     }
 
-    meetsRequirements(context: CardActionContext<Card, Player, Game, Name>) {
+    meetsRequirements(context: CardActionContext<Card, Player, Game, Name>): boolean | Card | undefined {
         if(!super.meetsRequirements(context)) {
             return false;
         }

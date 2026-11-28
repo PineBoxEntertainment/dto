@@ -16,6 +16,8 @@ class AbilityContext<Game = unknown, Player = unknown, Source = unknown, Ability
     declare causedByPlayType?: AbilityPlayType;
     declare disableIcon?: 'hourglass' | 'usd' | 'screenshot' | 'ban-circle';
     declare abilityDeactivated?: boolean;
+    declare caster?: Source;
+    declare difficulty?: number;
     cardToUpgrade: Source | null | undefined;
     comboNumber: number | undefined;
     declare target?: TargetValue<Targets[Extract<'target', keyof Targets>]>;

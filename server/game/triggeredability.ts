@@ -106,7 +106,7 @@ class TriggeredAbility<Card extends ReactionCard<Player> = ReactionCard,
         return listener(event);
     }
 
-    meetsRequirements(context: ReactionContext<Card, Player, Game, Event, Name>) {
+    meetsRequirements(context: ReactionContext<Card, Player, Game, Event, Name>): boolean | Card | undefined {
         if(!super.meetsRequirements(context)) {
             return false;
         }

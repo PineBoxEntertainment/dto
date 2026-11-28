@@ -59,7 +59,7 @@ class CardReaction<Card extends ReactionCard<Player> = ReactionCard,
         }
     }
 
-    meetsRequirements(context: ReactionContext<Card, Player, Game, Event, Name>) {
+    meetsRequirements(context: ReactionContext<Card, Player, Game, Event, Name>): boolean | Card | undefined {
         if(!super.meetsRequirements(context)) {
             return false;
         }

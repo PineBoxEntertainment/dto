@@ -86,7 +86,7 @@ class PlayTypeAbility<Card extends SelectableCard = SelectableCard,
         return !player.isSpectator() && player.isAllowed(this.card, this.triggeringPlayer);
     }
 
-    meetsRequirements(context: PlayContext<Card, Player, Game, Name>) {
+    meetsRequirements(context: PlayContext<Card, Player, Game, Name>): boolean | Card | undefined {
         if(!super.meetsRequirements(context)) {
             return false;
         }
