@@ -9,14 +9,14 @@ class AbilityContext<Game = unknown, Player = unknown, Source = unknown, Ability
     game: Game;
     source: Source;
     player: Player;
-    costs: Partial<Costs> & { savedCardsInfo?: SavedCostCardInfo<Source & CostCardState>[]; bootLeader?: Source } = {};
+    costs: Partial<Costs> & { savedCardsInfo?: SavedCostCardInfo<Source & CostCardState>[]; bootLeader?: Targets[keyof Targets] } = {};
     costValues: CostHistory<Costs> = {};
     targets = new ResolvedTargets<Targets, Player>();
     resolutionStage: ResolutionStage = 'effect';
     declare causedByPlayType?: AbilityPlayType;
     declare disableIcon?: 'hourglass' | 'usd' | 'screenshot' | 'ban-circle';
     declare abilityDeactivated?: boolean;
-    declare caster?: Source;
+    declare caster?: Targets[keyof Targets];
     declare difficulty?: number;
     cardToUpgrade: Source | null | undefined;
     comboNumber: number | undefined;

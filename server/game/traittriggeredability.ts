@@ -1,3 +1,4 @@
+import type {SelectableCard} from './types/selectors.js';
 import TriggeredAbility = require('./triggeredability.js');
 import type { AbilityTriggerEvent, HandlerReplacingEvent, TraitReactionCard, ReactionPlayer, SelfReactionPlayer,
     TriggerGame, ReactionContext } from './types/triggeredAbilities.js';
@@ -26,12 +27,12 @@ import type { AbilityTriggerEvent, HandlerReplacingEvent, TraitReactionCard, Rea
  * @property {string | Array.<string>} location - string or array of string  indicating the location the card should
  *            be in in order to activate the reaction. Defaults to 'play area'.
  */
-class TraitTriggeredAbility<Card extends TraitReactionCard<Player> = TraitReactionCard,
+class TraitTriggeredAbility<Card extends SelectableCard = TraitReactionCard,
     Player extends SelfReactionPlayer<Card, Player> = ReactionPlayer<Card>,
     Event extends AbilityTriggerEvent & Partial<HandlerReplacingEvent<Event>> = AbilityTriggerEvent,
-    Game extends TriggerGame<Card, Player, Event> = TriggerGame<Card, Player, Event>, Name extends string = string>
-    extends TriggeredAbility<Card, Player, Event, Game, Name> {
-    meetsRequirements(context: ReactionContext<Card, Player, Game, Event, Name>) {
+    Game extends TriggerGame<Card, Player, Event> = TriggerGame<Card, Player, Event>, Name extends string = string, Source extends Card & TraitReactionCard<Player> = Card & TraitReactionCard<Player>>
+    extends TriggeredAbility<Card, Player, Event, Game, Name, Source> {
+    meetsRequirements(context: ReactionContext<Card, Player, Game, Event, Name, Source>) {
         if(!super.meetsRequirements(context)) {
             return false;
         }

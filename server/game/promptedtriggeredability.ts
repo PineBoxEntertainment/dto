@@ -1,3 +1,4 @@
+import type {SelectableCard} from './types/selectors.js';
 import TriggeredAbility = require('./triggeredability.js');
 import type { TriggeredAbilityType } from './types/events.js';
 import type { AbilityTriggerEvent, HandlerReplacingEvent, ReactionCard, ReactionPlayer, SelfReactionPlayer,
@@ -35,20 +36,20 @@ import type { AbilityTriggerEvent, HandlerReplacingEvent, ReactionCard, Reaction
  * cannotBeCanceled - optional boolean that determines whether an ability can
  *                    be canceled using a cancel reaction.
  */
-class PromptedTriggeredAbility<Card extends ReactionCard<Player> = ReactionCard,
+class PromptedTriggeredAbility<Card extends SelectableCard = ReactionCard,
     Player extends SelfReactionPlayer<Card, Player> = ReactionPlayer<Card>,
     Event extends AbilityTriggerEvent & Partial<HandlerReplacingEvent<Event>> = AbilityTriggerEvent,
-    Game extends TriggerGame<Card, Player, Event> = TriggerGame<Card, Player, Event>, Name extends string = string>
-    extends TriggeredAbility<Card, Player, Event, Game, Name> {
-    title: ReactionTitleProperties<ReactionContext<Card, Player, Game, Event, Name>>['title'];
-    constructor(game: Game, card: Card, type: TriggeredAbilityType,
-        properties: ReactionProperties<Card, Player, Game, Event, Name> & ReactionTitleProperties<ReactionContext<Card, Player, Game, Event, Name>>) {
+    Game extends TriggerGame<Card, Player, Event> = TriggerGame<Card, Player, Event>, Name extends string = string, Source extends Card & ReactionCard<Player> = Card & ReactionCard<Player>>
+    extends TriggeredAbility<Card, Player, Event, Game, Name, Source> {
+    title: ReactionTitleProperties<ReactionContext<Card, Player, Game, Event, Name, Source>>['title'];
+    constructor(game: Game, card: Source, type: TriggeredAbilityType,
+        properties: ReactionProperties<Card, Player, Game, Event, Name, Source> & ReactionTitleProperties<ReactionContext<Card, Player, Game, Event, Name, Source>>) {
         super(game, card, type, properties);
 
         this.title = properties.title;
     }
 
-    getTitle(context: ReactionContext<Card, Player, Game, Event, Name>) {
+    getTitle(context: ReactionContext<Card, Player, Game, Event, Name, Source>) {
         // Literal card titles exist in legacy definitions, but this legacy
         // dynamic-title method only supports calling functions.
         const title = this.title;

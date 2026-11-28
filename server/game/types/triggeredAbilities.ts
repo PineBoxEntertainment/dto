@@ -41,11 +41,11 @@ export interface TriggeredDefinitionProperties<Card extends SelectableCard, Play
 }
 export interface ReactionTitleProperties<Context> {title?: string | ((context: Context) => string | null | undefined)}
 export type SelfReactionPlayer<Card, Player> = Omit<ReactionPlayer<Card>, 'getOpponent'> & {getOpponent(): Player};
-export type ReactionContext<Card extends ReactionCard<Player>, Player extends SelfReactionPlayer<Card, Player>,
-    Game extends TriggerGame<Card, Player, Event>, Event extends AbilityTriggerEvent & Partial<HandlerReplacingEvent<Event>>, Name extends string> =
-    TriggeredAbilityContext<Game, Player, Card, TriggeredAbility<Card, Player, Event, Game, Name>, Event,
+export type ReactionContext<Card extends SelectableCard, Player extends SelfReactionPlayer<Card, Player>,
+    Game extends TriggerGame<Card, Player, Event>, Event extends AbilityTriggerEvent & Partial<HandlerReplacingEvent<Event>>, Name extends string, Source extends Card & ReactionCard<Player> = Card & ReactionCard<Player>> =
+    TriggeredAbilityContext<Game, Player, Source, TriggeredAbility<Card, Player, Event, Game, Name, Source>, Event,
         Record<string, unknown>, Record<Name | 'target', Card>>;
-export type ReactionProperties<Card extends ReactionCard<Player>, Player extends SelfReactionPlayer<Card, Player>,
-    Game extends TriggerGame<Card, Player, Event>, Event extends AbilityTriggerEvent & Partial<HandlerReplacingEvent<Event>>, Name extends string> =
-    TriggeredDefinitionProperties<Card, Player, ReactionContext<Card, Player, Game, Event, Name>,
-        BaseAbility<Card, Player, ReactionContext<Card, Player, Game, Event, Name>, Name>, Event, Name>;
+export type ReactionProperties<Card extends SelectableCard, Player extends SelfReactionPlayer<Card, Player>,
+    Game extends TriggerGame<Card, Player, Event>, Event extends AbilityTriggerEvent & Partial<HandlerReplacingEvent<Event>>, Name extends string, Source extends Card & ReactionCard<Player> = Card & ReactionCard<Player>> =
+    TriggeredDefinitionProperties<Card, Player, ReactionContext<Card, Player, Game, Event, Name, Source>,
+        BaseAbility<Card, Player, ReactionContext<Card, Player, Game, Event, Name, Source>, Name>, Event, Name>;

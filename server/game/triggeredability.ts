@@ -1,3 +1,4 @@
+import type {SelectableCard} from './types/selectors.js';
 import BaseAbility = require('./baseability.js');
 import PlayingTypes = require('./Constants/PlayingTypes.js');
 import LegacyCosts = require('./costs.js');
@@ -12,19 +13,19 @@ import type { AbilityTriggerEvent, HandlerReplacingEvent, ReactionCard, Reaction
 // Their implementations will be converted with costs and GameActions.
 const Costs: {playAction<Context>(): AbilityCost<Context>[]} = LegacyCosts;
 
-class TriggeredAbility<Card extends ReactionCard<Player> = ReactionCard,
+class TriggeredAbility<Card extends SelectableCard = ReactionCard,
     Player extends SelfReactionPlayer<Card, Player> = ReactionPlayer<Card>,
     Event extends AbilityTriggerEvent & Partial<HandlerReplacingEvent<Event>> = AbilityTriggerEvent,
-    Game extends TriggerGame<Card, Player, Event> = TriggerGame<Card, Player, Event>, Name extends string = string>
-    extends BaseAbility<Card, Player, ReactionContext<Card, Player, Game, Event, Name>, Name> {
+    Game extends TriggerGame<Card, Player, Event> = TriggerGame<Card, Player, Event>, Name extends string = string, Source extends Card & ReactionCard<Player> = Card & ReactionCard<Player>>
+    extends BaseAbility<Card, Player, ReactionContext<Card, Player, Game, Event, Name, Source>, Name> {
     game: Game;
-    card: Card;
+    card: Source;
     when: Record<string, ((event: Event) => boolean) | undefined> | undefined;
     playerFunc: (player: Player) => boolean;
     eventType: TriggeredAbilityType;
     location: string[];
     declare events?: {name: string; handler: (event: Event) => void}[] | null;
-    constructor(game: Game, card: Card, eventType: TriggeredAbilityType, properties: ReactionProperties<Card, Player, Game, Event, Name>) {
+    constructor(game: Game, card: Source, eventType: TriggeredAbilityType, properties: ReactionProperties<Card, Player, Game, Event, Name, Source>) {
         super(properties);
 
         this.game = game;
@@ -47,7 +48,7 @@ class TriggeredAbility<Card extends ReactionCard<Player> = ReactionCard,
             if(card.getType() !== 'spell') {
                 throw new Error('Reactions must have a `gameAction` or `handler` property.');
             } else {
-                this.gameAction = new HandlerGameActionWrapper<ReactionContext<Card, Player, Game, Event, Name>>({ handler: () => true });
+                this.gameAction = new HandlerGameActionWrapper<ReactionContext<Card, Player, Game, Event, Name, Source>>({ handler: () => true });
             }
         }
     }
@@ -56,7 +57,7 @@ class TriggeredAbility<Card extends ReactionCard<Player> = ReactionCard,
         return true;
     }
 
-    buildLocation(card: Card, location: string | string[] | undefined) {
+    buildLocation(card: Source, location: string | string[] | undefined) {
         const DefaultLocationForType: Record<string, string | undefined> = {
             action: 'hand'
         };
@@ -81,7 +82,7 @@ class TriggeredAbility<Card extends ReactionCard<Player> = ReactionCard,
     createContext(event: Event) {
         let players = this.game.getPlayers().filter(player => this.playerFunc(player));
         let contexts = players.map(player => 
-            new TriggeredAbilityContext<Game, Player, Card, this, Event, Record<string, unknown>, Record<Name | 'target', Card>>({
+            new TriggeredAbilityContext<Game, Player, Source, this, Event, Record<string, unknown>, Record<Name | 'target', Card>>({
                 ability: this,
                 event: event,
                 game: this.game,
@@ -105,7 +106,7 @@ class TriggeredAbility<Card extends ReactionCard<Player> = ReactionCard,
         return listener(event);
     }
 
-    meetsRequirements(context: ReactionContext<Card, Player, Game, Event, Name>): boolean | Card | undefined {
+    meetsRequirements(context: ReactionContext<Card, Player, Game, Event, Name, Source>): boolean | Card | undefined {
         if(!super.meetsRequirements(context)) {
             return false;
         }
