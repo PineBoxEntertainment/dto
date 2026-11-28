@@ -56,6 +56,10 @@ export interface GameEventPayloads extends EventPayloads<DrawCard, Player, Actio
     onAtStartOfSundown: Record<never, never>;
     onAfterHandRefill: {player: Player};
     onDudeRejectedCallOut: {caller: DudeCard; callee: DudeCard};
+    onDudeCalledOut: {caller: DudeCard; callee: DudeCard; canReject: boolean};
+    onSundownAfterVictoryCheck: Record<never, never>;
+    onShooterToBePicked: {player: Player};
+    onJobSuccessful: {job: import('./jobs.js').JobResult<DrawCard | import('../townsquarecard.js')>; ability: EventAbility; context?: EngineFrame};
     onPulledCardHandled: {player: Player; card: DrawCard};
     onSetupDrawDeckShuffled: {player: Player};
     onCardAbilityInitiated: {player: Player; source?: DrawCard | null; ability: EventAbility; targets: (DrawCard | import('../townsquarecard.js'))[]};
@@ -73,6 +77,7 @@ export interface GameEventPayloads extends EventPayloads<DrawCard, Player, Actio
         pulledCard: DrawCard; pulledValue: DrawCard['value']; pulledSuit: DrawCard['suit'];
         difficulty?: number | null; pullBonus: number};
     onShooterPicked: {card: DudeCard; player: Player};
+    onDudeBecomesStud: {card: DudeCard};
 }
 export type EmptyGameEventName = {[Name in GameEventName]: keyof GameEventPayloads[Name] extends never ? Name : never}[GameEventName];
 export type GameEventName = keyof GameEventPayloads;

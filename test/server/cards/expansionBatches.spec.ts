@@ -1,4 +1,12 @@
 import AmazingGrace = require('../../../server/game/cards/10-BMR/AmazingGrace.js');
+import Censure = require('../../../server/game/cards/11-TCaR/Censure.js');
+import DecimatorArray = require('../../../server/game/cards/11-TCaR/DecimatorArray.js');
+import HellstrommePlant9 = require('../../../server/game/cards/11-TCaR/HellstrommePlant9.js');
+import WangMenWu = require('../../../server/game/cards/11-TCaR/WangMenWu.js');
+import ShanFanShowdown = require('../../../server/game/cards/11-TCaR/ShanFanShowdown.js');
+import Raven = require('../../../server/game/cards/11-TCaR/Raven.js');
+import SheriffEliWaters = require('../../../server/game/cards/11-TCaR/SheriffEliWaters.js');
+import ZebWhateleyDupont = require('../../../server/game/cards/11-TCaR/ZebWhateleyDupont.js');
 import FullMoonBrotherhood = require('../../../server/game/cards/10-BMR/FullMoonBrotherhood.js');
 import OnwardChristianSoldiers = require('../../../server/game/cards/08-GT/OnwardChristianSoldiers.js');
 import CominUpRoses = require('../../../server/game/cards/09.1-TCR/CominUpRoses.js');
@@ -46,6 +54,73 @@ function fixture(twoPlayers = false) {
 }
 
 describe('Converted expansion card continuations', () => {
+    it('Reckoning preserves Shan Fan Showdowns restrictions using the incoming play type', () => {
+        const {game, player, dude} = fixture(); const card = new ShanFanShowdown(player, {type_code: 'action'});
+        const shootout = new Shootout(game, 'high noon', dude, game.townsquare.locationCard, {isJob: true}); game.shootout = shootout;
+        const reaction = card.abilities.reactions[0], event = new Event('onPossesFormed', {shootout}).withPayload();
+        reaction.executeHandler(Object.assign(reaction.createContext(event)[0], {target: dude})); game.continue();
+        const noon = {source: card, ability: {playTypePlayed: () => 'noon'}};
+        const resolution = {source: card, ability: {playTypePlayed: () => 'resolution'}};
+        expect(player.modifyRank(1, noon)).toBe(true); expect(player.modifyRank(1, resolution)).toBe(false);
+        game.effectEngine.onShootoutPhaseFinished(); expect(player.modifyRank(1, resolution)).toBe(true);
+    });
+    it('Reckoning preserves Decimator Arrays selected card through its value menu and expiry', () => {
+        const {game, player} = fixture(); const card = new DecimatorArray(player, {type_code: 'goods'});
+        const target = new GoodsCard(player, {type_code: 'goods', rank: 4, suit: 'Hearts'});
+        target.location = 'draw hand'; player.drawHand.push(target); game.allCards.push(card, target);
+        const originalValue = target.value, action = card.abilities.actions[0];
+        spyOn(game, 'promptForValue').and.stub(); spyOn(player, 'determineHandResult').and.stub();
+        action.executeHandler(Object.assign(action.createContext(player), {target})); game.continue();
+        card.chooseValue(player, 9); expect(target.value).toBe(9);
+        game.effectEngine.onShootoutRoundFinished(); expect(target.value).toBe(originalValue);
+    });
+    it('Reckoning preserves Hellstromme Plants selected reaction refresh without resetting other abilities', () => {
+        const {game, player} = fixture(); const card = new HellstrommePlant9(player, {type_code: 'deed'});
+        const target = new GoodsCard(player, {type_code: 'goods'}); target.location = 'play area'; target.booted = true;
+        target.action({title: 'Other action', handler: () => true}); target.reaction({title: 'Chosen reaction', when: {onRoundEnded: () => true}, handler: () => true});
+        target.abilities.actions[0].usage.increment(); target.abilities.reactions[0].usage.increment();
+        game.allCards.push(card, target); spyOn(game, 'promptWithMenu').and.stub();
+        const action = card.abilities.actions[0]; action.executeHandler(Object.assign(action.createContext(player), {target})); game.continue();
+        card.refreshAbility(player, 'Chosen reaction');
+        expect(target.booted).toBe(false); expect(target.abilities.reactions[0].usage.isUsed()).toBe(false);
+        expect(target.abilities.actions[0].usage.isUsed()).toBe(true);
+    });
+    it('handles absent-opponent queries in a one-player shootout', () => {
+        const {game, player, dude} = fixture(); game.shootout = new Shootout(game, 'high noon', dude, game.townsquare.locationCard, {isJob: true});
+        const raven = new Raven(player, {type_code: 'legend'}), sheriff = new SheriffEliWaters(player, {type_code: 'dude'});
+        const zeb = new ZebWhateleyDupont(player, {type_code: 'dude'});
+        expect(raven.ravenHasEnoughOccupiedDeeds()).toBe(true); expect(sheriff.getEliBonus()).toBe(0);
+        expect(zeb.opposingHighGritDude({player})).toBe(false);
+    });
+    it('passes Censures captured spell context to the opponents rank change', () => {
+        const {game, player} = fixture(true), opponent = game.getPlayers()[1];
+        const card = new Censure(player, {type_code: 'spell'}), action = card.abilities.actions[0];
+        if(!(action instanceof SpellAction)) { throw new Error('Expected spell action'); }
+        spyOn(game, 'promptForYesNo').and.stub(); const rank = spyOn(opponent, 'modifyRank').and.returnValue(true);
+        const context = action.createContext(player); action.spell.onSuccess(context); card.chooseOpponent(player);
+        expect(rank).toHaveBeenCalledWith(2, context);
+    });
+    for(const cleanup of ['shooter', 'shootout end']) {
+        it(`removes Wang Men Wus temporary token at ${cleanup}`, () => {
+            const {game, player, dude} = fixture(true), opponent = game.getPlayers()[1];
+            opponent.deck = {outfit: {title: 'Other home', wealth: 5}}; opponent.initialise();
+            const opponentDude = new DudeCard(opponent, {type_code: 'dude'}); opponentDude.location = 'play area'; opponentDude.gamelocation = dude.gamelocation;
+            opponent.cardsInPlay.push(opponentDude); game.allCards.push(opponentDude);
+            const shootout = new Shootout(game, 'high noon', opponentDude, dude, {isSimulation: true}); game.shootout = shootout;
+            shootout.leaderPosse.addToPosse(opponentDude); shootout.opposingPosse?.addToPosse(dude);
+            const token = new DudeCard(player, {type_code: 'dude', title: 'Gunslinger'}); token.location = 'play area'; token.gamelocation = dude.gamelocation;
+            player.cardsInPlay.push(token); game.allCards.push(token); spyOn(player, 'placeToken').and.returnValue(token);
+            const card = new WangMenWu(player, {type_code: 'dude'}), reaction = card.abilities.reactions[0];
+            const event = new Event('onPossesFormed', {shootout}).withPayload();
+            reaction.executeHandler(reaction.createContext(event)[0]); game.continue();
+            game.emit('onShooterToBePicked', new Event('onShooterToBePicked', {player: opponent}).withPayload()); game.continue();
+            expect(token.location).toBe('play area');
+            if(cleanup === 'shooter') { game.emit('onShooterToBePicked', new Event('onShooterToBePicked', {player}).withPayload()); }
+            else { game.emit('onShootoutPhaseFinished', new Event('onShootoutPhaseFinished', {shootout, phase: 'high noon'}).withPayload()); }
+            game.continue(); expect(token.location).toBe('out of game'); expect(player.cardsInPlay).not.toContain(token);
+            expect(game.listenerCount('onShooterToBePicked')).toBe(0);
+        });
+    }
     for(const Card of [AmazingGrace, OnwardChristianSoldiers]) {
         it(`uses the incoming ability when applying ${Card.name} restrictions`, () => {
             const {game, player, dude} = fixture(true), opponent = game.getPlayers()[1];

@@ -4,7 +4,7 @@ import type { EffectLocation } from './effects.js';
 export type CardLocation = EffectLocation | 'out of game' | 'removed from game' | 'deck';
 export type GameActionName = 'ace' | 'addBounty' | 'addToHand' | 'boot' | 'callout' | 'cancelEffects' | 'choose' | 'decreaseCasualties' | 'discard' | 'discardTopCards' | 'drawCards' | 'gainGhostRock' | 'handler' | 'increaseCasualties' | 'joinPosse' | 'lookAtHand' | 'moveBounty' | 'moveDude' | 'moveGhostRock' | 'placeToken' | 'putIntoPlay' | 'removeBounty' | 'removeFromGame' | 'removeFromPosse' | 'returnToHand' | 'revealTopCards' | 'search' | 'sendHome' | 'shuffle' | 'shuffleIntoDeck' | 'takeControl' | 'unboot';
 export interface BountyCollector {modifyGhostRock(amount: number): unknown}
-export interface ActionContext { player?: unknown; game?: unknown; source?: unknown; card?: unknown }
+export interface ActionContext { player?: unknown; game?: unknown; source?: unknown; card?: unknown; ability?: import('./core.js').EngineFrame['ability'] }
 export interface ActionOptions {
     isCardEffect?: boolean; force?: boolean;
     isCasualty?: boolean;

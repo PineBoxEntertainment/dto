@@ -23,7 +23,7 @@ export interface CoreGameDetails {
 export interface CoreGameOptions {cardData?: CardData[] | Record<string, CardData>; packData?: PackData[]; restrictedListData?: RestrictedListData[]; router?: CoreRouter}
 export interface EngineFrame {
     game?: unknown; player?: unknown; source?: unknown; resolutionStage?: ResolutionStage;
-    ability?: {playTypePlayed?(): AbilityPlayType | undefined; title?: string; isJob?: boolean};
+    ability?: {playTypePlayed?(): AbilityPlayType | undefined; isCardAbility?(): boolean; title?: string; isJob?: boolean};
     cardToUpgrade?: DrawCard | null | false; comboNumber?: number;
     costs?: {ghostrock?: number}; target?: unknown;
     totalPullValue?: number; pull?: Partial<import('./techniques.js').PullInfo>;

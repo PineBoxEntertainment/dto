@@ -9,6 +9,14 @@ import type {PullInfo} from './techniques.js';
 
 export type ScriptContext = CardActionContext<DrawCard | TownsquareCard, Player, Game, string, DrawCard>;
 export type DudeScriptContext = ScriptContext & {target: DudeCard};
+// Player option predicates receive unknown contexts, including framework actions.
+export function incomingPlayType(context: unknown): string | undefined {
+    if(typeof context !== 'object' || context === null || !('ability' in context)) { return undefined; }
+    const ability = context.ability;
+    if(typeof ability !== 'object' || ability === null || !('playTypePlayed' in ability) || typeof ability.playTypePlayed !== 'function') { return undefined; }
+    const playType: unknown = Reflect.apply(ability.playTypePlayed, ability, [context]);
+    return typeof playType === 'string' ? playType : undefined;
+}
 export function requireContext<Context>(context: Context | null | undefined): Context {
     if(context == null) { throw new TypeError('This card menu requires its captured ability context'); }
     return context;
@@ -33,9 +41,12 @@ export function requireBoardCard(value: unknown): DrawCard | TownsquareCard {
     if(!(value instanceof DrawCard) && !(value instanceof Townsquare)) { throw new TypeError('This card ability requires a board card'); }
     return value;
 }
-export function requireOpponent(player: Player): Player {
+export function findOpponent(player: Player): Player | undefined {
     const opponent = player.getOpponent();
-    const actualPlayer = player.game.getPlayers().find(candidate => candidate === opponent);
+    return player.game.getPlayers().find(candidate => candidate === opponent);
+}
+export function requireOpponent(player: Player): Player {
+    const actualPlayer = findOpponent(player);
     if(!actualPlayer) { throw new TypeError('This card ability requires an opposing player'); }
     return actualPlayer;
 }
