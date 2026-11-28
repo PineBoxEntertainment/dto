@@ -1,9 +1,11 @@
-const fs = require('fs');
-const path = require('path');
+import fs = require('node:fs');
+import path = require('node:path');
 
-function isApplicationRoot(directory) {
+function isApplicationRoot(directory: string): boolean {
     const manifest = path.join(directory, 'package.json');
-    return fs.existsSync(manifest) && JSON.parse(fs.readFileSync(manifest, 'utf8')).name === 'townsquare';
+    if(!fs.existsSync(manifest)) { return false; }
+    const contents: unknown = JSON.parse(fs.readFileSync(manifest, 'utf8'));
+    return typeof contents === 'object' && contents !== null && 'name' in contents && contents.name === 'townsquare';
 }
 
 function findRoot() {
@@ -28,7 +30,9 @@ function findRoot() {
 
 const root = findRoot();
 
-module.exports = {
+const paths = {
     root,
-    resolve: (...segments) => path.resolve(root, ...segments)
+    resolve: (...segments: string[]) => path.resolve(root, ...segments)
 };
+
+export = paths;

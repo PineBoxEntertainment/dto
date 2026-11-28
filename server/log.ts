@@ -1,9 +1,9 @@
-const winston = require('winston');
-const paths = require('./paths');
-require('winston-daily-rotate-file');
+import winston = require('winston');
+import paths = require('./paths.js');
+import DailyRotateFile = require('winston-daily-rotate-file');
 const { combine, timestamp, simple, colorize, errors } = winston.format;
 
-let rotate = new (winston.transports.DailyRotateFile)({
+const rotate = new DailyRotateFile({
     filename: 'townsquare-%DATE%.log',
     dirname: process.env.TOWNSQUARE_LOG_DIR || paths.resolve('server', 'logs'),
     datePattern: 'YYYY-MM-DD',
@@ -18,11 +18,11 @@ const logger = winston.createLogger({
         colorize(),
         timestamp(),
         simple()
-    ),    
+    ),
     transports: [
         new winston.transports.Console(),
         rotate
     ]
 });
 
-module.exports = logger;
+export = logger;
