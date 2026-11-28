@@ -1,49 +1,52 @@
+const Effects = require('../../../server/game/effects.js');
+
+describe('Doomtown lasting effects on a group of dudes', function() {
+    integration(function() {
+        beforeEach(function() {
+            const deck = this.buildDeck({
+                outfitTitle: 'Law Dogs', cardTitles: ['Law Dogs', 'Jake Smiley', 'Tommy Harden'],
+                startingTitles: ['Jake Smiley']
+            });
+            this.player1.selectDeck(deck);
+            this.startGame();
+            this.skipToHighNoonPhase();
+            [this.jake] = this.player1.filterCardsByName('Jake Smiley', 'play area');
+            [this.tommy] = this.player1.filterCardsByName('Tommy Harden');
+            this.beforeInfluence = this.jake.influence;
+            this.game.addEffect(this.jake, {
+                duration: 'untilEndOfRound', match: card => card.getType() === 'dude',
+                effect: Effects.modifyInfluence(1)
+            });
+        });
+
+        it('applies to current and newly entering dudes until the round ends', function() {
+            expect(this.jake.influence).toBe(this.beforeInfluence + 1);
+            const original = this.tommy.influence;
+            this.player1.dragCard(this.tommy, 'play area');
+            expect(this.tommy.influence).toBe(original + 1);
+            this.game.effectEngine.onRoundEnded();
+            expect(this.jake.influence).toBe(this.beforeInfluence);
+            expect(this.tommy.influence).toBe(original);
+        });
+
+        it('removes a leaving target without removing the effect from other dudes', function() {
+            const original = this.tommy.influence;
+            this.player1.dragCard(this.tommy, 'play area');
+            this.player1.dragCard(this.tommy, 'hand');
+            expect(this.tommy.influence).toBe(original);
+            expect(this.jake.influence).toBe(this.beforeInfluence + 1);
+            this.game.effectEngine.onRoundEnded();
+            expect(this.tommy.influence).toBe(original);
+            expect(this.jake.influence).toBe(this.beforeInfluence);
+        });
+    });
+});
+
 const {Tokens} = require('../../../server/game/Constants');
 
 xdescribe('effects', function() {
     integration(function() {
         describe('lasting effects', function() {
-            describe('when a lasting effect applies to a group of cards', function() {
-                beforeEach(function() {
-                    const deck = this.buildDeck('martell', [
-                        'Trading with the Pentoshi',
-                        'Nymeria Sand (TRtW)', 'Dorea Sand', 'Hedge Knight'
-                    ]);
-                    this.player1.selectDeck(deck);
-                    this.player2.selectDeck(deck);
-                    this.startGame();
-                    this.keepStartingHands();
-
-                    let nymeria = this.player1.findCardByName('Nymeria Sand', 'hand');
-                    this.player1.clickCard(nymeria);
-
-                    let opponentCharacter = this.player2.findCardByName('Hedge Knight', 'hand');
-                    this.player2.clickCard(opponentCharacter);
-
-                    this.completeSetup();
-                    this.selectFirstPlayer(this.player1);
-                    this.selectPlotOrder(this.player1);
-                    this.completeMarshalPhase();
-
-                    // Steal Military icon and give it to Sand Snake cards
-                    this.player1.clickMenu(nymeria, 'Remove and gain icon');
-                    this.player1.clickCard(opponentCharacter);
-                    this.player1.clickPrompt('Military');
-                });
-
-                it('should apply to cards already in play', function() {
-                    let nymeria = this.player1.findCardByName('Nymeria Sand', 'play area');
-                    expect(nymeria.hasIcon('Military')).toBe(true);
-                });
-
-                it('should not apply the effect to new cards that come into play', function() {
-                    let dorea = this.player1.findCardByName('Dorea Sand', 'hand');
-                    this.player1.dragCard(dorea, 'play area');
-
-                    expect(dorea.hasIcon('Military')).toBe(false);
-                });
-            });
-
             describe('when the lasting effect targets a game position', function() {
                 beforeEach(function() {
                     const deck = this.buildDeck('stark', [

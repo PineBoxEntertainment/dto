@@ -1,4 +1,6 @@
-const {flatten} = require('../Array');
+import ArrayHelpers = require('../Array.js');
+const { flatten } = ArrayHelpers;
+import type { EffectTarget, EffectSource, EffectProperties, EffectDefinition, EffectContext, EffectDuration, EffectLocation, EffectPhase, DurationHandler } from './types/effects.js';
 
 /**
  * Represents a card based effect applied to one or more targets.
@@ -34,8 +36,29 @@ const {flatten} = require('../Array');
  * effect.unapply   - function that takes a card and a context object and modifies
  *                    the card to remove the previously applied effect.
  */
-class Effect {
-    constructor(game, source, properties) {
+class Effect<Target extends EffectTarget = EffectTarget, Source extends EffectSource = EffectSource, Game = unknown> {
+    game: Game;
+    source: Source;
+    match: Target | Target[] | ((target: Target, context: EffectContext<Source, Game>) => unknown);
+    duration: EffectDuration;
+    until: Record<string, DurationHandler | undefined>;
+    phase: EffectPhase | undefined;
+    condition: (context: EffectContext<Source, Game>) => unknown;
+    location: EffectLocation;
+    targetController: NonNullable<EffectProperties<Target, Source, Game>['targetController']>;
+    targetType: NonNullable<EffectDefinition['targetType']>;
+    targetLocation: EffectLocation[];
+    effect: EffectDefinition<Target, Source, Game>;
+    gameAction: NonNullable<EffectDefinition<Target, Source, Game>['gameAction']>;
+    targets: Target[];
+    appliedTargets: Set<Target>;
+    context: EffectContext<Source, Game>;
+    fromTrait: boolean;
+    active: boolean;
+    isConditional: boolean;
+    isStateDependent: boolean | undefined;
+    appliedInitialTargets: boolean;
+    constructor(game: Game, source: Source, properties: EffectProperties<Target, Source, Game>) {
         this.game = game;
         this.source = source;
         this.match = properties.match || (() => true);
@@ -45,7 +68,7 @@ class Effect {
         this.condition = properties.condition || (() => true);
         this.location = properties.location || 'play area';
         this.targetController = properties.targetController || 'current';
-        this.targetType = properties.effect.targetType || 'card';
+        this.targetType = (!Array.isArray(properties.effect) && properties.effect.targetType) || 'card';
         this.targetLocation = this.buildTargetLocation(properties.targetLocation);
         this.effect = this.buildEffect(properties.effect);
         this.gameAction = this.effect.gameAction || 'genericEffect';
@@ -66,23 +89,23 @@ class Effect {
         this.appliedInitialTargets = false;
     }
 
-    static flattenProperties(properties) {
+    static flattenProperties<Target extends EffectTarget, Source extends EffectSource, Game>(properties: EffectProperties<Target, Source, Game>) {
         if(Array.isArray(properties.effect)) {
-            let effects = flatten(properties.effect);
+            let effects = flatten<EffectDefinition<Target, Source, Game>>(properties.effect);
             return effects.map(effect => Object.assign({}, properties, { effect: effect }));
         }
 
         return [properties];
     }
 
-    buildPlayTypePlayed(properties) {
+    buildPlayTypePlayed(properties: EffectProperties<Target, Source, Game>) {
         if(properties.causedByPlayType) {
             return properties.causedByPlayType;
         }
         return properties.ability ? properties.ability.playTypePlayed() : undefined;
     }
 
-    buildTargetLocation(targetLocation) {
+    buildTargetLocation(targetLocation: EffectLocation | EffectLocation[] | undefined): EffectLocation[] {
         if(!targetLocation) {
             return ['play area'];
         }
@@ -93,9 +116,9 @@ class Effect {
         return [targetLocation];
     }
 
-    buildEffect(effect) {
+    buildEffect(effect: EffectProperties<Target, Source, Game>['effect']) {
         if(Array.isArray(effect)) {
-            throw new '`effect` cannot be an array';
+            throw new TypeError('`effect` cannot be an array');
         }
 
         return effect;
@@ -109,7 +132,7 @@ class Effect {
         return this.duration === 'custom' && Object.keys(this.until).length === 0 && !this.condition(this.context);
     }
 
-    addTargets(targets) {
+    addTargets(targets: Target[]) {
         if(!this.active || !this.condition(this.context)) {
             return;
         }
@@ -127,7 +150,7 @@ class Effect {
         }
     }
 
-    addAndApplyTarget(target) {
+    addAndApplyTarget(target: Target) {
         this.targets.push(target);
 
         if(this.canApply(target)) {
@@ -136,7 +159,7 @@ class Effect {
         }
     }
 
-    canApply(target) {
+    canApply(target: Target) {
         if(!target.allowGameAction) {
             return true;
         }
@@ -146,9 +169,9 @@ class Effect {
         return target.allowGameAction(gameAction, Object.assign(this.context, { resolutionStage: 'effect' }));
     }
 
-    isValidTarget(target) {
+    isValidTarget(target: Target) {
         if(this.targetType === 'card' && target.getGameElementType() === 'card') {
-            if(!this.targetLocation.includes('any') && !this.targetLocation.includes(target.location)) {
+            if(!this.targetLocation.includes('any') && (target.location === undefined || !this.targetLocation.includes(target.location))) {
                 return false;
             }
         }
@@ -169,13 +192,16 @@ class Effect {
 
         if(this.targetType === 'card') {
             if(this.targetController === 'current') {
+                if(!target.controller) { throw new TypeError('Card target has no controller'); }
                 return target.controller.equals(this.source.controller);
             }
 
             if(this.targetController === 'opponent') {
+                if(!target.controller) { throw new TypeError('Card target has no controller'); }
                 return !target.controller.equals(this.source.controller);
             }
         } else if(this.targetType === 'player') {
+            if(!target.equals) { throw new TypeError('Player target has no equality method'); }
             if(this.targetController === 'current') {
                 return target.equals(this.source.controller);
             }
@@ -192,7 +218,7 @@ class Effect {
         return true;
     }
 
-    removeTarget(card) {
+    removeTarget(card: Target) {
         if(!this.targets.includes(card)) {
             return;
         }
@@ -205,15 +231,15 @@ class Effect {
         this.targets = this.targets.filter(target => target !== card);
     }
 
-    hasTarget(card) {
+    hasTarget(card: Target) {
         return this.targets.includes(card);
     }
 
-    isAppliedTo(target) {
+    isAppliedTo(target: Target) {
         return this.appliedTargets.has(target);
     }
 
-    setActive(newActive, newTargets) {
+    setActive(newActive: boolean, newTargets: Target[]) {
         let oldActive = this.active;
 
         this.active = newActive;
@@ -270,7 +296,7 @@ class Effect {
         }
     }
 
-    updateAppliedTarget(target) {
+    updateAppliedTarget(target: Target) {
         if(!this.appliedTargets.has(target) && this.canApply(target)) {
             this.effect.apply(target, this.context);
             this.appliedTargets.add(target);
@@ -282,7 +308,7 @@ class Effect {
         }
     }
 
-    reapply(newTargets) {
+    reapply(newTargets: Target[]) {
         if(!this.active) {
             return;
         }
@@ -314,10 +340,11 @@ class Effect {
 
     createReapplyFunc() {
         if(this.effect.reapply) {
-            return target => this.effect.reapply(target, this.context);
+            const reapply = this.effect.reapply;
+            return (target: Target) => reapply.call(this.effect, target, this.context);
         }
 
-        return target => {
+        return (target: Target) => {
             this.effect.unapply(target, this.context);
             this.effect.apply(target, this.context);
         };
@@ -338,4 +365,4 @@ class Effect {
     }
 }
 
-module.exports = Effect;
+export = Effect;

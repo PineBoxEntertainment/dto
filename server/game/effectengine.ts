@@ -1,11 +1,18 @@
-const {partition, sortBy} = require('../Array');
+import ArrayHelpers = require('../Array.js');
+const { partition, sortBy } = ArrayHelpers;
+import type { ManagedEffect, EffectTarget, EffectEngineGame, EffectLocation, EffectPhase, DurationHandler, DurationEvent } from './types/effects.js';
 
-const EventRegistrar = require('./eventregistrar.js');
+import EventRegistrar = require('./eventregistrar.js');
 
-class EffectEngine {
-    constructor(game) {
+class EffectEngine<Game extends EffectEngineGame = EffectEngineGame> {
+    game: Game;
+    events: EventRegistrar<EffectEngine<Game>>;
+    effects: ManagedEffect[];
+    customDurationEvents: { name: string; handler: DurationHandler; effect: ManagedEffect }[];
+    effectsBeingRecalculated: ManagedEffect[];
+    constructor(game: Game) {
         this.game = game;
-        this.events = new EventRegistrar(game, this);
+        this.events = new EventRegistrar<EffectEngine<Game>>(game, this);
         this.events.register([
             'onCardMoved', 
             'onCardTakenControl', 
@@ -22,7 +29,7 @@ class EffectEngine {
         this.effectsBeingRecalculated = [];
     }
 
-    add(effect) {
+    add(effect: ManagedEffect) {
         if(!effect.isInActiveLocation()) {
             return;
         }
@@ -35,7 +42,7 @@ class EffectEngine {
         }
     }
 
-    addSimultaneous(effects) {
+    addSimultaneous(effects: ManagedEffect[]) {
         let sortedEffects = sortBy(effects, effect => effect.order);
         for(let effect of sortedEffects) {
             this.add(effect);
@@ -44,7 +51,7 @@ class EffectEngine {
 
     getTargets() {
         const validLocations = ['being played', 'dead pile', 'discard pile', 'draw deck', 'hand', 'play area', 'draw hand'];
-        let validTargets = this.game.allCards.filter(card => validLocations.includes(card.location));
+        let validTargets: EffectTarget[] = this.game.allCards.filter(card => validLocations.includes(card.location));
         if(this.game.shootout) {
             validTargets = validTargets.concat([this.game.shootout]);
         }
@@ -99,8 +106,8 @@ class EffectEngine {
         });
     }
 
-    onCardMoved(event) {
-        this.unapplyAndRemove(effect => effect.duration === 'persistent' && effect.source === event.card && (effect.location === event.originalLocation || event.parentChanged && effect.location !== 'any'));
+    onCardMoved(event: {card: EffectTarget; originalLocation: EffectLocation; parentChanged?: boolean}) {
+        this.unapplyAndRemove(effect => effect.duration === 'persistent' && effect.source === event.card && (effect.location === event.originalLocation || !!event.parentChanged && effect.location !== 'any'));
         for(let effect of this.effects) {
             effect.clearInvalidTargets();
             effect.addTargets([event.card]);
@@ -108,7 +115,7 @@ class EffectEngine {
         }
     }
 
-    onCardTakenControl(event) {
+    onCardTakenControl(event: {card: EffectTarget}) {
         let card = event.card;
         for(let effect of this.effects) {
             effect.clearInvalidTargets();
@@ -125,7 +132,7 @@ class EffectEngine {
         }
     }
 
-    onCardBlankToggled(event) {
+    onCardBlankToggled(event: {card: EffectTarget; isBlank: boolean; blankType?: 'trait' | 'all'}) {
         let { card, isBlank, blankType } = event;
         let targets = this.getTargets();
         let matchingEffects = this.effects.filter(effect => 
@@ -145,11 +152,11 @@ class EffectEngine {
         this.unapplyAndRemove(effect => effect.duration === 'untilEndOfShootoutRound');
     }
 
-    onPhaseEnded(event) {
+    onPhaseEnded(event: {phase: EffectPhase}) {
         this.unapplyAndRemove(effect => effect.duration === 'untilEndOfPhase' && (!effect.phase || event.phase === effect.phase));
     }
 
-    onAtEndOfPhase(event) {
+    onAtEndOfPhase(event: {phase: EffectPhase}) {
         this.unapplyAndRemove(effect => effect.duration === 'atEndOfPhase' && (!effect.phase || event.phase === effect.phase));
     }
 
@@ -157,7 +164,7 @@ class EffectEngine {
         this.unapplyAndRemove(effect => effect.duration === 'untilEndOfRound');
     }
 
-    onPlayWindowClosed(event) {
+    onPlayWindowClosed(event: {playWindow: {name: string}}) {
         if(event.playWindow.name === 'shootout resolution' || event.playWindow.name === 'gambling') {
             this.game.getPlayers().forEach(player => player.resetCheatinResInfo());
         }
@@ -171,7 +178,7 @@ class EffectEngine {
         }
     }
 
-    registerCustomDurationEvents(effect) {
+    registerCustomDurationEvents(effect: ManagedEffect) {
         if(!effect.until) {
             return;
         }
@@ -188,7 +195,7 @@ class EffectEngine {
         }
     }
 
-    unregisterCustomDurationEvents(effect) {
+    unregisterCustomDurationEvents(effect: ManagedEffect) {
         let [eventsForEffect, remainingEvents] = partition(this.customDurationEvents, event => event.effect === effect);
 
         for(let event of eventsForEffect) {
@@ -198,11 +205,10 @@ class EffectEngine {
         this.customDurationEvents = remainingEvents;
     }
 
-    createCustomDurationHandler(customDurationEffect) {
-        return (...args) => {
-            let event = args[0];
+    createCustomDurationHandler(customDurationEffect: ManagedEffect): DurationHandler {
+        return (event: DurationEvent, ...args: unknown[]) => {
             let listener = customDurationEffect.until[event.name];
-            if(listener && listener(...args)) {
+            if(listener && listener(event, ...args)) {
                 customDurationEffect.cancel();
                 this.unregisterCustomDurationEvents(customDurationEffect);
                 this.effects = this.effects.filter(effect => effect !== customDurationEffect);
@@ -210,7 +216,7 @@ class EffectEngine {
         };
     }
 
-    unapplyAndRemove(match) {
+    unapplyAndRemove(match: (effect: ManagedEffect) => boolean) {
         var [matchingEffects, remainingEffects] = partition(this.effects, match);
 
         // Explicitly cancel effects in reverse order that they were applied so
@@ -222,13 +228,13 @@ class EffectEngine {
         this.effects = remainingEffects;
     }
 
-    getAllEffectsOnCard(card, predicate = () => true) {
+    getAllEffectsOnCard(card: EffectTarget, predicate: (effect: ManagedEffect) => boolean = () => true) {
         return this.effects.filter(effect => effect.hasTarget(card) && predicate(effect));
     }
 
-    getAppliedEffectsOnTarget(target, predicate = () => true) {
+    getAppliedEffectsOnTarget(target: EffectTarget, predicate: (effect: ManagedEffect) => boolean = () => true) {
         return this.effects.filter(effect => effect.isAppliedTo(target) && predicate(effect));
     }
 }
 
-module.exports = EffectEngine;
+export = EffectEngine;

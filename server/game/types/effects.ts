@@ -1,0 +1,85 @@
+import type { AbilityPlayType } from './resolution.js';
+import PhaseNames = require('../Constants/PhaseNames.js');
+
+export type EffectDuration = 'persistent' | 'custom' | 'untilEndOfPhase' | 'atEndOfPhase' | 'untilEndOfRound' | 'untilEndOfShootoutPhase' | 'untilEndOfShootoutRound';
+export type EffectLocation = 'any' | 'outfit' | 'legend' | 'play area' | 'hand' | 'being played' | 'dead pile' | 'discard pile' | 'draw deck' | 'draw hand';
+export type EffectPhase = typeof PhaseNames[keyof typeof PhaseNames];
+export interface EffectController { equals(other: unknown): boolean }
+export interface EffectSource extends EffectTarget {
+    controller: EffectController;
+    facedown: boolean;
+    location: EffectLocation;
+    uuid: string;
+}
+export interface EffectTarget {
+    getGameElementType(): 'card' | 'player' | 'game' | 'shootout';
+    location?: EffectLocation;
+    controller?: EffectController;
+    equals?(other: unknown): boolean;
+    allowGameAction?(name: string, context: object): boolean;
+}
+export interface DurationEvent { name: string }
+export type DurationHandler = (event: DurationEvent, ...args: unknown[]) => unknown;
+export interface EffectContext<Source extends EffectSource = EffectSource, Game = unknown> {
+    game: Game;
+    source: Source;
+    player: Source['controller'];
+    ability?: { playTypePlayed(): AbilityPlayType | undefined };
+    causedByPlayType?: AbilityPlayType;
+    resolutionStage?: 'effect';
+}
+export interface EffectDefinition<Target extends EffectTarget = EffectTarget, Source extends EffectSource = EffectSource, Game = unknown> {
+    targetType?: 'card' | 'player' | 'game' | 'shootout';
+    gameAction?: string | ((target: Target, context: EffectContext<Source, Game>) => string);
+    isStateDependent?: boolean;
+    order?: number;
+    title?: string;
+    apply(target: Target, context: EffectContext<Source, Game>): unknown;
+    unapply(target: Target, context: EffectContext<Source, Game>): unknown;
+    reapply?(target: Target, context: EffectContext<Source, Game>): unknown;
+}
+export type NestedEffects<Target extends EffectTarget, Source extends EffectSource, Game> = EffectDefinition<Target, Source, Game> | NestedEffects<Target, Source, Game>[];
+export interface EffectProperties<Target extends EffectTarget = EffectTarget, Source extends EffectSource = EffectSource, Game = unknown> {
+    match?: Target | Target[] | ((target: Target, context: EffectContext<Source, Game>) => unknown);
+    duration: EffectDuration;
+    until?: Record<string, DurationHandler | undefined>;
+    phase?: EffectPhase;
+    condition?: (context: EffectContext<Source, Game>) => unknown;
+    location?: EffectLocation;
+    targetController?: 'current' | 'opponent' | 'any' | EffectController;
+    targetLocation?: EffectLocation | EffectLocation[];
+    effect: NestedEffects<Target, Source, Game>;
+    ability?: EffectContext<Source, Game>['ability'];
+    causedByPlayType?: AbilityPlayType;
+    fromTrait?: boolean;
+}
+
+// Storage needs lifecycle operations, not the subtype-specific mutation callbacks.
+export interface ManagedEffect {
+    duration: EffectDuration;
+    source: EffectSource;
+    location: EffectLocation;
+    phase?: EffectPhase;
+    fromTrait: boolean;
+    readonly order: number;
+    isStateDependent: boolean | undefined;
+    until: Record<string, DurationHandler | undefined>;
+    isInActiveLocation(): boolean;
+    hasEnded(): boolean;
+    addTargets(targets: EffectTarget[]): void;
+    clearInvalidTargets(): void;
+    updateAppliedTargets(): void;
+    reapply(targets: EffectTarget[]): void;
+    cancel(): void;
+    setActive(active: boolean, targets: EffectTarget[]): void;
+    hasTarget(target: EffectTarget): boolean;
+    isAppliedTo(target: EffectTarget): boolean;
+}
+export interface EffectEngineGame extends EffectTarget {
+    allCards: (EffectTarget & { location: EffectLocation; isDirty: boolean; clearDirty(): void })[];
+    shootout?: EffectTarget | null;
+    getPlayers(): (EffectTarget & { resetCheatinResInfo(): void })[];
+    queueSimpleStep(handler: () => void): void;
+    on(name: string, handler: (...args: never[]) => unknown): unknown;
+    removeListener(name: string, handler: (...args: never[]) => unknown): unknown;
+}
