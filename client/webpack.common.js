@@ -8,11 +8,11 @@ let version;
 
 if(process.env.TEAMCITY_VERSION) {
     OctoWebpackPlugin = require('./OctoWebpackPlugin');
-    version = require('./version');
+    version = require('./version.json');
 }
 
 module.exports = {
-    resolve: { extensions: ['.js', '.jsx'] },
+    resolve: { extensions: ['.ts', '.tsx', '.js', '.jsx'] },
     plugins: (process.env.TEAMCITY_VERSION ? [new OctoWebpackPlugin({ version: version.build })] : []).concat([
         new CleanWebpackPlugin(),
         new HtmlWebpackPlugin({
@@ -43,7 +43,7 @@ module.exports = {
     },
     module: {
         rules: [
-            { test: /\.jsx?/, exclude: /node_modules/, loader: 'babel-loader' },
+            { test: /\.[jt]sx?$/, exclude: /node_modules/, loader: 'babel-loader' },
             { test: /.(png|woff(2)?|eot|ttf|svg)(\?[a-z0-9=.]+)?$/, use: 'url-loader?limit=25000' },
             { test: /\.css$/, use: ['style-loader', 'css-loader'] },
             { test: /\.less$/, use: ['style-loader', 'css-loader', 'less-loader'] },

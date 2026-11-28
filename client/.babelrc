@@ -1,11 +1,10 @@
 {
   "presets": [
-    "@babel/react",
-    "@babel/env"
+    ["@babel/preset-env", { "targets": "> 0.5%, last 2 versions, Firefox ESR, not dead" }],
+    ["@babel/preset-react", { "runtime": "automatic" }],
+    ["@babel/preset-typescript", { "allowDeclareFields": true, "onlyRemoveTypeImports": true }]
   ],
-  "plugins": [
-    "react-hot-loader/babel",
-    "@babel/transform-object-assign",
-    "@babel/plugin-proposal-object-rest-spread"
-  ]
+  "env": {
+    "development": { "plugins": ["react-hot-loader/babel"] }
+  }
 }

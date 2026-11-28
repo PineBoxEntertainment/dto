@@ -1,0 +1,12 @@
+{
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": {
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
+    "lib": ["ES2022"],
+    "types": ["node"],
+    "allowJs": false
+  },
+  "include": ["tools/**/*.mts", "tools/**/*.cts", "tools/**/*.ts"],
+  "exclude": ["node_modules", "dist", "out"]
+}

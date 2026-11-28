@@ -9,9 +9,9 @@
   },
   "packageManager": "npm@11.6.4",
   "scripts": {
-    "prebuild": "node tools/sync-version.js",
+    "prebuild": "node tools/sync-version.js && node tools/check-types.mts",
     "postbuild": "node tools/record-version.js",
-    "prestart": "node tools/sync-version.js",
+    "prestart": "node tools/sync-version.js && node tools/check-types.mts",
     "test:version": "node --test tools/sync-version.test.cjs",
     "lint": "eslint . --max-warnings=0",
     "build": "webpack --config webpack.production.js --color",
@@ -19,7 +19,10 @@
     "test": "jest --colors",
     "test:e2e": "node tools/run-browser-tests.cjs",
     "test:e2e:install": "node tools/run-browser-tests.cjs --install",
-    "lint-fix": "npm run lint -- --fix"
+    "lint-fix": "npm run lint -- --fix",
+    "typecheck": "node tools/check-types.mts",
+    "test:types": "node --test tools/typecheck.test.cjs",
+    "pretest": "node tools/check-types.mts"
   },
   "jest": {
     "testEnvironment": "jsdom",
@@ -63,7 +66,7 @@
     "@testing-library/user-event": "14.6.8",
     "@webdiscus/pug-loader": "2.11.1",
     "babel-jest": "30.5.2",
-    "babel-loader": "^8.2.3",
+    "babel-loader": "10.1.1",
     "browserstack-local": "^1.4.8",
     "chai": "^4.3.4",
     "classnames": "^2.3.1",
@@ -117,14 +120,17 @@
     "webpack": "^5.76.0",
     "webpack-dev-server": "^4.11.1",
     "webpack-hot-middleware": "^2.25.1",
-    "webpack-merge": "^4.2.2"
+    "webpack-merge": "^4.2.2",
+    "@types/react": "16.14.70",
+    "@types/react-dom": "16.9.25",
+    "@types/node": "24.19.2",
+    "@types/jest": "30.0.0",
+    "@babel/preset-typescript": "7.29.7"
   },
   "dependencies": {
-    "@babel/core": "^7.16.0",
-    "@babel/plugin-proposal-object-rest-spread": "^7.16.0",
-    "@babel/plugin-transform-object-assign": "^7.16.0",
-    "@babel/preset-env": "^7.16.0",
-    "@babel/preset-react": "^7.16.0",
+    "@babel/core": "7.29.7",
+    "@babel/preset-env": "7.29.7",
+    "@babel/preset-react": "7.29.7",
     "@widgetbot/react-embed": "^1.5.0",
     "ajv": "^8.11.0",
     "bootstrap": "^3.4.1",

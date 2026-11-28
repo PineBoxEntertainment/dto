@@ -8,7 +8,7 @@ import globals from 'globals';
 export default [
     { ignores: ['node_modules/**', 'dist/**', 'out/**', 'coverage/**', 'playwright-report/**', 'test-results/**'] },
     {
-        files: ['**/*.{js,jsx,cjs,mjs}'],
+        files: ['**/*.{js,jsx,cjs,mjs,ts,tsx,mts,cts}'],
         languageOptions: {
             parser: tseslint.parser,
             ecmaVersion: 2022,
@@ -54,10 +54,13 @@ export default [
         }
     },
     {
-        files: ['*.config.{js,cjs,mjs}', 'webpack.*.js', 'OctoWebpackPlugin.js', 'tools/**/*.{js,cjs,mjs}', 'features/**/*.js', 'e2e/**/*.cjs'],
+        files: ['*.config.{js,cjs,mjs}', 'webpack.*.js', 'OctoWebpackPlugin.js', 'tools/**/*.{js,cjs,mjs,mts,cts}', 'features/**/*.js', 'e2e/**/*.cjs'],
         languageOptions: { sourceType: 'commonjs', globals: globals.node }
     },
-    { files: ['**/*.mjs'], languageOptions: { sourceType: 'module' } },
-    { files: ['**/*.test.{js,jsx}', 'setupTests.js'], languageOptions: { globals: globals.jest } },
+    { files: ['**/*.{mjs,mts}'], languageOptions: { sourceType: 'module' } },
+    ...tseslint.configs.recommended.map(config => ({ ...config, files: ['**/*.{ts,tsx,mts,cts}'] })),
+    { files: ['**/*.{ts,tsx,mts,cts}'], rules: { 'no-undef': 'off', 'no-unused-vars': 'off',
+        '@typescript-eslint/no-unused-vars': ['error', { args: 'after-used', caughtErrors: 'none' }] } },
+    { files: ['**/*.test.{js,jsx,ts,tsx}', 'setupTests.js'], languageOptions: { globals: globals.jest } },
     { files: ['index*.jsx', 'configureStore*.js', 'version.js'], languageOptions: { globals: { module: 'readonly', require: 'readonly', process: 'readonly' } } }
 ];

@@ -1,7 +1,15 @@
 import React from 'react';
-import PropTypes from 'prop-types';
 
-class RadioButton extends React.Component {
+export interface RadioButtonProps {
+    label?: string;
+    name?: string;
+    onClick?: React.MouseEventHandler<HTMLInputElement>;
+    selected?: boolean;
+}
+
+class RadioButton extends React.Component<RadioButtonProps> {
+    static displayName = 'RadioButton';
+
     render() {
         return (<label className='radio-inline'>
             <input name={ this.props.name } type='radio' onClick={ this.props.onClick } checked={ !!this.props.selected } readOnly />
@@ -9,13 +17,5 @@ class RadioButton extends React.Component {
         </label>);
     }
 }
-
-RadioButton.displayName = 'RadioButton';
-RadioButton.propTypes = {
-    label: PropTypes.string,
-    name: PropTypes.string,
-    onClick: PropTypes.func,
-    selected: PropTypes.bool
-};
 
 export default RadioButton;
