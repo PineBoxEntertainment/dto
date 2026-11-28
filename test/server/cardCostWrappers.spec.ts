@@ -1,28 +1,37 @@
-const Self = require('../../server/game/costs/SelfCost');
-const Parent = require('../../server/game/costs/ParentCost');
-const Specific = require('../../server/game/costs/SpecificCardCost');
-const Select = require('../../server/game/costs/SelectCardCost');
-const Builder = require('../../server/game/costs/CostBuilder');
+import {card as cardFixture, spiedGame, spiedCard, player as playerFixture} from '../helpers/fixtures.js';
+import {costContext} from '../helpers/costContext.js';
+import {spyObject, type SpyMethods, type WithSpies} from '../helpers/spies.js';
+import type DrawCard from '../../server/game/drawcard.js';
+import type Game from '../../server/game/game.js';
+import NullCard = require('../../server/game/nullcard.js');
+interface Fixture {
+    action: SpyMethods<'isEligible' | 'pay' | 'unpay'> & {name: 'boot'};
+    source: WithSpies<DrawCard, 'isTotem'>;
+    game: WithSpies<Game, 'promptForSelect'>;
+    context: ReturnType<typeof costContext>;
+}
+import Self = require('../../server/game/costs/SelfCost');
+import Parent = require('../../server/game/costs/ParentCost');
+import Specific = require('../../server/game/costs/SpecificCardCost');
+import Select = require('../../server/game/costs/SelectCardCost');
+import Builder = require('../../server/game/costs/CostBuilder');
 
-describe('Card cost selection and history', function() {
-    beforeEach(function() {
-        this.action = jasmine.createSpyObj('action', ['isEligible', 'pay', 'unpay']);
-        this.action.name = 'boot';
+describe('Card cost selection and history', function(this: Fixture) {
+    beforeEach(function(this: Fixture) {
+        this.action = {...spyObject('action', ['isEligible', 'pay', 'unpay']), name: 'boot'};
         this.action.isEligible.and.returnValue(true);
-        this.source = {isTotem: () => false};
-        this.game = jasmine.createSpyObj('game', ['promptForSelect']);
-        this.context = {
-            source: this.source, game: this.game, player: {},
-            addCost: jasmine.createSpy('addCost'), getCostValuesFor: jasmine.createSpy('getCostValuesFor')
-        };
+        this.source = spiedCard(['isTotem']);
+        this.source.isTotem.and.returnValue(false);
+        this.game = spiedGame(['promptForSelect']);
+        this.context = costContext(this.game, this.source.owner, this.source);
     });
 
-    it('records the original source and pays the stored self-cost history', function() {
+    it('records the original source and pays the stored self-cost history', function(this: Fixture) {
         const cost = new Self(this.action);
         const original = this.source;
         const result = cost.resolve(this.context);
         this.context.getCostValuesFor.and.returnValue([original]);
-        this.context.source = {};
+        this.context.source = cardFixture();
         cost.pay(this.context);
         expect(result.value).toBe(original);
         expect(this.context.addCost).toHaveBeenCalledWith('selfboot', original);
@@ -30,8 +39,8 @@ describe('Card cost selection and history', function() {
         expect(this.action.pay).toHaveBeenCalledWith([original], this.context);
     });
 
-    it('uses the configured reversal action and the current source when undoing a self cost', function() {
-        const reverse = jasmine.createSpyObj('reverse', ['isEligible', 'pay']);
+    it('uses the configured reversal action and the current source when undoing a self cost', function(this: Fixture) {
+        const reverse = ({...spyObject('reverse', ['isEligible', 'pay']), name: 'boot' as const});
         reverse.isEligible.and.returnValue(true);
         const cost = new Self(this.action, reverse);
         expect(cost.canUnpay(this.context)).toBe(true);
@@ -40,30 +49,32 @@ describe('Card cost selection and history', function() {
         expect(new Self(this.action).canUnpay(this.context)).toBe(false);
     });
 
-    it('chooses the totem location card and falls back to its attachment parent', function() {
-        const location = {attachments: []};
-        const parent = {};
-        this.source.isTotem = () => true;
-        this.source.locationCard = location;
+    it('chooses the totem location card and falls back to its attachment parent', function(this: Fixture) {
+        const location = cardFixture();
+        const parent = cardFixture();
+        this.source.isTotem.and.returnValue(true);
+        const locationGetter = spyOnProperty(this.source, 'locationCard', 'get').and.returnValue(location);
         this.source.parent = parent;
         const cost = new Parent(this.action);
         expect(cost.getParentToBoot(this.context)).toBe(location);
-        this.source.locationCard = null;
+        locationGetter.and.returnValue(new NullCard());
         expect(cost.getParentToBoot(this.context)).toBe(parent);
         expect(cost.resolve(this.context).value).toBe(parent);
         expect(this.context.addCost).toHaveBeenCalledWith('parentboot', parent);
     });
 
-    it('rejects absent parents and parents belonging to another controller', function() {
+    it('rejects absent parents and parents belonging to another controller', function(this: Fixture) {
         const cost = new Parent(this.action);
         expect(cost.canPay(this.context)).toBe(false);
-        this.source.parent = {controller: {equals: () => false}};
+        this.source.parent = cardFixture(playerFixture(this.game, 'Opponent'));
+        spyOnProperty(this.source, 'controller', 'get').and.returnValue(this.source.owner);
+        expect(this.source.parent.controller.equals(this.source.controller)).toBe(false);
         expect(cost.canPay(this.context)).toBe(false);
         expect(this.action.isEligible).not.toHaveBeenCalled();
     });
 
-    it('evaluates a specific-card factory during checks/resolution and pays its recorded history', function() {
-        const selected = {};
+    it('evaluates a specific-card factory during checks/resolution and pays its recorded history', function(this: Fixture) {
+        const selected = cardFixture();
         const factory = jasmine.createSpy('factory').and.returnValue(selected);
         const cost = new Specific(this.action, factory);
         expect(cost.canPay(this.context)).toBe(true);
@@ -74,11 +85,11 @@ describe('Card cost selection and history', function() {
         expect(this.action.pay).toHaveBeenCalledWith([selected], this.context);
     });
 
-    it('resolves selected costs and keeps the payment array for undoing', function() {
+    it('resolves selected costs and keeps the payment array for undoing', function(this: Fixture) {
         const cost = new Select(this.action, {cardCondition: () => true});
         const result = cost.resolve(this.context);
         const prompt = this.game.promptForSelect.calls.mostRecent().args[1];
-        const selected = [{}];
+        const selected = [cardFixture()];
         expect(prompt.onSelect(this.context.player, selected)).toBe(true);
         expect(this.context.addCost).toHaveBeenCalledWith('boot', selected);
         expect(result).toEqual({resolved: true, value: true});
@@ -89,7 +100,7 @@ describe('Card cost selection and history', function() {
         expect(this.action.unpay).toHaveBeenCalledWith(selected, this.context);
     });
 
-    it('resolves optional cost cancellation without inventing a selected card', function() {
+    it('resolves optional cost cancellation without inventing a selected card', function(this: Fixture) {
         const cost = new Select(this.action, {cardCondition: () => true, optional: true});
         const result = cost.resolve(this.context);
         this.game.promptForSelect.calls.mostRecent().args[1].onCancel();
@@ -97,7 +108,7 @@ describe('Card cost selection and history', function() {
         expect(this.context.addCost).not.toHaveBeenCalled();
     });
 
-    it('builds exact and unlimited selections with their original titles and optional flags', function() {
+    it('builds exact and unlimited selections with their original titles and optional flags', function(this: Fixture) {
         const builder = new Builder(this.action, {selectMultiple: number => `Choose ${number}`, selectAny: 'Choose any'});
         const exact = builder.selectMultiple(2);
         expect(exact.activePromptTitle).toBe('Choose 2');
