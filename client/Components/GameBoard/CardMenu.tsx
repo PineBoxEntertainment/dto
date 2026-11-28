@@ -1,19 +1,20 @@
+import type { CardMenuButton } from '../../contracts/game';
+interface Props {menu?: CardMenuButton[]; isBooted?: boolean; isBottom?: boolean; onMenuItemClick?: (item: CardMenuButton) => void}
 import React from 'react';
-import PropTypes from 'prop-types';
 
 import classNames from 'classnames';
 
-class CardMenu extends React.Component {
-    onMenuItemClick(menuItem) {
-        if(this.props.onMenuItemClick) {
+class CardMenu extends React.Component<Props> {
+    onMenuItemClick(menuItem: CardMenuButton) {
+        if(!menuItem.disabled && this.props.onMenuItemClick) {
             this.props.onMenuItemClick(menuItem);
         }
     }
 
     render() {
-        var menuIndex = 0;
-        var menuItems = this.props.menu.map(menuItem => {
-            let className = classNames('menu-item', {
+        let menuIndex = 0;
+        const menuItems = (this.props.menu || []).map(menuItem => {
+            const className = classNames('menu-item', {
                 'disabled': !!menuItem.disabled
             });
             let spanClass = 'card-menu';
@@ -25,7 +26,7 @@ class CardMenu extends React.Component {
                 { ' ' + menuItem.text }
             </div>);
         });
-        var divClass = classNames('panel', 'menu', {
+        const divClass = classNames('panel', 'menu', {
             'bottom': this.props.isBottom,
             'booted': this.props.isBooted
         });
@@ -37,13 +38,5 @@ class CardMenu extends React.Component {
         );
     }
 }
-
-CardMenu.displayName = 'CardMenu';
-CardMenu.propTypes = {
-    isBooted: PropTypes.bool,
-    isBottom: PropTypes.bool,
-    menu: PropTypes.array.isRequired,
-    onMenuItemClick: PropTypes.func
-};
 
 export default CardMenu;

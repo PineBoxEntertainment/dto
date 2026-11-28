@@ -1,5 +1,8 @@
+import type { PileProps as Props, PopupItem } from './types';
+import type { CardView } from '../../contracts/game';
+import { isVisibleCard } from '../../contracts/game';
+interface State {showPopup: boolean; showMenu: boolean}
 import React from 'react';
-import PropTypes from 'prop-types';
 import classNames from 'classnames';
 
 import Card from './Card';
@@ -7,8 +10,9 @@ import MovablePanel from './MovablePanel';
 import Droppable from './Droppable';
 import CardTiledList from './CardTiledList';
 
-class SquishableCardPanel extends React.Component {
-    constructor(props) {
+class SquishableCardPanel extends React.Component<Props, State> {
+    static defaultProps = {popupLocation: 'bottom' as const, orientation: 'vertical' as const};
+    constructor(props: Props) {
         super(props);
 
         this.state = {
@@ -21,9 +25,13 @@ class SquishableCardPanel extends React.Component {
         this.onCloseClick = this.onCloseClick.bind(this);
     }
 
-    componentWillReceiveProps(props) {
-        let hasNewSelectableCard = props.cards && props.cards.some(card => card.selectable);
-        let didHaveSelectableCard = this.props.cards && this.props.cards.some(card => card.selectable);
+    componentDidUpdate(previous: Props) {
+        if(previous.cards === this.props.cards && previous.popupStayOpen === this.props.popupStayOpen && previous.showIfVisible === this.props.showIfVisible) {
+            return;
+        }
+        const props = this.props;
+        const hasNewSelectableCard = props.cards && props.cards.some(card => card.selectable);
+        const didHaveSelectableCard = previous.cards && previous.cards.some(card => card.selectable);
 
         if(!didHaveSelectableCard && hasNewSelectableCard) {
             this.updatePopupVisibility(true);
@@ -32,7 +40,7 @@ class SquishableCardPanel extends React.Component {
         }
     }
 
-    onCardClick(card) {
+    onCardClick(card: CardView) {
         if(this.props.disablePopup || this.state.showPopup) {
             if(this.props.onCardClick) {
                 this.props.onCardClick(card);
@@ -43,7 +51,7 @@ class SquishableCardPanel extends React.Component {
         this.togglePopup();
     }
 
-    onCloseClick(event) {
+    onCloseClick(event: React.MouseEvent) {
         event.preventDefault();
         event.stopPropagation();
 
@@ -53,43 +61,43 @@ class SquishableCardPanel extends React.Component {
         }
     }
 
-    onPopupMenuItemClick(menuItem) {
+    onPopupMenuItemClick(menuItem: PopupItem) {
         if(menuItem.handler) {
             menuItem.handler();
         }
     }
 
-    onPanelClick(event) {
+    onPanelClick(event: React.MouseEvent) {
         event.preventDefault();
         this.togglePopup();
     }
 
     togglePopup() {
-        this.updatePopupVisibility(!this.state.showPopup && this.props.cards && this.props.cards.length > 0);
+        this.updatePopupVisibility(!this.state.showPopup && !!this.props.cards?.length);
     }
 
-    updatePopupVisibility(value) {
+    updatePopupVisibility(value: boolean) {
         this.setState({ showPopup: value });
     }
 
     getPopup() {
-        let popup;
-        let cardList = [];
+        let cardList: React.ReactNode[] = [];
 
-        let listProps = {
+        const listProps = {
             onCardClick: this.onCardClick.bind(this),
             onCardMouseOut: this.props.onMouseOut,
             onCardMouseOver: this.props.onMouseOver,
             size: this.props.popupCardSize,
-            source: this.props.source
+            source: this.props.source || 'hand'
         };
 
-        if(this.props.cards && this.props.cards.some(card => card.group)) {
+        if(this.props.cards && (this.props.cards || []).some(card => (isVisibleCard(card) ? card.group : undefined))) {
             const cardGroup = this.props.cards.reduce((grouping, card) => {
-                (grouping[card.group] = grouping[card.group] || []).push(card);
+                const key = isVisibleCard(card) ? card.group || '' : '';
+                (grouping[key] ||= []).push(card);
 
                 return grouping;
-            }, {});
+            }, {} as Record<string, CardView[]>);
             const sortedKeys = Object.keys(cardGroup).sort();
             for(const key of sortedKeys) {
                 cardList.push(
@@ -97,23 +105,22 @@ class SquishableCardPanel extends React.Component {
                 );
             }
         } else {
-            cardList = (
-                <CardTiledList cards={ this.props.cards } { ...listProps } />);
+            cardList = [<CardTiledList key='all' cards={ this.props.cards } { ...listProps } />];
         }
 
         if(this.props.disablePopup || !this.state.showPopup) {
             return null;
         }
 
-        let popupClass = classNames('panel', {
+        const popupClass = classNames('panel', {
             'our-side': this.props.popupLocation === 'bottom'
         });
 
-        let innerClass = classNames('inner', this.props.cardSize);
+        const innerClass = classNames('inner', this.props.cardSize);
 
         let linkIndex = 0;
 
-        let popupMenu = this.props.popupMenu && (
+        const popupMenu = this.props.popupMenu && (
             <div className='card-pile-buttons'>
                 { this.props.popupMenu.map(menuItem => {
                     if(!menuItem.disabled) {
@@ -128,11 +135,11 @@ class SquishableCardPanel extends React.Component {
             </div>
         );
 
-        popup = (
-            <MovablePanel title={ this.props.title } name={ this.props.source } onCloseClick={ this.onCloseClick } side={ this.props.popupLocation }>
-                <Droppable onDragDrop={ this.props.onDragDrop } source={ this.props.source } playerName={ this.props.playerName }>
+        const popup = (
+            <MovablePanel title={ this.props.title } name={ this.props.source || 'hand' } onCloseClick={ this.onCloseClick } side={ this.props.popupLocation }>
+                <Droppable onDragDrop={ this.props.onDragDrop } source={ this.props.source || 'hand' } playerName={ this.props.playerName }>
                     <div className={ popupClass } onClick={ event => event.stopPropagation() }>
-                        { popupMenu }                  
+                        { popupMenu }
                         <div className={ innerClass }>
                             { cardList }
                         </div>
@@ -144,25 +151,25 @@ class SquishableCardPanel extends React.Component {
         return popup;
     }
 
-    getCards(needsSquish) {
-        let overallDimensions = this.getOverallDimensions();
-        let dimensions = this.getCardDimensions();
+    getCards(needsSquish: boolean) {
+        const overallDimensions = this.getOverallDimensions();
+        const dimensions = this.getCardDimensions();
 
-        let cards = this.props.cards;
+        let cards = this.props.cards || [];
         let cardIndex = 0;
-        let handLength = cards ? cards.length : 0;
-        let cardWidth = dimensions.width;
+        const handLength = cards ? cards.length : 0;
+        const cardWidth = dimensions.width;
 
-        let requiredWidth = handLength * cardWidth;
-        let overflow = requiredWidth - overallDimensions.width;
-        let offset = overflow / (handLength - 1);
+        const requiredWidth = handLength * cardWidth;
+        const overflow = requiredWidth - overallDimensions.width;
+        const offset = overflow / (handLength - 1);
 
         if(this.props.groupVisibleCards && this.hasMixOfVisibleCards()) {
-            cards = [...this.props.cards].sort((a, b) => a.facedown && !b.facedown ? -1 : 1);
+            cards = [...(this.props.cards || [])].sort((a, b) => a.facedown && !b.facedown ? -1 : 1);
         }
 
-        let hand = cards.map(card => {
-            let left = (cardWidth - offset) * cardIndex++;
+        const hand = cards.map(card => {
+            const left = (cardWidth - offset) * cardIndex++;
 
             let style = {};
             if(needsSquish) {
@@ -181,18 +188,18 @@ class SquishableCardPanel extends React.Component {
                 onMenuItemClick={ this.props.onMenuItemClick }
                 size={ this.props.cardSize }
                 style={ style }
-                source={ this.props.source } />);
+                source={ this.props.source || 'hand' } />);
         });
 
         return hand;
     }
 
     hasMixOfVisibleCards() {
-        return this.props.cards.some(card => !!card.code) && this.props.cards.some(card => !card.code);
+        return (this.props.cards || []).some(card => !!card.code) && (this.props.cards || []).some(card => !card.code);
     }
 
     getCardDimensions() {
-        let multiplier = this.getCardSizeMultiplier();
+        const multiplier = this.getCardSizeMultiplier();
         return {
             width: 65 * multiplier,
             height: 91 * multiplier
@@ -213,25 +220,25 @@ class SquishableCardPanel extends React.Component {
     }
 
     getOverallDimensions() {
-        let cardDimensions = this.getCardDimensions();
+        const cardDimensions = this.getCardDimensions();
         return {
-            width: (cardDimensions.width + 5) * this.props.maxCards,
+            width: (cardDimensions.width + 5) * (this.props.maxCards ?? 5),
             height: cardDimensions.height
         };
     }
 
     render() {
-        let dimensions = this.getOverallDimensions();
-        let maxCards = this.props.maxCards;
-        let needsSquish = this.props.cards && this.props.cards.length > maxCards;
-        let cards = this.getCards(needsSquish, maxCards);
+        const dimensions = this.getOverallDimensions();
+        const maxCards = this.props.maxCards ?? 5;
+        const needsSquish = this.props.cards && this.props.cards.length > maxCards;
+        const cards = this.getCards(!!needsSquish);
 
-        let className = classNames('squishable-card-panel', this.props.className, {
-            [this.props.cardSize]: this.props.cardSize !== 'normal',
+        const className = classNames('squishable-card-panel', this.props.className, {
+            [this.props.cardSize || 'normal']: this.props.cardSize !== 'normal',
             'squish': needsSquish
         });
 
-        let style = {
+        const style = {
             width: dimensions.width + 'px',
             height: dimensions.height + 'px'
         };
@@ -249,34 +256,5 @@ class SquishableCardPanel extends React.Component {
         );
     }
 }
-
-SquishableCardPanel.displayName = 'SquishableCardPanel';
-SquishableCardPanel.propTypes = {
-    cardSize: PropTypes.string,
-    cards: PropTypes.array,
-    className: PropTypes.string,
-    closeOnClick: PropTypes.bool,
-    disablePopup: PropTypes.bool,
-    groupVisibleCards: PropTypes.bool,
-    handleMenuChange: PropTypes.func,
-    maxCards: PropTypes.number,
-    onCardClick: PropTypes.func,
-    onDragDrop: PropTypes.func,  
-    onMenuItemClick: PropTypes.func,
-    onMouseOut: PropTypes.func,
-    onMouseOver: PropTypes.func,
-    onPopupClose: PropTypes.func,
-    playerName: PropTypes.string,
-    popupCardSize: PropTypes.string,
-    popupLocation: PropTypes.string,
-    popupMenu: PropTypes.array,
-    popupStayOpen: PropTypes.bool,    
-    source: PropTypes.string,
-    title: PropTypes.string
-};
-SquishableCardPanel.defaultProps = {
-    popupLocation: 'bottom',
-    orientation: 'vertical'
-};
 
 export default SquishableCardPanel;

@@ -1,20 +1,21 @@
+import type { CounterInfo } from './types';
+interface Props { counters: CounterInfo[] }
 import React from 'react';
-import PropTypes from 'prop-types';
 import classNames from 'classnames';
 
 import Counter from './Counter';
 
-class CardCounters extends React.Component {
+class CardCounters extends React.Component<Props> {
     render() {
         if(this.props.counters.length === 0) {
             return null;
         }
 
-        let countersClass = classNames('counters', 'ignore-mouse-events', {
+        const countersClass = classNames('counters', 'ignore-mouse-events', {
             'many-counters': this.props.counters.length > 3
         });
 
-        let counterDivs = [];
+        const counterDivs = [];
 
         for(const [key, counter] of Object.entries(this.props.counters)) {
             counterDivs.push(<Counter key={ key }
@@ -33,10 +34,5 @@ class CardCounters extends React.Component {
         );
     }
 }
-
-CardCounters.displayName = 'CardCounters';
-CardCounters.propTypes = {
-    counters: PropTypes.array.isRequired
-};
 
 export default CardCounters;

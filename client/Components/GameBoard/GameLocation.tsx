@@ -1,17 +1,19 @@
+import type { CardView } from '../../contracts/game';
+import type { CardCallbacks, BoardPlayer, SendGameMessage } from './types';
+import { connect } from '../../ReduxActions/connect';
+export interface LocationProps extends CardCallbacks {location: CardView | {uuid?: string; name?: string; code?: never; facedown?: boolean; type_code?: never}; className?: string; source?: string; side?: string; style?: React.CSSProperties; thisPlayer?: BoardPlayer; otherPlayer?: BoardPlayer; isOutOfTown?: boolean; hasLeftDeed?: boolean; hasRightDeed?: boolean; order?: number | null; setTownsquareComponent?: (component: GameLocation | null) => void; onClick?: (card: CardView) => void; cardLocation?: string}
+type Props = LocationProps & {sendGameMessage: SendGameMessage};
+interface State {width: string | number}
 import React from 'react';
-import PropTypes from 'prop-types';
-import { connect } from 'react-redux';
-import _ from 'underscore';
-import 'jquery-nearest';
 
-import Card from './Card.jsx';
+import Card from './Card';
 import Droppable from './Droppable';
 
 import * as actions from '../../actions';
 
-export class GameLocation extends React.Component {
-    constructor() {
-        super();
+export class GameLocation extends React.Component<Props, State> {
+    constructor(props: Props) {
+        super(props);
 
         this.onMouseOut = this.onMouseOut.bind(this);
         this.onMouseOver = this.onMouseOver.bind(this);
@@ -25,12 +27,16 @@ export class GameLocation extends React.Component {
 
     componentDidMount() {
         if(this.props.className === 'townsquare') {
-            this.props.setTownsquareComponent(this);
+            this.props.setTownsquareComponent?.(this);
         }
     }
 
+    componentWillUnmount() {
+        this.props.setTownsquareComponent?.(null);
+    }
+
     // TODO M2 remove
-    onCardClick(card) {
+    onCardClick(card: CardView) {
         this.props.sendGameMessage('cardClicked', card.uuid);
     }
 
@@ -40,14 +46,14 @@ export class GameLocation extends React.Component {
         }
     }
 
-    onMouseOver(card) {
+    onMouseOver(card: CardView) {
         if(this.props.onMouseOver) {
             this.props.onMouseOver(card);
         }
     }
 
-    onDragDrop(card, source, target) {
-        var gameLocation = this.props.location.uuid;
+    onDragDrop(card: CardView, source: string, target: string) {
+        let gameLocation = this.props.location.uuid;
         if(this.isStreetSide()) {
             gameLocation = this.props.source;
         }
@@ -58,24 +64,24 @@ export class GameLocation extends React.Component {
         return this.props.source === 'street-right' || this.props.source === 'street-left';
     }
 
-    cardsHereByPlayer(player) {
+    cardsHereByPlayer(player?: BoardPlayer) {
         if(!player || this.isStreetSide()) {
             return <div className='card-row'/>;
         }
 
-        var cardRow = _.map(player.cardPiles.cardsInPlay, (card) => {
+        const cardRow = player.cardPiles.cardsInPlay.map((card) => {
             if(card.gamelocation === this.props.location.uuid && card.type_code === 'dude') {
-                return (<Card 
-                    key={ card.uuid } 
-                    source='play area' 
-                    card={ card } 
-                    disableMouseOver={ card.facedown && !card.code } 
+                return (<Card
+                    key={ card.uuid }
+                    source='play area'
+                    card={ card }
+                    disableMouseOver={ card.facedown && !card.code }
                     handleMenuChange={ this.props.handleMenuChange }
                     onMenuItemClick={ this.props.onMenuItemClick }
-                    onMouseOver={ this.onMouseOver } 
-                    onMouseOut={ this.onMouseOut } 
-                    onClick={ this.props.onClick } 
-                    onDragDrop={ this.onDragDrop } 
+                    onMouseOver={ this.onMouseOver }
+                    onMouseOut={ this.onMouseOut }
+                    onClick={ this.props.onClick }
+                    onDragDrop={ this.onDragDrop }
                     isOpponent={ this.props.otherPlayer === player }
                     side={ this.props.side }
                 />);
@@ -85,25 +91,25 @@ export class GameLocation extends React.Component {
         return <div className='card-row'>{ cardRow }</div>;
     }
 
-    getImageLocation(imageClass) {
+    getImageLocation(imageClass: string) {
         if(this.props.location.uuid === 'townsquare') {
             return <div/>;
         }
         return (<img className={ imageClass } src={ '/img/' + (this.props.location.uuid + '.jpg') } />);
     }
 
-    getCardLocation(card) {
+    getCardLocation(card: CardView) {
         return (
             <Card key={ card.uuid } source='play area' card={ card } disableMouseOver={ card.facedown && !card.code } onMenuItemClick={ this.props.onMenuItemClick }
-                handleMenuChange={ this.props.handleMenuChange } onMouseOver={ this.onMouseOver } onMouseOut={ this.onMouseOut } onClick={ this.props.onClick } 
+                handleMenuChange={ this.props.handleMenuChange } onMouseOver={ this.onMouseOver } onMouseOut={ this.onMouseOut } onClick={ this.props.onClick }
                 onDragDrop={ this.onDragDrop }/>
         );
     }
 
-    getLocation(isCard) {
-        var locationClass = 'location';
-        var imageClass = 'location-image';
-        var frameClass = 'location-frame';
+    getLocation(isCard: boolean) {
+        let locationClass = 'location';
+        const imageClass = 'location-image';
+        let frameClass = 'location-frame';
 
         if(!this.props.location || this.isStreetSide()) {
             return <div />;
@@ -118,9 +124,9 @@ export class GameLocation extends React.Component {
         }
 
         return (
-            <div className={ frameClass } ref='locationFrame'>
+            <div className={ frameClass } >
                 <div className={ locationClass } >
-                    { isCard ? this.getCardLocation(this.props.location) : this.getImageLocation(imageClass) }
+                    { 'tokens' in this.props.location ? this.getCardLocation(this.props.location) : this.getImageLocation(imageClass) }
                 </div>
             </div>);
     }
@@ -134,13 +140,13 @@ export class GameLocation extends React.Component {
         } else {
             className = 'location-wrapper';
         }
-        const style = this.props.style || {};
+        const style: React.CSSProperties = {...this.props.style};
         style.width = this.state.width;
-        var cardRegEx = /\d{5}/;
-        var isCard = cardRegEx.test(this.props.location.code) || this.props.location.facedown;      
-        var showBgTexture = this.props.thisPlayer && this.props.thisPlayer.showBgTexture;
+        const cardRegEx = /\d{5}/;
+        const isCard = cardRegEx.test(this.props.location.code || '') || !!this.props.location.facedown;
+        const showBgTexture = this.props.thisPlayer && this.props.thisPlayer.showBgTexture;
         if(!showBgTexture) {
-            style['background-color'] = 'rgba(0, 0, 0, 0.3)';
+            style.backgroundColor = 'rgba(0, 0, 0, 0.3)';
         }
 
         return (
@@ -153,7 +159,7 @@ export class GameLocation extends React.Component {
                 { this.props.hasLeftDeed && showBgTexture &&
                     <div className={ 'sidewalk horizontal street-left' }>
                         <img src='img/arrow_move.png'/>
-                    </div> 
+                    </div>
                 }
                 { this.props.hasRightDeed && showBgTexture &&
                     <div className={ 'sidewalk horizontal street-right' }>
@@ -167,8 +173,8 @@ export class GameLocation extends React.Component {
                         <div className='bg-right'/>
                     </div>
                 }
-                { this.props.className === 'townsquare' && showBgTexture && 
-                    <div className='townsquare-bg' style={ style }/> 
+                { this.props.className === 'townsquare' && showBgTexture &&
+                    <div className='townsquare-bg' style={ style }/>
                 }
                 <div className={ className } style={ style }>
                     { this.cardsHereByPlayer(this.props.otherPlayer) }
@@ -181,29 +187,4 @@ export class GameLocation extends React.Component {
     }
 }
 
-GameLocation.displayName = 'GameLocation';
-GameLocation.propTypes = {
-    cards: PropTypes.array,
-    className: PropTypes.string,
-    clearZoom: PropTypes.func,
-    handleMenuChange: PropTypes.func,
-    hasLeftDeed: PropTypes.bool,
-    hasRightDeed: PropTypes.bool,
-    isOutOfTown: PropTypes.bool,
-    location: PropTypes.object.isRequired,
-    name: PropTypes.string,
-    onClick: PropTypes.func,
-    onMenuItemClick: PropTypes.func,
-    onMouseOut: PropTypes.func,
-    onMouseOver: PropTypes.func,
-    order: PropTypes.number,
-    otherPlayer: PropTypes.object,
-    sendGameMessage: PropTypes.func,
-    setTownsquareComponent: PropTypes.func,
-    side: PropTypes.string,    
-    source: PropTypes.string,
-    style: PropTypes.object,
-    thisPlayer: PropTypes.object
-};
-
-export default connect(null, actions, null, {withRef: true})(GameLocation);
+export default connect<object, typeof actions, LocationProps>(() => ({}), actions)(GameLocation);

@@ -1,21 +1,22 @@
+interface Props { id: string; values: string[]; defaultSelected?: string[]; onValuesSelected?: (values: string[]) => void; autoFocus?: boolean; buttonTitle?: string }
+interface State {selectedValues: string[]}
 import React from 'react';
-import PropTypes from 'prop-types';
 
 import Typeahead from '../Form/Typeahead';
 
-class TypeaheadLookup extends React.Component {
-    constructor(props) {
+class TypeaheadLookup extends React.Component<Props, State> {
+    constructor(props: Props) {
         super(props);
 
         this.state = {
-            selectedValues: []
+            selectedValues: props.defaultSelected || []
         };
 
         this.handleChange = this.handleChange.bind(this);
         this.handleDoneClick = this.handleDoneClick.bind(this);
     }
 
-    handleChange(values) {
+    handleChange(values: string[]) {
         this.setState({ selectedValues: values });
     }
 
@@ -28,29 +29,19 @@ class TypeaheadLookup extends React.Component {
     render() {
         return (
             <div className='keyword-lookup'>
-                <Typeahead 
+                <Typeahead
                     id={ this.props.id }
                     clearButton
-                    labelKey={ 'label' } 
-                    options={ this.props.values } 
-                    defaultSelected={ this.props.defaultSelected } 
+                    labelKey={ 'label' }
+                    options={ this.props.values }
+                    defaultSelected={ this.props.defaultSelected }
                     multiple
-                    onChange={ this.handleChange } 
+                    onChange={ this.handleChange }
                     autoFocus={ this.props.autoFocus }
                 />
                 <button type='button' onClick={ this.handleDoneClick } className='btn btn-primary'>{ this.props.buttonTitle || 'Done' }</button>
             </div>);
     }
 }
-
-TypeaheadLookup.displayName = 'TypeaheadLookup';
-TypeaheadLookup.propTypes = {
-    autoFocus: PropTypes.bool,
-    buttonTitle: PropTypes.string,
-    defaultSelected: PropTypes.array,
-    id: PropTypes.string,
-    onValuesSelected: PropTypes.func,
-    values: PropTypes.array
-};
 
 export default TypeaheadLookup;

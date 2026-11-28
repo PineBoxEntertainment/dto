@@ -1,10 +1,11 @@
+import type { CardReference } from '../../contracts/data';
+interface Props {card?: CardReference | null; cardName?: string | null; imageUrl?: string; orientation?: 'vertical' | 'horizontal'; show?: boolean}
 import React from 'react';
-import PropTypes from 'prop-types';
 import classNames from 'classnames';
 
 import AltCard from './AltCard';
 
-class CardZoom extends React.Component {
+class CardZoom extends React.Component<Props> {
     render() {
         const zoomClass = classNames('card-large', {
             vertical: this.props.orientation === 'vertical',
@@ -23,14 +24,5 @@ class CardZoom extends React.Component {
             </div>);
     }
 }
-
-CardZoom.displayName = 'CardZoom';
-CardZoom.propTypes = {
-    card: PropTypes.object,
-    cardName: PropTypes.string,
-    imageUrl: PropTypes.string,
-    orientation: PropTypes.oneOf(['horizontal', 'vertical']),
-    show: PropTypes.bool
-};
 
 export default CardZoom;

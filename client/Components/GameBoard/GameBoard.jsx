@@ -10,7 +10,7 @@ import PlayerStats from './PlayerStats';
 import PlayerRow from './PlayerRow';
 import GameLocation from './GameLocation';
 import PlayerStreet from './PlayerStreet';
-import OutOfTown from './OutOfTown.jsx';
+import OutOfTown from './OutOfTown';
 import ActivePlayerPrompt from './ActivePlayerPrompt';
 import CardZoom from './CardZoom';
 import GameChat from './GameChat';

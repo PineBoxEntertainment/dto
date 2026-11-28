@@ -1,3 +1,4 @@
+import type { CardMenuItem } from './socket';
 import type { CardType, Deck, DeckStatus, EventData, GameMessage, JsonValue, RestrictedList, TimerSettings,
     UserRole, UserSettings } from './data';
 
@@ -36,6 +37,8 @@ export interface GameSummary {
     useGameTimeLimit?: boolean;
     gameTimeLimit?: number | string;
 }
+
+export interface CardMenuButton extends CardMenuItem {text?: string | number; disabled?: boolean; menuIcon?: string}
 
 export interface CardSelection {
     selected?: boolean;
@@ -77,6 +80,9 @@ export interface VisibleCard extends CardPublicState {
     facedown: boolean;
     classType?: 'card';
     location?: string;
+    menu?: CardMenuButton[];
+    group?: string;
+    shooter?: string;
     cost?: number | 'X' | '-' | null;
     bullets?: number | null;
     influence?: number | null;
@@ -158,10 +164,11 @@ export interface PlayerView extends PromptState {
         drawDeck: CardView[]; hand: CardView[]; drawHand: CardView[]; beingPlayed: CardView[] };
     outfit: CardView;
     legend?: CardView | null;
-    locations: { uuid: string; order: number }[];
+    locations: { uuid: string; order: number | null }[];
     effects: EffectView[];
     stats: { ghostrock?: number | null; influence?: number | null; control?: number | null };
     timerSettings: TimerSettings;
+    numDrawCards?: number;
     totalControl?: number | null;
     totalInfluence?: number | null;
     user: { username: string; isAutomaton: boolean };

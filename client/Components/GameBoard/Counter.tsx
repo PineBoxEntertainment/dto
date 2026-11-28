@@ -1,10 +1,10 @@
+interface Props { name: string; value?: number; icon?: string; shortName?: string; fade?: boolean; cancel?: boolean }
 import React from 'react';
-import PropTypes from 'prop-types';
 import classNames from 'classnames';
 
-class Counter extends React.Component {
+class Counter extends React.Component<Props> {
     render() {
-        let className = classNames('counter', `${this.props.name}-token`, {
+        const className = classNames('counter', `${this.props.name}-token`, {
             'cancel': this.props.cancel,
             'fade-out': this.props.fade
         });
@@ -19,15 +19,5 @@ class Counter extends React.Component {
         </div>);
     }
 }
-
-Counter.displayName = 'Counter';
-Counter.propTypes = {
-    cancel: PropTypes.bool,
-    fade: PropTypes.bool,
-    icon: PropTypes.string,
-    name: PropTypes.string.isRequired,
-    shortName: PropTypes.string,
-    value: PropTypes.number
-};
 
 export default Counter;

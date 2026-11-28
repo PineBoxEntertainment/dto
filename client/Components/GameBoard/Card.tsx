@@ -1,15 +1,22 @@
+import type { CardView, VisibleCard } from '../../contracts/game';
+import { isVisibleCard } from '../../contracts/game';
+import type { CardCallbacks, Filter, CounterInfo } from './types';
+import type { CardMenuItem } from '../../contracts/socket';
+export interface CardProps extends CardCallbacks { card: CardView; source: string; attIndex?: number; attPanelNumber?: number; className?: string; disableMouseOver?: boolean; filter?: Filter; handleExpand?: (event?: React.MouseEvent) => void; hideTokens?: boolean; isOpponent?: boolean; onClick?: (card: CardView) => void; orientation?: 'horizontal' | 'vertical' | 'booted'; side?: string; size?: string; style?: React.CSSProperties; wrapped?: boolean; onTouchMove?: React.TouchEventHandler }
+type Props = CardProps & ReturnType<typeof useCardDrag>;
+interface State {showMenu: boolean; isExpanded: boolean; isHovered?: boolean}
 import React from 'react';
-import PropTypes from 'prop-types';
 import classNames from 'classnames';
-import 'jquery-migrate';
 import { useCardDrag } from './useCardDrag';
 
 import CardMenu from './CardMenu';
 import CardCounters from './CardCounters';
 
-class InnerCard extends React.Component {
-    constructor() {
-        super();
+export class InnerCard extends React.Component<Props, State> {
+    static defaultProps = {orientation: 'vertical' as const, wrapped: true};
+    shortNames: Record<string, string>;
+    constructor(props: Props) {
+        super(props);
 
         this.onMouseOver = this.onMouseOver.bind(this);
         this.onMouseOut = this.onMouseOut.bind(this);
@@ -27,7 +34,7 @@ class InnerCard extends React.Component {
         };
     }
 
-    handleExpand(event) {
+    handleExpand(event?: React.MouseEvent) {
         if(event) {
             event.stopPropagation();
         }
@@ -40,7 +47,7 @@ class InnerCard extends React.Component {
         });
     }
 
-    onMouseOver(card) {
+    onMouseOver(card: CardView) {
         if(this.props.onMouseOver) {
             this.props.onMouseOver(card);
         }
@@ -66,11 +73,11 @@ class InnerCard extends React.Component {
         return this.props.source === 'play area' || this.props.source === 'legend' || this.props.source === 'hand';
     }
 
-    onClick(event, card) {
+    onClick(event: React.MouseEvent, card: CardView) {
         event.preventDefault();
         event.stopPropagation();
 
-        if(this.isAllowedMenuSource() && this.props.card.menu && this.props.card.menu.length !== 0) {
+        if(this.isAllowedMenuSource() && this.visibleCard?.menu && this.visibleCard?.menu.length !== 0) {
             const currentShowMenu = !this.state.showMenu;
             this.setState({ showMenu: currentShowMenu });
             if(this.props.handleMenuChange) {
@@ -84,7 +91,7 @@ class InnerCard extends React.Component {
         }
     }
 
-    onMenuItemClick(menuItem) {
+    onMenuItemClick(menuItem: CardMenuItem) {
         if(this.props.onMenuItemClick) {
             this.props.onMenuItemClick(this.props.card, menuItem);
             const currentShowMenu = !this.state.showMenu;
@@ -95,30 +102,34 @@ class InnerCard extends React.Component {
         }
     }
 
-    getCountersForCard(card) {
-        let counters = [];
+    getCountersForCard(card: CardView): CounterInfo[] {
+        if(!isVisibleCard(card)) {
+            return [];
+        }
+        const printed = card.printedStats || {};
+        let counters: CounterInfo[] = [];
 
-        if(card.shooter !== card.printedStats.shooter || card.bullets !== card.printedStats.bullets) {
-            if(card.shooter === 'Draw' && card.bullets !== null) {
+        if(card.shooter !== printed.shooter || card.bullets !== printed.bullets) {
+            if(card.shooter === 'Draw' && typeof card.bullets === 'number') {
                 counters.push({ name: 'bullets-draw', count: card.bullets, fade: true, shortName: 'D' });
-            } else if(card.shooter === 'Stud' && card.bullets !== null) {
+            } else if(card.shooter === 'Stud' && typeof card.bullets === 'number') {
                 counters.push({ name: 'bullets-stud', count: card.bullets, fade: true, shortName: 'S' });
             }
         }
 
-        if(card.control !== null && card.control !== (card.printedStats.control || 0)) {
+        if(typeof card.control === 'number' && card.control !== (printed.control || 0)) {
             counters.push({ name: 'card-control', count: card.control, fade: true, shortName: 'C' });
         }
-        if(card.influence !== null && card.influence !== (card.printedStats.influence || 0)) {
+        if(typeof card.influence === 'number' && card.influence !== (printed.influence || 0)) {
             counters.push({ name: 'card-influence', count: card.influence, fade: true, shortName: 'I' });
         }
-        if(card.value !== null && card.value !== (card.printedStats.value || 0)) {
+        if(typeof card.value === 'number' && card.value !== (printed.value || 0)) {
             counters.push({ name: 'card-value', count: card.value, fade: true, shortName: 'V' });
         }
-        if(card.upkeep !== null && card.upkeep !== (card.printedStats.upkeep || 0)) {
+        if(typeof card.upkeep === 'number' && card.upkeep !== (printed.upkeep || 0)) {
             counters.push({ name: 'card-upkeep', count: card.upkeep, fade: true, shortName: 'U' });
         }
-        if(card.production !== null && card.production !== (card.printedStats.production || 0)) {
+        if(typeof card.production === 'number' && card.production !== (printed.production || 0)) {
             counters.push({ name: 'card-production', count: card.production, fade: true, shortName: 'P' });
         }
 
@@ -127,11 +138,15 @@ class InnerCard extends React.Component {
         }
 
         for(const attachment of card.attachments || []) {
-            let attachmentCounters = this.getCountersForCard(attachment).map(counter => Object.assign({ fade: true }, counter));
+            const attachmentCounters = this.getCountersForCard(attachment).map(counter => Object.assign({ fade: true }, counter));
             counters = counters.concat(attachmentCounters);
         }
 
         return counters.filter(counter => counter.count >= 0);
+    }
+
+    get visibleCard(): VisibleCard | undefined {
+        return isVisibleCard(this.props.card) ? this.props.card : undefined;
     }
 
     getAttachments() {
@@ -139,19 +154,19 @@ class InnerCard extends React.Component {
             return null;
         }
 
-        if(this.props.card.attachments.length <= 2 || this.state.isExpanded) {
-            var index = 1;
+        if((this.props.card.attachments?.length || 0) <= 2 || this.state.isExpanded) {
+            let index = 1;
             return this.props.card.attachments.map(attachment => {
-                var returnedAttachment = (<Card key={ attachment.uuid } source={ this.props.source } card={ attachment }
+                const returnedAttachment = (<Card key={ attachment.uuid } source={ this.props.source } card={ attachment }
                     className={ classNames('attachment', `attachment-${index}`, { 'opponent': this.props.isOpponent, 'hovered': this.state.isHovered }) }
                     wrapped={ false }
                     hideTokens
                     handleMenuChange={ this.props.handleMenuChange }
                     attIndex={ index }
-                    attPanelNumber={ this.state.isExpanded ? this.props.card.attachments.length : 0 }
+                    attPanelNumber={ this.state.isExpanded ? (this.props.card.attachments?.length || 0) : 0 }
                     handleExpand={ this.handleExpand.bind(this) }
-                    onMouseOver={ this.props.disableMouseOver ? null : this.onMouseOver.bind(this, attachment) }
-                    onMouseOut={ this.props.disableMouseOver ? null : this.onMouseOut }
+                    onMouseOver={ this.props.disableMouseOver ? undefined : this.onMouseOver.bind(this, attachment) }
+                    onMouseOut={ this.props.disableMouseOver ? undefined : this.onMouseOut }
                     onClick={ this.props.onClick }
                     onMenuItemClick={ this.props.onMenuItemClick }
                     size={ this.props.size } />);
@@ -162,7 +177,7 @@ class InnerCard extends React.Component {
             });
         }
 
-        var attachment = this.props.card.attachments[0];
+        const attachment = this.props.card.attachments[0];
 
         return (
             <Card key={ attachment.uuid } source={ this.props.source } card={ attachment }
@@ -170,10 +185,10 @@ class InnerCard extends React.Component {
                 hideTokens
                 handleMenuChange={ this.props.handleMenuChange }
                 attIndex={ 1 }
-                attPanelNumber={ this.props.card.attachments.length }
+                attPanelNumber={ (this.props.card.attachments?.length || 0) }
                 handleExpand={ this.handleExpand.bind(this) }
-                onMouseOver={ this.props.disableMouseOver ? null : this.onMouseOver.bind(this, attachment) }
-                onMouseOut={ this.props.disableMouseOver ? null : this.onMouseOut }
+                onMouseOver={ this.props.disableMouseOver ? undefined : this.onMouseOver.bind(this, attachment) }
+                onMouseOut={ this.props.disableMouseOver ? undefined : this.onMouseOut }
                 onClick={ this.props.onClick }
                 onMenuItemClick={ this.props.onMenuItemClick }
                 size={ this.props.size } />
@@ -206,7 +221,7 @@ class InnerCard extends React.Component {
             return false;
         }
 
-        if(!this.props.card.menu || !this.state.showMenu) {
+        if(!this.visibleCard?.menu || !this.state.showMenu) {
             return false;
         }
 
@@ -217,7 +232,7 @@ class InnerCard extends React.Component {
         return this.props.card.facedown || !this.props.card.code || this.isFiltered();
     }
 
-    getDragFrame(image) {
+    getDragFrame(image: React.ReactNode) {
         if(!this.props.isDragging) {
             return null;
         }
@@ -225,8 +240,8 @@ class InnerCard extends React.Component {
         let style = {};
 
         if(this.props.dragOffset && this.props.isDragging) {
-            let x = this.props.dragOffset.x;
-            let y = this.props.dragOffset.y;
+            const x = this.props.dragOffset.x;
+            const y = this.props.dragOffset.y;
 
             style = {
                 left: x,
@@ -240,26 +255,26 @@ class InnerCard extends React.Component {
             </div>);
     }
 
-    showUnscripted(classOrientation) {
-        if(this.props.card.scripted || this.isFacedown()) {
+    showUnscripted(classOrientation: Record<string, boolean | undefined>) {
+        if(this.visibleCard?.scripted || this.isFacedown()) {
             return null;
         }
 
-        let unscriptImageClass = classNames('unscripted-image', this.sizeClass, classOrientation);
+        const unscriptImageClass = classNames('unscripted-image', this.sizeClass, classOrientation);
 
         return (<div className='card-unscripted'>
             <img className={ unscriptImageClass } src='/img/tokens/scripted_skull.png' />;
         </div>);
     }
 
-    showEffects(card, classOrientation) {
-        if(!card.effects || !card.effects.length || this.isFacedown()) {
+    showEffects(card: CardView, classOrientation: Record<string, boolean | undefined>) {
+        if(!isVisibleCard(card) || !card.effects || !card.effects.length || this.isFacedown()) {
             return null;
         }
         const gameActionsWithIcons = ['increaseBullets', 'decreaseBullets', 'increaseInfluence', 'decreaseInfluence',
             'increaseControl', 'decreaseControl', 'increaseValue', 'decreaseValue', 'increaseProduction', 'decreaseProduction',
             'increaseUpkeep', 'decreaseUpkeep', 'setAsDraw', 'setAsStud'];
-        let effects = card.effects.filter(effect => {
+        const effects = card.effects.filter(effect => {
             if(!effect.fromTrait && effect.duration === 'persistent') {
                 return false;
             }
@@ -275,7 +290,7 @@ class InnerCard extends React.Component {
             return null;
         }
 
-        let effectsImageClass = classNames('effects-image', this.sizeClass, classOrientation);
+        const effectsImageClass = classNames('effects-image', this.sizeClass, classOrientation);
 
         return (<div className='card-effects'>
             <img className={ effectsImageClass } src='/img/tokens/effects.png' />;
@@ -286,7 +301,7 @@ class InnerCard extends React.Component {
         if(!this.props.filter) {
             return false;
         }
-        if(this.props.filter.suit && this.props.card.suit !== this.props.filter.suit) {
+        if(this.props.filter.suit && this.visibleCard?.suit !== this.props.filter.suit) {
             return true;
         }
         if(!this.getCardKeywords().length && this.props.filter.keywords && this.props.filter.keywords.length) {
@@ -297,10 +312,10 @@ class InnerCard extends React.Component {
     }
 
     getCardKeywords() {
-        if(!this.props.card.printedStats || !this.props.card.printedStats.keywords) {
+        if(!this.visibleCard?.printedStats || !this.visibleCard?.printedStats?.keywords) {
             return [];
         }
-        return this.props.card.printedStats.keywords;
+        return this.visibleCard?.printedStats?.keywords;
     }
 
     getCard() {
@@ -308,14 +323,14 @@ class InnerCard extends React.Component {
             return <div />;
         }
 
-        var className = this.props.className ? this.props.className : '';
-        var classOrientation = {
+        const className = this.props.className ? this.props.className : '';
+        const classOrientation = {
             'horizontal': this.props.orientation === 'horizontal',
             'vertical': this.props.orientation !== 'horizontal' && this.props.orientation !== 'booted' && !this.props.card.booted,
             'booted': this.props.orientation === 'booted' || this.props.card.booted || this.props.orientation === 'horizontal'
         };
 
-        let cardClass = classNames('card', `card-type-${this.props.card.type_code}`, className, this.sizeClass, this.statusClass, {
+        const cardClass = classNames('card', `card-type-${this.props.card.type_code}`, className, this.sizeClass, this.statusClass, {
             'custom-card': this.props.card.code && this.props.card.code.startsWith('custom'),
             'horizontal': this.props.orientation !== 'vertical' || this.props.card.booted,
             'vertical': this.props.orientation === 'vertical' && !this.props.card.booted,
@@ -326,21 +341,21 @@ class InnerCard extends React.Component {
             'hovered': this.state.isHovered,
             'booted': this.props.orientation === 'booted' || this.props.card.booted || this.props.orientation === 'horizontal'
         });
-        let imageClass = classNames('card-image', this.sizeClass, classOrientation);
+        const imageClass = classNames('card-image', this.sizeClass, classOrientation);
 
-        let image = <img className={ imageClass } src={ this.imageUrl } />;
+        const image = <img className={ imageClass } src={ this.imageUrl } />;
 
-        let content = this.props.connectDragSource(
+        const content = this.props.connectDragSource(
             <div className='card-frame' data-card-uuid={ this.props.card.uuid }>
                 { this.getDragFrame(image) }
                 { this.getCardOrder() }
                 <div className={ cardClass }
-                    onMouseOver={ this.props.disableMouseOver ? null : this.onMouseOver.bind(this, this.props.card) }
-                    onMouseOut={ this.props.disableMouseOver ? null : this.onMouseOut }
+                    onMouseOver={ this.props.disableMouseOver ? undefined : this.onMouseOver.bind(this, this.props.card) }
+                    onMouseOut={ this.props.disableMouseOver ? undefined : this.onMouseOut }
                     onClick={ ev => this.onClick(ev, this.props.card) }>
                     <div>
                         { this.props.attPanelNumber && this.props.attIndex === 1 &&
-                            <div className='att-header' onClick={ this.handleExpand.bind() }>
+                            <div className='att-header' onClick={ this.handleExpand }>
                                 <span className='glyphicon glyphicon-th-list'/>
                                 { ` (${this.props.attPanelNumber})` }
                             </div>
@@ -352,7 +367,7 @@ class InnerCard extends React.Component {
                     { this.showEffects(this.props.card, classOrientation) }
                 </div>
                 { this.showMenu() ?
-                    <CardMenu menu={ this.props.card.menu } isBottom={ !this.props.isOpponent && this.props.side === 'our-side' }
+                    <CardMenu menu={ this.visibleCard?.menu } isBottom={ !this.props.isOpponent && this.props.side === 'our-side' }
                         isBooted={ this.props.card.booted } onMenuItemClick={ this.onMenuItemClick } />
                     : null }
             </div>);
@@ -371,7 +386,7 @@ class InnerCard extends React.Component {
     }
 
     get sizeClass() {
-        var sizeName = this.props.size ? this.props.size : 'normal';
+        const sizeName = this.props.size ? this.props.size : 'normal';
         return {
             [sizeName]: sizeName !== 'normal'
         };
@@ -387,7 +402,7 @@ class InnerCard extends React.Component {
         } else if(this.props.card.selectable) {
             return 'selectable';
         } else if(this.props.card.shootoutStatus === 'calling out' || this.props.card.shootoutStatus === 'called out') {
-            if(this.props.card.controlled) {
+            if(this.visibleCard?.controlled) {
                 return 'callout controlled';
             }
             return 'callout';
@@ -399,7 +414,7 @@ class InnerCard extends React.Component {
             return 'attacking';
         } else if(this.props.card.shootoutStatus === 'mark posse') {
             return 'defending';
-        } else if(this.props.card.controlled) {
+        } else if(this.visibleCard?.controlled) {
             return 'controlled';
         }
 
@@ -408,11 +423,11 @@ class InnerCard extends React.Component {
 
     render() {
         let className = 'card-wrapper';
-        let isOppInOtherSide = this.props.isOpponent && this.props.side === 'other-side';
-        let attNumber = this.props.card.attachments ? this.props.card.attachments.length : 0;
+        const isOppInOtherSide = this.props.isOpponent && this.props.side === 'other-side';
+        const attNumber = this.props.card.attachments ? (this.props.card.attachments?.length || 0) : 0;
         if((this.state.isExpanded || attNumber === 2) && isOppInOtherSide) {
             if(attNumber > 2) {
-                className += ' expanded-' + (this.props.card.attachments.length - 1);
+                className += ' expanded-' + ((this.props.card.attachments?.length || 0) - 1);
             } else {
                 className += ' expanded';
             }
@@ -429,65 +444,7 @@ class InnerCard extends React.Component {
     }
 }
 
-InnerCard.displayName = 'Card';
-InnerCard.propTypes = {
-    attIndex: PropTypes.number,
-    attPanelNumber: PropTypes.number,
-    card: PropTypes.shape({
-        attached: PropTypes.bool,
-        attachments: PropTypes.array,
-        booted: PropTypes.bool,
-        bullets: PropTypes.number,
-        code: PropTypes.string,
-        cost: PropTypes.number,
-        controlled: PropTypes.bool,
-        facedown: PropTypes.bool,
-        gamelocation: PropTypes.string,
-        shootoutStatus: PropTypes.string,
-        location: PropTypes.string,
-        menu: PropTypes.array,
-        name: PropTypes.string,
-        new: PropTypes.bool,
-        order: PropTypes.number,
-        printedStats: PropTypes.object,
-        production: PropTypes.number,
-        selectable: PropTypes.bool,
-        selected: PropTypes.bool,
-        scripted: PropTypes.bool,
-        suit: PropTypes.string,
-        tokens: PropTypes.object,
-        type_code: PropTypes.string,
-        unselectable: PropTypes.bool,
-        uuid: PropTypes.string
-    }).isRequired,
-    className: PropTypes.string,
-    connectDragPreview: PropTypes.func,
-    connectDragSource: PropTypes.func,
-    disableMouseOver: PropTypes.bool,
-    dragOffset: PropTypes.object,
-    filter: PropTypes.object,
-    handleExpand: PropTypes.func,
-    handleMenuChange: PropTypes.func,
-    hideTokens: PropTypes.bool,
-    isDragging: PropTypes.bool,
-    isOpponent: PropTypes.bool,
-    onClick: PropTypes.func,
-    onMenuItemClick: PropTypes.func,
-    onMouseOut: PropTypes.func,
-    onMouseOver: PropTypes.func,
-    orientation: PropTypes.oneOf(['horizontal', 'booted', 'vertical']),
-    side: PropTypes.string,
-    size: PropTypes.string,
-    source: PropTypes.oneOf(['hand', 'discard pile', 'play area', 'dead pile', 'draw deck', 'draw hand', 'attachment', 'legend', 'outfit', 'additional']).isRequired,
-    style: PropTypes.object,
-    wrapped: PropTypes.bool
-};
-InnerCard.defaultProps = {
-    orientation: 'vertical',
-    wrapped: true
-};
-
-function Card(props) {
+function Card(props: CardProps) {
     const drag = useCardDrag(props.card, props.source);
     return <InnerCard { ...props } { ...drag } />;
 }

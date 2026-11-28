@@ -1,12 +1,12 @@
+import type { PileProps as Props, PopupItem } from './types';
 import React from 'react';
-import PropTypes from 'prop-types';
 
 import CardPile from './CardPile';
 import Droppable from './Droppable';
 import CardFilter from './CardFilter';
 class DrawDeck extends CardFilter {
-    constructor() {
-        super();
+    constructor(props: Props) {
+        super(props);
 
         this.handleShowDeckClick = this.handleShowDeckClick.bind(this);
         this.handleShuffleClick = this.handleShuffleClick.bind(this);
@@ -23,32 +23,32 @@ class DrawDeck extends CardFilter {
         if(this.props.onShuffleClick) {
             this.props.onShuffleClick();
         }
-    }  
+    }
 
-    handlePopupChange(event) {
+    handlePopupChange(event: {visible: boolean}) {
         if(this.props.onPopupChange && !event.visible) {
             this.props.onPopupChange({ visible: false });
         }
     }
 
-    renderDroppablePile(source, child) {
+    renderDroppablePile(source: string, child: React.ReactNode) {
         return this.props.isMe ? <Droppable onDragDrop={ this.props.onDragDrop } source={ source } playerName={ this.props.playerName }>{ child }</Droppable> : child;
     }
 
     render() {
-        let drawDeckPopupMenu = [];
+        const drawDeckPopupMenu: PopupItem[] = [];
 
         if(this.props.isMe) {
             drawDeckPopupMenu.push({ text: 'Close & Shuffle', icon: 'random', handler: this.handleShuffleClick, close: true });
         }
         this.addFilterButtons(drawDeckPopupMenu);
 
-        var drawDeckMenu = [
+        const drawDeckMenu = [
             { text: 'Show', handler: this.handleShowDeckClick, showPopup: true },
             { text: 'Shuffle', handler: this.handleShuffleClick}
-        ];        
+        ];
 
-        let hasVisibleCards = !!this.props.cards && this.props.cards.some(card => !card.facedown);
+        const hasVisibleCards = !!this.props.cards && this.props.cards.some(card => !card.facedown);
 
         return (<CardPile className='draw'
             cardCount={ this.props.cardCount }
@@ -73,25 +73,5 @@ class DrawDeck extends CardFilter {
             title='Draw' />);
     }
 }
-
-DrawDeck.propTypes = {
-    cardCount: PropTypes.number,
-    cards: PropTypes.array,
-    handleMenuChange: PropTypes.func,
-    isMe: PropTypes.bool,
-    onCardClick: PropTypes.func,
-    onDragDrop: PropTypes.func,
-    onMenuItemClick: PropTypes.func,
-    onMouseOut: PropTypes.func,
-    onMouseOver: PropTypes.func,
-    onPopupChange: PropTypes.func,
-    onShuffleClick: PropTypes.func,
-    playerName: PropTypes.string,
-    popupLocation: PropTypes.oneOf(['top', 'bottom']),
-    revealTopCard: PropTypes.bool,
-    showDeck: PropTypes.bool,
-    size: PropTypes.string,
-    spectating: PropTypes.bool
-};
 
 export default DrawDeck;

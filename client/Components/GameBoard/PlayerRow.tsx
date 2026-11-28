@@ -1,5 +1,7 @@
+import type { CardView } from '../../contracts/game';
+import type { PileProps } from './types';
+interface Props extends PileProps {beingPlayed?: CardView[]; deadPile?: CardView[]; discardPile?: CardView[]; drawDeck?: CardView[]; drawHand?: CardView[]; hand?: CardView[]; outOfGamePile?: CardView[]; isSolo?: boolean; numDrawCards?: number; onDrawPopupChange?: PileProps['onPopupChange']; onDrawPopupClose?: () => void}
 import React from 'react';
-import PropTypes from 'prop-types';
 
 import CardPile from './CardPile';
 import SquishableCardPanel from './SquishableCardPanel';
@@ -8,15 +10,15 @@ import Droppable from './Droppable';
 import DrawHandPanel from './DrawHandPanel';
 import DiscardPile from './DiscardPile';
 
-class PlayerRow extends React.Component {
+class PlayerRow extends React.Component<Props> {
     getOutOfGamePile() {
-        let pile = this.props.outOfGamePile;
+        const pile = this.props.outOfGamePile || [];
 
         if(pile.length === 0) {
             return;
         }
 
-        let outOfGamePile = (<CardPile
+        const outOfGamePile = (<CardPile
             cards={ pile }
             className='additional-cards'
             handleMenuChange={ this.props.handleMenuChange }
@@ -39,29 +41,29 @@ class PlayerRow extends React.Component {
         return outOfGamePile;
     }
 
-    renderDroppablePile(source, child) {
+    renderDroppablePile(source: string, child: React.ReactNode) {
         if(!this.props.isMe && !this.props.isSolo) {
             return <div style={ { display: 'inline-block', position: 'relative' } }>{ child }</div>;
-        } 
+        }
         return <Droppable onDragDrop={ this.props.onDragDrop } source={ source } playerName={ this.props.playerName }>{ child }</Droppable>;
     }
 
     render() {
-        let defaultProps = {
+        const defaultProps = {
             onCardClick: this.props.onCardClick,
             onMouseOut: this.props.onMouseOut,
             onMouseOver: this.props.onMouseOver,
             playerName: this.props.playerName
         };
-        let popupProps = {
+        const popupProps = {
             onDragDrop: this.props.onDragDrop,
             popupLocation: this.props.side,
             popupStayOpen: this.props.popupStayOpen,
             size: this.props.cardSize
         };
-        let cardPileProps = Object.assign(popupProps, defaultProps);
+        const cardPileProps = Object.assign(popupProps, defaultProps);
 
-        let hand = (<SquishableCardPanel
+        const hand = (<SquishableCardPanel
             cards={ this.props.hand }
             className='panel hand'
             groupVisibleCards
@@ -71,9 +73,9 @@ class PlayerRow extends React.Component {
             disablePopup
             source='hand'
             title='Hand'
-            cardSize={ this.props.cardSize } 
+            cardSize={ this.props.cardSize }
             { ...defaultProps } />);
-        let drawHand = (<DrawHandPanel
+        const drawHand = (<DrawHandPanel
             cards={ this.props.drawHand }
             className='panel hand'
             groupVisibleCards
@@ -85,23 +87,22 @@ class PlayerRow extends React.Component {
             source='draw hand'
             title='Draw Hand'
             cardSize={ this.props.cardSize }
-            { ...cardPileProps } />);		
-        let drawDeck = (<DrawDeck
+            { ...cardPileProps } />);
+        const drawDeck = (<DrawDeck
             cardCount={ this.props.numDrawCards }
             cards={ this.props.drawDeck }
             isMe={ this.props.isMe }
             handleMenuChange={ this.props.handleMenuChange }
-            numDrawCards={ this.props.numDrawCards }
             onPopupChange={ this.props.onDrawPopupChange }
             onShuffleClick={ this.props.onShuffleClick }
             showDeck={ this.props.showDeck }
             spectating={ this.props.spectating }
             { ...cardPileProps } />);
-        let discardPile = <DiscardPile cards={ this.props.discardPile } { ...cardPileProps } />;
-        let deadPile = (<CardPile className='dead' title='Boot Hill' source='dead pile' cards={ this.props.deadPile }
+        const discardPile = <DiscardPile cards={ this.props.discardPile } { ...cardPileProps } />;
+        const deadPile = (<CardPile className='dead' title='Boot Hill' source='dead pile' cards={ this.props.deadPile }
             orientation='booted'
             { ...cardPileProps } />);
-        let beingPlayed = (<CardPile className='beingPlayed' title='Played/ Pulled' source='being played' cards={ this.props.beingPlayed }
+        const beingPlayed = (<CardPile className='beingPlayed' title='Played/ Pulled' source='being played' cards={ this.props.beingPlayed }
             { ...cardPileProps } />);
         // <HandRank onMouseOver={this.props.onMouseOver} onMouseOut={this.props.onMouseOut} handrank={this.props.handrank} />
         return (
@@ -111,42 +112,12 @@ class PlayerRow extends React.Component {
                 { this.renderDroppablePile('discard pile', discardPile) }
                 { this.renderDroppablePile('dead pile', deadPile) }
                 { this.renderDroppablePile('being played', beingPlayed) }
-                { this.renderDroppablePile('draw hand', drawHand) }	                
+                { this.renderDroppablePile('draw hand', drawHand) }
 
                 { this.getOutOfGamePile() }
             </div>
         );
     }
 }
-
-PlayerRow.displayName = 'PlayerRow';
-PlayerRow.propTypes = {
-    beingPlayed: PropTypes.array,
-    cardSize: PropTypes.string,
-    deadPile: PropTypes.array,
-    discardPile: PropTypes.array,
-    drawDeck: PropTypes.array,
-    drawHand: PropTypes.array,
-    hand: PropTypes.array,	
-    handleMenuChange: PropTypes.func,
-    isMe: PropTypes.bool,
-    isSolo: PropTypes.bool,    
-    numDrawCards: PropTypes.number,
-    onCardClick: PropTypes.func,
-    onDiscardSelectedClick: PropTypes.func,
-    onDragDrop: PropTypes.func,
-    onDrawPopupChange: PropTypes.func,
-    onDrawPopupClose: PropTypes.func,
-    onMenuItemClick: PropTypes.func,
-    onMouseOut: PropTypes.func,
-    onMouseOver: PropTypes.func,
-    onShuffleClick: PropTypes.func,
-    outOfGamePile: PropTypes.array,
-    playerName: PropTypes.string,
-    popupStayOpen: PropTypes.bool, 
-    showDeck: PropTypes.bool,
-    side: PropTypes.oneOf(['top', 'bottom']),
-    spectating: PropTypes.bool
-};
 
 export default PlayerRow;

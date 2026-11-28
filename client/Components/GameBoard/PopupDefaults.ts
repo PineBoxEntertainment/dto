@@ -1,4 +1,5 @@
-export default {
+import type { CSSProperties } from 'react';
+const defaults: Record<string, CSSProperties> = {
     'draw deck-bottom': {
         bottom: '140px'
     },
@@ -32,3 +33,5 @@ export default {
         top: '185px'
     }
 };
+
+export default defaults;

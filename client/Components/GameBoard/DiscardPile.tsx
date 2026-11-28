@@ -1,5 +1,5 @@
+import type { PopupItem } from './types';
 import React from 'react';
-import PropTypes from 'prop-types';
 
 import CardPile from './CardPile';
 import Droppable from './Droppable';
@@ -16,14 +16,14 @@ class DiscardPile extends CardFilter {
         if(this.props.onShuffleClick) {
             this.props.onShuffleClick();
         }
-    }  
+    }
 
-    renderDroppablePile(source, child) {
+    renderDroppablePile(source: string, child: React.ReactNode) {
         return this.props.isMe ? <Droppable onDragDrop={ this.props.onDragDrop } source={ source } playerName={ this.props.playerName }>{ child }</Droppable> : child;
     }
 
     render() {
-        let drawDeckPopupMenu = [];
+        const drawDeckPopupMenu: PopupItem[] = [];
         this.addFilterButtons(drawDeckPopupMenu);
 
         return (<CardPile className='discard'
@@ -42,25 +42,5 @@ class DiscardPile extends CardFilter {
             title='Discard' />);
     }
 }
-
-DiscardPile.propTypes = {
-    cardCount: PropTypes.number,
-    cards: PropTypes.array,
-    handleMenuChange: PropTypes.func,
-    isMe: PropTypes.bool,
-    onCardClick: PropTypes.func,
-    onDragDrop: PropTypes.func,
-    onMenuItemClick: PropTypes.func,
-    onMouseOut: PropTypes.func,
-    onMouseOver: PropTypes.func,
-    onPopupChange: PropTypes.func,
-    onShuffleClick: PropTypes.func,
-    playerName: PropTypes.string,
-    popupLocation: PropTypes.oneOf(['top', 'bottom']),
-    revealTopCard: PropTypes.bool,
-    showDeck: PropTypes.bool,
-    size: PropTypes.string,
-    spectating: PropTypes.bool
-};
 
 export default DiscardPile;

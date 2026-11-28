@@ -1,21 +1,22 @@
+import type { BoardPlayer, SendGameMessage } from './types';
+interface Props {player: BoardPlayer; sendGameMessage: SendGameMessage; showControls?: boolean; onSettingsClick?: () => void; onEffectsClick?: () => void; onMouseOver?: (player: BoardPlayer) => void; onMouseOut?: () => void}
 import React from 'react';
-import PropTypes from 'prop-types';
 
 import Avatar from '../Site/Avatar';
 
-export class PlayerStats extends React.Component {
-    constructor() {
-        super();
+export class PlayerStats extends React.Component<Props> {
+    constructor(props: Props) {
+        super(props);
 
         this.sendUpdate = this.sendUpdate.bind(this);
     }
 
-    sendUpdate(type, direction) {
-        this.props.sendGameMessage('changeStat', type, direction === 'up' ? 1 : -1, 
+    sendUpdate(type: string, direction: 'up' | 'down') {
+        this.props.sendGameMessage('changeStat', type, direction === 'up' ? 1 : -1,
             this.props.player.user ? !!this.props.player.user.isAutomaton : undefined);
     }
 
-    getStatValueOrDefault(stat) {
+    getStatValueOrDefault(stat: 'ghostrock' | 'influence' | 'control') {
         if(!this.props.player.stats) {
             return 0;
         }
@@ -23,7 +24,7 @@ export class PlayerStats extends React.Component {
         return this.props.player.stats[stat] || 0;
     }
 
-    getButton(stat, name, showControls = true) {
+    getButton(stat: 'ghostrock' | 'influence' | 'control', name: string, showControls = true) {
         return (
             <div className={ 'state ' + stat }>
                 <span><img src={ '/img/icons/' + name + '.png' } title={ name } alt={ name } /></span>
@@ -39,7 +40,7 @@ export class PlayerStats extends React.Component {
         );
     }
 
-    onSettingsClick(event) {
+    onSettingsClick(event: React.MouseEvent) {
         event.preventDefault();
 
         if(this.props.onSettingsClick) {
@@ -47,7 +48,7 @@ export class PlayerStats extends React.Component {
         }
     }
 
-    onEffectsClick(event) {
+    onEffectsClick(event: React.MouseEvent) {
         event.preventDefault();
 
         if(this.props.onEffectsClick) {
@@ -56,14 +57,14 @@ export class PlayerStats extends React.Component {
     }
 
     render() {
-        var playerAvatar = (
+        const playerAvatar = (
             <div className='player-avatar'>
                 <Avatar username={ this.props.player.user ? this.props.player.user.username : undefined } />
                 <b>{ this.props.player.user ? this.props.player.user.username : 'Noone' }</b>
             </div>);
 
         return (
-            <div className='panel player-stats' onMouseOver={ this.props.onMouseOver.bind(this, this.props.player) } onMouseOut={ this.props.onMouseOut }>
+            <div className='panel player-stats' onMouseOver={ () => this.props.onMouseOver?.(this.props.player) } onMouseOut={ this.props.onMouseOut }>
                 { playerAvatar }
                 { this.props.player.firstPlayer || this.props.player.inCheck ? <div className='state badges'>
                     { this.props.player.firstPlayer ? <div className='single-badge'>
@@ -72,9 +73,9 @@ export class PlayerStats extends React.Component {
                     { this.props.player.inCheck ? <div className='single-badge'>
                         <img src='/img/icons/noose.png'/>
                     </div> : null }
-                </div> : null }           
+                </div> : null }
 
-                { this.getButton('ghostrock', 'ghostrock', !!this.props.showControls || (this.props.player.user && !!this.props.player.user.isAutomaton)) }
+                { this.getButton('ghostrock', 'ghostrock', !!this.props.showControls || !!this.props.player.user?.isAutomaton) }
                 { this.getButton('control', 'control', false) }
                 { this.getButton('influence', 'influence', false) }
 
@@ -90,16 +91,5 @@ export class PlayerStats extends React.Component {
         );
     }
 }
-
-PlayerStats.displayName = 'PlayerStats';
-PlayerStats.propTypes = {
-    onEffectsClick: PropTypes.func,
-    onMouseOut: PropTypes.func,
-    onMouseOver: PropTypes.func,
-    onSettingsClick: PropTypes.func,
-    player: PropTypes.object,
-    sendGameMessage: PropTypes.func,
-    showControls: PropTypes.bool
-};
 
 export default PlayerStats;
