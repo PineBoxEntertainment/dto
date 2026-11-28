@@ -1,31 +1,39 @@
-const EventEmitter = require('events');
-const ChatCommands = require('../../server/game/chatcommands.js');
-const DropCommand = require('../../server/game/ServerCommands/DropCommand.js');
-const DudeCard = require('../../server/game/dudecard.js');
+import type Game from '../../server/game/game.js';
+import type Player from '../../server/game/player.js';
+import type DrawCard from '../../server/game/drawcard.js';
+import {game as gameFixture, player as playerFixture} from '../helpers/fixtures.js';
+import {spyMethods, type WithSpies} from '../helpers/spies.js';
+import {defined} from '../helpers/assertions.js';
+import OutfitCard = require('../../server/game/outfitcard.js');
+import PlayWindow = require('../../server/game/gamesteps/playwindow.js');
+interface Fixture {
+    game: WithSpies<Game, 'addAlert' | 'addMessage' | 'raiseEvent' | 'promptForSelect' | 'promptForYesNo' | 'resolveStandardAbility' | 'queueStep'>;
+    player: WithSpies<Player, 'moveCard'>;
+    card: DudeCard;
+    commands: ChatCommands & {playerForTest?: Player};
+}
+import ChatCommands = require('../../server/game/chatcommands.js');
+import DropCommand = require('../../server/game/ServerCommands/DropCommand.js');
+import DudeCard = require('../../server/game/dudecard.js');
 
-describe('Manual command compatibility', function() {
-    beforeEach(function() {
-        this.game = new EventEmitter();
-        Object.assign(this.game, {
-            currentPhase: 'high noon', isSolo: () => false,
-            addAlert: jasmine.createSpy('alert'), addMessage: jasmine.createSpy('message'),
-            raiseEvent: jasmine.createSpy('event'), promptForSelect: jasmine.createSpy('select'),
-            promptForYesNo: jasmine.createSpy('consent'), resolveStandardAbility: jasmine.createSpy('ability'),
-            queueStep: jasmine.createSpy('step'), townsquare: {uuid: 'townsquare'}
-        });
-        this.player = {name: 'player', game: this.game, outfit: {uuid: 'home'},
-            moveCard: jasmine.createSpy('move'), equals: other => other === this.player};
+describe('Manual command compatibility', function(this: Fixture) {
+    beforeEach(function(this: Fixture) {
+        this.game = spyMethods(gameFixture(), ['addAlert', 'addMessage', 'raiseEvent', 'promptForSelect', 'promptForYesNo', 'resolveStandardAbility', 'queueStep']);
+        this.game.currentPhase = 'high noon'; this.game.isSolo = () => false;
+        this.game.townsquare.locationCard.uuid = 'townsquare';
+        this.player = spyMethods(playerFixture(this.game, 'player'), ['moveCard']);
+        this.player.outfit = new OutfitCard(this.player, {type_code: 'outfit'}); this.player.outfit.uuid = 'home';
         this.card = new DudeCard(this.player, {code: 'dude', type_code: 'dude', rank: 5, bullets: 2});
         this.card.location = 'play area';
         this.commands = new ChatCommands(this.game);
     });
 
-    it('retains the command receiver, arguments, event, and explicit-false result', function() {
+    it('retains the command receiver, arguments, event, and explicit-false result', function(this: Fixture) {
         const args = ['/draw', '2'];
-        let receiver;
-        this.commands.commands['/draw'] = function(player, received) {
+        let receiver: ChatCommands | undefined;
+        this.commands.commands['/draw'] = function(this: ChatCommands & {playerForTest?: Player}, player, received) {
             receiver = this;
-            expect(player).toBe(this.playerForTest);
+            expect(player).toBe(defined(this.playerForTest));
             expect(received).toBe(args);
             return false;
         };
@@ -37,7 +45,7 @@ describe('Manual command compatibility', function() {
         expect(this.commands.executeCommand(this.player, '/draw', args)).toBe(true);
     });
 
-    it('changes printed bullets using both relative and absolute modifiers', function() {
+    it('changes printed bullets using both relative and absolute modifiers', function(this: Fixture) {
         this.commands.bullets(this.player, ['/bullets', '+3']);
         this.game.promptForSelect.calls.mostRecent().args[1].onSelect(this.player, this.card);
         expect(this.card.bullets).toBe(5);
@@ -50,8 +58,8 @@ describe('Manual command compatibility', function() {
         expect(Number.isNaN(this.card.bullets)).toBe(true);
     });
 
-    it('defers an opponent-controlled command until consent without replacing its handler', function() {
-        const opponent = {name: 'opponent'};
+    it('defers an opponent-controlled command until consent without replacing its handler', function(this: Fixture) {
+        const opponent = playerFixture(this.game, 'opponent');
         this.card.controller = opponent;
         const action = jasmine.createSpy('action');
         this.commands.handleAction(this.player, this.card, 'modify bullets', action);
@@ -63,8 +71,8 @@ describe('Manual command compatibility', function() {
         expect(action).toHaveBeenCalledTimes(1);
     });
 
-    it('passes play-window commands with the original receiver and skips gambling', function() {
-        const window = {name: 'high noon', onPass: jasmine.createSpy('pass'), onDone: jasmine.createSpy('done')};
+    it('passes play-window commands with the original receiver and skips gambling', function(this: Fixture) {
+        const window = spyMethods(new PlayWindow<DrawCard, Player, Game>(this.game, 'high noon', 'Act'), ['onPass', 'onDone']);
         this.game.currentPlayWindow = window;
         this.commands.pass(this.player);
         this.commands.done(this.player);
@@ -75,7 +83,7 @@ describe('Manual command compatibility', function() {
         expect(window.onPass).toHaveBeenCalledTimes(1);
     });
 
-    it('resets raw missing printed stats and keeps token validation', function() {
+    it('resets raw missing printed stats and keeps token validation', function(this: Fixture) {
         this.card.production = 4;
         this.commands.resetStats(this.player, ['/reset-stats', 'production']);
         this.game.promptForSelect.calls.mostRecent().args[1].onSelect(this.player, this.card);
@@ -84,17 +92,17 @@ describe('Manual command compatibility', function() {
         expect(this.commands.isValidToken('unknown')).toBe(false);
     });
 
-    it('keeps a private pile move hidden and marks hand-to-being-played cards as unscripted', function() {
+    it('keeps a private pile move hidden and marks hand-to-being-played cards as unscripted', function(this: Fixture) {
         this.card.location = 'hand';
         new DropCommand(this.game, this.player, this.card, 'draw deck').execute();
         expect(this.player.moveCard).toHaveBeenCalledWith(this.card, 'draw deck');
         expect(this.game.addAlert.calls.mostRecent().args[3]).toBe('a card');
-        this.game.currentPlayWindow = {};
+        this.game.currentPlayWindow = new PlayWindow<DrawCard, Player, Game>(this.game, 'high noon', 'Act');
         new DropCommand(this.game, this.player, this.card, 'being played').execute();
         expect(this.player.unscriptedCardPlayed).toBe(this.card);
     });
 
-    it('routes a same-pile move into an unprinted standard ability with the Town Square target', function() {
+    it('routes a same-pile move into an unprinted standard ability with the Town Square target', function(this: Fixture) {
         this.card.gamelocation = 'home';
         new DropCommand(this.game, this.player, this.card, 'play area', 'townsquare').execute();
         const args = this.game.resolveStandardAbility.calls.mostRecent().args;
@@ -104,13 +112,13 @@ describe('Manual command compatibility', function() {
         expect(args[0].targets[0].properties.cardType).toBe('townsquare');
     });
 
-    it('refuses a non-owner street drop and a non-controller action in multiplayer', function() {
+    it('refuses a non-owner street drop and a non-controller action in multiplayer', function(this: Fixture) {
         this.card.location = 'hand';
-        this.card.controller = {equals: () => false};
+        this.card.controller = playerFixture(this.game, 'opponent');
         new DropCommand(this.game, this.player, this.card, 'draw deck').execute();
         expect(this.player.moveCard).not.toHaveBeenCalled();
         this.card.controller = this.player;
-        this.card.owner = {};
+        this.card.owner = playerFixture(this.game, 'owner');
         expect(new DropCommand(this.game, this.player, this.card, 'play area', 'street-left').isValidDropCombination(this.player)).toBe(false);
     });
 });
