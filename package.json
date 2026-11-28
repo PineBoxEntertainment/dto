@@ -23,7 +23,7 @@
     "jasmine": "cross-env JASMINE_CONFIG_PATH=./jasmine.compiled.json TOWNSQUARE_LOG_DIR=./testoutput/logs node --enable-source-maps ./node_modules/jasmine/bin/jasmine.js",
     "lint": "eslint server/ test/server/ tools/ --ext=js --no-error-on-unmatched-pattern",
     "lint-fix": "eslint server/ test/server/ tools/ --ext=js --no-error-on-unmatched-pattern --fix",
-    "pack-lobby": "node ./pack.js"
+    "pack-lobby": "npm run build && node tools/package-runtime.js"
   },
   "repository": {
     "type": "git",
