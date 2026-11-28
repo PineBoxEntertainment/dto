@@ -94,7 +94,31 @@ const schemas: Record<keyof SuccessPayloads, AnySchema> = {
 const ajv = new Ajv();
 const validators = Object.fromEntries(Object.entries(schemas).map(([type, schema]) => [type, ajv.compile(schema)]));
 
+function normalizeDeckReference(value: unknown): unknown {
+    if(!isRecord(value) || typeof value.quantity !== 'string' || !/^\d+$/.test(value.quantity)) {
+        return value;
+    }
+    const quantity = Number(value.quantity);
+    return Number.isSafeInteger(quantity) ? {...value, quantity} : value;
+}
+function normalizeDeck(value: unknown): unknown {
+    if(!isRecord(value)) {
+        return value;
+    }
+    return {...value, outfit:normalizeDeckReference(value.outfit),
+        ...(value.legend === undefined ? {} : {legend:normalizeDeckReference(value.legend)}),
+        drawCards:Array.isArray(value.drawCards) ? value.drawCards.map(entry => isRecord(entry) ? {...entry,card:normalizeDeckReference(entry.card)} : entry) : value.drawCards};
+}
 export function decodeSuccess<Type extends keyof SuccessPayloads>(type: Type, response: unknown): SuccessAction | undefined {
+    // Historical standalone deck references contain numeric quantity strings.
+    // Normalize that known field without weakening full catalogue validation.
+    if(isRecord(response)) {
+        if((type === 'RECEIVE_STANDALONE_DECKS' || type === 'RECEIVE_DECKS') && Array.isArray(response.decks)) {
+            response = {...response,decks:response.decks.map(normalizeDeck)};
+        } else if(type === 'RECEIVE_DECK') {
+            response = {...response,deck:normalizeDeck(response.deck)};
+        }
+    }
     if(!validators[type]?.(response)) {
         return;
     }

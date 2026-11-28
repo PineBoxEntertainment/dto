@@ -14,7 +14,7 @@ module.exports = async function seed(serverRoot, uri, password) {
     try {
         const db = connection.db();
         const passwordHash = await bcrypt.hash(password, 4);
-        await db.collection('users').insertMany(['client_e2e', 'probe_e2e'].map(username => ({
+        await db.collection('users').insertMany(['client_e2e', 'probe_e2e', 'viewer_e2e'].map(username => ({
             username, email: `${username}@example.invalid`, password: passwordHash,
             registered: new Date('2020-01-01'), verified: true, disabled: false,
             enableGravatar: false, settings: {}, blockList: [],
@@ -24,10 +24,10 @@ module.exports = async function seed(serverRoot, uri, password) {
         })));
         await db.collection('cards').insertMany(source.getCards());
         await db.collection('packs').insertMany(source.getPacks());
+        await db.collection('decks').insertMany(standalone.map(deck => ({...deck, lastUpdated:new Date()})));
         const personalDeck = { ...standalone[0] };
         delete personalDeck.standaloneDeckId;
-        await db.collection('decks').insertOne({ ...personalDeck,
-            username: 'client_e2e', name: 'Browser test deck', lastUpdated: new Date() });
+        await db.collection('decks').insertMany(['client_e2e', 'probe_e2e'].map(username => ({ ...personalDeck, username, name: 'Browser test deck', lastUpdated: new Date() })));
     } finally {
         await connection.close();
     }

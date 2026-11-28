@@ -1,9 +1,18 @@
+import type {RootState} from '../../reducers';
+import type {BoundActions} from '../../ReduxActions/connect';
+import type {ContextMenuItem} from '../../reducers/state';
+import type {CardView, PlayerView, RunningGameState, PromptButton, PromptCard} from '../../contracts/game';
+import type {CardMessageFragment, UserDetails} from '../../contracts/data';
+import type {CardMenuItem, GameCommandPayloads} from '../../contracts/socket';
+import type {BoardPlayer, EffectsObject, MenuOwner} from './types';
+import type {GameLocation as TownsquareLocation} from './GameLocation';
+type Props = ReturnType<typeof mapStateToProps> & BoundActions<typeof actions>;
+type HoverObject = EffectsObject | PromptCard | CardMessageFragment;
+interface State {cardToZoom?: PromptCard; showEffectsWindows: boolean; effectsObject?: EffectsObject; showMessages: boolean; lastMessageCount: number; newMessages: number; ootExpanded: boolean}
 import React from 'react';
-import PropTypes from 'prop-types';
-import { connect } from 'react-redux';
+import { connect } from '../../ReduxActions/connect';
 import $ from 'jquery';
 import { toastr } from '../Site/Notifications';
-import { bindActionCreators } from 'redux';
 import classNames from 'classnames';
 
 import PlayerStats from './PlayerStats';
@@ -19,9 +28,11 @@ import * as actions from '../../actions';
 import StatusPanel from './StatusPanel';
 import EffectsPanel from './EffectsPanel';
 
-const placeholderPlayer = {
+const placeholderPlayer: BoardPlayer = {
     legend: null,
     cardPiles: {
+        drawDeck: [],
+        beingPlayed: [],
         cardsInPlay: [],
         deadPile: [],
         discardPile: [],
@@ -29,7 +40,6 @@ const placeholderPlayer = {
         drawHand: [],
         outOfGamePile: []
     },
-    ghostrock: 0,
     handRank: 0,
     locations: [],
     totalControl: 0,
@@ -41,9 +51,17 @@ const placeholderPlayer = {
     user: null
 };
 
-export class GameBoard extends React.Component {
-    constructor() {
-        super();
+export class GameBoard extends React.Component<Props, State> {
+    townsquare: TownsquareLocation | null = null;
+    componentWithMenu: MenuOwner | null = null;
+    get game(): RunningGameState | undefined {
+        return this.props.currentGame?.started ? this.props.currentGame : undefined;
+    }
+    get spectating() {
+        return !this.props.user || !this.game?.players[this.props.user.username];
+    }
+    constructor(props: Props) {
+        super(props);
 
         this.onMouseOut = this.onMouseOut.bind(this);
         this.onMouseOver = this.onMouseOver.bind(this);
@@ -71,11 +89,10 @@ export class GameBoard extends React.Component {
 
         this.state = {
             cardToZoom: undefined,
-            spectating: true,
             showEffectsWindows: false,
-            effectsObject: {},
+            effectsObject: undefined,
             showMessages: true,
-            lastMessageCount: 0,
+            lastMessageCount: props.currentGame?.messages?.length || 0,
             newMessages: 0,
             ootExpanded: false
         };
@@ -83,36 +100,44 @@ export class GameBoard extends React.Component {
 
     componentDidMount() {
         this.updateContextMenu(this.props);
-        $('.modal-backdrop').remove();
+        if(this.game && !this.props.user) {
+            this.props.navigate('/');
+        }
+        document.querySelectorAll('.modal-backdrop').forEach(node => node.remove());
     }
 
-    componentWillReceiveProps(props) {
-        this.updateContextMenu(props);
-
-        let lastMessageCount = this.state.lastMessageCount;
-        let currentMessageCount = props.currentGame ? props.currentGame.messages.length : 0;
-
-        if(this.state.showMessages) {
-            this.setState({ lastMessageCount: currentMessageCount, newMessages: 0 });
-        } else {
-            this.setState({ newMessages: currentMessageCount - lastMessageCount });
+    componentDidUpdate(previous: Props) {
+        if(previous.currentGame !== this.props.currentGame || previous.user !== this.props.user) {
+            this.updateContextMenu(this.props);
+        }
+        if(previous.currentGame?.messages !== this.props.currentGame?.messages) {
+            const count = this.props.currentGame?.messages?.length || 0;
+            if(this.state.showMessages) {
+                this.setState({lastMessageCount:count,newMessages:0});
+            } else {
+                this.setState({newMessages:Math.max(0,count - this.state.lastMessageCount)});
+            }
+        }
+        if(previous.user && !this.props.user) {
+            this.props.navigate('/');
         }
     }
 
-    getUpdatedEffectsObject(effectsObject) {
-        if(!this.props || !effectsObject || effectsObject.classType === 'shootout') {
+    getUpdatedEffectsObject(effectsObject?: EffectsObject): EffectsObject | undefined {
+        if(!this.game || !effectsObject) {
             return effectsObject;
         }
-        for(let playerName in this.props.currentGame.players) {
-            const player = this.props.currentGame.players[playerName];
-            if(effectsObject.classType === 'player' && player.id === effectsObject.id) {
+        const game = this.game;
+        if('classType' in effectsObject && effectsObject.classType === 'shootout') {
+            return game.shootout || undefined;
+        }
+        for(const playerName in game.players) {
+            const player = game.players[playerName];
+            if('classType' in effectsObject && effectsObject.classType === 'player' && player.id === effectsObject.id) {
                 return player;
             }
-            let allCards = [];
-            for(let cardPile in player.cardPiles) {
-                allCards = allCards.concat(player.cardPiles[cardPile]);
-            }
-            let foundEffectsObject = allCards.find(card => card.uuid === effectsObject.uuid);
+            const allCards = Object.values(player.cardPiles).flat();
+            const foundEffectsObject = allCards.find(card => 'uuid' in effectsObject && card.uuid === effectsObject.uuid);
             if(foundEffectsObject) {
                 return foundEffectsObject;
             }
@@ -120,20 +145,12 @@ export class GameBoard extends React.Component {
         return effectsObject;
     }
 
-    updateContextMenu(props) {
+    updateContextMenu(props: Props) {
         if(!props.currentGame || !props.user) {
             return;
         }
 
-        let thisPlayer = props.currentGame.players[props.user.username];
-
-        if(thisPlayer) {
-            this.setState({ spectating: false });
-        } else {
-            this.setState({ spectating: true });
-        }
-
-        let menuOptions = [
+        const menuOptions: ContextMenuItem[] = [
             { text: 'Leave Game', onClick: this.onLeaveClick }
         ];
 
@@ -142,11 +159,11 @@ export class GameBoard extends React.Component {
                 menuOptions.unshift({ text: 'Concede', onClick: this.onConcedeClick });
             }
 
-            let spectators = props.currentGame.spectators.map(spectator => {
+            const spectators = props.currentGame.spectators.map(spectator => {
                 return <li key={ spectator.id }>{ spectator.name }</li>;
             });
 
-            let spectatorPopup = (
+            const spectatorPopup = (
                 <ul className='spectators-popup absolute-panel'>
                     { spectators }
                 </ul>
@@ -160,13 +177,13 @@ export class GameBoard extends React.Component {
         }
     }
 
-    setContextMenu(menu) {
+    setContextMenu(menu: ContextMenuItem[]) {
         if(this.props.setContextMenu) {
             this.props.setContextMenu(menu);
         }
     }
 
-    setTownsquareComponent(tsComponent) {
+    setTownsquareComponent(tsComponent: TownsquareLocation | null) {
         this.townsquare = tsComponent;
     }
 
@@ -175,24 +192,26 @@ export class GameBoard extends React.Component {
     }
 
     isGameActive() {
-        if(!this.props.currentGame || !this.props.user) {
+        const game = this.game;
+        const user = this.props.user;
+        if(!game || !user) {
             return false;
         }
 
-        if(this.props.currentGame.winner) {
+        if(this.game?.winner) {
             return false;
         }
 
-        let thisPlayer = this.props.currentGame.players[this.props.user.username];
+        let thisPlayer = game.players[user.username];
         if(!thisPlayer) {
-            thisPlayer = Object.values(this.props.currentGame.players)[0];
+            thisPlayer = Object.values(game.players)[0];
         }
 
-        let otherPlayer = Object.values(this.props.currentGame.players).find(player => {
-            return player.name !== thisPlayer.name;
+        const otherPlayer = Object.values(game.players).find(player => {
+            return player.name !== thisPlayer?.name;
         });
 
-        if(!otherPlayer) {
+        if(!thisPlayer || !otherPlayer) {
             return false;
         }
 
@@ -204,7 +223,7 @@ export class GameBoard extends React.Component {
     }
 
     onLeaveClick() {
-        if(!this.state.spectating && this.isGameActive()) {
+        if(!this.spectating && this.isGameActive()) {
             toastr.confirm('Your game is not finished, are you sure you want to leave?', {
                 onOk: () => {
                     this.props.sendGameMessage('leavegame');
@@ -219,22 +238,22 @@ export class GameBoard extends React.Component {
         this.props.closeGameSocket();
     }
 
-    onMouseOver(object) {
-        let newState = {};
-        if(object) {
-            newState.effectsObject = object;
+    onMouseOver(object?: HoverObject | null) {
+        let effectsObject: EffectsObject | undefined;
+        if(object && ('tokens' in object || 'cardPiles' in object || 'playerStats' in object)) {
+            effectsObject = object;
+        } else if(object && 'uuid' in object && typeof object.uuid === 'string') {
+            effectsObject = {classType:'card',uuid:object.uuid};
         }
-        if(object && (object.classType === 'card' || object.argType === 'card')) {
-            newState.cardToZoom = object;
-        }
-        this.setState(newState);
+        this.setState({effectsObject,
+            cardToZoom: object && 'code' in object && typeof object.code === 'string' ? object : undefined});
     }
 
     onMouseOut() {
         this.setState({ cardToZoom: undefined, effectsObject: undefined });
     }
 
-    onCardClick(card) {
+    onCardClick(card: CardView) {
         this.props.stopAbilityTimer();
         this.props.sendGameMessage('cardClicked', card.uuid);
     }
@@ -243,7 +262,7 @@ export class GameBoard extends React.Component {
         this.props.sendGameMessage('outfitCardClicked');
     }
 
-    handleMenuChange(component, showMenuState) {
+    handleMenuChange(component: MenuOwner, showMenuState: boolean) {
         if(this.componentWithMenu) {
             this.componentWithMenu.setState({ showMenu: false });
         }
@@ -256,21 +275,24 @@ export class GameBoard extends React.Component {
 
     handleTownsquareWidth() {
         if(this.townsquare) {
-            const widthMy = document.getElementById('mystreet').clientWidth;
-            const widthOther = document.getElementById('otherstreet').clientWidth;
-            this.townsquare.setState({ width: Math.max(widthMy, widthOther) - 20 });
+            const widthMy = document.getElementById('mystreet')?.clientWidth || 0;
+            const widthOther = document.getElementById('otherstreet')?.clientWidth || 0;
+            const width = Math.max(0, Math.max(widthMy, widthOther) - 20);
+            if(this.townsquare.state.width !== width) {
+                this.townsquare.setState({width});
+            }
         }
     }
 
-    handleDrawPopupChange(event) {
+    handleDrawPopupChange(event: {visible: boolean}) {
         this.props.sendGameMessage('showDrawDeck', event.visible);
     }
 
-    sendChatMessage(message) {
+    sendChatMessage(message: string) {
         this.props.sendGameMessage('chat', message);
     }
 
-    onDiscardFromDrawHandClick(discardType) {
+    onDiscardFromDrawHandClick(discardType: string) {
         this.props.sendGameMessage('discardFromDrawHand', discardType);
     }
 
@@ -282,21 +304,23 @@ export class GameBoard extends React.Component {
         this.props.sendGameMessage('shuffleDeck');
     }
 
-    onDragDrop(card, source, target, gameLocation, targetPlayerName) {
-        this.props.sendGameMessage('drop', card.uuid, target, gameLocation, targetPlayerName);
+    onDragDrop(card: CardView, source: string, target: string, gameLocation?: {uuid?: string}, targetPlayerName?: string) {
+        this.props.sendGameMessage('drop', card.uuid, target, gameLocation?.uuid, targetPlayerName);
     }
 
-    onCommand(button) {
-        this.props.sendGameMessage(button.command, button.arg, button.method, button.promptId);
+    onCommand(button: PromptButton) {
+        if(button.command === 'menuButton' && !button.disabled) {
+            this.props.sendGameMessage('menuButton', button.arg, button.method, button.promptId);
+        }
     }
 
-    onMenuItemClick(card, menuItem) {
+    onMenuItemClick(card: CardView, menuItem: CardMenuItem) {
         this.props.stopAbilityTimer();
         this.props.sendGameMessage('menuItemClick', card.uuid, menuItem);
     }
 
-    onTimerSettingToggle(option, value) {
-        this.props.sendGameMessage('toggleTimerSetting', option, value);
+    onTimerSettingToggle(...args: GameCommandPayloads['toggleTimerSetting']) {
+        this.props.sendGameMessage('toggleTimerSetting', ...args);
     }
 
     onSettingsClick() {
@@ -314,31 +338,28 @@ export class GameBoard extends React.Component {
     onMessagesClick() {
         const showState = !this.state.showMessages;
 
-        let newState = {
+        const newState: Pick<State, 'showMessages'> & Partial<State> = {
             showMessages: showState
         };
 
         if(showState) {
             newState.newMessages = 0;
-            newState.lastMessageCount = this.props.currentGame.messages.length;
+            newState.lastMessageCount = (this.props.currentGame?.messages?.length || 0);
         }
 
-        this.setState(newState);
+        this.setState(previous => ({...previous,...newState}));
     }
 
     onOotExpandClick() {
         this.setState({ ootExpanded: !this.state.ootExpanded });
     }
 
-    defaultPlayerInfo(source) {
-        let player = Object.assign({}, placeholderPlayer, source);
-        player.cardPiles = Object.assign({}, placeholderPlayer.cardPiles, player.cardPiles);
-        return player;
+    defaultPlayerInfo(source?: PlayerView): BoardPlayer {
+        return {...placeholderPlayer, ...source, cardPiles: {...placeholderPlayer.cardPiles, ...source?.cardPiles}};
     }
 
-    renderBoard(thisPlayer, otherPlayer) {
-        let boundActionCreators = bindActionCreators(actions, this.props.dispatch);
-        let boardClassName = classNames('board-middle', { 'oot-expanded': this.state.ootExpanded });
+    renderBoard(thisPlayer: BoardPlayer, otherPlayer: BoardPlayer, game: RunningGameState, user: UserDetails) {
+        const boardClassName = classNames('board-middle', { 'oot-expanded': this.state.ootExpanded });
         return [
             <div key='board-middle' className={ boardClassName }>
                 <div className='player-home-row'>
@@ -359,24 +380,23 @@ export class GameBoard extends React.Component {
                         onMouseOut={ this.onMouseOut }
                         onDragDrop={ this.onDragDrop }
                         outOfGamePile={ otherPlayer.cardPiles.outOfGamePile }
-                        username={ this.props.user.username }
                         revealTopCard={ otherPlayer.revealTopCard }
-                        spectating={ this.state.spectating }
+                        spectating={ this.spectating }
                         playerName={ otherPlayer.name }
                         side='top'
-                        isSolo={ this.props.currentGame.gameType === 'solo' }
-                        cardSize={ this.props.user.settings.cardSize } />
+                        isSolo={ game.gameType === 'solo' }
+                        cardSize={ user.settings.cardSize } />
                 </div>
                 <StatusPanel
                     otherPlayer={ otherPlayer }
                     thisPlayer={ thisPlayer }
-                    currentGame={ this.props.currentGame }
-                    spectating={ this.state.spectating }
+                    currentGame={ game }
+                    spectating={ this.spectating }
                     onEffectsClick={ this.onEffectsClick }
                     onMouseOver={ this.onMouseOver }
                     onMouseOut={ this.onMouseOut }
                     onPauseClick={ this.onPauseClick }/>
-                <div id='play-area' className='play-area' onDragOver={ this.onDragOver }>
+                <div id='play-area' className='play-area' >
                     <div id='otherstreet' className='player-street other-side'>
                         <PlayerStreet onMouseOver={ this.onMouseOver } onMouseOut={ this.onMouseOut } onClick={ this.onCardClick } onDragDrop={ this.onDragDrop }
                             onMenuItemClick={ this.onMenuItemClick } className='other-side' owner={ otherPlayer } otherPlayer={ otherPlayer }
@@ -410,23 +430,23 @@ export class GameBoard extends React.Component {
                     </div>
                 </div>
                 <div className='out-of-town-area'>
-                    <div className='out-of-town' onDragOver={ this.onDragOver }>
+                    <div className='out-of-town' >
                         <OutOfTown onMouseOver={ this.onMouseOver } onMouseOut={ this.onMouseOut } onClick={ this.onCardClick } onMenuItemClick={ this.onMenuItemClick }
                             handleMenuChange={ this.handleMenuChange } className={ 'other-side' } owner={ otherPlayer } otherPlayer={ otherPlayer } thisPlayer={ thisPlayer }/>
                     </div>
 
-                    <div className='out-of-town' onDragOver={ this.onDragOver }>
+                    <div className='out-of-town' >
                         <OutOfTown onMouseOver={ this.onMouseOver } onMouseOut={ this.onMouseOut } onClick={ this.onCardClick } onMenuItemClick={ this.onMenuItemClick }
                             handleMenuChange={ this.handleMenuChange } className={ 'our-side' } owner={ thisPlayer } otherPlayer={ otherPlayer } thisPlayer={ thisPlayer }/>
                     </div>
                 </div>
                 <div className='player-home-row our-side'>
                     <div className='player-stats-row'>
-                        <PlayerStats { ...boundActionCreators } player={ thisPlayer } showControls={ !this.state.spectating } onSettingsClick={ this.onSettingsClick }
-                            onEffectsClick={ this.onEffectsClick } onMessagesClick={ this.onMessagesClick } numMessages={ this.state.newMessages } showMessages
+                        <PlayerStats sendGameMessage={ this.props.sendGameMessage } player={ thisPlayer } showControls={ !this.spectating } onSettingsClick={ this.onSettingsClick }
+                            onEffectsClick={ this.onEffectsClick }
                             onMouseOver={ this.onMouseOver } onMouseOut={ this.onMouseOut }/>
                     </div>
-                    <PlayerRow isMe={ !this.state.spectating }
+                    <PlayerRow isMe={ !this.spectating }
                         hand={ thisPlayer.cardPiles.hand }
                         drawHand={ thisPlayer.cardPiles.drawHand }
                         onCardClick={ this.onCardClick }
@@ -445,14 +465,13 @@ export class GameBoard extends React.Component {
                         beingPlayed={ thisPlayer.cardPiles.beingPlayed }
                         revealTopCard={ thisPlayer.revealTopCard }
                         showDeck={ thisPlayer.showDeck }
-                        spectating={ this.state.spectating }
-                        title={ thisPlayer.title }
+                        spectating={ this.spectating }
                         handleMenuChange={ this.handleMenuChange }
                         onMenuItemClick={ this.onMenuItemClick }
-                        cardSize={ this.props.user.settings.cardSize }
+                        cardSize={ user.settings.cardSize }
                         popupStayOpen={ thisPlayer.popupStayOpen }
                         playerName={ thisPlayer.name }
-                        isSolo={ this.props.currentGame.gameType === 'solo' }
+                        isSolo={ game.gameType === 'solo' }
                         side='bottom' />
                 </div>
             </div>
@@ -460,40 +479,38 @@ export class GameBoard extends React.Component {
     }
 
     render() {
-        if(!this.props.currentGame || !this.props.cards || !this.props.currentGame.started) {
+        const game = this.game;
+        const user = this.props.user;
+        if(!game || !this.props.cards) {
             return <div>Waiting for server...</div>;
         }
 
-        if(!this.props.user) {
-            this.props.navigate('/');
+        if(!user) {
             return <div>You are not logged in, redirecting...</div>;
         }
 
-        let thisPlayer = this.props.currentGame.players[this.props.user.username];
-        if(!thisPlayer) {
-            thisPlayer = Object.values(this.props.currentGame.players)[0];
+        let wirePlayer = game.players[user.username];
+        if(!wirePlayer) {
+            wirePlayer = Object.values(game.players)[0];
         }
 
-        if(!thisPlayer) {
+        if(!wirePlayer) {
             return <div>Waiting for game to have players or close...</div>;
         }
 
-        let otherPlayer = Object.values(this.props.currentGame.players).find(player => {
-            return player.name !== thisPlayer.name;
+        const wireOpponent = Object.values(game.players).find(player => {
+            return player.name !== wirePlayer.name;
         });
 
         // Default any missing information
-        thisPlayer = this.defaultPlayerInfo(thisPlayer);
-        otherPlayer = this.defaultPlayerInfo(otherPlayer);
+        const thisPlayer = this.defaultPlayerInfo(wirePlayer);
+        const otherPlayer = this.defaultPlayerInfo(wireOpponent);
         // Additional settings for the player
-        thisPlayer.showBgTexture = this.props.user.settings.showBgTexture;
+        thisPlayer.showBgTexture = user.settings.showBgTexture;
 
-        let effectsObject = this.state.effectsObject;
-        if(effectsObject && !effectsObject.effects) {
-            effectsObject = this.getUpdatedEffectsObject(this.state.effectsObject);
-        }
+        const effectsObject = this.getUpdatedEffectsObject(this.state.effectsObject);
 
-        let boardClass = classNames('game-board', {
+        const boardClass = classNames('game-board', {
             'select-cursor': thisPlayer && thisPlayer.selectCard
         });
 
@@ -502,11 +519,11 @@ export class GameBoard extends React.Component {
                 <GameConfigurationModal
                     id='settings-modal'
                     onTimerSettingToggle={ this.onTimerSettingToggle.bind(this) }
-                    timerSettings={ thisPlayer.timerSettings }
-                    user={ this.props.user }
+                    timerSettings={ thisPlayer.timerSettings || {} }
+                    user={ user }
                 />
                 <div className='main-window'>
-                    { this.renderBoard(thisPlayer, otherPlayer) }
+                    { this.renderBoard(thisPlayer, otherPlayer, game, user) }
                     <div className='inset-pane'>
                         <ActivePlayerPrompt
                             cards={ this.props.cards }
@@ -518,16 +535,15 @@ export class GameBoard extends React.Component {
                             onButtonClick={ this.onCommand }
                             onMouseOver={ this.onMouseOver }
                             onMouseOut={ this.onMouseOut }
-                            user={ this.props.user }
                             phase={ thisPlayer.phase }
-                            timerLimit={ this.props.timerLimit }
-                            timerStartTime={ this.props.timerStartTime }
+                            timerLimit={ this.props.timerLimit ?? undefined }
+                            timerStartTime={ this.props.timerStartTime ?? undefined }
                             stopAbilityTimer={ this.props.stopAbilityTimer } />
                     </div>
                     <CardZoom imageUrl={ this.state.cardToZoom ? '/img/cards/' + this.state.cardToZoom.code + '.jpg' : '' }
                         orientation='vertical'
                         show={ !!this.state.cardToZoom } cardName={ this.state.cardToZoom ? this.state.cardToZoom.title : null }
-                        card={ this.state.cardToZoom ? this.props.cards[this.state.cardToZoom.code] : null } />
+                        card={ this.state.cardToZoom?.code ? this.props.cards[this.state.cardToZoom.code] : null } />
                     { this.state.showMessages && <div className='right-side'>
                         <div className='effects'>
                             <EffectsPanel show={ this.state.showEffectsWindows } onEffectsClick={ this.onEffectsClick }
@@ -535,11 +551,11 @@ export class GameBoard extends React.Component {
                         </div>
                         <div className='gamechat'>
                             <GameChat key='gamechat'
-                                messages={ this.props.currentGame.messages }
+                                messages={ game.messages }
                                 onCardMouseOut={ this.onMouseOut }
                                 onCardMouseOver={ this.onMouseOver }
-                                onSendChat={ this.sendChatMessage } showMessages
-                                onMessagesClick={ this.onMessagesClick } numMessages={ this.state.newMessages } />
+                                onSendChat={ this.sendChatMessage }
+                            />
                         </div>
                     </div>
                     }
@@ -554,26 +570,7 @@ export class GameBoard extends React.Component {
     }
 }
 
-GameBoard.displayName = 'GameBoard';
-GameBoard.propTypes = {
-    cards: PropTypes.object,
-    clearZoom: PropTypes.func,
-    closeGameSocket: PropTypes.func,
-    currentGame: PropTypes.object,
-    dispatch: PropTypes.func,
-    navigate: PropTypes.func,
-    packs: PropTypes.array,
-    restrictedList: PropTypes.array,
-    sendGameMessage: PropTypes.func,
-    setContextMenu: PropTypes.func,
-    socket: PropTypes.object,
-    stopAbilityTimer: PropTypes.func,
-    timerLimit: PropTypes.number,
-    timerStartTime: PropTypes.instanceOf(Date),
-    user: PropTypes.object
-};
-
-function mapStateToProps(state) {
+function mapStateToProps(state: RootState) {
     return {
         cards: state.cards.cards,
         currentGame: state.lobby.currentGame,
@@ -586,11 +583,4 @@ function mapStateToProps(state) {
     };
 }
 
-function mapDispatchToProps(dispatch) {
-    let boundActions = bindActionCreators(actions, dispatch);
-    boundActions.dispatch = dispatch;
-
-    return boundActions;
-}
-
-export default connect(mapStateToProps, mapDispatchToProps, null, { withRef: true })(GameBoard);
+export default connect(mapStateToProps, actions)(GameBoard);

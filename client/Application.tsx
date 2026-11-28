@@ -1,7 +1,10 @@
+import type {RootState} from './reducers';
+import type {BoundActions} from './ReduxActions/connect';
+type Props = ReturnType<typeof mapStateToProps> & BoundActions<typeof actions>;
+interface State {incompatibleBrowser?: boolean; cannotLoad?: boolean}
 import React from 'react';
-import PropTypes from 'prop-types';
 import $ from 'jquery';
-import { connect } from 'react-redux';
+import { connect } from './ReduxActions/connect';
 import AnimatedGroup from './Components/Site/AnimatedGroup';
 
 import ErrorBoundary from './Components/Site/ErrorBoundary';
@@ -11,44 +14,38 @@ import {tryParseJSON} from './util';
 import AlertPanel from './Components/Site/AlertPanel';
 import * as actions from './actions';
 
-class Application extends React.Component {
-    constructor(props) {
+export class Application extends React.Component<Props, State> {
+    router = new Router();
+    ajaxError = (_event: Event, xhr: {status: number}) => {
+        if(xhr.status === 403) {
+            this.props.navigate('/unauth');
+        }
+    };
+    constructor(props: Props) {
         super(props);
-
-        this.router = new Router();
 
         this.state = {
         };
     }
 
     componentDidMount() {
-        if(!localStorage) {
-            this.setState({ incompatibleBrowser: true });
-        } else {
-            try {
-                let token = localStorage.getItem('token');
-                let refreshToken = localStorage.getItem('refreshToken');
-                if(refreshToken) {
-                    const parsedToken = tryParseJSON(refreshToken);
-                    if(parsedToken) {
-                        this.props.setAuthTokens(token, parsedToken);
-                        this.props.authenticate();
-                    }
+        try {
+            const token = localStorage.getItem('token');
+            const refreshToken = localStorage.getItem('refreshToken');
+            if(token && refreshToken) {
+                const parsed = tryParseJSON(refreshToken);
+                if(parsed && 'id' in parsed && typeof parsed.id === 'string' && 'username' in parsed && typeof parsed.username === 'string' && 'token' in parsed && typeof parsed.token === 'string') {
+                    this.props.setAuthTokens(token, {id:parsed.id,username:parsed.username,token:parsed.token});
+                    this.props.authenticate();
                 }
-            } catch(error) {
-                this.setState({ cannotLoad: true });
             }
+        } catch{
+            this.setState({cannotLoad:true});
         }
-
         this.props.loadCards();
         this.props.loadPacks();
         this.props.loadRestrictedList();
 
-        this.ajaxError = (event, xhr) => {
-            if(xhr.status === 403) {
-                this.props.navigate('/unauth');
-            }
-        };
         $(document).on('ajaxError.townsquare', this.ajaxError);
 
         this.props.connectLobby();
@@ -58,17 +55,18 @@ class Application extends React.Component {
         $(document).off('ajaxError.townsquare', this.ajaxError);
     }
 
-    componentDidUpdate() {
-        if(!this.props.currentGame) {
+    componentDidUpdate(previous: Props) {
+        if(previous.currentGame && !this.props.currentGame) {
             this.props.setContextMenu([]);
         }
     }
 
     render() {
-        let gameBoardVisible = this.props.currentGame && this.props.currentGame.started;
+        const gameBoardVisible = this.props.currentGame && this.props.currentGame.started;
 
         let component = this.router.resolvePath({
-            pathname: this.props.path,
+            pathname: this.props.path || '/',
+            search: this.props.search,
             user: this.props.user,
             currentGame: this.props.currentGame
         });
@@ -109,27 +107,12 @@ class Application extends React.Component {
     }
 }
 
-Application.displayName = 'Application';
-Application.propTypes = {
-    authenticate: PropTypes.func,
-    connectLobby: PropTypes.func,
-    currentGame: PropTypes.object,
-    loadCards: PropTypes.func,
-    loadPacks: PropTypes.func,
-    loadRestrictedList: PropTypes.func,
-    navigate: PropTypes.func,
-    path: PropTypes.string,
-    setAuthTokens: PropTypes.func,
-    setContextMenu: PropTypes.func,
-    token: PropTypes.string,
-    user: PropTypes.object
-};
-
-function mapStateToProps(state) {
+function mapStateToProps(state: RootState) {
     return {
         currentGame: state.lobby.currentGame,
         path: state.navigation.path,
-        token: state.account.token,
+        search: state.navigation.search,
+        token: state.auth.token,
         user: state.account.user
     };
 }

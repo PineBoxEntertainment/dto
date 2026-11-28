@@ -305,6 +305,8 @@ test('deck selection starts a real game through lobby and game sockets', async (
     await expect(settings).toBeVisible();
     const timeout = settings.getByRole('slider');
     await timeout.press('Home');
+    await expect.poll(() => packets.filter(([event,game]) => event === 'gamestate' && game.started).at(-1)?.[1].players.client_e2e.timerSettings.windowTimer).toBe(0);
+    await expect(timeout).toHaveValue('0');
     await timeout.press('ArrowRight');
     await expect.poll(() => packets.filter(([event,game]) => event === 'gamestate' && game.started).at(-1)?.[1].players.client_e2e.timerSettings.windowTimer).toBe(1);
     await settings.getByRole('button', {name:'Close', exact:true}).click();
@@ -412,4 +414,106 @@ test('deck selection starts a real game through lobby and game sockets', async (
     await page.getByRole('link', { name: 'Leave Game', exact: true }).click();
     await expect(page.getByRole('button', { name: 'New Game', exact: true })).toBeEnabled();
     await expect(page.getByTitle('Game server is not needed at this time', { exact: true })).toBeVisible();
+});
+
+function observeGameStates(page) {
+    const states = [];
+    const receive = body => {
+        for(const frame of body.split('\x1e')) {
+            if(frame.startsWith('42[')) {
+                const [event,game] = JSON.parse(frame.slice(2));if(event === 'gamestate' && game?.started) {
+                    states.push(game);
+                }
+            }
+        }
+    };
+    page.on('websocket',socket=>socket.on('framereceived',event=>receive(String(event.payload))));
+    page.on('response',response=>{
+        if(new URL(response.url()).pathname.endsWith('/socket.io/')) {
+            response.text().then(receive).catch(()=>{});
+        }
+    });
+    return states;
+}
+async function chooseTestDeck(page) {
+    await page.getByText('Select deck...', {exact:true}).first().click();
+    await page.locator('#decks-modal .deck-row').filter({hasText:'Browser test deck'}).click();
+    await expect(page.locator('.player-row .deck-selection').filter({hasText:'Browser test deck'})).toBeVisible();
+    await expect(page.locator('#decks-modal')).not.toBeVisible();
+}
+async function leaveBoard(page) {
+    await page.getByRole('link', {name:'Leave Game',exact:true}).click();
+    const confirm = page.getByRole('button', {name:'OK',exact:true});
+    if(await confirm.isVisible()) {
+        await confirm.click();
+    }
+    await expect(page.getByRole('button', {name:'New Game',exact:true})).toBeEnabled();
+}
+test('two players and a spectator preserve private hands and player-only controls', async ({page,browser}) => {
+    const opponentContext = await browser.newContext(), spectatorContext = await browser.newContext();
+    await stubExternal(opponentContext);await stubExternal(spectatorContext);
+    const opponent = await opponentContext.newPage(), spectator = await spectatorContext.newPage();
+    const errors = [];opponent.on('pageerror',e=>errors.push(e.message));spectator.on('pageerror',e=>errors.push(e.message));
+    const views = [page,opponent,spectator].map(observeGameStates);
+    try {
+        await login(page); await login(opponent,'probe_e2e'); await login(spectator,'viewer_e2e');
+        await page.goto('/play');await page.getByRole('button',{name:'New Game',exact:true}).click();
+        await page.getByPlaceholder('Game Name').fill('Private hands acceptance');await page.getByRole('button',{name:'Start',exact:true}).click();
+        await chooseTestDeck(page);await opponent.goto('/play');
+        await opponent.locator('.game-row').filter({hasText:'Private hands acceptance'}).getByRole('button',{name:'Join',exact:true}).click();
+        await chooseTestDeck(opponent);await page.getByRole('button',{name:'Start',exact:true}).click();
+        await expect(page.locator('.game-board')).toBeVisible();await expect(opponent.locator('.game-board')).toBeVisible();
+        await spectator.goto('/play');await spectator.locator('.game-row').filter({hasText:'Private hands acceptance'}).getByRole('button',{name:'Watch',exact:true}).click();
+        await expect(spectator.locator('.game-board')).toBeVisible();
+        for(const player of [page,opponent]) {
+            const mine = player.locator('.player-home-row.our-side .panel.hand .card-image');
+            const theirs = player.locator('.player-home-row').first().locator('.panel.hand .card-image');
+            await expect(mine).toHaveCount(5);await expect(theirs).toHaveCount(5);
+            for(const img of await theirs.all()) {
+                await expect(img).toHaveAttribute('src','/img/cards/cardback.jpg');
+            }
+            expect(await mine.first().getAttribute('src')).not.toContain('cardback');
+            await expect(player.getByRole('button',{name:/Settings$/})).toHaveCount(1);
+        }
+        await expect(spectator.getByRole('button',{name:/Settings$/})).toHaveCount(0);
+        await expect(spectator.getByRole('link',{name:'Concede',exact:true})).toHaveCount(0);
+        for(const img of await spectator.locator('.panel.hand .card-image').all()) {
+            await expect(img).toHaveAttribute('src','/img/cards/cardback.jpg');
+        }
+        for(const states of views) {
+            await expect.poll(()=>states.length).toBeGreaterThan(0);expect(checkWireFixtures({running:states.at(-1)})).toEqual(['running']);
+        }
+        // Choose the setup prompt through the migrated command adapter for both players.
+        for(const player of [page,opponent]) {
+            await player.locator('.inset-pane').getByRole('button',{name:'Done',exact:true}).click();
+        }
+        await expect(page.locator('.inset-pane .phase-indicator')).not.toContainText('setup phase');
+        await leaveBoard(spectator);await leaveBoard(opponent);await leaveBoard(page);
+        expect(errors).toEqual([]);
+    } finally {
+        await opponentContext.close();await spectatorContext.close();
+    }
+});
+test('solo game renders the automaton and starts through both deck selections', async ({page}) => {
+    const states = observeGameStates(page);
+    await login(page);await page.goto('/play');await page.getByRole('button',{name:'New Game',exact:true}).click();
+    await page.getByPlaceholder('Game Name').fill('Solo acceptance');await page.getByRole('radio',{name:'Solo',exact:true}).check();
+    await page.getByRole('button',{name:'Start',exact:true}).click();await chooseTestDeck(page);
+    await page.getByText('Select deck...', {exact:true}).click();
+    await expect(page.locator('#decks-modal')).toBeVisible();
+    await page.locator('#decks-modal .deck-row').filter({hasText:'Law Dogs Weird West Edition Gunfighter'}).click();
+    await page.getByRole('button',{name:'Start',exact:true}).click();await expect(page.locator('.game-board')).toBeVisible();
+    await expect(page.locator('.player-home-row').first().locator('.player-avatar')).not.toContainText('Noone');
+    await expect.poll(()=>states.length).toBeGreaterThan(0);
+    const bot = Object.values(states.at(-1).players).find(player=>player.user.isAutomaton);
+    expect(bot).toBeDefined();
+    expect(bot.cardPiles.drawDeck.length).toBeGreaterThan(0);
+    await expect(page.locator('.player-home-row').first().locator('.panel.hand .card-image')).toHaveCount(bot.cardPiles.hand.length);
+    await expect(page.locator('.player-home-row').first().locator('.card-pile.draw .panel-header')).toHaveText('Draw (' + bot.numDrawCards + ')');
+    await expect(page.locator('#otherstreet [data-card-uuid="' + bot.outfit.uuid + '"] .card-image')).toHaveAttribute('src','/img/cards/' + bot.outfit.code + '.jpg');
+    await expect(page.getByRole('button',{name:/Settings$/})).toHaveCount(1);
+    await expect.poll(()=>states.length).toBeGreaterThan(0);expect(checkWireFixtures({running:states.at(-1)})).toEqual(['running']);
+    await page.locator('.inset-pane').getByRole('button',{name:'Done',exact:true}).click();
+    await expect(page.locator('.inset-pane .phase-indicator')).not.toContainText('setup phase');
+    await leaveBoard(page);
 });

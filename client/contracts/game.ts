@@ -82,7 +82,7 @@ export interface VisibleCard extends CardPublicState {
     location?: string;
     menu?: CardMenuButton[];
     group?: string;
-    shooter?: string;
+    shooter?: string | null;
     cost?: number | 'X' | '-' | null;
     bullets?: number | null;
     influence?: number | null;

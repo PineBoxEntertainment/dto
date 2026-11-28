@@ -136,3 +136,13 @@ test('admin lookup accepts legacy users without Discord and validates stored ses
 test('ban deletion targets the banlist resource rather than deleting news', () => {
     expect(deleteBanlist('ban').APIParams).toMatchObject({ url: '/api/banlist/ban', type: 'DELETE' });
 });
+
+test('legacy standalone reference quantities normalize without mutating responses or relaxing catalogue types', () => {
+    const outfit = Object.freeze({code:'01001',quantity:'1'});
+    const response = {success:true,decks:[{_id:'solo',name:'Solo',standaloneDeckId:'testSolo',outfit,legend:null,drawCards:[]}]};
+    const result = decodeSuccess('RECEIVE_STANDALONE_DECKS',response);
+    expect(result).toMatchObject({response:{decks:[{outfit:{code:'01001',quantity:1},standaloneDeckId:'testSolo'}]}});
+    expect(outfit.quantity).toBe('1');
+    expect(decodeSuccess('RECEIVE_STANDALONE_DECKS',{...response,decks:[{...response.decks[0],outfit:{code:'01001',quantity:'invalid'}}]})).toBeUndefined();
+    expect(decodeSuccess('RECEIVE_CARDS',{success:true,cards:{one:{code:'01001',title:'Outfit',type:'Outfit',type_code:'outfit',quantity:'1'}}})).toBeUndefined();
+});

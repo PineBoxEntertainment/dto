@@ -6,7 +6,7 @@ const common = { ...base, module: { ...base.module, rules: base.module.rules.map
 
 module.exports = merge(common, {
     entry: {
-        'bundle': ['./index.jsx']
+        'bundle': ['./index.tsx']
     },
     output: {
         filename: '[name].[fullhash].js'

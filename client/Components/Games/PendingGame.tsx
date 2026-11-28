@@ -12,7 +12,6 @@ import DeckStatus from '../Decks/DeckStatus';
 import SelectDeckModal from './SelectDeckModal';
 import $ from 'jquery';
 import * as actions from '../../actions';
-// The shared board renderer is converted in 6.2; this pending view sends chat only.
 type PendingPlayer = PlayerSummary | NonNullable<PendingGameState['soloPlayer']>;
 type OwnProps = object;
 type Props = ReturnType<typeof mapStateToProps> & BoundActions<typeof actions>;
@@ -21,7 +20,27 @@ class PendingGame extends TimedComponent<Props, State> {
     state: State = { message: '', waiting: false, selectSoloDeck: false };
     private audio = React.createRef<HTMLAudioElement>();
     private notifications = new Set<Notification>();
+    private deckClosing = false;
+    private queuedDeckPlayer?: PendingPlayer;
+    private onDeckClosing = (event: Event) => {
+        if(event.target instanceof Element && event.target.id === 'decks-modal' && event.target.classList.contains('in')) {
+            this.deckClosing = true;
+        }
+    };
+    private onDeckHidden = (event: Event) => {
+        if(!(event.target instanceof Element) || event.target.id !== 'decks-modal') {
+            return;
+        }
+        this.deckClosing = false;
+        const player = this.queuedDeckPlayer;
+        this.queuedDeckPlayer = undefined;
+        if(player && this.props.currentGame && this.isActivePage) {
+            this.choose(player);
+        }
+    };
     componentDidMount() {
+        $('#decks-modal').on('hide.bs.modal', this.onDeckClosing);
+        $('#decks-modal').on('hidden.bs.modal', this.onDeckHidden);
         this.props.setCurrentRestrictedList(this.props.currentGame?.restrictedList);
         this.props.loadDecks(); this.props.loadStandaloneDecks();
     }
@@ -46,6 +65,9 @@ class PendingGame extends TimedComponent<Props, State> {
         }
     }
     componentWillUnmount() {
+        $('#decks-modal').off('hide.bs.modal', this.onDeckClosing);
+        $('#decks-modal').off('hidden.bs.modal', this.onDeckHidden);
+        this.queuedDeckPlayer = undefined;
         this.props.setCurrentRestrictedList(undefined);
         for(const notification of this.notifications) {
             notification.close();
@@ -65,8 +87,14 @@ class PendingGame extends TimedComponent<Props, State> {
         $('#decks-modal').modal('hide');
     };
     private choose(player: PendingPlayer) {
-        this.setState({ selectSoloDeck: 'isAutomaton' in player && player.isAutomaton });
-        $('#decks-modal').modal('show');
+        // Bootstrap removes its backdrop after hiding the dialog itself. Reopening
+        // during that interval would remove the new backdrop and lose its show callback.
+        if(this.deckClosing) {
+            this.queuedDeckPlayer = player; return;
+        }
+        this.setState({ selectSoloDeck: 'isAutomaton' in player && player.isAutomaton }, () => {
+            $('#decks-modal').modal('show');
+        });
     }
     private player(player: PendingPlayer, username: string) {
         const mine = player.name === username || 'isAutomaton' in player;
@@ -121,7 +149,9 @@ function mapStateToProps(state: RootState) {
     const game = state.lobby.currentGame;
     return { currentGame: game && !game.started ? game : undefined, connecting: state.games.connecting,
         host: state.games.gameHost, decks: state.cards.decks, standaloneDecks: state.cards.standaloneDecks,
-        loading: state.api.REQUEST_DECKS?.loading, apiError: state.api.REQUEST_DECKS?.success === false ? state.api.REQUEST_DECKS.message : undefined,
+        loading: state.api.REQUEST_DECKS?.loading || state.api.REQUEST_STANDALONE_DECKS?.loading,
+        apiError: state.api.REQUEST_DECKS?.success === false ? state.api.REQUEST_DECKS.message :
+            state.api.REQUEST_STANDALONE_DECKS?.success === false ? state.api.REQUEST_STANDALONE_DECKS.message : undefined,
         user: state.account.user };
 }
 export default connect<ReturnType<typeof mapStateToProps>, typeof actions, OwnProps>(mapStateToProps, actions)(PendingGame);

@@ -15,12 +15,13 @@ $.validator.setDefaults({
     }
 });
 
-let index;
+import startDevelopment from './index.dev';
+import startProduction from './index.prod';
+// Replaced by Webpack DefinePlugin; no Node globals are exposed to the browser.
+declare const process: {env: {NODE_ENV?: string}};
 
 if(process.env.NODE_ENV === 'production') {
-    index = require('./index.prod');
+    startProduction();
 } else {
-    index = require('./index.dev');
+    startDevelopment();
 }
-
-export default index;

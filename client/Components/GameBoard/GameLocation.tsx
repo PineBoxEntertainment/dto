@@ -92,7 +92,7 @@ export class GameLocation extends React.Component<Props, State> {
     }
 
     getImageLocation(imageClass: string) {
-        if(this.props.location.uuid === 'townsquare') {
+        if(!this.props.location.uuid || this.props.location.uuid === 'townsquare') {
             return <div/>;
         }
         return (<img className={ imageClass } src={ '/img/' + (this.props.location.uuid + '.jpg') } />);
