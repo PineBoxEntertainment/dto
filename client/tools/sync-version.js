@@ -16,5 +16,9 @@ if(!fs.existsSync(filename)) {
         typeof metadata.build !== 'string' || !/^\d+\.\d+\.\d+(?:-[a-zA-Z0-9.-]+)?$/.test(metadata.build)) {
         throw new Error('Invalid server version metadata');
     }
-    fs.writeFileSync(path.join(root, 'version.json'), JSON.stringify({ releaseDate: metadata.releaseDate, build: metadata.build }, null, 2) + '\n');
+    const target = path.join(root, 'version.json');
+    const expected = JSON.stringify({ releaseDate: metadata.releaseDate, build: metadata.build }, null, 2) + '\n';
+    if(!fs.existsSync(target) || fs.readFileSync(target, 'utf8').replace(/\r\n/g, '\n') !== expected) {
+        fs.writeFileSync(target, expected);
+    }
 }
