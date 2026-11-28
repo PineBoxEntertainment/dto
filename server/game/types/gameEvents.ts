@@ -44,6 +44,7 @@ export interface GameEventPayloads extends EventPayloads<DrawCard, Player, Actio
     onPlayWindowClosed: {playWindow: PlayWindow<DrawCard, Player, Game>};
     onLowballWinnerDetermined: {winner: Player};
     onPassAction: {playWindow: PlayWindow<DrawCard, Player, Game>; player?: Player | null};
+    onDrawHandDiscarded: {player: Player};
     onSetupFinished: Record<never, never>;
     onDrawHandsRevealed: {shootout: Shootout | null};
     onBountyCollected: {card: DudeCard; collector: BountyCollector | undefined};

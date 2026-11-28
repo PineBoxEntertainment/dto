@@ -1,13 +1,15 @@
-const DeedCard = require('../../deedcard.js');
-
+import { isDudeCard } from '../../types/physicalCards.js';
+import type AbilityDsl = require('../../abilitydsl.js');
+import DeedCard = require('../../deedcard.js');
 class Hustings extends DeedCard {
-    setupCardAbilities(ability) {
+    static code = '03011';
+    setupCardAbilities(ability: typeof AbilityDsl) {
         this.persistentEffect({
             targetController: 'any',
             condition: () => true,
-            match: card => card.getType() === 'dude' && 
+            match: card => isDudeCard(card) &&
                 !card.controller.equals(this.controller) &&
-                !card.booted && 
+                !card.booted &&
                 this.game.isHome(card.gamelocation, card.controller),
             effect: [
                 ability.effects.modifyInfluence(-1)
@@ -15,7 +17,4 @@ class Hustings extends DeedCard {
         });
     }
 }
-
-Hustings.code = '03011';
-
-module.exports = Hustings;
+export = Hustings;

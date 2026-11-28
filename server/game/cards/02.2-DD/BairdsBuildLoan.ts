@@ -1,14 +1,15 @@
-const DeedCard = require('../../deedcard.js');
-const StandardActions = require('../../PlayActions/StandardActions.js');
-
+import { requireCard } from '../../types/cardScripts.js';
+import type AbilityDsl = require('../../abilitydsl.js');
+import DeedCard = require('../../deedcard.js');
+import StandardActions = require('../../PlayActions/StandardActions.js');
 class BairdsBuildLoan extends DeedCard {
-    setupCardAbilities(ability) {
+    static code = '03013';
+    setupCardAbilities(ability: typeof AbilityDsl) {
         this.action({
             title: 'Play a Deed',
             playType: ['noon'],
             cost: ability.costs.bootSelf(),
-
-            target:{
+            target: {
                 activePromptTitle: 'Select a deed',
                 cardCondition: { location: 'hand', controller: 'current' },
                 cardType: ['deed']
@@ -17,12 +18,10 @@ class BairdsBuildLoan extends DeedCard {
                 this.game.addMessage('{0} uses {1} to build {2}, reducing it\'s cost by 2', context.player, this, context.target);
             },
             handler: context => {
-                this.game.resolveStandardAbility(StandardActions.putIntoPlayWithReduction(2), context.player, context.target);
+                const chosenTarget = requireCard(context.target);
+                this.game.resolveStandardAbility(StandardActions.putIntoPlayWithReduction(2), context.player, chosenTarget);
             }
         });
     }
 }
-
-BairdsBuildLoan.code = '03013';
-
-module.exports = BairdsBuildLoan;
+export = BairdsBuildLoan;

@@ -1,3 +1,4 @@
+import Fetch = require('../../../server/game/cards/02.2-DD/Fetch.js');
 import type Player = require('../../../server/game/player.js');
 import Game = require('../../../server/game/game.js');
 import DudeCard = require('../../../server/game/dudecard.js');
@@ -17,6 +18,17 @@ function fixture() {
 }
 
 describe('Converted expansion card continuations', () => {
+    it('returns Fetchs selected draw-hand card before the remainder is discarded', () => {
+        const {game, player, dude} = fixture(); dude.location = 'draw hand';
+        player.cardsInPlay = player.cardsInPlay.filter(card => card !== dude); player.drawHand = [dude];
+        const card = new Fetch(player, {type_code: 'spell'}), action = card.abilities.actions[0];
+        if(!(action instanceof SpellAction)) { throw new Error('Expected spell action'); }
+        spyOn(game, 'promptForSelect').and.callFake((promptPlayer: Player, properties: Parameters<Game['promptForSelect']>[1]) => {
+            properties.onSelect?.(promptPlayer, dude);
+        });
+        action.spell.onSuccess(action.createContext(player)); player.discardDrawHand(); game.continue();
+        expect(player.hand).toContain(dude); expect(player.discardPile).not.toContain(dude); expect(player.drawHand.length).toBe(0);
+    });
     it('moves a wanted dude through Back Ways into Town Square', () => {
         const {game, player, dude} = fixture(); dude.increaseBounty(1);
         const card = new BackWays(player, {type_code: 'action'}), action = card.abilities.actions[0];
