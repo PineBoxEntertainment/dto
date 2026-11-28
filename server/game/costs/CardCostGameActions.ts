@@ -13,3 +13,7 @@ export function cardCostAction<Properties extends object, Event extends ActionEv
 export function simultaneousCardCosts(actions: ActionContract<CardCostContext, EventNode>[]) {
     return new SimultaneousAction<CostCard, CostPlayer, CostGame, CardCostContext>(actions);
 }
+export function dynamicCardCostAction<Properties extends object, Event extends ActionEvent<Event>>(
+    action: ActionContract<Properties & {context: CardCostContext}, Event>, factory: (context: CardCostContext) => Properties) {
+    return new AbilityAdapter<CostCard, CostPlayer, CostGame, CardCostContext, Properties, Event>(action, factory);
+}

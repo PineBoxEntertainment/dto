@@ -1,10 +1,16 @@
-const range = require('lodash.range');
+import range = require('lodash.range');
 
-const BaseStep = require('../gamesteps/basestep');
+import BaseStep = require('../gamesteps/basestep.js');
+import type {XCostContext} from '../types/cardCosts.js';
 
-class XValuePrompt extends BaseStep {
-    constructor(min, max, context, reduction = 0, title = 'Select value of X') {
-        super();
+class XValuePrompt<Context extends XCostContext = XCostContext> extends BaseStep<undefined> {
+    title: string;
+    min: number;
+    max: number;
+    context: Context;
+    reduction: number;
+    constructor(min: number, max: number, context: Context, reduction = 0, title = 'Select value of X') {
+        super(undefined);
         this.title = title;
         this.min = min;
         this.max = max;
@@ -33,12 +39,12 @@ class XValuePrompt extends BaseStep {
         });
     }
 
-    resolveCost(player, xValue) {
+    resolveCost(_player: unknown, xValue?: number) {
         this.context.xValue = xValue;
-        this.context.grCost = Math.max(xValue - this.reduction, 0);
+        this.context.grCost = Math.max(Number(xValue) - this.reduction, 0);
 
         return true;
     }
 }
 
-module.exports = XValuePrompt;
+export = XValuePrompt;

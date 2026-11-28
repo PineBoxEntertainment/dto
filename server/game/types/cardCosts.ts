@@ -1,6 +1,7 @@
 import type { LeavingCard, LeavingPlayer } from './movementActions.js';
 import type { SelectableCard, SelectionContext, SelectorProperties, CardPredicate } from './selectors.js';
-import type { ChoosingPlayer, CardSelectionProperties } from './prompts.js';
+import type { ChoosingPlayer, CardSelectionProperties, PromptSource, MenuPromptProperties } from './prompts.js';
+import type { QueuedStep } from './pipeline.js';
 import type { ThenGame } from './actionComposition.js';
 
 export type PrimitiveCardCostName = 'ace' | 'boot' | 'bootLeader' | 'discardFromHand' | 'discardFromPlay' | 'discardToken' | 'lowerBounty' | 'placeInDeadPileFromHand' | 'putIntoPlay' | 'raiseBounty' | 'removeFromGame' | 'returnToHand' | 'reveal' | 'unboot';
@@ -46,3 +47,18 @@ export type CardCostPromptProperties<Context> = SelectorProperties<CostCard, Con
     activePromptTitle?: string;
     cardCondition: CardPredicate<CostCard, Context>;
 };
+export interface CostChoiceContext {
+    game: {promptWithMenu(player: unknown, context: object, properties: MenuPromptProperties<unknown>): void};
+    player: unknown;
+    source?: PromptSource | null;
+}
+export interface XCostContext extends CostChoiceContext {
+    game: CostChoiceContext['game'] & {queueStep(step: QueuedStep<unknown, unknown, unknown>): void};
+    xValue?: number;
+    grCost?: number;
+}
+export interface ResolvableCost<Context> {
+    canPay(context: Context): unknown;
+    resolve?(context: Context, result: CardCostResolution): CardCostResolution;
+    pay(context: Context): unknown;
+}

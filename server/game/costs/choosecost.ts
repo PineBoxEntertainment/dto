@@ -1,15 +1,20 @@
-class ChooseCost {
-    constructor(choices) {
+import type {CostChoiceContext, ResolvableCost, CardCostResolution} from '../types/cardCosts.js';
+class ChooseCost<Context extends CostChoiceContext = CostChoiceContext> {
+    choices: {text: string; cost: ResolvableCost<Context>}[];
+    declare chosenCost?: ResolvableCost<Context>;
+    declare context?: Context;
+    declare result?: CardCostResolution;
+    constructor(choices: Record<string, ResolvableCost<Context>>) {
         this.choices = Object.entries(choices).map(([text, cost]) => {
             return { cost, text };
         });
     }
 
-    canPay(context) {
+    canPay(context: Context) {
         return this.choices.some(choice => choice.cost.canPay(context));
     }
 
-    resolve(context, result = { resolved: false }) {
+    resolve(context: Context, result: CardCostResolution = { resolved: false }) {
         let payableCosts = this.choices.filter(choice => choice.cost.canPay(context));
         let payableCostsSize = payableCosts.length;
 
@@ -40,13 +45,15 @@ class ChooseCost {
         return result;
     }
 
-    chooseCost(player, choiceText) {
-        this.chosenCost = this.choices.find(choice => choice.text === choiceText).cost;
+    chooseCost(_player: unknown, choiceText: string) {
+        const choice = this.choices.find(choice => choice.text === choiceText);
+        if(!choice || !this.context || !this.result) { throw new TypeError('Cost choice is not initialized or is unknown'); }
+        this.chosenCost = choice.cost;
         this.resolveCost(this.chosenCost, this.context, this.result);
         return true;
     }
 
-    resolveCost(cost, context, result) {
+    resolveCost(cost: ResolvableCost<Context>, context: Context, result: CardCostResolution) {
         if(cost.resolve) {
             return cost.resolve(context, result);
         }
@@ -56,9 +63,10 @@ class ChooseCost {
         return result;
     }
 
-    pay(context) {
+    pay(context: Context) {
+        if(!this.chosenCost) { throw new TypeError('No cost has been chosen'); }
         this.chosenCost.pay(context);
     }
 }
 
-module.exports = ChooseCost;
+export = ChooseCost;
