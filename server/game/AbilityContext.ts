@@ -1,4 +1,5 @@
 import ResolvedTargets = require('./gamesteps/ResolvedTargets.js');
+import type { AbilityPlayType } from './types/resolution.js';
 import type { AbilityContextProperties, CostCardState, SavedCostCardInfo, CostHistory, CostEntry,
     ResolutionStage, TargetValue, NamedSelection } from './types/abilities.js';
 
@@ -12,6 +13,7 @@ class AbilityContext<Game = unknown, Player = unknown, Source = unknown, Ability
     costValues: CostHistory<Costs> = {};
     targets = new ResolvedTargets<Targets, Player>();
     resolutionStage: ResolutionStage = 'effect';
+    declare causedByPlayType?: AbilityPlayType;
     cardToUpgrade: Source | null | undefined;
     comboNumber: number | undefined;
     declare target?: TargetValue<Targets[Extract<'target', keyof Targets>]>;

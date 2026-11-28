@@ -1,13 +1,24 @@
-const {flatMap} = require('../Array');
+import ArrayHelpers = require('../Array.js');
+import AbilityChoosePlayerDefinition = require('./AbilityChoosePlayerDefinition.js');
+import AbilityUsage = require('./abilityusage.js');
+import AbilityMessage = require('./AbilityMessage.js');
+import AbilityTarget = require('./AbilityTarget.js');
+import LegacyChooseGameAction = require('./GameActions/ChooseGameAction.js');
+import LegacyHandlerGameActionWrapper = require('./GameActions/HandlerGameActionWrapper.js');
+import BaseCardSelector = require('./CardSelectors/BaseCardSelector.js');
+import type { SelectableCard } from './types/selectors.js';
+import type { ChoosingPlayer } from './types/prompts.js';
+import type { ResolutionStage, AbilityMessageOutput } from './types/abilities.js';
+import type { AbilityPlayType, AbilityCancelReason } from './types/resolution.js';
+import type { AbilityDefinitionContext, AbilityDefinitionProperties, AbilityCost, AbilityGameAction,
+    AbilityOptions, RedirectTargetProperties } from './types/abilityDefinitions.js';
 
-const AbilityChoosePlayerDefinition = require('./AbilityChoosePlayerDefinition');
-const AbilityUsage = require('./abilityusage');
-const AbilityMessage = require('./AbilityMessage');
-const AbilityTarget = require('./AbilityTarget.js');
-const ChooseGameAction = require('./GameActions/ChooseGameAction');
-const HandlerGameActionWrapper = require('./GameActions/HandlerGameActionWrapper');
-const BaseCardSelector = require('./CardSelectors/BaseCardSelector');
-/** @typedef {import('./AbilityContext')} AbilityContext */
+// Restrict the unchecked action constructors to their actual capability surface
+// until the GameActions subsystem is converted. Typed callers cannot pass an
+// untyped handler or obtain an untyped action through these adapters.
+const ChooseGameAction: new <Context>(choices: Record<string, (context: Context) => unknown>) => AbilityGameAction<Context> = LegacyChooseGameAction;
+const HandlerGameActionWrapper: new <Context>(properties: {handler: (context: Context) => unknown}) => AbilityGameAction<Context> = LegacyHandlerGameActionWrapper;
+const {flatMap} = ArrayHelpers;
 
 /**
  * Base class representing an ability that can be done by the player. This
@@ -18,7 +29,23 @@ const BaseCardSelector = require('./CardSelectors/BaseCardSelector');
  * `player` that is executing the action, and the `source` card object that the
  * ability is generated from.
  */
-class BaseAbility {
+class BaseAbility<Card extends SelectableCard = SelectableCard,
+    Player extends Omit<ChoosingPlayer<Card>, 'getOpponent'> & { getOpponent(): Player } = ChoosingPlayer<Card>,
+    Context extends AbilityDefinitionContext<Card, Player> = AbilityDefinitionContext<Card, Player>, Name extends string = string> {
+    cost: AbilityCost<Context>[];
+    targets: AbilityTarget<Card, Player, Context, Name | 'target'>[];
+    choosePlayerDefinition: AbilityChoosePlayerDefinition<Card, Player, Context> | null;
+    usage: AbilityUsage;
+    message: AbilityMessageOutput<Context>;
+    cannotBeCanceled: boolean;
+    abilitySourceType: string;
+    gameAction: AbilityGameAction<Context> | null;
+    cannotBeUsed: boolean;
+    printed: boolean;
+    defaultOptions: AbilityOptions<Context, BaseAbility<Card, Player, Context, Name>> | undefined;
+    declare options: AbilityOptions<Context, BaseAbility<Card, Player, Context, Name>>;
+    declare cancelled?: boolean;
+    declare cancelReason?: AbilityCancelReason;
     /**
      * Creates an ability.
      *
@@ -27,12 +54,12 @@ class BaseAbility {
      * the cost for the ability. Can either be a cost object or an array of cost
      * objects.
      */
-    constructor(properties) {
+    constructor(properties: AbilityDefinitionProperties<Card, Player, Context, BaseAbility<Card, Player, Context, Name>, Name>) {
         this.cost = this.buildCost(properties.cost);
         this.targets = this.buildTargets(properties);
-        this.choosePlayerDefinition = AbilityChoosePlayerDefinition.create(properties);
+        this.choosePlayerDefinition = AbilityChoosePlayerDefinition.create<Card, Player, Context>(properties);
         this.usage = AbilityUsage.createDefault();
-        this.message = AbilityMessage.create(properties.message);
+        this.message = AbilityMessage.create<Context>(properties.message);
         this.cannotBeCanceled = !!properties.cannotBeCanceled;
         this.abilitySourceType = properties.abilitySourceType || 'card';
         this.gameAction = this.buildGameAction(properties);
@@ -54,7 +81,7 @@ class BaseAbility {
         this.options.callback = this.options.callback || (() => true);
     }
 
-    buildCost(cost) {
+    buildCost(cost: AbilityCost<Context> | AbilityCost<Context>[] | undefined): AbilityCost<Context>[] {
         if(!cost) {
             return [];
         }
@@ -66,24 +93,30 @@ class BaseAbility {
         return cost;
     }
 
-    buildTargets(properties) {
+    buildTargets(properties: AbilityDefinitionProperties<Card, Player, Context, BaseAbility<Card, Player, Context, Name>, Name>): AbilityTarget<Card, Player, Context, Name | 'target'>[] {
         if(properties.target) {
             let target = properties.target;
             if(typeof(target) === 'string' && BaseCardSelector.isAllowedSpecialTarget(target)) {
                 target = { cardType: target, autoSelect: true};
             }
-            return [AbilityTarget.create('target', target)];
+            if(typeof target === 'string') {
+                throw new TypeError('An ability target shorthand must name a supported special target');
+            }
+            return [AbilityTarget.create<Card, Player, Context, Name | 'target'>('target', target)];
         }
 
         if(properties.targets) {
-            let targetPairs = Object.entries(properties.targets);
-            return targetPairs.map(([name, properties]) => AbilityTarget.create(name, properties));
+            const targets = properties.targets;
+            // Object.keys widens names to string; the record defines the target
+            // names while preserving the original own-key enumeration order.
+            const names = Object.keys(targets) as Name[];
+            return names.map(name => AbilityTarget.create<Card, Player, Context, Name | 'target'>(name, targets[name]));
         }
 
         return [];
     }
 
-    buildGameAction(properties) {
+    buildGameAction(properties: AbilityDefinitionProperties<Card, Player, Context, BaseAbility<Card, Player, Context, Name>, Name>): AbilityGameAction<Context> | null {
         if(properties.gameAction) {
             if(properties.target || properties.targets || properties.chooseOpponent || properties.choosePlayer) {
                 throw new Error('Cannot use gameAction with abilities with choices');
@@ -93,27 +126,27 @@ class BaseAbility {
         }
 
         if(properties.choices) {
-            return new ChooseGameAction(properties.choices);
+            return new ChooseGameAction<Context>(properties.choices);
         }
 
         if(properties.handler) {
-            return new HandlerGameActionWrapper({ handler: properties.handler });
+            return new HandlerGameActionWrapper<Context>({ handler: properties.handler });
         }
 
         return null;
     }
 
-    canResolve(context) {
+    canResolve(context: Context) {
         return (
             this.meetsRequirements(context) &&
             this.canResolvePlayer(context) &&
             this.canPayCosts(context) &&
             this.canResolveTargets(context) &&
-            this.gameAction.allow(context)
+            this.requireGameAction().allow(context)
         );
     }
 
-    meetsRequirements() {
+    meetsRequirements(_context: Context) {
         return !this.cannotBeUsed;
     }
 
@@ -122,7 +155,7 @@ class BaseAbility {
      *
      * @returns {Boolean}
      */
-    canPayCosts(context) {
+    canPayCosts(context: Context) {
         return this.executeWithTemporaryContext(context, 'cost', () => this.cost.every(cost => {
             if(this.options.skipCost && this.options.skipCost(cost)) {
                 return true;
@@ -144,7 +177,7 @@ class BaseAbility {
      * @returns {*}
      * The return value of the callback function.
      */
-    executeWithTemporaryContext(context, stage, callback) {
+    executeWithTemporaryContext<Result>(context: Context, stage: ResolutionStage, callback: () => Result): Result {
         let originalResolutionStage = context.resolutionStage;
 
         try {
@@ -165,7 +198,7 @@ class BaseAbility {
      *
      * @returns {Array} An array of cost resolution results.
      */
-    resolveCosts(context) {
+    resolveCosts(context: Context) {
         return this.cost.map(cost => {
             if(this.options.skipCost && this.options.skipCost(cost)) {
                 return { resolved: true, value: true };
@@ -181,7 +214,7 @@ class BaseAbility {
     /**
      * Pays all costs for the ability simultaneously.
      */
-    payCosts(context, onlyExpendAction = false) {
+    payCosts(context: Context, onlyExpendAction = false) {
         for(let cost of this.cost) {
             if(!this.options.skipCost || !this.options.skipCost(cost) &&
                 (!onlyExpendAction || cost.name === 'expendAction')) {
@@ -196,15 +229,20 @@ class BaseAbility {
      *
      * @returns {boolean}
      */
-    canUnpayCosts(context) {
-        return this.cost.every(cost => cost.unpay && cost.canUnpay(context));
+    canUnpayCosts(context: Context) {
+        return this.cost.every(cost => {
+            if(!cost.unpay) { return false; }
+            if(!cost.canUnpay) { throw new TypeError('A reversible ability cost requires canUnpay'); }
+            return cost.canUnpay(context);
+        });
     }
 
     /**
      * Unpays each cost associated with the ability.
      */
-    unpayCosts(context) {
+    unpayCosts(context: Context) {
         for(let cost of this.cost) {
+            if(!cost.unpay) { throw new TypeError('An ability cost must support unpay before it can be reversed'); }
             cost.unpay(context);
         }
     }
@@ -220,22 +258,24 @@ class BaseAbility {
      * Returns whether there are players that can be chosen, if the ability
      * requires that a player be chosen.
      */
-    canResolvePlayer(context) {
+    canResolvePlayer(context: Context) {
         if(!this.needsChoosePlayer()) {
             return true;
         }
 
+        if(!this.choosePlayerDefinition) { throw new TypeError('A player choice requires its definition'); }
         return this.choosePlayerDefinition.canResolve(context);
     }
 
     /**
      * Prompts the current player to choose a player
      */
-    resolvePlayer(context) {
+    resolvePlayer(context: Context) {
         if(!this.needsChoosePlayer()) {
             return;
         }
 
+        if(!this.choosePlayerDefinition) { throw new TypeError('A player choice requires its definition'); }
         return this.choosePlayerDefinition.resolve(context);
     }
 
@@ -244,7 +284,7 @@ class BaseAbility {
      *
      * @returns {Boolean}
      */
-    canResolveTargets(context) {
+    canResolveTargets(context: Context) {
         return this.executeWithTemporaryContext(context, 'effect', () => this.targets.every(target => target.canResolve(context)));
     }
 
@@ -253,7 +293,7 @@ class BaseAbility {
      *
      * @returns {Array} An array of target resolution objects.
      */
-    resolveTargets(context) {
+    resolveTargets(context: Context) {
         return flatMap(this.targets, target => target.resolve(context));
     }
 
@@ -270,13 +310,13 @@ class BaseAbility {
         this.usage.reset();
     }
 
-    outputMessage(context) {
+    outputMessage(context: Context) {
         this.message.output(context.game, context);
     }
 
-    selectAnotherTarget(player, context, properties) {
+    selectAnotherTarget<Value extends Card | Card[] | undefined>(player: Player, context: Context, properties: RedirectTargetProperties<Card, Player, Context, Value>) {
         const saveOnSelect = properties.onSelect;
-        const updatedOnSelect = (player, card) => {
+        const updatedOnSelect = (player: Player, card: Value) => {
             // keep the card the same (do not make it as array) even for the event properties ('cards').
             // It should also be used as we got it for the 'saveOnSelect', because logic in onSelect function expects it that way.
             // Reason why we keep cards exactly as it is, is because the redirecting card can use it for the onSelect function
@@ -304,8 +344,8 @@ class BaseAbility {
      * should override this method to implement their behavior; by default it
      * does nothing.
      */
-    executeHandler(context) {
-        context.game.resolveGameAction(this.gameAction, context).thenExecute(() => {
+    executeHandler(context: Context) {
+        context.game.resolveGameAction(this.requireGameAction(), context).thenExecute(() => {
             if(this.options.callback) {
                 this.options.callback(this);
             }
@@ -341,8 +381,14 @@ class BaseAbility {
         return false;
     }
 
-    playTypePlayed() {
+    requireGameAction(): AbilityGameAction<Context> {
+        if(!this.gameAction) { throw new TypeError('Ability resolution requires a game action or handler'); }
+        return this.gameAction;
+    }
+
+    playTypePlayed(_context?: {causedByPlayType?: AbilityPlayType}): AbilityPlayType | undefined {
+        return undefined;
     }
 }
 
-module.exports = BaseAbility;
+export = BaseAbility;
