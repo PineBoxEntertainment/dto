@@ -1,12 +1,13 @@
 import type Player = require('./player.js');
 import type {EngineDeckData, EngineCardData, EngineDeckCardEntry} from './types/physicalCards.js';
-function getCardScript(code: string | undefined): unknown {
-    return Reflect.get(LegacyCards, String(code));
+import type {CardConstructor, RegisteredCardConstructor} from './types/cardRegistry.js';
+function getCardScript(code: string | undefined): RegisteredCardConstructor | undefined {
+    return Cards[String(code)];
 }
 
 interface PreparedDeck {drawCards: DrawCard[]; starting: number; outfit: OutfitCard; legend: LegendCard | undefined; allCards: DrawCard[]}
 
-import LegacyCards = require('./cards/index.js');
+import Cards = require('./cards/index.js');
 import DrawCard = require('./drawcard.js');
 import DudeCard = require('./dudecard');
 import DeedCard = require('./deedcard');
@@ -116,7 +117,7 @@ class Deck {
     }
 
     createCardForType(baseClass: typeof DrawCard, player: Player, cardData: EngineCardData): DrawCard {
-        let cardClass: unknown = baseClass;
+        let cardClass: CardConstructor = baseClass;
 
         // maybe do it the same way as cards (card type js files in folder)
         if(cardData.type_code === 'dude') {
@@ -157,9 +158,9 @@ class Deck {
             return drawCard;
         }
     }
-    private instantiateCard(cardClass: unknown, player: Player, cardData: EngineCardData): DrawCard {
+    private instantiateCard(cardClass: CardConstructor, player: Player, cardData: EngineCardData): DrawCard {
         if(typeof cardClass !== 'function') { throw new TypeError('A card script requires a constructor'); }
-        const card: unknown = Reflect.construct(cardClass, [player, cardData]);
+        const card = new cardClass(player, cardData);
         if(!(card instanceof DrawCard)) { throw new TypeError('A card script must create a physical card'); }
         return card;
     }

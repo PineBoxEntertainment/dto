@@ -38,4 +38,17 @@ describe('Card registry loader', function() {
         fs.writeFileSync(path.join(this.pack, 'Invalid.js'), 'module.exports = {};');
         expect(() => loadCards(this.directory)).toThrowError(/Invalid card constructor or code/);
     });
+
+    it('rejects constructors whose static code is not a string', function() {
+        fs.writeFileSync(path.join(this.pack, 'InvalidCode.js'), 'class Card {} Card.code = 42; module.exports = Card;');
+        expect(() => loadCards(this.directory)).toThrowError(/Invalid card constructor or code/);
+    });
+
+    it('returns no implementation for unregistered codes or inherited object names', function() {
+        fs.writeFileSync(path.join(this.pack, 'Card.js'), 'class Card {} Card.code = \'test-card\'; module.exports = Card;');
+        const registry = loadCards(this.directory);
+        expect(registry.missing).toBeUndefined();
+        expect(registry.constructor).toBeUndefined();
+        expect(registry.__proto__).toBeUndefined();
+    });
 });

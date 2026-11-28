@@ -34,11 +34,12 @@ describe('Milestone 6 representative card compatibility', () => {
         const deck = new Deck({});
         for(const code of Object.keys(Cards)) {
             const record = data[code] || {code, type_code: 'dude' as const};
-            const script: unknown = Reflect.get(Cards, code);
-            if(typeof script !== 'function') { throw new Error(`Missing script ${code}`); }
+            const script = Cards[code];
+            if(!script) { throw new Error(`Missing script ${code}`); }
             if(code === '') {
                 // DummyCard is the pre-existing non-physical empty-code placeholder.
-                const placeholder: object = Reflect.construct(script, [player, record]);
+                const placeholder = new script(player, record);
+                if(typeof placeholder !== 'object' || placeholder === null) { throw new Error('Expected DummyCard instance'); }
                 expect(placeholder.constructor).toBe(script);
                 continue;
             }
