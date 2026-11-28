@@ -1,14 +1,18 @@
-const _ = require('lodash');
-const { DevilJokerCodes, HereticJokerCodes } = require('./Constants');
+import _ = require('lodash');
+import type {PokerCard, RankedCard, HandRank} from './types/poker.js';
+import { DevilJokerCodes, HereticJokerCodes } from './Constants/index.js';
 
 const Suits = ['Clubs', 'Diams', 'Hearts', 'Spades'];
-const defaultHandRank = {rank : 0, rankName: '', jokerMod: 0 };
+const defaultHandRank: HandRank = {rank : 0, rankName: '', jokerMod: 0 };
 
 /**
  * Class to evaluate hand rank from a hand of cards.
  */
 class HandResult {
-    constructor(hand, doLowest, forSolo = false) {
+    handRank: HandRank;
+    declare pokerHands?: PokerHands;
+    declare possibleHands?: BaseHand[];
+    constructor(hand: PokerCard[] | null | undefined, doLowest: boolean, forSolo = false) {
         this.handRank = defaultHandRank;
         if(!hand || !_.isArray(hand)) {
             return;
@@ -39,7 +43,7 @@ class HandResult {
         } else {
             this.handRank.tiebreakerHighCards = [];
         }
-        if(forSolo && !doLowest && this.handRank.allHands.length > 1) {
+        if(forSolo && !doLowest && this.handRank.allHands && this.handRank.allHands.length > 1) {
             this.handRank = this.handRank.allHands[0];
         }
         this.checkSpecialJokers(hand);
@@ -49,18 +53,18 @@ class HandResult {
         return this.handRank;
     }
 
-    checkSpecialJokers(hand) {
+    checkSpecialJokers(hand: PokerCard[]) {
         this.handRank.jokerMod = 0;
         let cheatnessCake = true;
         hand.forEach(card => {
-            if(DevilJokerCodes.includes(card.code)) {
+            if(DevilJokerCodes.some(code => code === card.code)) {
                 this.handRank.specialJoker = card;
-                this.handRank.jokerMod += 2;
+                this.handRank.jokerMod = Number(this.handRank.jokerMod) + 2;
                 this.handRank.cheatin = cheatnessCake;
             }
-            if(HereticJokerCodes.includes(card.code)) {
+            if(HereticJokerCodes.some(code => code === card.code)) {
                 this.handRank.specialJoker = card;
-                this.handRank.jokerMod -= 3;
+                this.handRank.jokerMod = Number(this.handRank.jokerMod) - 3;
                 this.handRank.cheatin = false;
                 cheatnessCake = false;
             }
@@ -69,9 +73,11 @@ class HandResult {
 }
 
 class PokerHands {
-    constructor(hand, doLowest, forSolo) {
+    jokers: PokerCard[];
+    allHandRanks: BaseHand[];
+    constructor(hand: PokerCard[], doLowest: boolean, forSolo: boolean) {
         this.jokers = [];
-        let strippedHand = [];
+        let strippedHand: RankedCard[] = [];
 
         hand.forEach(card => {
             if(card.getType() === 'joker' && !doLowest) {
@@ -97,10 +103,11 @@ class PokerHands {
         this.allHandRanks.push(new HighCard(orderedHand));
     }
 
-    static isCheatin(matches) {
+    static isCheatin(matches: RankedCard[]) {
         let tempMatches = [...matches];
         while(tempMatches.length > 1) {
-            let card = tempMatches.pop();
+            const card = tempMatches.pop();
+            if(!card) { break; }
             let cheatin = tempMatches.some(matchCard => {
                 return matchCard.value === card.value && matchCard.suit === card.suit;
             });
@@ -111,9 +118,9 @@ class PokerHands {
         return false;    
     }
 
-    static updateHandInfo(handRank, info, jokers, forSolo) {
+    static updateHandInfo(handRank: BaseHand, info: HandRank & {matches: RankedCard[]}, jokers: number, forSolo: boolean) {
         if(forSolo) {
-            let nonCheatinMatches = [];
+            let nonCheatinMatches: RankedCard[] = [];
             info.matches.forEach(match => {
                 if(!nonCheatinMatches.find(card => card.suit === match.suit && card.value === match.value)) {
                     nonCheatinMatches.push(match);
@@ -135,8 +142,21 @@ class PokerHands {
     }
 }
 
-class BaseHand {
-    constructor(jokerCards, forSolo = false) {
+class BaseHand implements HandRank {
+    jokerCards: PokerCard[] | undefined;
+    allHands: BaseHand[];
+    matches: RankedCard[];
+    forSolo: boolean;
+    declare rank?: number;
+    declare rankName?: string;
+    declare rankShortName?: string;
+    declare jokerMod?: number;
+    declare specialJoker?: PokerCard;
+    declare cheatin?: boolean;
+    declare jokersUsed?: number;
+    declare tiebreaker?: number[];
+    declare tiebreakerHighCards?: {card: RankedCard | undefined; value: number}[];
+    constructor(jokerCards?: PokerCard[], forSolo = false) {
         this.jokerCards = jokerCards;
         this.allHands = [];
         this.matches = [];
@@ -144,9 +164,9 @@ class BaseHand {
     }
 
     get cards() {
-        let currentCards = this.matches;
+        let currentCards: (RankedCard | undefined)[] = this.matches;
         if(this.jokersUsed) {
-            currentCards = currentCards.concat(this.jokerCards.slice(0, this.jokersUsed));
+            currentCards = currentCards.concat(this.requireJokerCards().slice(0, this.jokersUsed));
         }
         if(this.tiebreakerHighCards) {
             return currentCards.concat(this.tiebreakerHighCards.map(highCard => highCard.card));
@@ -154,10 +174,15 @@ class BaseHand {
         return currentCards;
     }
 
-    isBetterThan(hand) {
-        if(this.rank > hand.rank) {
+    private requireJokerCards() {
+        if(!this.jokerCards) { throw new TypeError('Joker cards are required when jokers are used'); }
+        return this.jokerCards;
+    }
+
+    isBetterThan(hand: BaseHand) {
+        if(Number(this.rank) > Number(hand.rank)) {
             return true;
-        } else if(this.rank < hand.rank) {
+        } else if(Number(this.rank) < Number(hand.rank)) {
             return false;
         }
         if(this.forSolo) {
@@ -173,6 +198,7 @@ class BaseHand {
             }
         }
         if(this.tiebreaker) {
+            if(!hand.tiebreaker) { throw new TypeError('Missing hand tiebreaker'); }
             for(let i = 0; i <= this.tiebreaker.length - 1; i++) {
                 if(hand.tiebreaker[i] < this.tiebreaker[i]) {
                     return true;
@@ -182,6 +208,7 @@ class BaseHand {
             }
         }
         if(this.tiebreakerHighCards) {
+            if(!hand.tiebreakerHighCards) { throw new TypeError('Missing high-card tiebreaker'); }
             for(let i = 0; i <= this.tiebreakerHighCards.length - 1; i++) {
                 if(hand.tiebreakerHighCards[i].value < this.tiebreakerHighCards[i].value) {
                     return true;
@@ -193,7 +220,7 @@ class BaseHand {
         return false;
     }
 
-    addToAllHands(hand) {
+    addToAllHands(hand: BaseHand) {
         let i = 0;
         for(i; i < this.allHands.length - 1; i++) {
             if(hand.isBetterThan(this.allHands[i])) {
@@ -203,7 +230,7 @@ class BaseHand {
         this.allHands.splice(i, 0, hand);
     }
 
-    static createFromHand(handObject) {
+    static createFromHand(handObject: BaseHand) {
         let newHand = new BaseHand(handObject.jokerCards);
         Object.assign(newHand, handObject);
         return newHand;
@@ -211,7 +238,7 @@ class BaseHand {
 }
 
 class DeadMansHand extends BaseHand {
-    constructor(hand, jokerCards, forSolo) {
+    constructor(hand: RankedCard[], jokerCards: PokerCard[], forSolo = false) {
         super(jokerCards, forSolo);
         let jokers = jokerCards.length;
         let dmh = [{value: 1, suit: 'Spades'},
@@ -235,7 +262,7 @@ class DeadMansHand extends BaseHand {
 }
 
 class FiveOfAKind extends BaseHand {
-    constructor(hand, jokerCards, forSolo) {
+    constructor(hand: RankedCard[], jokerCards: PokerCard[], forSolo = false) {
         super(jokerCards, forSolo);
         let jokers = jokerCards.length;
         //Check for 5oaK, starting from the best (Ks)
@@ -265,7 +292,7 @@ class FiveOfAKind extends BaseHand {
 }
 
 class StraightFlush extends BaseHand {
-    constructor(hand, jokerCards, forSolo) {
+    constructor(hand: RankedCard[], jokerCards: PokerCard[], forSolo = false) {
         super(jokerCards, forSolo);
         let jokers = jokerCards.length;
         Suits.forEach((suit) => {
@@ -301,7 +328,7 @@ class StraightFlush extends BaseHand {
 }
 
 class FourOfAKind extends BaseHand {
-    constructor(hand, jokerCards, forSolo) {
+    constructor(hand: RankedCard[], jokerCards: PokerCard[], forSolo = false) {
         super(jokerCards, forSolo);
         let jokers = jokerCards.length;
         //Check for 4oaK, starting from the best (Ks, value 13)
@@ -335,7 +362,7 @@ class FourOfAKind extends BaseHand {
 }
 
 class FullHouse extends BaseHand {
-    constructor(hand, jokerCards, forSolo) {
+    constructor(hand: RankedCard[], jokerCards: PokerCard[], forSolo = false) {
         super(jokerCards, forSolo);
         let jokers = jokerCards.length;
         let matches3, matches2;
@@ -379,7 +406,7 @@ class FullHouse extends BaseHand {
 }
 
 class Flush extends BaseHand {
-    constructor(hand, jokerCards, forSolo) {
+    constructor(hand: RankedCard[], jokerCards: PokerCard[], forSolo = false) {
         super(jokerCards, forSolo);
         let jokers = jokerCards.length;
         Suits.forEach((suit) => {
@@ -407,7 +434,7 @@ class Flush extends BaseHand {
 }
 
 class Straight extends BaseHand {
-    constructor(hand, jokerCards, forSolo) {
+    constructor(hand: RankedCard[], jokerCards: PokerCard[], forSolo = false) {
         super(jokerCards, forSolo);
         let jokers = jokerCards.length;
         for(let i = 13; i > 0; i--) {
@@ -439,7 +466,7 @@ class Straight extends BaseHand {
 }
 
 class ThreeOfAKind extends BaseHand {
-    constructor(hand, jokerCards, forSolo) {
+    constructor(hand: RankedCard[], jokerCards: PokerCard[], forSolo = false) {
         super(jokerCards, forSolo);
         let jokers = jokerCards.length;
         //Check for 3oaK, starting from the best (Ks)
@@ -473,7 +500,7 @@ class ThreeOfAKind extends BaseHand {
 }
 
 class TwoPair extends BaseHand {
-    constructor(hand, jokerCards, forSolo) {
+    constructor(hand: RankedCard[], jokerCards: PokerCard[], forSolo = false) {
         super(jokerCards, forSolo);
         let jokers = jokerCards.length;
         let matchesFirst, matchesSecond;
@@ -522,7 +549,7 @@ class TwoPair extends BaseHand {
 }
 
 class OnePair extends BaseHand {
-    constructor(hand, jokerCards, forSolo) {
+    constructor(hand: RankedCard[], jokerCards: PokerCard[], forSolo = false) {
         super(jokerCards, forSolo);
         let jokers = jokerCards.length;
         //Check for 1P, starting from the best (Ks)
@@ -556,7 +583,7 @@ class OnePair extends BaseHand {
 }
 
 class HighCard extends BaseHand {
-    constructor(hand) {
+    constructor(hand: RankedCard[]) {
         super();
         this.matches = _.take(hand, 5);
 
@@ -570,4 +597,4 @@ class HighCard extends BaseHand {
     }
 }
 
-module.exports = HandResult;
+export = HandResult;
