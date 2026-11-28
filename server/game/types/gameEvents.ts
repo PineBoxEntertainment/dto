@@ -56,6 +56,7 @@ export interface GameEventPayloads extends EventPayloads<DrawCard, Player, Actio
     onAtStartOfSundown: Record<never, never>;
     onAfterHandRefill: {player: Player};
     onDudeRejectedCallOut: {caller: DudeCard; callee: DudeCard};
+    onDudeAcceptedCallOut: {caller: DudeCard; callee: DudeCard};
     onDudeCalledOut: {caller: DudeCard; callee: DudeCard; canReject: boolean};
     onSundownAfterVictoryCheck: Record<never, never>;
     onShooterToBePicked: {player: Player};

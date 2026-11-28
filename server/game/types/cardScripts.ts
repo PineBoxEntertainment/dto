@@ -19,6 +19,11 @@ export function incomingPlayType(context: unknown): string | undefined {
     const playType: unknown = Reflect.apply(ability.playTypePlayed, ability, [context]);
     return typeof playType === 'string' ? playType : undefined;
 }
+export function isCardAbilityContext(context: unknown): boolean {
+    if(typeof context !== 'object' || context === null || !('ability' in context)) { return false; }
+    const ability = context.ability;
+    return typeof ability === 'object' && ability !== null && 'isCardAbility' in ability && typeof ability.isCardAbility === 'function' && Boolean(Reflect.apply(ability.isCardAbility, ability, []));
+}
 export function requireContext<Context>(context: Context | null | undefined): Context {
     if(context == null) { throw new TypeError('This card menu requires its captured ability context'); }
     return context;

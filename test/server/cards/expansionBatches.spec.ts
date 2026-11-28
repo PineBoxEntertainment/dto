@@ -1,4 +1,12 @@
 import AmazingGrace = require('../../../server/game/cards/10-BMR/AmazingGrace.js');
+import AdelaideRose = require('../../../server/game/cards/13-O4B/AdelaideRose.js');
+import DocHolliday = require('../../../server/game/cards/13-O4B/DocHolliday.js');
+import FleetFooted = require('../../../server/game/cards/13-O4B/FleetFooted.js');
+import LorenaCorbett = require('../../../server/game/cards/13-O4B/LorenaCorbett.js');
+import OfficeOfAncestralAffairs = require('../../../server/game/cards/13-O4B/OfficeOfAncestralAffairs.js');
+import SgtElijahClay = require('../../../server/game/cards/13-O4B/SgtElijahClay.js');
+import WyattEarp = require('../../../server/game/cards/13-O4B/WyattEarp.js');
+import SpellCard = require('../../../server/game/spellcard.js');
 import AnalyticalCognisizer = require('../../../server/game/cards/12-2T2D/AnalyticalCognisizer.js');
 import CurseOfFailure = require('../../../server/game/cards/12-2T2D/CurseOfFailure.js');
 import JobAction = require('../../../server/game/jobaction.js');
@@ -63,7 +71,7 @@ function fixture(twoPlayers = false) {
 function shootoutFixture() {
     const state = fixture(true), {game, player, dude} = state, opponent = game.getPlayers()[1];
     opponent.deck = {outfit: {title: 'Other home', wealth: 5}}; opponent.initialise();
-    const opposingDude = new DudeCard(opponent, {type_code: 'dude', bullets: 3});
+    const opposingDude = new DudeCard(opponent, {type_code: 'dude', bullets: 3, rank: 4, influence: 1});
     opposingDude.location = 'play area'; opposingDude.gamelocation = dude.gamelocation;
     opponent.cardsInPlay.push(opposingDude); game.allCards.push(opposingDude);
     const shootout = new Shootout(game, 'high noon', dude, opposingDude, {isSimulation: true}); game.shootout = shootout;
@@ -72,6 +80,57 @@ function shootoutFixture() {
 }
 
 describe('Converted expansion card continuations', () => {
+    it('Blood preserves Adelaide Roses experimental goods payment and secondary bullet choice', () => {
+        const {game, player, dude, opposingDude} = shootoutFixture(); const card = new AdelaideRose(player, {type_code: 'dude'});
+        const gadget = new GoodsCard(player, {type_code: 'goods', keywords: 'Gadget • Experimental'}); gadget.location = 'play area'; gadget.parent = card;
+        const action = card.abilities.actions.find(action => action.title === 'Shootout: Adelaide Rose');
+        if(!action) { throw new Error('Expected Adelaide action'); }
+        spyOn(action, 'selectAnotherTarget').and.callFake((selectedPlayer: Player, context: ScriptContext, properties: Parameters<SpellAction['selectAnotherTarget']>[2]) => { properties.onSelect?.(selectedPlayer, dude); });
+        const context = Object.assign(action.createContext(player), {target: opposingDude}); context.costs.boot = gadget;
+        action.executeHandler(context); game.continue(); expect(opposingDude.bullets).toBe(2); expect(dude.bullets).toBe(3);
+    });
+    it('Blood preserves Doc Hollidays named targets through its deferred skill choice and expiry', () => {
+        const {game, player, dude, shootout} = shootoutFixture(); const card = new DocHolliday(player, {type_code: 'legend'});
+        const caster = new DudeCard(player, {type_code: 'dude', keywords: 'Huckster 2 • Blessed 1'}); caster.location = 'play area'; caster.gamelocation = dude.gamelocation;
+        player.cardsInPlay.push(caster); game.allCards.push(caster); shootout.leaderPosse.addToPosse(caster);
+        const action = card.abilities.actions[0], context = action.createContext(player); Reflect.set(context.targets, 'spellcaster', caster); Reflect.set(context.targets, 'receiver', dude);
+        const menu = spyOn(game, 'promptWithMenu').and.stub(); action.executeHandler(context); game.continue();
+        expect(menu).toHaveBeenCalled(); card.performDocMagic(player, 'blessed'); expect(dude.bullets).toBe(3);
+        game.effectEngine.onShootoutPhaseFinished(); expect(dude.bullets).toBe(2);
+    });
+    it('Blood preserves Fleet Footeds two named targets and both bullet effects', () => {
+        const {game, player, dude, opposingDude} = shootoutFixture(); const card = new FleetFooted(player, {type_code: 'action'}), action = card.abilities.actions[1];
+        const context = action.createContext(player); Reflect.set(context.targets, 'yourDude', dude); Reflect.set(context.targets, 'oppDude', opposingDude);
+        action.executeHandler(context); game.continue(); expect(dude.bullets).toBe(3); expect(opposingDude.bullets).toBe(2);
+        game.effectEngine.onShootoutPhaseFinished(); expect(dude.bullets).toBe(2); expect(opposingDude.bullets).toBe(3);
+    });
+    it('Blood preserves Lorenas grit minimum only for her controllers incoming card abilities', () => {
+        const {game, player, opponent, opposingDude} = shootoutFixture(); const card = new LorenaCorbett(player, {type_code: 'dude'});
+        const action = card.abilities.actions.find(action => action.title === 'Lorena Corbett'); if(!action) { throw new Error('Expected Lorena action'); }
+        const originalGrit = opposingDude.getGrit({player});
+        action.executeHandler(Object.assign(action.createContext(player), {target: opposingDude})); game.continue();
+        expect(opposingDude.getGrit({player, ability: action})).toBe(11);
+        expect(opposingDude.getGrit({player})).toBe(originalGrit); expect(opposingDude.getGrit({player: opponent, ability: action})).toBe(originalGrit);
+    });
+    it('Blood preserves the Offices unopposed-job totem search and mark control increase', () => {
+        for(const unopposed of [false, true]) {
+            const {game, player, dude} = fixture(); const card = new OfficeOfAncestralAffairs(player, {type_code: 'outfit'});
+            const mark = new DeedCard(player, {type_code: 'deed', control: 1}); mark.location = 'play area'; game.allCards.push(mark);
+            const totem = new SpellCard(player, {type_code: 'spell', keywords: 'Totem'}); totem.location = 'discard pile'; player.discardPile.push(totem);
+            const deckCard = new GoodsCard(player, {type_code: 'goods'}); deckCard.location = 'draw deck'; player.drawDeck = [deckCard]; game.allCards.push(totem, deckCard);
+            spyOn(game, 'promptForSelect').and.callFake((selectedPlayer: Player, properties: Parameters<Game['promptForSelect']>[1]) => { properties.onSelect?.(selectedPlayer, totem); });
+            const play = spyOn(game, 'resolveStandardAbility').and.stub(), action = card.abilities.actions[0];
+            if(!(action instanceof JobAction)) { throw new Error('Expected Office job'); }
+            action.onSuccess({mark, leader: dude, jobUnopposed: unopposed}, action.createContext(player)); game.continue();
+            expect(mark.control).toBe(2); expect(play.calls.count()).toBe(unopposed ? 1 : 0);
+            if(unopposed) { expect(play.calls.mostRecent().args[2]).toBe(totem); }
+        }
+    });
+    it('handles Out for Blood posse queries without an opposing player', () => {
+        const {game, player, dude} = fixture(); game.shootout = new Shootout(game, 'high noon', dude, game.townsquare.locationCard, {isJob: true});
+        expect(new SgtElijahClay(player, {type_code: 'dude'}).oppPosseCondition()).toBe(false);
+        expect(new WyattEarp(player, {type_code: 'dude'}).oppShooterCondition()).toBe(false);
+    });
     it('Tough preserves Curse of Failures attachment and framework discard eligibility', () => {
         const {game, player, dude, opposingDude} = shootoutFixture(); const card = new CurseOfFailure(player, {type_code: 'action', keywords: 'Condition'});
         card.location = 'being played'; game.allCards.push(card);
