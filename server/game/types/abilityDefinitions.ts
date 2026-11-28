@@ -20,6 +20,7 @@ export interface AbilityGameAction<Context> {
     createEvent(context: Context): EventNode;
 }
 export interface AbilityOptions<Context, Ability> {
+    kfDude?: import('../dudecard.js') | null;
     skipCost?: (cost: AbilityCost<Context>) => unknown;
     callback?: (ability: Ability) => unknown;
     comboNumber?: number;

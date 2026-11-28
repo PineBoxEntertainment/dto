@@ -18,7 +18,9 @@ class AbilityContext<Game = unknown, Player = unknown, Source = unknown, Ability
     declare abilityDeactivated?: boolean;
     declare targetParent?: Targets[keyof Targets];
     declare caster?: Targets[keyof Targets];
-    declare difficulty?: number;
+    declare difficulty?: number | null;
+    declare kfDude?: import('./dudecard.js');
+    declare pull?: import('./types/techniques.js').PullInfo;
     cardToUpgrade: Source | null | undefined;
     comboNumber: number | undefined;
     declare target?: TargetValue<Targets[Extract<'target', keyof Targets>]>;

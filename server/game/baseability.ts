@@ -142,7 +142,7 @@ class BaseAbility<Card extends SelectableCard = SelectableCard,
         );
     }
 
-    meetsRequirements(_context: Context): boolean | Card | undefined {
+    meetsRequirements(_context: Context): boolean | number | Card | undefined {
         return !this.cannotBeUsed;
     }
 

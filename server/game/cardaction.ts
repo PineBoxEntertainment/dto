@@ -143,7 +143,7 @@ class CardAction<Card extends SelectableCard = ActionCard,
         });
     }
 
-    meetsRequirements(context: CardActionContext<Card, Player, Game, Name, Source>): boolean | Card | undefined {
+    meetsRequirements(context: CardActionContext<Card, Player, Game, Name, Source>): boolean | number | Card | undefined {
         if(!super.meetsRequirements(context)) {
             return false;
         }

@@ -27,7 +27,7 @@ export interface SpellContext<Card extends SpellCard, Player extends SpellPlayer
     player: Player;
     target?: unknown;
     caster?: Card;
-    difficulty?: number;
+    difficulty?: number | null;
 }
 export interface SpellGame<Card extends SpellCard, Player, Context extends SelectionContext<Card>> {
     promptForSelect(player: Player, properties: CardSelectionProperties<Card, Player, Context>): void;
