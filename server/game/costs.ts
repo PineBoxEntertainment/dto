@@ -69,7 +69,7 @@ const Costs = {
      * Cost that requires acing a card that matches the passed condition
      * predicate function.
      */
-    ace: <Context extends CardCostContext = CardCostContext>(condition: CardCondition<CostCard, Context>) => CostBuilders.ace.select<NoInfer<Context>>(condition),
+    ace: <Context extends CardCostContext = CardCostContext>(condition: CardCondition<CostCard, Context> = () => true) => CostBuilders.ace.select<NoInfer<Context>>(condition),
     /**
      * Cost that will put into play the card that initiated the ability.
      */
@@ -82,7 +82,7 @@ const Costs = {
      * Cost that requires you return a card matching the condition to the
      * player's hand.
      */
-    returnToHand: <Context extends CardCostContext = CardCostContext>(condition: CardCondition<CostCard, Context>) => CostBuilders.returnToHand.select<NoInfer<Context>>(condition),
+    returnToHand: <Context extends CardCostContext = CardCostContext>(condition: CardCondition<CostCard, Context> = () => true) => CostBuilders.returnToHand.select<NoInfer<Context>>(condition),
     /**
      * Cost that will return to hand the card that initiated the ability.
      */
@@ -112,7 +112,7 @@ const Costs = {
      * Cost that requires unbooting a card that matches the passed condition
      * predicate function.
      */
-    unboot: <Context extends CardCostContext = CardCostContext>(condition: CardCondition<CostCard, Context>) => CostBuilders.unboot.select<NoInfer<Context>>(condition),
+    unboot: <Context extends CardCostContext = CardCostContext>(condition: CardCondition<CostCard, Context> = () => true) => CostBuilders.unboot.select<NoInfer<Context>>(condition),
     /**
      * This cost will not boot the Kung Fu dude as it is selected later when targets are
      * selected. It just makes sure there are available unbooted KF dudes and updates
@@ -188,7 +188,7 @@ const Costs = {
      * Cost that requires discarding a card from play matching the passed
      * condition predicate function.
      */
-    discardFromPlay: <Context extends CardCostContext = CardCostContext>(condition: CardCondition<CostCard, Context>) => CostBuilders.discardFromPlay.select<NoInfer<Context>>(condition),
+    discardFromPlay: <Context extends CardCostContext = CardCostContext>(condition: CardCondition<CostCard, Context> = () => true) => CostBuilders.discardFromPlay.select<NoInfer<Context>>(condition),
     /**
      * Cost that will discard the card that initiated the ability.
      */
@@ -221,7 +221,7 @@ const Costs = {
      * reducer effects the play has activated. Upon playing the card, all
      * matching reducer effects will expire, if applicable.
      */
-    payReduceableGRCost: function<Context extends PaymentContext = PaymentContext>(playingType: PlayingType, addCostMessage = false): PaymentCost<Context> {
+    payReduceableGRCost: function<Context extends PaymentContext = PaymentContext>(playingType?: PlayingType, addCostMessage = false): PaymentCost<Context> {
         return {
             canPay: function(context) {
                 if(context.cardToUpgrade) {

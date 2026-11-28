@@ -34,7 +34,7 @@ export function checkSources(game: Game, player: Player, source: Physical, town:
     new CardAction<Candidate, Player, Game, 'mark', Physical>(game, source, {target: {cardCondition: card => card.code === source.code}});
     // @ts-expect-error The physical source keeps its own fields.
     new CardAction<Candidate, Player, Game, 'mark', Physical>(game, source, {handler: c => c.source.missing});
-    // @ts-expect-error Custom play conditions return booleans.
+    // Legacy custom play predicates may return a truthy value.
     new CustomPlayAction<Candidate, Player, Game, 'mark', Physical>(game, source, {condition: () => 3});
     void physical;
 }

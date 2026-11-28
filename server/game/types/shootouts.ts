@@ -24,6 +24,7 @@ export interface ShootoutLocation {
     locationCard: DrawCard | TownsquareCard;
     title?: string;
     isTownSquare(): boolean;
+    isAdjacent(uuid: string): boolean | undefined;
 }
 export type ShootoutTiebreak = {decision: 'exact tie'} |
     {decision: 'rank modifier' | 'tiebreaker'; winner: Player; loser: Player};

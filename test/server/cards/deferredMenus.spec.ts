@@ -1,3 +1,5 @@
+import BountyHunter = require('../../../server/game/cards/01-DTR/BountyHunter.js');
+import PairOfSixShooters = require('../../../server/game/cards/01-DTR/PairOfSixShooters.js');
 import Game = require('../../../server/game/game.js');
 import DudeCard = require('../../../server/game/dudecard.js');
 import GoodsCard = require('../../../server/game/goodscard.js');
@@ -18,7 +20,7 @@ function fixture(twoPlayers = false) {
     for(const participant of game.getPlayers()) {
         participant.deck = {outfit: {title: participant.name + ' home', wealth: 5, production: 1}}; participant.initialise();
     }
-    const target = new DudeCard(player, {title: 'Skilled dude', type_code: 'dude', bullets: 1, keywords: 'Huckster 1'});
+    const target = new DudeCard(player, {title: 'Skilled dude', type_code: 'dude', bullets: 1, rank: 4, suit: 'Clubs', keywords: 'Huckster 1'});
     target.location = 'play area'; target.gamelocation = player.requireOutfit().uuid;
     player.cardsInPlay.push(target); game.allCards = [player.requireOutfit(), target];
     spyOn(game, 'promptWithMenu').and.stub();
@@ -26,6 +28,29 @@ function fixture(twoPlayers = false) {
 }
 
 describe('Deferred base-set card menus', () => {
+    it('removes the temporary bounty hunter when the wanted dude cannot be called out', () => {
+        const {game, player, target} = fixture(true);
+        spyOn(target, 'canBeCalledOut').and.returnValue(false);
+        const token = new DudeCard(player, {title: 'Gunslinger', type_code: 'dude'});
+        token.location = 'play area'; token.gamelocation = target.gamelocation;
+        player.cardsInPlay.push(token); game.allCards.push(token);
+        spyOn(player, 'placeToken').and.returnValue(token);
+        const card = new BountyHunter(player, {type_code: 'action'});
+        const action = card.abilities.actions[0], context = Object.assign(action.createContext(player), {target});
+        expect(() => action.executeHandler(context)).not.toThrow(); game.continue();
+        expect(token.location).toBe('out of game'); expect(player.cardsInPlay).not.toContain(token);
+    });
+    it('keeps the selected draw-hand card through both Six-Shooter choices', () => {
+        const {game, player, target} = fixture(); target.location = 'draw hand'; player.drawHand.push(target);
+        const card = new PairOfSixShooters(player, {type_code: 'goods'});
+        const action = card.abilities.actions[0], context = Object.assign(action.createContext(player), {target});
+        spyOn(game, 'promptForValue').and.stub(); spyOn(game, 'promptForSuit').and.stub();
+        spyOn(player, 'determineHandResult').and.stub();
+        action.executeHandler(context); game.continue(); card.chooseValue(player, 9); card.chooseSuit(player, 'Hearts');
+        expect(target.value).toBe(9); expect(target.suit).toBe('Hearts');
+        game.effectEngine.onShootoutRoundFinished();
+        expect(target.value).not.toBe(9); expect(target.suit).not.toBe('Hearts');
+    });
     it('resolves both Union Casino bets and awards control for a four-ghost-rock difference', () => {
         const {game, player, target} = fixture(true);
         const opponent = game.getPlayerByName('Bob');

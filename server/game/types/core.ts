@@ -54,7 +54,7 @@ export interface CoreWindow {
 export interface BeforeHandler {handler: EventHandler<EventNode>; useOnce: boolean; condition(event: EventNode): boolean}
 
 export interface ManagedReducer {
-    canReduce(playingType: PlayingType, card: DrawCard, context?: unknown): boolean;
+    canReduce(playingType: PlayingType | undefined, card: DrawCard, context?: unknown): boolean;
     getAmount(card: DrawCard): number;
     registerEvents(): void; unregisterEvents(): void;
     markUsed(): void; markUnused(): void; isExpired(): boolean;

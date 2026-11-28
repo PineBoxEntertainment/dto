@@ -17,12 +17,12 @@ class CostReducer<Card extends ReducerCard = ReducerCard, Context = unknown, Gam
         this.registerEvents();
     }
 
-    canReduce(playingType: PlayingType, card: Card, context?: Context) {
+    canReduce(playingType: PlayingType | undefined, card: Card, context?: Context) {
         if(this.usage && this.usage.isUsed()) {
             return false;
         }
 
-        return (this.playingTypes.includes(playingType) || this.playingTypes.includes(PlayingTypes.Any)) && !!this.match(card, context);
+        return (playingType !== undefined && this.playingTypes.includes(playingType) || this.playingTypes.includes(PlayingTypes.Any)) && !!this.match(card, context);
     }
 
     markUsed() {

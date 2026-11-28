@@ -8,6 +8,7 @@ export interface JobCard<Player> extends ActionCard {
     canLeadJob?(player: Player): boolean;
 }
 export interface JobResult<Card> {cancelled?: boolean; mark: Card}
+export interface JobPosseState<Card> extends JobResult<Card> {leader: import('../dudecard.js')}
 export interface JobResultEvent<Card, Ability, Context> {
     job: JobResult<Card>;
     ability: Ability;
@@ -26,5 +27,5 @@ export type JobProperties<Card extends JobCandidate<Player>, Player extends Self
         onSuccess(job: JobResult<Card>, context: CardActionContext<Card, Player, Game, Name, Source> | undefined): unknown;
         onFail?: (job: JobResult<Card>, context: CardActionContext<Card, Player, Game, Name, Source> | undefined) => unknown;
         leaderCondition?: (card: Card) => boolean;
-        posseCondition?: (job: JobResult<Card>, posse: Card[]) => unknown;
+        posseCondition?: (job: JobPosseState<Card>, posse: Card[]) => unknown;
     };

@@ -24,6 +24,7 @@ class AbilityContext<Game = unknown, Player = unknown, Source = unknown, Ability
     declare targetParent?: Targets[keyof Targets];
     declare caster?: import('./dudecard.js');
     declare difficulty?: number | null;
+    declare totalPullValue?: number;
     declare kfDude?: import('./dudecard.js');
     declare pull?: import('./types/techniques.js').PullInfo;
     cardToUpgrade: Source | null | undefined;
