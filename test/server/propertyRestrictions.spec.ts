@@ -1,10 +1,11 @@
-const Counted = require('../../server/game/PropertyTypes/ReferenceCountedSetProperty');
-const Conditional = require('../../server/game/PropertyTypes/ReferenceConditionalSetProperty');
-const Keywords = require('../../server/game/PropertyTypes/KeywordsProperty');
-const MinMax = require('../../server/game/PropertyTypes/MinMaxProperty');
-const Restriction = require('../../server/game/cannotrestriction');
-const BaseReducer = require('../../server/game/basecostreducer');
-const SingleReducer = require('../../server/game/singlecostreducer');
+import {spyObject} from '../helpers/spies.js';
+import Counted = require('../../server/game/PropertyTypes/ReferenceCountedSetProperty');
+import Conditional = require('../../server/game/PropertyTypes/ReferenceConditionalSetProperty');
+import Keywords = require('../../server/game/PropertyTypes/KeywordsProperty');
+import MinMax = require('../../server/game/PropertyTypes/MinMaxProperty');
+import Restriction = require('../../server/game/cannotrestriction');
+import BaseReducer = require('../../server/game/basecostreducer');
+import SingleReducer = require('../../server/game/singlecostreducer');
 
 describe('Property state and reducer compatibility', function() {
     it('counts case-insensitive references, including removals below zero', function() {
@@ -20,7 +21,7 @@ describe('Property state and reducer compatibility', function() {
     });
 
     it('uses the latest condition and removes every reference from its source', function() {
-        const value = new Conditional();
+        const value = new Conditional<{enabled?: boolean}>();
         const first = {uuid: 'first'};
         const second = {uuid: 'second'};
         value.add('STUD', first, context => context.enabled);
@@ -34,7 +35,7 @@ describe('Property state and reducer compatibility', function() {
     });
 
     it('retains the existing shallow conditional clone and size coercion', function() {
-        const value = new Conditional();
+        const value = new Conditional<{enabled?: boolean}>();
         value.add('stud', null);
         const copy = value.clone();
         value.add('stud', {uuid: 'other'}, () => false);
@@ -76,8 +77,8 @@ describe('Property state and reducer compatibility', function() {
 
     it('matches restriction type, play type, controller and condition together', function() {
         const player = {};
-        const context = {player, enabled: true, ability: {playTypePlayed: () => 'noon'}};
-        const value = new Restriction('boot', 'noon', 'opponent', value => value.enabled);
+        const context = {player, enabled: true, ability: {playTypePlayed: () => 'noon' as const}};
+        const value = new Restriction<typeof context>('boot', 'noon', 'opponent', value => value.enabled);
         expect(value.isMatch('boot', context, {})).toBe(true);
         expect(value.isMatch('boot', context, player)).toBe(false);
         expect(value.isMatch('move', context, {})).toBe(false);
@@ -85,7 +86,7 @@ describe('Property state and reducer compatibility', function() {
     });
 
     it('applies functional reductions, increases and the existing zero-minimum behavior', function() {
-        const value = new BaseReducer({}, {}, {amount: card => card.cost + 1, minimum: 2});
+        const value = new BaseReducer<{cost: number}, unknown, {}>({}, {}, {amount: card => card.cost + 1, minimum: 2});
         expect(value.getAmount({cost: 5})).toBe(3);
         value.minimum = 0;
         expect(value.getAmount({cost: 5})).toBe(6);
@@ -96,7 +97,7 @@ describe('Property state and reducer compatibility', function() {
     });
 
     it('removes and restores one-shot reducers by identity and preserves their zero-amount default', function() {
-        const player = jasmine.createSpyObj('player', ['addCostReducer', 'removeCostReducer']);
+        const player = spyObject('player', ['addCostReducer', 'removeCostReducer']);
         const card = {cost: 4};
         const value = new SingleReducer({}, player, {}, {card, amount: 0});
         expect(value.amount).toBe(1);
