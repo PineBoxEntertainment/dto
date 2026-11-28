@@ -339,7 +339,7 @@ class GameServer {
         player.id = socket.id;
         player.connectionSucceeded = true;
         if(player.disconnectedAt) {
-            logger.info('user \'%s\' reconnected to game', socket.user.username);
+            logger.info(`user '${socket.user.username}' reconnected to game`);
             game.reconnect(socket, player.name);
         }
 
@@ -363,7 +363,7 @@ class GameServer {
             return;
         }
 
-        logger.info('user \'%s\' disconnected from a game: %s', socket.user.username, reason);
+        logger.info(`user '${socket.user.username}' disconnected from a game: ${reason}`);
 
         let player = game.playersAndSpectators[socket.user.username];
         if(player.id !== socket.id) {
