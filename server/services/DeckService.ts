@@ -1,27 +1,33 @@
-const logger = require('../log.js');
+import type { IMonkManager } from 'monk';
+import { getCollection } from './collection.js';
+import type { DeckData, DeckWriteRequest } from '../types/deck.js';
+import type { DatabaseId } from '../types/user.js';
+import logger = require('../log.js');
 
 class DeckService {
-    constructor(db) {
-        this.decks = db.get('decks');
+    private decks;
+
+    constructor(db: IMonkManager) {
+        this.decks = getCollection<DeckData>(db, 'decks');
     }
 
-    getById(id) {
+    getById(id: DatabaseId) {
         return this.decks.findOne({ _id: id })
-            .catch(err => {
+            .catch((err: unknown) => {
                 logger.error('Unable to fetch deck', err);
                 throw new Error('Unable to fetch deck ' + id);
             });
     }
 
-    getByStandaloneId(id) {
+    getByStandaloneId(id: string) {
         return this.decks.findOne({ standaloneDeckId: id })
-            .catch(err => {
+            .catch((err: unknown) => {
                 logger.error('Unable to fetch standalone deck', err);
                 throw new Error('Unable to fetch standalone deck ' + id);
             });
     }
 
-    findByUserName(userName) {
+    findByUserName(userName: string) {
         return this.decks.find({ username: userName }, { sort: { lastUpdated: -1 } });
     }
 
@@ -29,7 +35,7 @@ class DeckService {
         return this.decks.find({ standaloneDeckId: { $exists: true } }, { sort: { lastUpdated: -1 } });
     }
 
-    create(deck) {
+    create(deck: DeckWriteRequest) {
         let properties = {
             username: deck.username,
             name: deck.deckName,
@@ -42,7 +48,7 @@ class DeckService {
         return this.decks.insert(properties);
     }
 
-    createStandalone(deck) {
+    createStandalone(deck: DeckData) {
         let properties = {
             name: deck.name,
             outfit: deck.outfit,
@@ -55,7 +61,7 @@ class DeckService {
         return this.decks.insert(properties);
     }
 
-    update(deck) {
+    update(deck: DeckWriteRequest & { id: DatabaseId }) {
         let properties = {
             username: deck.username,
             name: deck.deckName,
@@ -68,10 +74,10 @@ class DeckService {
         return this.decks.update({ _id: deck.id }, { '$set': properties });
     }
 
-    delete(id) {
+    delete(id: DatabaseId) {
         return this.decks.remove({ _id: id });
     }
 }
 
-module.exports = DeckService;
+export = DeckService;
 

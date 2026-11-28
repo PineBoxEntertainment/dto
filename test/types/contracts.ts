@@ -6,12 +6,42 @@ import type { DatabaseId, UserDetails } from '../../server/types/user.js';
 import type { CardData, PhaseName } from '../../server/types/cards.js';
 import type { DeckData } from '../../server/types/deck.js';
 import type { NodeToRouterMessage, RouterToNodeMessage, Serialized } from '../../server/types/protocol.js';
+import type UserService = require('../../server/services/UserService.js');
+import type DeckService = require('../../server/services/DeckService.js');
+import type CardService = require('../../server/services/CardService.js');
+import type MessageService = require('../../server/services/MessageService.js');
+import type ServiceFactory = require('../../server/services/ServiceFactory.js');
 
 type Assert<T extends true> = T;
 type IsTyped<T> = 0 extends (1 & T) ? false : true;
 export type DatabaseIdIsTyped = Assert<IsTyped<DatabaseId>>;
 export type UserIdIsTyped = Assert<IsTyped<UserDetails['_id']>>;
 export type WireIdsAreStrings = Assert<Serialized<UserDetails>['_id'] extends string | undefined ? true : false>;
+export type UserLookupIsTyped = Assert<IsTyped<Awaited<ReturnType<UserService['getUserByUsername']>>>>;
+export type UserLookupMayBeMissing = Assert<undefined extends Awaited<ReturnType<UserService['getUserByUsername']>> ? true : false>;
+export type TokenLookupMayBeMissing = Assert<undefined extends Awaited<ReturnType<UserService['getRefreshTokenById']>> ? true : false>;
+export type DeckLookupMayBeNull = Assert<null extends Awaited<ReturnType<DeckService['getById']>> ? true : false>;
+export type BulkInsertReturnsArray = Assert<Awaited<ReturnType<CardService['replaceCards']>> extends CardData[] ? true : false>;
+export type BulkInsertIdIsTyped = Assert<IsTyped<Awaited<ReturnType<CardService['replaceCards']>>[number]['_id']>>;
+export type CardReadMayFail = Assert<undefined extends Awaited<ReturnType<CardService['getAllCards']>> ? true : false>;
+export type FactoryUserServiceIsTyped = Assert<IsTyped<ReturnType<typeof ServiceFactory.userService>>>;
+
+export function verifyServiceContracts(users: UserService, decks: DeckService, cards: CardService, messages: MessageService): void {
+    // @ts-expect-error Numeric identifiers are not MongoDB IDs.
+    users.getUserById(42);
+    // @ts-expect-error Standalone deck identifiers are strings.
+    decks.getByStandaloneId(42);
+    // @ts-expect-error Updates require a deck ID.
+    decks.update({ username: 'Player', deckName: 'Deck', outfit: { code: '01001' }, drawCards: [] });
+    // @ts-expect-error Refresh token signatures are strings.
+    users.verifyRefreshToken('Player', { _id: 'id', token: 42, exp: new Date() });
+    // @ts-expect-error Bulk inserts require valid card data.
+    cards.replaceCards([{ code: '01001', title: 'Card' }]);
+    // @ts-expect-error Service events accept only their defined payloads.
+    messages.emit('messageDeleted', 42);
+    // @ts-expect-error Unknown service event names must not be accepted.
+    users.on('unknownEvent', () => undefined);
+}
 
 export function verifyContracts(): void {
     const numbers: number[] = ArrayHelpers.flatten([1, [2, [3]]]);

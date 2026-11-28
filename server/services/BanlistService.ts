@@ -1,8 +1,13 @@
-const logger = require('../log');
+import type { IMonkManager } from 'monk';
+import { getCollection } from './collection.js';
+import type { BanlistData } from '../types/services.js';
+import logger = require('../log.js');
 
 class BanlistService {
-    constructor(db) {
-        this.banlist = db.get('banlist');
+    private banlist;
+
+    constructor(db: IMonkManager) {
+        this.banlist = getCollection<BanlistData>(db, 'banlist');
     }
 
     async getBanList() {
@@ -10,31 +15,31 @@ class BanlistService {
             .then(banlist => {
                 return banlist;
             })
-            .catch(err => {
+            .catch((err: unknown) => {
                 logger.error('Error fetching banlist', err);
 
                 throw new Error('Error occured fetching banlist');
             });
     }
 
-    async getEntryByIp(ip) {
+    async getEntryByIp(ip: string): Promise<BanlistData | undefined> {
         return this.banlist.find({ ip: ip })
             .then(banlist => {
                 return banlist[0];
             })
-            .catch(err => {
+            .catch((err: unknown) => {
                 logger.error('Error fetching banlist', err);
 
                 throw new Error('Error occured fetching banlist');
             });
     }
 
-    async addBanlistEntry(entry) {
+    async addBanlistEntry(entry: BanlistData) {
         return this.banlist.insert(entry)
             .then(() => {
                 return entry;
             })
-            .catch(err => {
+            .catch((err: unknown) => {
                 logger.error('Error adding banlist entry', err, entry);
 
                 throw new Error('Error occured adding banlist entry');
@@ -42,4 +47,4 @@ class BanlistService {
     }
 }
 
-module.exports = BanlistService;
+export = BanlistService;

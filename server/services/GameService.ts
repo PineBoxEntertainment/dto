@@ -1,21 +1,24 @@
-const _ = require('underscore');
-
-const logger = require('../log.js');
+import type { IMonkManager } from 'monk';
+import { getCollection } from './collection.js';
+import type { SavedGameData } from '../types/services.js';
+import logger = require('../log.js');
 
 class GameService {
-    constructor(db) {
-        this.games = db.get('games');
+    private games;
+
+    constructor(db: IMonkManager) {
+        this.games = getCollection<SavedGameData>(db, 'games');
     }
 
-    create(game) {
+    create(game: SavedGameData) {
         return this.games.insert(game)
-            .catch(err => {
+            .catch((err: unknown) => {
                 logger.error('Unable to create game', err);
                 throw new Error('Unable to create game');
             });
     }
 
-    update(game) {
+    update(game: SavedGameData) {
         let properties = {
             eventName: game.eventName,
             startedAt: game.startedAt,
@@ -26,25 +29,28 @@ class GameService {
             finishedAt: game.finishedAt
         };
         return this.games.update({ gameId: game.gameId }, { '$set': properties })
-            .catch(err => {
+            .catch((err: unknown) => {
                 logger.error('Unable to update game', err);
                 throw new Error('Unable to update game');
             });
     }
 
-    getAllGames(from, to) {
+    getAllGames(from: string, to: string): Promise<SavedGameData[]> {
         return this.games.find()
             .then(games => {
-                return _.filter(games, game => {
-                    return game.startedAt >= from && game.startedAt < to;
+                // Retain JavaScript's relational coercion for legacy Date records and
+                // string bounds. Parsing dates here would change the stats selection.
+                return games.filter(game => {
+                    const startedAt = game.startedAt as string;
+                    return startedAt >= from && startedAt < to;
                 });
             })
-            .catch(err => {
+            .catch((err: unknown) => {
                 logger.error('Unable to get all games from', from, 'to', to, err);
                 throw new Error('Unable to get all games');
             });
     }
 }
 
-module.exports = GameService;
+export = GameService;
 

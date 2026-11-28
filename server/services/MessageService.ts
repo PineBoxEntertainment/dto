@@ -1,16 +1,22 @@
-const EventEmitter = require('events');
-const logger = require('../log.js');
+import type { IMonkManager } from 'monk';
+import { getCollection } from './collection.js';
+import type { LobbyMessageData, MessageData, MotdWrite } from '../types/services.js';
+import type { DatabaseId } from '../types/user.js';
+import { EventEmitter } from 'node:events';
+import logger = require('../log.js');
 
-class MessageService extends EventEmitter {
-    constructor(db) {
+class MessageService extends EventEmitter<{ messageDeleted: [DatabaseId] }> {
+    private messages;
+
+    constructor(db: IMonkManager) {
         super();
 
-        this.messages = db.get('messages');
+        this.messages = getCollection<MessageData>(db, 'messages');
     }
 
-    addMessage(message) {
+    addMessage(message: LobbyMessageData) {
         return this.messages.insert(message)
-            .catch(err => {
+            .catch((err: unknown) => {
                 logger.error('Unable to insert message', err);
                 throw new Error('Unable to insert message');
             });
@@ -20,7 +26,7 @@ class MessageService extends EventEmitter {
         return this.messages.find({ type: { $ne: 'motd' } }, { limit: 100, sort: { time: -1 } });
     }
 
-    removeMessage(messageId) {
+    removeMessage(messageId: DatabaseId) {
         return this.messages.remove({ _id: messageId }).then(() => {
             this.emit('messageDeleted', messageId);
         });
@@ -30,7 +36,7 @@ class MessageService extends EventEmitter {
         return this.messages.find({ type: 'motd' });
     }
 
-    setMotdMessage(message) {
+    setMotdMessage(message: MotdWrite) {
         return this.messages.findOneAndUpdate({ type: 'motd' },
             {
                 '$set': {
@@ -40,8 +46,8 @@ class MessageService extends EventEmitter {
                     motdType: message.motdType
                 }
             },
-            { upsert: true, new: true });
+            { upsert: true, returnOriginal: false });
     }
 }
 
-module.exports = MessageService;
+export = MessageService;

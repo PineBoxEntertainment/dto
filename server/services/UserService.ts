@@ -1,71 +1,79 @@
-const monk = require('monk');
-const moment = require('moment');
-const crypto = require('crypto');
-const EventEmitter = require('events');
+import type { IMonkManager } from 'monk';
+import { ObjectId } from 'mongodb';
+import { getCollection } from './collection.js';
+import type { DatabaseId, RefreshToken, UserData } from '../types/user.js';
+import ConfigService = require('./ConfigService.js');
+import moment = require('moment');
+import crypto = require('node:crypto');
+import { EventEmitter } from 'node:events';
 
-const escapeRegex = require('../util').escapeRegex;
-const logger = require('../log');
-const User = require('../models/User');
+import { escapeRegex } from '../util.js';
+import logger = require('../log.js');
+import User = require('../models/User.js');
 
-class UserService extends EventEmitter {
-    constructor(db, configService) {
+class UserService extends EventEmitter<{ onBlocklistChanged: [Pick<UserData, 'username' | 'blockList'>] }> {
+    private users;
+    private sessions;
+    private configService;
+
+    constructor(db: IMonkManager, configService: ConfigService) {
         super();
 
-        this.users = db.get('users');
-        this.sessions = db.get('sessions');
+        this.users = getCollection<UserData>(db, 'users');
+        this.sessions = getCollection<{ _id?: DatabaseId }>(db, 'sessions');
         this.configService = configService;
     }
 
-    getUserByUsername(username) {
+    getUserByUsername(username: string): Promise<User | undefined> {
         return this.users.find({ username: { '$regex': new RegExp('^' + escapeRegex(username.toLowerCase()) + '$', 'i') } })
             .then(users => {
                 return users[0] && new User(users[0]);
             })
-            .catch(err => {
+            .catch((err: unknown) => {
                 logger.error('Error fetching users', err);
 
                 throw new Error('Error occured fetching users');
             });
     }
 
-    getUserByEmail(email) {
+    getUserByEmail(email: string): Promise<User | undefined> {
         return this.users.find({ email: { '$regex': new RegExp('^' + escapeRegex(email.toLowerCase()) + '$', 'i') } })
             .then(users => {
                 return users[0] && new User(users[0]);
             })
-            .catch(err => {
+            .catch((err: unknown) => {
                 logger.error('Error fetching users', err);
 
                 throw new Error('Error occured fetching users');
             });
     }
 
-    getUserById(id) {
+    getUserById(id: DatabaseId): Promise<User | undefined> {
         return this.users.find({ _id: id })
             .then(users => {
                 return users[0] && new User(users[0]);
             })
-            .catch(err => {
+            .catch((err: unknown) => {
                 logger.error('Error fetching users', err);
 
                 throw new Error('Error occured fetching users');
             });
     }
 
-    addUser(user) {
+    addUser(user: UserData) {
         return this.users.insert(user)
             .then(() => {
                 return user;
             })
-            .catch(err => {
+            .catch((err: unknown) => {
                 logger.error('Error adding user', err, user);
 
                 throw new Error('Error occured adding user');
             });
     }
 
-    update(user) {
-        var toSet = {
+    update(user: UserData) {
+        const toSet: Partial<UserData> = {
             email: user.email,
             enableGravatar: user.enableGravatar,
             settings: user.settings,
@@ -78,81 +86,87 @@ class UserService extends EventEmitter {
             toSet.password = user.password;
         }
 
-        return this.users.update({ username: user.username }, { '$set': toSet }).catch(err => {
+        return this.users.update({ username: user.username }, { '$set': toSet }).catch((err: unknown) => {
             logger.error(err);
 
             throw new Error('Error setting user details');
         });
     }
 
-    updateBlockList(user) {
+    updateBlockList(user: Pick<UserData, 'username' | 'blockList'>) {
         return this.users.update({ username: user.username }, {
             '$set': {
                 blockList: user.blockList
             }
         }).then(() => {
             this.emit('onBlocklistChanged', user);
-        }).catch(err => {
+        }).catch((err: unknown) => {
             logger.error(err);
 
             throw new Error('Error setting user details');
         });
     }
 
-    setResetToken(user, token, tokenExpiration) {
+    setResetToken(user: Pick<UserData, 'username'>, token: string, tokenExpiration: string) {
         return this.users.update({ username: user.username }, { '$set': { resetToken: token, tokenExpires: tokenExpiration } })
-            .catch(err => {
+            .catch((err: unknown) => {
                 logger.error(err);
 
                 throw new Error('Error setting reset token');
             });
     }
 
-    setPassword(user, password) {
+    setPassword(user: Pick<UserData, 'username'>, password: string) {
         return this.users.update({ username: user.username }, { '$set': { password: password } })
-            .catch(err => {
+            .catch((err: unknown) => {
                 logger.error(err);
 
                 throw new Error('Error setting password');
             });
     }
 
-    clearResetToken(user) {
+    clearResetToken(user: Pick<UserData, 'username'>) {
         return this.users.update({ username: user.username }, { '$set': { resetToken: undefined, tokenExpires: undefined } })
-            .catch(err => {
+            .catch((err: unknown) => {
                 logger.error(err);
 
                 throw new Error('Error clearing reset token');
             });
     }
 
-    activateUser(user) {
+    activateUser(user: Pick<UserData, 'username'>) {
         return this.users.update({ username: user.username }, { '$set': { activationToken: undefined, activationExpiry: undefined, verified: true } })
-            .catch(err => {
+            .catch((err: unknown) => {
                 logger.error(err);
 
                 throw new Error('Error activating user');
             });
     }
 
-    clearUserSessions(username) {
-        return new Promise((resolve, reject) => {
-            const user = this.getUserByUsername(username);
-            if(!user) {
-                return reject('User not found');
-            }
+    async clearUserSessions(username: string): Promise<boolean> {
+        const user = await this.getUserByUsername(username);
+        if(!user) {
+            throw 'User not found';
+        }
 
-            this.users.update({ username: username }, { '$set': { tokens: [] } }).then(() => {
-                resolve(true);
-            });
-        });
+        await this.users.update({ username: username }, { '$set': { tokens: [] } });
+        return true;
     }
 
-    addRefreshToken(username, token, ip) {
-        let expiration = moment().add(1, 'months');
-        let hmac = crypto.createHmac('sha512', this.configService.getValue('hmacSecret'));
+    private createRefreshHmac() {
+        const secret = this.configService.getValue('hmacSecret');
+        if(secret === undefined) {
+            throw new TypeError('hmacSecret is required for refresh tokens');
+        }
 
-        let newId = monk.id();
+        return crypto.createHmac('sha512', secret);
+    }
+
+    addRefreshToken(username: string, token: string | undefined, ip: string | undefined) {
+        let expiration = moment().add(1, 'months');
+        let hmac = this.createRefreshHmac();
+
+        let newId = new ObjectId();
         let encodedToken = hmac.update(`REFRESH ${username} ${newId}`).digest('hex');
 
         return this.users.update({ username: username }, {
@@ -171,15 +185,15 @@ class UserService extends EventEmitter {
                 username: username,
                 token: encodedToken
             };
-        }).catch(err => {
+        }).catch((err: unknown) => {
             logger.error(err);
 
             return undefined;
         });
     }
 
-    verifyRefreshToken(username, refreshToken) {
-        let hmac = crypto.createHmac('sha512', this.configService.getValue('hmacSecret'));
+    verifyRefreshToken(username: string, refreshToken: RefreshToken): boolean {
+        let hmac = this.createRefreshHmac();
         let encodedToken = hmac.update(`REFRESH ${username} ${refreshToken._id}`).digest('hex');
 
         if(encodedToken !== refreshToken.token) {
@@ -187,52 +201,57 @@ class UserService extends EventEmitter {
         }
 
         let now = moment();
-        if(refreshToken.exp < now) {
+        // Preserve the old numeric comparison, including legacy string coercion.
+        if(Number(refreshToken.exp instanceof Date ? refreshToken.exp.valueOf() : refreshToken.exp) < now.valueOf()) {
             return false;
         }
 
         return true;
     }
 
-    updateRefreshTokenUsage(tokenId, ip) {
+    updateRefreshTokenUsage(tokenId: DatabaseId, ip: string | undefined) {
         return this.users.update({ tokens: { '$elemMatch': { _id: tokenId } } }, {
             $set: { 'tokens.$.ip': ip, 'tokens.$.lastUsed': new Date() }
-        }).catch(err => {
+        }).catch((err: unknown) => {
             logger.error(err);
+            return undefined;
         });
     }
 
-    getRefreshTokenById(username, tokenId) {
+    getRefreshTokenById(username: string, tokenId: DatabaseId): Promise<UserData | undefined> {
         return this.users.find({ username: username, tokens: { '$elemMatch': { _id: tokenId } } })
             .then(users => {
                 return users[0];
             })
-            .catch(err => {
+            .catch((err: unknown) => {
                 logger.error(err);
+                return undefined;
             });
     }
 
-    removeRefreshToken(username, tokenId) {
-        return this.users.update({ username: username }, { '$pull': { tokens: { _id: tokenId } } }).catch(err => {
+    removeRefreshToken(username: string, tokenId: DatabaseId) {
+        return this.users.update({ username: username }, { '$pull': { tokens: { _id: tokenId } } }).catch((err: unknown) => {
             logger.error(err);
+            return undefined;
         });
     }
 
-    setSupporterStatus(username, isSupporter) {
+    setSupporterStatus(username: string, isSupporter: boolean) {
         return this.users.update({ username: username }, { '$set': { 'permissions.isSupporter': isSupporter } });
     }
 
-    async getPossiblyLinkedAccounts(user) {
+    async getPossiblyLinkedAccounts(user: Pick<UserData, 'username' | 'tokens'>): Promise<UserData[] | undefined> {
         if(!user.tokens) {
             return [];
         }
 
         let ips = [...new Set(user.tokens.map(token => token.ip).filter(ip => ip))];
 
-        return this.users.find({ 'tokens.ip': { '$in': ips } }).catch(err => {
+        return this.users.find({ 'tokens.ip': { '$in': ips } }).catch((err: unknown) => {
             logger.error('Error finding related ips', err, user.username);
+            return undefined;
         });
     }
 }
 
-module.exports = UserService;
+export = UserService;

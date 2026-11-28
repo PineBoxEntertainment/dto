@@ -69,15 +69,15 @@ export interface UserData extends UserPreferences {
     username: string;
     email: string;
     password?: string;
-    disabled?: boolean;
+    disabled?: boolean | null;
     tokens?: RefreshToken[];
-    activationToken?: string;
+    activationToken?: string | null;
     activationTokenExpiry?: string;
-    activationExpiry?: string;
-    resetToken?: string;
-    tokenExpires?: string;
-    enableGravatar?: boolean;
-    verified?: boolean;
+    activationExpiry?: string | null;
+    resetToken?: string | null;
+    tokenExpires?: string | null;
+    enableGravatar?: boolean | null;
+    verified?: boolean | null;
     registered?: Date | string | number;
     discord?: { server?: string; channel?: string };
 }
