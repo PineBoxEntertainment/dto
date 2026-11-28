@@ -10,7 +10,7 @@ export interface LeavingCard extends ActionCard {
 }
 export interface MovementOptions<Context = ActionContext> extends ActionOptions {
     moveType?: 'default' | 'toHome' | 'toPosse' | 'cardEffect' | 'shootout';
-    needToBoot?: boolean;
+    needToBoot?: boolean | null;
     allowBooted?: boolean;
     reason?: string;
     toPosse?: boolean;

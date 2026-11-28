@@ -8,7 +8,7 @@ export interface ActionEvent<Self extends EventNode> extends EventNode {
     thenExecute(handler: EventHandler<Self>): this;
 }
 export interface ActionContract<Properties, Event extends EventNode> {
-    allow(properties: Properties): unknown;
+    allow(properties: Properties): boolean | null | undefined;
     createEvent(properties: Properties): Event;
 }
 export interface ThenGame<Card extends SelectableCard, Player> extends AbilityDefinitionGame<Card, Player> {

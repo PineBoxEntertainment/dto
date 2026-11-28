@@ -37,7 +37,7 @@ class GameAction<Properties extends object = ActionProperties> {
      *
      * @param {*} props
      */
-    canChangeGameState(_props: Properties & ActionProperties): unknown {
+    canChangeGameState(_props: Properties & ActionProperties): boolean | null | undefined {
         return true;
     }
 

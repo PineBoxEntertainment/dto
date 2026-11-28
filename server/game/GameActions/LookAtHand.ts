@@ -1,16 +1,18 @@
-const MathHelper = require('../MathHelper');
-const GameAction = require('./GameAction');
+import type { HandInspectionProperties, SearchCard } from '../types/searchActions.js';
 
-class LookAtHand extends GameAction {
+import MathHelper = require('../MathHelper.js');
+import GameAction = require('./GameAction.js');
+
+class LookAtHand extends GameAction<HandInspectionProperties> {
     constructor() {
         super('lookAtHand');
     }
 
-    canChangeGameState({ opponent }) {
+    canChangeGameState({ opponent }: HandInspectionProperties) {
         return opponent && opponent.hand.length > 0;
     }
 
-    createEvent({ player, opponent, title, numToShow, numToSelect, condition, onSelect, onCancel, context }) {
+    createEvent({ player, opponent, title, numToShow, numToSelect, condition, onSelect, onCancel, context }: HandInspectionProperties) {
         let params = {
             title: title || `Look at ${opponent.name}'s hand`,
             numToShow: numToShow || opponent.hand.length,
@@ -23,14 +25,14 @@ class LookAtHand extends GameAction {
             params.numToShow = opponent.hand.length;
         }
         let workHand = opponent.hand;
-        const cardsToLook = [];
+        const cardsToLook: SearchCard[] = [];
         while(cardsToLook.length < params.numToShow && workHand.length > 0) {
             let selectedCard = workHand[MathHelper.randomInt(workHand.length)];
             workHand = workHand.filter(card => card !== selectedCard);
             cardsToLook.push(selectedCard);
         }
         return this.event('onLookAtHand', { player, opponent }, event => {
-            const revealFunc = card => cardsToLook.includes(card);
+            const revealFunc = (card: SearchCard) => cardsToLook.includes(card);
             context.game.cardVisibility.addRule(revealFunc);
             context.game.promptForSelect(event.player, {
                 activePromptTitle: params.title,
@@ -54,4 +56,4 @@ class LookAtHand extends GameAction {
     }
 }
 
-module.exports = new LookAtHand();
+export = new LookAtHand();

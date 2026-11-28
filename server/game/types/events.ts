@@ -62,6 +62,12 @@ export interface EventPayloads<Card = unknown, Player = unknown, Context = unkno
     _DO_NOT_USE_: {card: Card; leaderPosse: boolean; options: MovementOptions<Context>};
     onCardPutIntoPlay: {player: Player; card: Card; options: PutIntoPlayOptions};
     onCardsShuffledIntoDeck: {cards: Card[]};
+    onLookAtDeck: {player: Player; lookingAt: Player; amount: number; topCards?: Card[]};
+    onLookAtHand: {player: Player; opponent: Player};
+    onCardsRevealed: {player: Player; topCards: Card[]; context: Context; selectedCards?: Card | Card[]};
+    onTopCardsDiscarded: {player: Player; amount: number; topCards: Card[]};
+    onDeckSearched: {player: Player; searchedPlayer: Player};
+    onActionOnSearchedCard: {cards: Card | Card[] | null | undefined; context: Context};
 }
 export type KnownEventName = keyof EventPayloads;
 export type TriggeredAbilityType = 'traitbeforereaction' | 'beforereaction' | 'traitreaction' | 'reaction';
