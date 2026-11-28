@@ -1,6 +1,7 @@
 import { readFile, readdir } from 'node:fs/promises';
 import path = require('node:path');
 import { MongoClient } from 'mongodb';
+import config = require('../config.js');
 import paths = require('../paths.js');
 import type { DeckData, DeckCardEntry } from '../types/deck.js';
 
@@ -43,9 +44,9 @@ export async function importDecks(decks: DeckData[], collection: { insertOne(dec
 }
 export async function main() {
     const decks = await loadDeckFiles(paths.resolve('dtdb-data'));
-    const client = await MongoClient.connect('mongodb://127.0.0.1:27017', { useNewUrlParser: true, useUnifiedTopology: true });
+    const client = await MongoClient.connect(config.dbPath || 'mongodb://127.0.0.1:27017/townsquare', { useNewUrlParser: true, useUnifiedTopology: true });
     try {
-        await importDecks(decks, client.db('townsquare').collection<DeckData>('decks'));
+        await importDecks(decks, client.db().collection<DeckData>('decks'));
         console.log(decks.length + ' document(s) inserted into townsquare.decks');
     } finally {
         await client.close();

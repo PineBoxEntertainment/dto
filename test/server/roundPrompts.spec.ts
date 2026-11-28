@@ -79,9 +79,9 @@ describe('round prompt selection and readiness', () => {
         props.onSelect(first, [chosen]); expect(first.discardCards).toHaveBeenCalledWith([chosen]); expect(prompt.currentPlayer).toBe(second);
         expect(props.cardCondition(chosen)).toBe(false);
     });
-    it('preserves the double-advance empty discard-all path', () => {
+    it('advances to the next player when the discard-all player has an empty hand', () => {
         const first = player('first', {discardAllDuringNightfall: () => true}); const second = player('second'); const third = player('third');
-        const g = game([first, second, third]); const prompt = new DiscardPrompt(g); expect(prompt.continue()).toBe(false); expect(prompt.currentPlayer).toBe(third);
+        const g = game([first, second, third]); const prompt = new DiscardPrompt(g); expect(prompt.continue()).toBe(false); expect(prompt.currentPlayer).toBe(second);
         expect(g.queueSimpleStep).toHaveBeenCalled(); expect(first.discardCards).not.toHaveBeenCalled();
     });
     it('reverses the selected discard array in place to preserve discard-pile order', () => {

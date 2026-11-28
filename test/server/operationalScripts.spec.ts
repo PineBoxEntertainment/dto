@@ -75,6 +75,24 @@ describe('Typed operational scripts', () => {
         expect(() => parseOptions(['--unknown'])).toThrow();
     });
 
+    it('imports only matching images without changing stored cards or packs', async () => {
+        const options = parseOptions(['--only-images', '--only-pack', 'WoW']);
+        const card = {code: '26001', title: 'Fort 51', type: 'Outfit', type_code: 'outfit' as const, pack_code: 'WoW'};
+        const saved: string[] = [];
+        const db = {close: jasmine.createSpy('close').and.resolveTo()};
+        const writes = {replaceCards: jasmine.createSpy('replaceCards'), replacePacks: jasmine.createSpy('replacePacks')};
+        const importer = new CardImport(db, {
+            getCards: () => [card, {...card, code: '01001', pack_code: 'DTR'}], getPtCards: () => [],
+            getPacks: () => [], getPtPacks: () => []
+        }, {fetchImage: async card => { saved.push(card.code); }}, directory, false, writes, options);
+        await importer.import();
+        expect(saved).toEqual(['26001']);
+        expect(writes.replaceCards).not.toHaveBeenCalled();
+        expect(writes.replacePacks).not.toHaveBeenCalled();
+        expect(db.close).toHaveBeenCalledTimes(1);
+        expect(() => parseOptions(['--only-pack', 'WoW', '--except-pack', 'DTR'])).toThrow();
+    });
+
     it('waits for images and both collections before closing the import connection', async () => {
         const order: string[] = [];
         const card = { code: '01001', title: 'Test', type: 'Outfit', type_code: 'outfit' as const };
