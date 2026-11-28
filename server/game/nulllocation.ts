@@ -1,14 +1,18 @@
-class NullLocation {
+import type {AdjacencyEffect} from './types/cardText.js';
+
+class NullLocation<Card = unknown> {
+    adjacencyMap: Map<string, AdjacencyEffect[]>;
+    occupants: string[];
     constructor() {
         this.adjacencyMap = new Map();
         this.occupants = [];
     }
 
-    getDudes() {
+    getDudes(_condition?: (card: Card) => unknown): Card[] {
         return [];
     }
 
-    isAdjacent() {
+    isAdjacent(_uuid?: string): boolean | undefined {
         return false;
     }
 
@@ -24,7 +28,7 @@ class NullLocation {
         return false;
     }
 
-    isHome() {
+    isHome(_player?: unknown) {
         return false;
     }
 
@@ -32,9 +36,9 @@ class NullLocation {
         return false;
     }
 
-    isOpponentsHome() {
+    isOpponentsHome(_player?: unknown) {
         return false;
     }
 }
 
-module.exports = NullLocation;
+export = NullLocation;
