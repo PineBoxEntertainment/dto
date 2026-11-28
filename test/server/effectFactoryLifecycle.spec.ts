@@ -1,46 +1,58 @@
-const EventEmitter = require('events');
-const Effects = require('../../server/game/effects.js');
-const Dude = require('../../server/game/dudecard.js');
-const Location = require('../../server/game/locationcard.js');
+import {spiedGame, player as playerFixture} from '../helpers/fixtures.js';
+import {spyMethods} from '../helpers/spies.js';
+import {defined} from '../helpers/assertions.js';
+import Shootout = require('../../server/game/gamesteps/shootout.js');
+import type Game from '../../server/game/game.js';
+import type Player from '../../server/game/player.js';
+type Context = Parameters<ReturnType<typeof Effects.setMaxBullets>['apply']>[1];
+interface Fixture {
+    game: Game;
+    player: Player;
+    dude: Dude;
+    context: Context
+}
+import Effects = require('../../server/game/effects.js');
+import Dude = require('../../server/game/dudecard.js');
+import Location = require('../../server/game/locationcard.js');
 
-describe('Effect factory compatibility', function() {
-    beforeEach(function() {
-        this.game = new EventEmitter();
-        this.game.raiseEvent = jasmine.createSpy('raise');
-        this.player = {name: 'player', game: this.game, outfit: {uuid: 'home'}, equals: player => player === this.player};
+describe('Effect factory compatibility', function(this: Fixture) {
+    beforeEach(function(this: Fixture) {
+        this.game = spiedGame(['raiseEvent']);
+        this.player = playerFixture(this.game);
+        this.game.playersAndSpectators[this.player.name] = this.player;
         this.dude = new Dude(this.player, {code: 'dude', type_code: 'dude', rank: 5, bullets: 2, influence: 1, shooter: 'Draw'});
         this.context = {game: this.game, source: this.dude, player: this.player};
     });
 
-    it('creates and removes a stud source even with an initially empty context', function() {
-        const context = {};
+    it('creates and removes a stud source even with an initially empty context', function(this: Fixture) {
+        const context: Parameters<ReturnType<typeof Effects.setAsStud>['apply']>[1] = {};
         const effect = Effects.setAsStud();
         effect.apply(this.dude, context);
-        expect(context.source.uuid).toEqual(jasmine.any(String));
+        expect(defined(context.source).uuid).toEqual(jasmine.any(String));
         expect(this.dude.isStud()).toBe(true);
         effect.unapply(this.dude, context);
         expect(this.dude.isStud()).toBe(false);
     });
 
-    it('restores an unlimited nullable bullet maximum', function() {
+    it('restores an unlimited nullable bullet maximum', function(this: Fixture) {
         expect(this.dude.maxBullets).toBeNull();
         const effect = Effects.setMaxBullets(1);
         effect.apply(this.dude, this.context);
         expect(this.dude.maxBullets).toBe(1);
         effect.unapply(this.dude, this.context);
         expect(this.dude.maxBullets).toBeNull();
-        expect(this.context.setMaxBullets[this.dude.uuid]).toBeUndefined();
+        expect(defined(this.context.setMaxBullets)[this.dude.uuid]).toBeUndefined();
     });
 
-    it('preserves undefined-stat arithmetic when setting a numeric value', function() {
+    it('preserves undefined-stat arithmetic when setting a numeric value', function(this: Fixture) {
         this.dude.value = undefined;
         const effect = Effects.setValue(8);
         effect.apply(this.dude, this.context);
-        expect(Number.isNaN(this.context.changeAmount[this.dude.uuid])).toBe(true);
+        expect(Number.isNaN(defined(this.context.changeAmount)[this.dude.uuid])).toBe(true);
         expect(Number.isNaN(this.dude.value)).toBe(true);
     });
 
-    it('keeps dynamic modifiers separate for each target and reverses the latest amount', function() {
+    it('keeps dynamic modifiers separate for each target and reverses the latest amount', function(this: Fixture) {
         const other = new Dude(this.player, {code: 'other', type_code: 'dude', rank: 7});
         let amount = 2;
         const effect = Effects.dynamicValue(() => amount);
@@ -57,22 +69,22 @@ describe('Effect factory compatibility', function() {
         expect(other.value).toBe(7);
     });
 
-    it('keeps movement restrictions tied to controller and card-effect origin', function() {
+    it('keeps movement restrictions tied to controller and card-effect origin', function(this: Fixture) {
         const effect = Effects.cannotBeMovedViaCardEffects('opponent');
         effect.apply(this.dude, this.context);
-        const restriction = this.context.restrictions[this.dude.uuid][0];
-        const opponent = {};
-        const ability = {playTypePlayed: () => 'noon', isCardAbility: () => true};
+        const restriction = defined(this.context.restrictions)[this.dude.uuid][0];
+        const opponent = playerFixture(this.game, 'Opponent');
+        const ability = {playTypePlayed: () => 'noon' as const, isCardAbility: () => true};
         expect(restriction.isMatch('moveDude', {player: opponent, ability}, this.player)).toBe(true);
         expect(restriction.isMatch('moveDude', {player: this.player, ability}, this.player)).toBe(false);
         expect(restriction.isMatch('moveDude', {player: opponent}, this.player)).toBeFalsy();
         effect.unapply(this.dude, this.context);
-        expect(this.context.restrictions[this.dude.uuid]).toBeUndefined();
+        expect(defined(this.context.restrictions)[this.dude.uuid]).toBeUndefined();
     });
 
-    it('preserves the source identity and optional condition for card options', function() {
+    it('preserves the source identity and optional condition for card options', function(this: Fixture) {
         const source = {uuid: 'option-source'};
-        const effect = Effects.canJoinWhileBooted(source, context => context.allowed);
+        const effect = Effects.canJoinWhileBooted(source, context => typeof context === 'object' && context !== null && 'allowed' in context && !!context.allowed);
         effect.apply(this.dude);
         expect(this.dude.options.contains('canJoinWhileBooted', {allowed: true})).toBe(true);
         expect(this.dude.options.contains('canJoinWhileBooted', {allowed: false})).toBe(false);
@@ -80,9 +92,9 @@ describe('Effect factory compatibility', function() {
         expect(this.dude.options.contains('canJoinWhileBooted', {allowed: true})).toBe(false);
     });
 
-    it('preserves the dynamic production recipient and resets it to null on expiration', function() {
+    it('preserves the dynamic production recipient and resets it to null on expiration', function(this: Fixture) {
         const location = new Location(this.player, {code: 'deed', type_code: 'deed'});
-        const receiver = {name: 'receiver'};
+        const receiver = playerFixture(this.game, 'Receiver');
         const effect = Effects.productionToBeReceivedBy(() => receiver);
         effect.apply(location);
         expect(location.productionToBeReceivedBy).toBe(receiver);
@@ -90,8 +102,8 @@ describe('Effect factory compatibility', function() {
         expect(location.productionToBeReceivedBy).toBeNull();
     });
 
-    it('adds and removes a separate shootout restriction', function() {
-        const shootout = jasmine.createSpyObj('shootout', ['addAbilityRestriction', 'removeAbilityRestriction']);
+    it('adds and removes a separate shootout restriction', function(this: Fixture) {
+        const shootout = spyMethods(new Shootout(this.game, 'high noon', this.dude, this.dude, {isJob: true, isSimulation: true}), ['addAbilityRestriction', 'removeAbilityRestriction']);
         const effect = Effects.cannotBringDudesIntoPosse('opponent');
         expect(effect.targetType).toBe('shootout');
         effect.apply(shootout);
