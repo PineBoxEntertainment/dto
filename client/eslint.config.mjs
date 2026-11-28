@@ -17,7 +17,7 @@ export default [
             globals: globals.browser
         },
         plugins: { '@stylistic': stylistic, '@eslint-react': react, 'react-hooks': hooks },
-        settings: { 'react-x': { version: '18.3.1' } },
+        settings: { 'react-x': { version: '19.3.1' } },
         rules: {
             ...js.configs.recommended.rules,
             eqeqeq: ['error', 'always'],

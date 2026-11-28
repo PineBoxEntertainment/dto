@@ -1,4 +1,7 @@
 import React, { StrictMode, useEffect, useLayoutEffect, useState } from 'react';
+import { flushSync } from 'react-dom';
+import Raven from 'raven-js';
+import { productionRootOptions } from './errorReporting';
 import { act, screen } from '@testing-library/react';
 import { renderApplication, unmountApplication } from './applicationRoot';
 
@@ -51,4 +54,22 @@ test('StrictMode effect replay leaves exactly one live subscription and none aft
     expect(subscriptions).toBe(1);
     act(() => unmountApplication());
     expect(subscriptions).toBe(0);
+});
+
+jest.mock('raven-js', () => ({ __esModule: true, default: { captureException: jest.fn() } }));
+
+test('uncaught root rendering failures reach the production reporter once in React 19', () => {
+    const error = new Error('Root render failed');
+    function Broken(): never {
+        throw error;
+    }
+    const consoleError = jest.spyOn(console, 'error').mockImplementation(() => {});
+    try {
+        flushSync(() => renderApplication(<Broken />, productionRootOptions));
+        expect(Raven.captureException).toHaveBeenCalledTimes(1);
+        expect(Raven.captureException).toHaveBeenCalledWith(error, { extra: expect.objectContaining({ componentStack: expect.any(String) }) });
+        expect(consoleError).toHaveBeenCalledWith(error);
+    } finally {
+        consoleError.mockRestore();
+    }
 });

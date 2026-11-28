@@ -36,7 +36,7 @@ function isApiRequest(action: unknown): action is ApiRequest {
 }
 
 const callAPIMiddleware: Middleware<AppDispatch, RootState> = store => {
-    // Redux 4 does not infer dispatch extensions supplied by sibling middleware.
+    // The API and thunk middleware share application dispatch overloads.
     const dispatch = store.dispatch as AppDispatch;
     const getState = store.getState;
     return next => (action: unknown) => {

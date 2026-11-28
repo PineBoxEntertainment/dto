@@ -10,7 +10,7 @@ import type {CardView, VisibleCard} from '../../contracts/game';
 jest.mock('react-dnd', () => ({useDrag: () => [{isDragging:false, dragOffset:null}, jest.fn(), jest.fn()], useDrop: () => [{}, jest.fn()]}));
 const hidden: CardView = {uuid:'hidden', facedown:true, tokens:{}};
 const visible: VisibleCard = {uuid:'known', code:'01001', title:'Known', type_code:'dude', facedown:false, tokens:{bounty:2}};
-const drag = {isDragging:false, dragOffset:null, connectDragSource: (element: React.ReactElement) => element, connectDragPreview: (element: React.ReactElement) => element};
+const drag = {isDragging:false, dragOffset:null, connectDragSource: (element: React.ReactElement<React.RefAttributes<HTMLDivElement>>) => element, connectDragPreview: (element: React.ReactElement<React.RefAttributes<HTMLDivElement>>) => element};
 test('hidden cards render only the card back and never synthesize identity or counters', () => {
     const {container} = render(<InnerCard { ...drag } card={ hidden } source='play area'/>);
     expect(container.querySelector('.card-image')).toHaveAttribute('src','/img/cards/cardback.jpg');

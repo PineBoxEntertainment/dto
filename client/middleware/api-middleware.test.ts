@@ -3,7 +3,7 @@ import { applyMiddleware, createStore } from 'redux';
 import type { Store } from 'redux';
 import type { RootState } from '../reducers';
 import type { AppAction } from '../reducers/actions';
-import thunk from 'redux-thunk';
+import { thunk } from 'redux-thunk';
 import rootReducer from '../reducers';
 import callAPI from './api-middleware';
 import { loginAccount } from '../ReduxActions/account';

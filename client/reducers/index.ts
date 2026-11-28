@@ -1,4 +1,5 @@
 import { combineReducers } from 'redux';
+import type { AppAction } from './actions';
 import navigation from './navigation';
 import auth from './auth';
 import cards from './cards';
@@ -13,7 +14,6 @@ import lobby from './lobby';
 import prompt from './prompt';
 import type { AccountState, AdminState, ApiState, AuthState, CardsState, EventsState, GamesState,
     LobbyState, NavigationState, NewsState, PromptState, UserState } from './state';
-import type { AppAction } from './actions';
 
 export interface RootState {
     navigation: NavigationState;
@@ -30,8 +30,10 @@ export interface RootState {
     prompt: PromptState;
 }
 
-const rootReducer = combineReducers<RootState, AppAction>({
+const combinedReducer = combineReducers({
     navigation, auth, cards, events, games, news, api, admin, user, account, lobby, prompt
 });
 
-export default rootReducer;
+export default function rootReducer(state: RootState | undefined, action: AppAction): RootState {
+    return combinedReducer(state, action);
+}

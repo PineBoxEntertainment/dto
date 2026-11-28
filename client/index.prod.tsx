@@ -8,6 +8,7 @@ import 'bootstrap/dist/js/bootstrap';
 import Notifications from './Components/Site/Notifications';
 import GameDragProvider from './Components/GameBoard/GameDragProvider';
 import ErrorBoundary from './Components/Site/ErrorBoundary';
+import { productionRootOptions } from './errorReporting';
 
 export default function startApplication() {
     const store = configureStore();
@@ -26,6 +27,6 @@ export default function startApplication() {
                     <GameDragProvider><Application /></GameDragProvider>
                 </ErrorBoundary>
             </div>
-        </Provider>);
+        </Provider>, productionRootOptions);
 
 }

@@ -17,6 +17,6 @@ export function useCardDrag(card: CardView, source: string) {
         drag(node); preview(node);
     }, [drag, preview]);
     return { ...state,
-        connectDragSource: (element: React.ReactElement) => React.cloneElement(element, { ref: sourceRef }),
-        connectDragPreview: (element: React.ReactElement) => React.cloneElement(element, { ref: previewRef }) };
+        connectDragSource: (element: React.ReactElement<React.RefAttributes<HTMLDivElement>>) => React.cloneElement(element, { ref: sourceRef }),
+        connectDragPreview: (element: React.ReactElement<React.RefAttributes<HTMLDivElement>>) => React.cloneElement(element, { ref: previewRef }) };
 }
