@@ -1,24 +1,27 @@
-const Phase = require('./phase.js');
-const SimpleStep = require('./simplestep.js');
-const CheatingResolutionPrompt = require('./gambling/cheatingresolutionprompt.js');
-const DrawHandPrompt = require('./shootout/drawhandprompt.js');
-const PhaseNames = require('../Constants/PhaseNames.js');
+import type {PhaseCard, PhasePlayer, PhaseGame, LowballResult} from '../types/phases.js';
+import Phase = require('./phase.js');
+import SimpleStep = require('./simplestep.js');
+import CheatingResolutionPrompt = require('./gambling/cheatingresolutionprompt.js');
+import DrawHandPrompt = require('./shootout/drawhandprompt.js');
+import PhaseNames = require('../Constants/PhaseNames.js');
 
-class GamblingPhase extends Phase {
-    constructor(game) {
+class GamblingPhase<Card extends PhaseCard = PhaseCard, Player extends PhasePlayer<Card> = PhasePlayer<Card>,
+    Game extends PhaseGame<Card, Player> = PhaseGame<Card, Player>> extends Phase<Card, Player, Game> {
+    lowballPot: number;
+    constructor(game: Game) {
         super(game, PhaseNames.Gambling);
 
         this.lowballPot = 0;
 
         this.initialise([
-            new SimpleStep(game, () => this.ante()),
-            new SimpleStep(game, () => this.game.drawHands(5, null, 'lowball')),
+            new SimpleStep<Game, Player, Card>(game, () => this.ante()),
+            new SimpleStep<Game, Player, Card>(game, () => this.game.drawHands(5, null, 'lowball')),
             new DrawHandPrompt(game),
-            new SimpleStep(game, () => this.game.revealHands()),
-            new SimpleStep(game, () => this.cheatinResolutions()),
-            new SimpleStep(game, () => this.determineWinner()),
-            new SimpleStep(game, () => this.game.discardDrawHands()),
-            new SimpleStep(game, () => this.resetModifiers())
+            new SimpleStep<Game, Player, Card>(game, () => this.game.revealHands()),
+            new SimpleStep<Game, Player, Card>(game, () => this.cheatinResolutions()),
+            new SimpleStep<Game, Player, Card>(game, () => this.determineWinner()),
+            new SimpleStep<Game, Player, Card>(game, () => this.game.discardDrawHands()),
+            new SimpleStep<Game, Player, Card>(game, () => this.resetModifiers())
         ]);
     }
 
@@ -40,7 +43,7 @@ class GamblingPhase extends Phase {
         this.game.queueStep(new CheatingResolutionPrompt(this.game));  
     }
 
-    findWinner() {
+    findWinner(): Player | LowballResult<Player> {
         let onTiebreaker = false;
         const players = this.game.getPlayers();
         if(players.length === 1) {
@@ -48,24 +51,24 @@ class GamblingPhase extends Phase {
         }
         const rank0 = players[0].getTotalRank();
         const rank1 = players[1].getTotalRank();
-        let winner = players[0];
+        let winner: Player | undefined = players[0];
 
         if(rank1 < rank0) {
             winner = players[1];
         } else if(rank0 === rank1) {
             let tiebreakResult = this.game.resolveTiebreaker(players[0], players[1], true);
-            if(tiebreakResult === 'exact tie') {
-                winner = null;
-            }
+
             onTiebreaker = true;
-            winner = tiebreakResult.winner;
+            winner = tiebreakResult === 'exact tie' ? undefined : tiebreakResult.winner;
         }
 
         return { player: winner, onTiebreaker: onTiebreaker };
     }
 
     determineWinner() {
-        let winner = this.findWinner();
+        // The legacy single-player path returns the player itself, then attaches
+        // result fields to that same object. Keep that identity and mutation.
+        let winner = this.findWinner() as Partial<LowballResult<Player>>;
 
         if(!winner) {
             this.game.addAlert('info', 'There is no winner of the lowball, players have to draw new hands.');
@@ -73,7 +76,7 @@ class GamblingPhase extends Phase {
             this.game.drawHands();
             this.game.revealHands();
             // TODO M2 add window for cheatin resolutions
-            winner = this.findWinner();
+            winner = this.findWinner() as Partial<LowballResult<Player>>;
         }
 
         // TODO M2 need to resolve situation when there is exact tie and no winner
@@ -106,4 +109,4 @@ class GamblingPhase extends Phase {
     }
 }
 
-module.exports = GamblingPhase;
+export = GamblingPhase;

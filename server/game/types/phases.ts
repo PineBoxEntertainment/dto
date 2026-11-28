@@ -1,0 +1,71 @@
+import type {PhaseName} from '../../types/cards.js';
+import type {QueuedStep} from './pipeline.js';
+import type {PromptPlayer, PlayerOrderGame} from './prompts.js';
+
+export type PhaseIdentifier = PhaseName | 'setup';
+
+export interface PhaseCard {
+    getType(): string | undefined;
+    options: {contains(name: string): unknown};
+    applyAnyLocationPersistentEffects(): void;
+    applyPersistentEffects(): void;
+}
+export interface PhasePlayer<Card extends PhaseCard = PhaseCard> extends PromptPlayer<Card> {
+    phase: PhaseIdentifier | '';
+    cardsInPlay: Card[];
+    outfit?: Card;
+    legend?: Card;
+    startingPosse: number;
+    handSize: number;
+    readyToStart?: boolean;
+    debtor?: boolean;
+    ghostrock: number;
+    rankModifier: number;
+    persistentRankModifier: number;
+    getTotalControl(): number;
+    getTotalInfluence(): number;
+    getTotalRank(): number;
+    getSpendableGhostRock(): number;
+    modifyGhostRock(amount: number): void;
+    redrawToHandSize(reason: PhaseName): void;
+    unbootCard(card: Card): void;
+    receiveProduction(): number;
+    drawCardsToHand(amount: number): void;
+    shuffleDrawDeck(): void;
+}
+export interface LowballResult<Player> {player: Player | undefined; onTiebreaker: boolean}
+export interface PhaseEvents<Player> {
+    onPhaseStarted: {phase: PhaseIdentifier};
+    onPhaseEnded: {phase: PhaseIdentifier};
+    onAtEndOfPhase: {phase: PhaseIdentifier};
+    onAtStartOfSundown: undefined;
+    onSundownAfterVictoryCheck: undefined;
+    onAfterHandRefill: {player: Player};
+    onNightfallUnbooting: undefined;
+    onPlayersAntedForLowball: {gamblingPhase: {lowballPot: number}};
+    onLowballWinnerDetermined: {winner: Player};
+    onProductionReceived: undefined;
+    onSetupFinished: undefined;
+    onDecksPrepared: undefined;
+    onSetupDrawDeckShuffled: {player: Player};
+}
+export interface PhaseGame<Card extends PhaseCard = PhaseCard, Player extends PhasePlayer<Card> = PhasePlayer<Card>> extends PlayerOrderGame<Player> {
+    currentPhase: PhaseIdentifier | '';
+    allCards: Card[];
+    getPlayers(): Player[];
+    isPhaseSkipped(name: PhaseIdentifier): boolean;
+    raiseEvent<Name extends keyof PhaseEvents<Player>>(name: Name, ...args: PhaseEvents<Player>[NoInfer<Name>] extends undefined ? [] : [PhaseEvents<Player>[NoInfer<Name>]]): void;
+    addAlert(type: string, format: string, ...args: unknown[]): void;
+    addMessage(format: string, ...args: unknown[]): void;
+    queueStep(step: QueuedStep<Player, Card>): void;
+    checkWinCondition(): void;
+    recordWinner(player: Player, reason: string): void;
+    endRound(): void;
+    drawHands(amount?: number, context?: null, reason?: string): void;
+    revealHands(): void;
+    discardDrawHands(): void;
+    resolveTiebreaker(first: Player, second: Player, lowball: boolean): 'exact tie' | {winner: Player};
+    setFirstPlayer(player: Player): void;
+    gatherAllCards(): void;
+    activatePersistentEffects(): void;
+}

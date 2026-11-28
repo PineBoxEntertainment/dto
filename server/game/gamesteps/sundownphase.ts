@@ -1,18 +1,20 @@
-const Phase = require('./phase.js');
-const SimpleStep = require('./simplestep.js');
-const PhaseNames = require('../Constants/PhaseNames.js');
-class SundownPhase extends Phase {
-    constructor(game) {
+import type {PhaseCard, PhasePlayer, PhaseGame} from '../types/phases.js';
+import Phase = require('./phase.js');
+import SimpleStep = require('./simplestep.js');
+import PhaseNames = require('../Constants/PhaseNames.js');
+class SundownPhase<Card extends PhaseCard = PhaseCard, Player extends PhasePlayer<Card> = PhasePlayer<Card>,
+    Game extends PhaseGame<Card, Player> = PhaseGame<Card, Player>> extends Phase<Card, Player, Game> {
+    constructor(game: Game) {
         super(game, PhaseNames.Sundown);
         this.initialise([
-            new SimpleStep(game, () => this.game.raiseEvent('onAtStartOfSundown')),
-            new SimpleStep(game, () => this.checkWinCondition()),
-            new SimpleStep(game, () => this.reportCurrentStats())
+            new SimpleStep<Game, Player, Card>(game, () => this.game.raiseEvent('onAtStartOfSundown')),
+            new SimpleStep<Game, Player, Card>(game, () => this.checkWinCondition()),
+            new SimpleStep<Game, Player, Card>(game, () => this.reportCurrentStats())
         ]);
     }
 
     checkWinCondition() {
-        let potentialWinner = [];
+        let potentialWinner: Player[] = [];
         this.game.getPlayers().forEach(player => {
             let opponents = this.game.getPlayers().filter(activePlayer => activePlayer !== player);
             if(opponents.length > 0 && opponents.every(opponent => opponent.getTotalInfluence() < player.getTotalControl())) {
@@ -40,4 +42,4 @@ class SundownPhase extends Phase {
     }
 }
 
-module.exports = SundownPhase;
+export = SundownPhase;
