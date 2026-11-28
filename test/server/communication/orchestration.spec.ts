@@ -23,6 +23,7 @@ import Game = require('../../../server/game/game.js');
 import logger = require('../../../server/log.js');
 import { serialize } from '../../../server/communication/serialize.js';
 import { startGame, gameSummary } from '../../../server/communication/validation.js';
+import release = require('../../../version.js');
 
 const secret = 'orchestration-test-secret';
 function user(name = 'Alice') {
@@ -109,6 +110,17 @@ describe('Typed lobby orchestration', () => {
         account=user(); socket=socketFor(account); lobby.sockets[socket.id]=socket;
     });
     afterEach(()=>{lobby.close(); router.close();});
+    it('accepts matching and newer client dates while warning missing, invalid and stale clients', () => {
+        for(const clientVersion of [release.releaseDate, '2999-01-01', '2000-01-01', 'invalid', undefined]) {
+            const emit = jasmine.createSpy('emit');
+            const next = jasmine.createSpy('next');
+            const raw = {handshake: {query: {version: clientVersion}}, emit} as unknown as SocketIoSocket;
+            lobby.handshake(raw, next);
+            expect(next.calls.count()).toBe(1);
+            expect(emit.calls.count()).toBe(clientVersion === release.releaseDate || clientVersion === '2999-01-01' ? 0 : 1);
+            if(emit.calls.count()) { expect(emit.calls.mostRecent().args[0]).toBe('banner'); }
+        }
+    });
     async function create(gameType='casual') {
         await lobby.onNewGame(socket,{name:'Orchestration',eventId:'none',gameType,spectators:true,password:'password'});
         return Object.values(lobby.games)[0];

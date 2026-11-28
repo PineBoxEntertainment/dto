@@ -19,7 +19,8 @@ import moment = require('moment');
 import { validateDeck, formatDeckAsFullCards } from 'townsquare-deck-helper';
 
 import logger = require('./log.js');
-const version = moment(require('../version.js').releaseDate);
+import release = require('../version.js');
+const version = moment(release.releaseDate, 'YYYY-MM-DD', true);
 import PendingGame = require('./pendinggame.js');
 import GameRouter = require('./gamerouter.js');
 import ServiceFactory = require('./services/ServiceFactory');
