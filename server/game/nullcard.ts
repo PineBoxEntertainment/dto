@@ -2,6 +2,7 @@ import type {NullController} from './types/cardText.js';
 import type DrawCard = require('./drawcard.js');
 
 class NullCard {
+    declare readonly uuid?: string;
     owner: NullController;
     constructor() {
         this.owner = {

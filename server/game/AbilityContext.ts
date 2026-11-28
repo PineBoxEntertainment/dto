@@ -11,6 +11,7 @@ class AbilityContext<Game = unknown, Player = unknown, Source = unknown, Ability
     player: Player;
     costs: Partial<Costs> & { ghostrock?: number; bootKfDude?: boolean; savedCardsInfo?: SavedCostCardInfo<Source & CostCardState>[]; bootLeader?: Targets[keyof Targets] } = {};
     costValues: CostHistory<Costs> = {};
+    declare selectedCards?: Targets[keyof Targets][];
     targets = new ResolvedTargets<Targets, Player>();
     resolutionStage: ResolutionStage = 'effect';
     declare originalLocation?: import('./types/gameActions.js').CardLocation;

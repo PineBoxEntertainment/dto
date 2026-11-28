@@ -45,6 +45,7 @@ export interface GameEventPayloads extends EventPayloads<DrawCard, Player, Actio
     onLowballWinnerDetermined: {winner: Player};
     onPassAction: {playWindow: PlayWindow<DrawCard, Player, Game>; player?: Player | null};
     onDrawHandDiscarded: {player: Player};
+    onProductionReceived: Record<never, never>;
     onRoundEnded: Record<never, never>;
     onDudeEnteredLocation: {card: DudeCard; gameLocation: import('../gamelocation.js').GameLocation; options: MovementOptions};
     onPullForSkill: {player: Player; difficulty: DrawCard['value']; skillRating: number | undefined; checkBonus: number; properties: import('./core.js').StoredPullProperties};

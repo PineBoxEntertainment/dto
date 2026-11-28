@@ -18,8 +18,10 @@ export interface EngineDeckData {
     drawCards?: EngineDeckCardEntry[];
 }
 
-export function isDudeCard(card: DrawCard | import('../townsquarecard.js')): card is import('../dudecard.js') {
-    return card.getType() === 'dude';
+export function isDudeCard(card: unknown): card is import('../dudecard.js') {
+    if(!card || typeof card !== 'object') { return false; }
+    const getType = Reflect.get(card, 'getType');
+    return typeof getType === 'function' && Reflect.apply(getType, card, []) === 'dude';
 }
 export function isDeedCard(card: DrawCard): card is import('../deedcard.js') {
     return card.getType() === 'deed';

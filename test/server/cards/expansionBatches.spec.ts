@@ -1,3 +1,6 @@
+import DogsDuster = require('../../../server/game/cards/04.3-NN/DogsDuster.js');
+import ShieldOfFaith = require('../../../server/game/cards/04.1-FJ/ShieldOfFaith.js');
+import FlightOfTheLepus = require('../../../server/game/cards/04.1-FJ/FlightOfTheLepus.js');
 import DrArdenGillman = require('../../../server/game/cards/02.3-EDS/DrArdenGillman.js');
 import TeleportationDevice = require('../../../server/game/cards/02.3-EDS/TeleportationDevice.js');
 import Shootout = require('../../../server/game/gamesteps/shootout.js');
@@ -21,6 +24,30 @@ function fixture() {
 }
 
 describe('Converted expansion card continuations', () => {
+    it('charges Dog Dusters boot cost before calling out a wanted dude', () => {
+        const {game, player, dude} = fixture(); const card = new DogsDuster(player, {type_code: 'goods'}); card.parent = dude; card.location = 'play area'; game.allCards.push(card);
+        const action = card.abilities.actions[0], context = action.createContext(player);
+        expect(action.cost.length).toBe(1); expect(card.booted).toBe(false);
+        action.resolveCosts(context); action.payCosts(context); game.continue(); expect(card.booted).toBe(true);
+    });
+    it('resolves Shield of Faith without an unrelated card target', () => {
+        const {game, player, dude} = fixture(); const card = new ShieldOfFaith(player, {type_code: 'spell'}), action = card.abilities.actions[0];
+        card.parent = dude; card.location = 'play area'; game.allCards.push(card);
+        if(!(action instanceof SpellAction)) { throw new Error('Expected spell action'); }
+        const context = action.createContext(player); expect(context.target).toBeUndefined();
+        expect(() => action.spell.onSuccess(context)).not.toThrow(); game.continue();
+        expect(card.abilityProtectCondition({card: dude, player: {}, isCasualty: false})).toBe(true);
+        expect(card.abilityProtectCondition({card: dude, player, isCasualty: true})).toBeFalsy();
+    });
+    it('handles a collection of dudes in Flight of the Lepus', () => {
+        const {game, player, dude} = fixture(); const card = new FlightOfTheLepus(player, {type_code: 'action'}), action = card.abilities.actions[0];
+        dude.gamelocation = 'townsquare';
+        spyOn(game, 'promptForSelect').and.callFake((promptPlayer: Player, properties: Parameters<Game['promptForSelect']>[1]) => {
+            properties.onSelect?.(promptPlayer, [dude]);
+        });
+        action.executeHandler(action.createContext(player)); game.continue();
+        expect(dude.gamelocation).toBe(player.requireOutfit().uuid);
+    });
     it('starts Dr Gillmans skill pull before requiring its result', () => {
         const {game, player, dude} = fixture();
         const card = new DrArdenGillman(player, {type_code: 'dude'}), action = card.abilities.actions.find(action => action.title === 'Shootout: Dr. Arden Gillman');
