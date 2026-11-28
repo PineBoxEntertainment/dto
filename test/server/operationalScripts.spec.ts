@@ -79,12 +79,14 @@ describe('Typed operational scripts', () => {
         const options = parseOptions(['--only-images', '--only-pack', 'WoW']);
         const card = {code: '26001', title: 'Fort 51', type: 'Outfit', type_code: 'outfit' as const, pack_code: 'WoW'};
         const saved: string[] = [];
-        const db = {close: jasmine.createSpy('close').and.resolveTo()};
+        const db = {close: jasmine.createSpy('close').and.returnValue(Promise.resolve())};
         const writes = {replaceCards: jasmine.createSpy('replaceCards'), replacePacks: jasmine.createSpy('replacePacks')};
         const importer = new CardImport(db, {
             getCards: () => [card, {...card, code: '01001', pack_code: 'DTR'}], getPtCards: () => [],
             getPacks: () => [], getPtPacks: () => []
-        }, {fetchImage: async card => { saved.push(card.code); }}, directory, false, writes, options);
+        }, {fetchImage: async card => {
+            saved.push(card.code);
+        }}, directory, false, writes, options);
         await importer.import();
         expect(saved).toEqual(['26001']);
         expect(writes.replaceCards).not.toHaveBeenCalled();
