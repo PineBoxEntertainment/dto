@@ -1,5 +1,9 @@
-class GhostRockSource {
-    constructor(playerOrCard, allowSpendingFunc = () => true) {
+import type {GhostRockHolder, GhostRockSpend} from './types/ghostRock.js';
+
+class GhostRockSource<Params = GhostRockSpend> {
+    playerOrCard: GhostRockHolder;
+    allowSpendingFunc: (params: Params) => boolean;
+    constructor(playerOrCard: GhostRockHolder, allowSpendingFunc: (params: Params) => boolean = () => true) {
         this.playerOrCard = playerOrCard;
         this.allowSpendingFunc = allowSpendingFunc;
     }
@@ -16,13 +20,13 @@ class GhostRockSource {
         return this.playerOrCard.title;
     }
 
-    allowSpendingFor(spendParams) {
+    allowSpendingFor(spendParams: Params) {
         return this.allowSpendingFunc(spendParams);
     }
 
-    modifyGhostRock(amount) {
+    modifyGhostRock(amount: number) {
         this.playerOrCard.modifyGhostRock(amount);
     }
 }
 
-module.exports = GhostRockSource;
+export = GhostRockSource;
