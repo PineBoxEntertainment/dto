@@ -116,7 +116,7 @@ class NullCard {
         return [];
     }
 
-    isNearby(..._args: unknown[]) {
+    isNearby(..._args: unknown[]): boolean | undefined {
         return false;
     }
 

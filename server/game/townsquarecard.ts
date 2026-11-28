@@ -1,8 +1,15 @@
-const { TownSquareUUID } = require('./Constants');
-const NullCard = require('./nullcard');
+import {TownSquareUUID} from './Constants/index.js';
+import type {BoardGame, BoardDude, AdjacencyLocation} from './types/board.js';
+import NullCard = require('./nullcard.js');
 
-class TownsquareCard extends NullCard {
-    constructor(game) {
+class TownsquareCard<Dude extends BoardDude = BoardDude, Game extends BoardGame<Dude> = BoardGame<Dude>> extends NullCard {
+    game: Game;
+    title: string;
+    uuid: string;
+    location: string;
+    gamelocation: string;
+    declare gameLocationObject?: AdjacencyLocation | null;
+    constructor(game: Game) {
         super();
         this.game = game;
         this.title = 'Town Square';
@@ -19,11 +26,11 @@ class TownsquareCard extends NullCard {
         return this.game.townsquare;
     }
 
-    isAdjacent(targetUuid) {
+    isAdjacent(targetUuid: string) {
         return this.game.townsquare.isAdjacent(targetUuid);
     }
 
-    isNearby(targetUuid) {
+    isNearby(targetUuid: string) {
         return this.gamelocation === targetUuid || this.isAdjacent(targetUuid);
     }
 
@@ -57,4 +64,4 @@ class TownsquareCard extends NullCard {
     }
 }
 
-module.exports = TownsquareCard;
+export = TownsquareCard;

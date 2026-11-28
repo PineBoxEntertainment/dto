@@ -1,12 +1,15 @@
-const _ = require('underscore');
-const NullLocation = require('./nulllocation');
-const TownsquareCard = require('./townsquarecard');
+import NullLocation = require('./nulllocation.js');
+import type {BoardGame, BoardCard, BoardDude, AdjacencyLocation} from './types/board.js';
+import TownsquareCard = require('./townsquarecard.js');
 
 /**
  * Base class representing a location on the game board.
  */
-class GameLocation extends NullLocation {
-    constructor(game, locationCard, neighbourLocation, order) {
+class GameLocation<Dude extends BoardDude = BoardDude, Game extends BoardGame<Dude> = BoardGame<Dude>, Card extends BoardCard = BoardCard> extends NullLocation<Dude> implements AdjacencyLocation {
+    game: Game;
+    card: Card;
+    order: number | null | undefined;
+    constructor(game: Game, locationCard: Card, neighbourLocation: AdjacencyLocation | null | undefined, order: number | null | undefined) {
         super();
         this.game = game;
         this.card = locationCard;
@@ -34,7 +37,7 @@ class GameLocation extends NullLocation {
         return this.card;
     }
 
-    set locationCard(card) {
+    set locationCard(card: Card) {
         this.card = card;
     }
 
@@ -46,16 +49,17 @@ class GameLocation extends NullLocation {
         return this.locationCard ? this.locationCard.title : '';
     }
 
-    determineController() {
+    determineController(): Card['owner'] | Dude['controller'] | undefined {
         if(this.isTownSquare()) {
             // TODO M2 Harry Highbinder can control townsquare, needs to be implemented
             return;
         }
-        let playersStats = new Map();
-        let playerWithMost = this.locationCard.owner;
-        let currentController = this.locationCard.owner;
+        let playersStats = new Map<string | undefined, number>();
+        let playerWithMost: Card['owner'] | Dude['controller'] = this.locationCard.owner;
+        let currentController: Card['owner'] | Dude['controller'] = this.locationCard.owner;
         let defaultDeterminator = this.locationCard.controlDeterminator;
         playersStats.set(this.locationCard.owner.name, 0);
+        if(!this.locationCard.controllingPlayer) { throw new TypeError('A controlled location requires a controlling player'); }
         playersStats.set(this.locationCard.controllingPlayer.name, 0);
         this.occupants.forEach(dudeUuid => {
             let dude = this.game.findCardInPlayByUuid(dudeUuid);
@@ -64,13 +68,13 @@ class GameLocation extends NullLocation {
                 if(dude.controlDeterminator !== 'influence:deed') {
                     determinator = dude.controlDeterminator;
                 }
-                let amount = dude.getStat(determinator);
+                let amount = Number(dude.getStat(determinator));
                 if(amount > 0) {
                     let currentAmount = playersStats.get(dude.controller.name) || 0;
                     playersStats.set(dude.controller.name, currentAmount + amount);
                     if(dude.controller.name === playerWithMost.name) {
                         currentController = dude.controller;
-                    } else if(playersStats.get(dude.controller.name) > playersStats.get(playerWithMost.name)) {
+                    } else if(Number(playersStats.get(dude.controller.name)) > Number(playersStats.get(playerWithMost.name))) {
                         playerWithMost = dude.controller;
                         currentController = dude.controller;
                     } else if(playersStats.get(dude.controller.name) === playersStats.get(playerWithMost.name)) {
@@ -82,12 +86,12 @@ class GameLocation extends NullLocation {
         return currentController;
     }
 
-    getDudes(condition = () => true) {
+    getDudes(condition: (card: Dude) => boolean = () => true) {
         return this.occupants.map(dudeUuid => 
-            this.game.findCardInPlayByUuid(dudeUuid)).filter(dude => dude && condition(dude));
+            this.game.findCardInPlayByUuid(dudeUuid)).filter((dude): dude is Dude => !!dude && condition(dude));
     }
 
-    isAdjacent(uuid) {
+    isAdjacent(uuid: string) {
         let adjacency = this.adjacencyMap.get(uuid);
         if(!adjacency) {
             return false;
@@ -110,7 +114,7 @@ class GameLocation extends NullLocation {
         return this.locationCard && this.locationCard.getType() === 'deed';
     }
 
-    isHome(player) {
+    isHome(player: unknown) {
         return this.isOutfit() && this.locationCard.owner === player;
     }
 
@@ -118,27 +122,27 @@ class GameLocation extends NullLocation {
         return this.locationCard.hasKeyword('out of town');
     }
 
-    isOpponentsHome(player) {
+    isOpponentsHome(player: unknown) {
         return this.isOutfit() && this.locationCard.owner !== player;
     }
 
-    addAdjacency(location, source, type = 'adjacent') {
+    addAdjacency(location: AdjacencyLocation, source: unknown, type = 'adjacent') {
         this.attach(location.uuid, source, type);
         location.attach(this.locationCard.uuid, source, type);
     }
 
-    removeAdjacency(location, source, type = 'adjacent') {
+    removeAdjacency(location: AdjacencyLocation, source: unknown, type = 'adjacent') {
         this.detach(location.uuid, source, type);
         location.detach(this.locationCard.uuid, source, type);
     }
 
-    attach(uuid, source, type) {
+    attach(uuid: string, source: unknown, type: string) {
         let adjacency = this.adjacencyMap.get(uuid) || [];
         adjacency.unshift({ source: source, type: type });
         this.adjacencyMap.set(uuid, adjacency);
     }
 
-    detach(uuid, source, type) {
+    detach(uuid: string, source: unknown, type: string) {
         let adjacency = this.adjacencyMap.get(uuid);
         if(!adjacency) {
             return;
@@ -151,7 +155,7 @@ class GameLocation extends NullLocation {
         }
     }
 
-    addDude(card) {
+    addDude(card: Dude | null | undefined) {
         if(!card || card.getType() !== 'dude') {
             return;
         }
@@ -159,12 +163,12 @@ class GameLocation extends NullLocation {
         this.occupants.push(card.uuid);
     }
 
-    removeDude(card) {
+    removeDude(card: Dude | null | undefined) {
         if(!card || !this.occupants.includes(card.uuid)) {
             return;
         }
         card.gamelocation = null;
-        this.occupants = _.reject(this.occupants, c => c === card.uuid);
+        this.occupants = this.occupants.filter(c => c !== card.uuid);
     }
 }
 
@@ -173,9 +177,10 @@ class GameLocation extends NullLocation {
  * Generates with its own ID and at order 0 in the
  * central game flex box
  */
-class TownSquare extends GameLocation {
-    constructor(game) {
-        super(game, new TownsquareCard(game), null, null);
+class TownSquare<Dude extends BoardDude = BoardDude, Game extends BoardGame<Dude> = BoardGame<Dude>> extends GameLocation<Dude, Game, TownsquareCard<Dude, Game>> {
+    key: string;
+    constructor(game: Game) {
+        super(game, new TownsquareCard<Dude, Game>(game), null, null);
         this.key = 'townsquare';
     }
 
@@ -185,7 +190,7 @@ class TownSquare extends GameLocation {
 
     north() {
         for(var [key, value] of this.adjacencyMap.entries()) {
-            if(value === 'north') {
+            if(typeof value === 'string' && value === 'north') {
                 return key;
             }
         }
@@ -193,14 +198,14 @@ class TownSquare extends GameLocation {
 
     south() {
         for(var [key, value] of this.adjacencyMap.entries()) {
-            if(value === 'south') {
+            if(typeof value === 'string' && value === 'south') {
                 return key;
             }
         }
     }
 }
 
-module.exports = {
+export = {
     GameLocation: GameLocation,
     TownSquare: TownSquare
 };
