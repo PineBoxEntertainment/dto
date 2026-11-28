@@ -1,3 +1,4 @@
+import {getPaidCostCards} from '../types/cardCosts.js';
 import type { CardCostContext, CardCostAction, CardCostName, CardCostResolution } from '../types/cardCosts.js';
 class SelfCost<Context extends CardCostContext = CardCostContext> {
     action: CardCostAction<Context>;
@@ -25,7 +26,7 @@ class SelfCost<Context extends CardCostContext = CardCostContext> {
     }
 
     pay(context: Context) {
-        this.action.pay(context.getCostValuesFor(this.name), context);
+        this.action.pay(getPaidCostCards(context, this.name), context);
     }
 
     canUnpay(context: Context) {

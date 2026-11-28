@@ -9,7 +9,7 @@ interface ParentContext<Card, Player, Game> {source: Card; player: Player; game:
 type ThenContext<Card extends SelectableCard, Player extends Omit<ChoosingPlayer<Card>, 'getOpponent'> & {getOpponent(): Player | NonChoosingOpponent},
     Game extends AbilityDefinitionGame<Card, Player>, Parent, Event, Name extends string> =
     AbilityContext<Game, Player, Card, BaseAbility<Card, Player, ThenContext<Card, Player, Game, Parent, Event, Name>, Name>,
-        Record<string, unknown>, Record<Name | 'target', Card>> & {event: Event; parentContext: Parent};
+        import('./types/cardCosts.js').EngineAbilityCosts, Record<Name | 'target', Card>> & {event: Event; parentContext: Parent};
 type Properties<Card extends SelectableCard, Player extends Omit<ChoosingPlayer<Card>, 'getOpponent'> & {getOpponent(): Player | NonChoosingOpponent},
     Game extends AbilityDefinitionGame<Card, Player>, Parent, Event, Name extends string> =
     AbilityDefinitionProperties<Card, Player, ThenContext<Card, Player, Game, Parent, Event, Name>,
@@ -34,7 +34,7 @@ class ThenClauseAbility<Card extends SelectableCard = SelectableCard,
     createContext(parentContext: Parent, event: Event) {
         // Object.assign adds the same two legacy fields without changing the
         // AbilityContext prototype, preserving parent/event identity.
-        return Object.assign(new AbilityContext<Game, Player, Card, this, Record<string, unknown>, Record<Name | 'target', Card>>({
+        return Object.assign(new AbilityContext<Game, Player, Card, this, import('./types/cardCosts.js').EngineAbilityCosts, Record<Name | 'target', Card>>({
             ability: this, game: parentContext.game, player: this.player || parentContext.player, source: parentContext.source
         }), {event, parentContext});
     }

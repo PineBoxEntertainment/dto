@@ -16,7 +16,7 @@ const AllowedTypesForPhase: Record<string, readonly ActionPlayType[] | undefined
 
 type PlayContext<Card extends SelectableCard, Player extends Omit<ChoosingPlayer<Card>, 'getOpponent'> & {getOpponent(): Player | NonChoosingOpponent} & PlayTypePlayer<Card>,
     Game extends PlayTypeGame<Card, Player>, Name extends string, Source extends Card = Card> = AbilityContext<Game, Player, Source,
-        BaseAbility<Card, Player, PlayContext<Card, Player, Game, Name, Source>, Name>, Record<string, unknown>, Record<Name | 'target', Card>>;
+        BaseAbility<Card, Player, PlayContext<Card, Player, Game, Name, Source>, Name>, import('./types/cardCosts.js').EngineAbilityCosts, Record<Name | 'target', Card>>;
 type PlayProperties<Card extends SelectableCard, Player extends Omit<ChoosingPlayer<Card>, 'getOpponent'> & {getOpponent(): Player | NonChoosingOpponent} & PlayTypePlayer<Card>,
     Game extends PlayTypeGame<Card, Player>, Name extends string, Source extends Card = Card> = AbilityDefinitionProperties<Card, Player, PlayContext<Card, Player, Game, Name, Source>,
         BaseAbility<Card, Player, PlayContext<Card, Player, Game, Name, Source>, Name>, Name> & {
@@ -114,7 +114,7 @@ class PlayTypeAbility<Card extends SelectableCard = SelectableCard,
     }
 
     createContext(player: Player) {
-        return new AbilityContext<Game, Player, Source, this, Record<string, unknown>, Record<Name | 'target', Card>>({
+        return new AbilityContext<Game, Player, Source, this, import('./types/cardCosts.js').EngineAbilityCosts, Record<Name | 'target', Card>>({
             ability: this,
             game: this.game,
             player: player,

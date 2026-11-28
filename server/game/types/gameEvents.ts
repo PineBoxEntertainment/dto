@@ -1,0 +1,48 @@
+import type DrawCard = require('../drawcard.js');
+import type Player = require('../player.js');
+import type Shootout = require('../gamesteps/shootout.js');
+import type Event = require('../event.js');
+import type {EventPayloads, EventNode} from './events.js';
+import type {ActionContext} from './gameActions.js';
+import type {EngineFrame} from './core.js';
+import type {AbilityPlayType} from './resolution.js';
+import type {ShootoutEvents} from './shootouts.js';
+import type {PhaseIdentifier} from './phases.js';
+
+export interface EventAbility {
+    isAction(): boolean;
+    isCardAbility(): boolean;
+    playTypePlayed(): AbilityPlayType | undefined;
+}
+
+// Named engine events keep the payload fields copied onto Event instances.
+// Specialized/custom card events can supply their own schema during migration.
+type NormalizedShootoutEvents = {[Name in keyof ShootoutEvents]: ShootoutEvents[Name] extends undefined ? Record<never, never> : ShootoutEvents[Name]};
+export interface GameEventPayloads extends EventPayloads<DrawCard, Player, ActionContext>, NormalizedShootoutEvents {
+    onCardLeftPlay: {player: Player; card: DrawCard; targetLocation?: string; originalGameLocation?: string};
+    onStatChanged: {player: Player; stat: string; amount: number};
+    onCardAbilityResolved: {ability: EventAbility; context: EngineFrame};
+    onAbilityResolutionStarted: {ability: EventAbility; context: EngineFrame};
+    onAbilityResolutionFinished: {ability: EventAbility; context: EngineFrame};
+    onCardPlayed: {player: Player; card: DrawCard; originalLocation?: string; ability: EventAbility};
+    onPhaseStarted: {phase: PhaseIdentifier};
+    onPhaseEnded: {phase: PhaseIdentifier};
+    onAtEndOfPhase: {phase: PhaseIdentifier};
+    onShootoutPhaseStarted: {shootout: Shootout};
+    onShootoutPhaseFinished: {phase: PhaseIdentifier; shootout: Shootout; winner: Player | null | undefined};
+    onLeaderPosseFormed: {shootout: Shootout};
+    onHandResultDetermined: {player: Player};
+    onTimeExpired: Record<never, never>;
+}
+export type GameEventName = keyof GameEventPayloads;
+export type GameEvent<Name extends GameEventName = GameEventName> = {
+    [Key in Name]: Event<GameEventPayloads[Key]> & GameEventPayloads[Key] & {name: Key}
+}[Name];
+export type CardScriptEvent<Name extends Exclude<GameEventName, 'onTimeExpired'> = Exclude<GameEventName, 'onTimeExpired'>> = {
+    [Key in Name]: EventNode & GameEventPayloads[Key] & {
+        name: Key;
+        replaceHandler(handler: (event: CardScriptEvent<Key>) => unknown): void;
+    }
+}[Name];
+
+export type GameEmittedEvent<Name extends GameEventName> = Name extends 'onTimeExpired' ? undefined : GameEvent<Name>;

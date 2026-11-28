@@ -1,3 +1,4 @@
+import {getPaidCostCards} from '../types/cardCosts.js';
 import type { CardCostContext, CardCostAction, CardCostResolution, CardCostPromptProperties, CostCard } from '../types/cardCosts.js';
 import type BaseCardSelector = require('../CardSelectors/BaseCardSelector.js');
 import CardSelector = require('../CardSelector.js');
@@ -56,7 +57,7 @@ class SelectCardCost<Context extends CardCostContext = CardCostContext> {
     }
 
     pay(context: Context) {
-        let selected = context.getCostValuesFor(this.action.name);
+        let selected = getPaidCostCards(context, this.action.name);
         this.selectedAsArray = Array.isArray(selected) ? selected : [selected];
         this.action.pay(this.selectedAsArray, context);
     }

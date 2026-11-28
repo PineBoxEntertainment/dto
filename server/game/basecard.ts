@@ -1,3 +1,5 @@
+import type {CardScriptEvent} from './types/gameEvents.js';
+import type {HandlerReplacingEvent, ReactionContext, ReactionTitleProperties} from './types/triggeredAbilities.js';
 import type Player = require('./player.js');
 import type Game = require('./game.js');
 import type DrawCard = require('./drawcard.js');
@@ -23,7 +25,9 @@ type PhysicalSource = DrawCard;
 type Action = CardAction<CardTarget, Player, Game, string, PhysicalSource>;
 type Reaction = TriggeredAbility<CardTarget, Player, AbilityTriggerEvent, Game, string, PhysicalSource>;
 type ActionProperties = CardActionProperties<CardTarget, Player, Game, string, PhysicalSource>;
-type ReactProperties = ReactionProperties<CardTarget, Player, Game, AbilityTriggerEvent, string, PhysicalSource>;
+type ReactProperties = ReactionProperties<CardTarget, Player, Game, AbilityTriggerEvent, string, PhysicalSource> & ReactionTitleProperties<ReactionContext<CardTarget, Player, Game, AbilityTriggerEvent, string, PhysicalSource>>;
+type TypedReactProperties<Event extends AbilityTriggerEvent & Partial<HandlerReplacingEvent<Event>>> = ReactionProperties<CardTarget, Player, Game, Event, string, PhysicalSource> & ReactionTitleProperties<TypedReactContext<Event>>;
+type TypedReactContext<Event extends AbilityTriggerEvent & Partial<HandlerReplacingEvent<Event>>> = ReactionContext<CardTarget, Player, Game, Event, string, PhysicalSource>;
 type LastingProperties<Target extends EffectTarget = EffectTarget> = Omit<EffectProperties<Target, BaseCard, Game>, 'duration'> & {duration?: EffectProperties['duration']; recalculateWhen?: string[]};
 type EffectFactory<Target extends EffectTarget> = (ability: typeof AbilityDsl) => LastingProperties<Target>;
 type StoredProperties = Omit<LastingProperties<never>, 'match'> & {match?: EffectTarget | EffectTarget[] | ((target: never, context: import('./types/effects.js').EffectContext<BaseCard, Game>) => unknown)};
@@ -175,7 +179,9 @@ class BaseCard extends CardState {
      *
      * @param {import('./cardreaction').ReactionAbilityProperties} properties
      */
-    reaction(this: PhysicalSource, properties: ReactProperties & {triggerBefore?: boolean}) {
+    reaction<Event extends AbilityTriggerEvent & Partial<HandlerReplacingEvent<Event>> = CardScriptEvent>(this: PhysicalSource, definition: TypedReactProperties<NoInfer<Event>> & {triggerBefore?: boolean}) {
+        // Event-name dispatch preserves each definition's payload; only heterogeneous storage erases its schema.
+        const properties = definition as unknown as ReactProperties & {triggerBefore?: boolean};
         properties.printed = properties.printed || properties.printed === false ? properties.printed : true;
         var reaction;
         if(properties.triggerBefore) {
@@ -191,7 +197,8 @@ class BaseCard extends CardState {
      *
      * @param {import('./spellreaction').SpellReactionAbilityProperties} properties
      */
-    spellReaction(this: PhysicalSource, properties: ReactProperties & SpellProperties<Parameters<Reaction['executeHandler']>[0]> & {triggerBefore?: boolean}) {
+    spellReaction<Event extends AbilityTriggerEvent & Partial<HandlerReplacingEvent<Event>> = CardScriptEvent>(this: PhysicalSource, definition: TypedReactProperties<NoInfer<Event>> & SpellProperties<TypedReactContext<NoInfer<Event>>> & {triggerBefore?: boolean}) {
+        const properties = definition as unknown as ReactProperties & SpellProperties<Parameters<Reaction['executeHandler']>[0]> & {triggerBefore?: boolean};
         properties.printed = properties.printed || properties.printed === false ? properties.printed : true;
         var reaction;
         if(properties.triggerBefore) {
@@ -207,7 +214,8 @@ class BaseCard extends CardState {
      *
      * @param {import('./traittriggeredability').TraitAbilityProperties} properties
      */
-    traitReaction(this: PhysicalSource, properties: ReactProperties & {triggerBefore?: boolean}) {
+    traitReaction<Event extends AbilityTriggerEvent & Partial<HandlerReplacingEvent<Event>> = CardScriptEvent>(this: PhysicalSource, definition: TypedReactProperties<NoInfer<Event>> & {triggerBefore?: boolean}) {
+        const properties = definition as unknown as ReactProperties & {triggerBefore?: boolean};
         var reaction;
         if(properties.triggerBefore) {
             reaction = new CardTraitBeforeReaction(this.game, this, properties);
@@ -263,7 +271,7 @@ class BaseCard extends CardState {
         return this.abilities.reactions.some(reaction => {
             if(reaction.eventType !== abilityType) { return false; }
             const listener = reaction.requireWhen()[event.name];
-            return listener && listener(event);
+            return listener && Reflect.apply(listener, undefined, [event]);
         });
     }
 

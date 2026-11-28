@@ -17,7 +17,7 @@ class TriggeredAbility<Card extends SelectableCard = ReactionCard,
     extends BaseAbility<Card, Player, ReactionContext<Card, Player, Game, Event, Name, Source>, Name> {
     game: Game;
     card: Source;
-    when: Record<string, ((event: Event) => boolean) | undefined> | undefined;
+    when: Record<string, ((event: never) => boolean) | undefined> | undefined;
     playerFunc: (player: Player) => boolean | null | undefined;
     eventType: TriggeredAbilityType;
     location: string[];
@@ -79,7 +79,7 @@ class TriggeredAbility<Card extends SelectableCard = ReactionCard,
     createContext(event: Event) {
         let players = this.game.getPlayers().filter(player => this.playerFunc(player));
         let contexts = players.map(player => 
-            new TriggeredAbilityContext<Game, Player, Source, this, Event, Record<string, unknown>, Record<Name | 'target', Card>>({
+            new TriggeredAbilityContext<Game, Player, Source, this, Event, import('./types/cardCosts.js').EngineAbilityCosts, Record<Name | 'target', Card>>({
                 ability: this,
                 event: event,
                 game: this.game,
@@ -100,7 +100,7 @@ class TriggeredAbility<Card extends SelectableCard = ReactionCard,
             return false;
         }
 
-        return listener(event);
+        return !!Reflect.apply(listener, undefined, [event]);
     }
 
     meetsRequirements(context: ReactionContext<Card, Player, Game, Event, Name, Source>): boolean | Card | import('./dudecard.js') | undefined {
@@ -201,7 +201,7 @@ class TriggeredAbility<Card extends SelectableCard = ReactionCard,
             this.events = null;
         }
     }
-    requireWhen(): Record<string, ((event: Event) => boolean) | undefined> {
+    requireWhen(): Record<string, ((event: never) => boolean) | undefined> {
         if(!this.when) { throw new TypeError('A triggered ability requires trigger conditions'); }
         return this.when;
     }

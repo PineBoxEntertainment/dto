@@ -7,6 +7,7 @@ import Shootout = require('../../server/game/gamesteps/shootout.js');
 import GameActions = require('../../server/game/GameActions/index.js');
 import NullEvent = require('../../server/game/NullEvent.js');
 import PhaseNames = require('../../server/game/Constants/PhaseNames.js');
+import {isWorkerMessage} from '../../server/communication/validation.js';
 
 function fixture() {
     const game = new Game({id: 'core-test', name: 'Core test', owner: {username: 'Alice'}, players: {
@@ -155,6 +156,17 @@ describe('Core Game and Player migration', () => {
         if(score === 0) { throw new Error('Expected a two-player score'); }
         expect(score.totalCost).toBe('0X3');
         expect(score.finalScore).toBe('00X3200-10');
+    });
+
+    it('accepts the real printed-X Solo score at the worker save boundary', () => {
+        const {game, alice} = fixture();
+        alice.cardsInPlay = [new GoodsCard(alice, {type_code: 'goods', cost: 'X'})];
+        game.soloScore = alice.braggingRightsScore();
+        const save: unknown = JSON.parse(JSON.stringify(game.getSaveState()));
+        expect(isWorkerMessage({command: 'GAMEWIN', arg: {game: save}})).toBe(true);
+        expect(isWorkerMessage({command: 'GAMEWIN', arg: {game: {...game.getSaveState(), soloScore: {
+            totalCost: {}, ghostRock: 0, oppDead: 0, myDead: 0, numOfDays: 1, finalScore: 0
+        }}}})).toBe(false);
     });
 
     it('keeps unsupported manual stats from creating player fields', () => {

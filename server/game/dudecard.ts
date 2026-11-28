@@ -736,7 +736,7 @@ class DudeCard extends DrawCard {
         }
         super.leavesPlay();
 
-        if(this.isParticipating()) {
+        if(this.isParticipating() && this.game.shootout) {
             this.game.raiseEvent('onDudeLeftPosse', { card: this, shootout: this.game.shootout }, event => {
                 event.shootout?.removeFromPosse(event.card);
             });

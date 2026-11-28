@@ -9,7 +9,7 @@ export function checkCardCosts(card: CostCard, context: CardCostContext): void {
     new Token('ghostrock', 2).pay([card]);
     new Put().isEligible(card, context);
     context.addCost('selfboot', card);
-    const paidCards: CostCard[] = context.getCostValuesFor('bootLeader');
+    const paidCards: (CostCard | null | undefined)[] = context.getCostValuesFor('bootLeader');
     // @ts-expect-error Card payments use card arrays.
     action.pay(card, context);
     // @ts-expect-error Token amounts are numeric.

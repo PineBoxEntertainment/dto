@@ -25,7 +25,7 @@ export interface ActionGame<Card extends SelectableCard, Player> extends PlayTyp
 }
 export type CardActionContext<Card extends SelectableCard, Player extends SelfActionPlayer<Card, Player>,
     Game extends ActionGame<Card, Player>, Name extends string, Source extends Card & ActionCard = Card & ActionCard> = AbilityContext<Game, Player, Source,
-        BaseAbility<Card, Player, CardActionContext<Card, Player, Game, Name, Source>, Name>, Record<string, unknown>, Record<Name | 'target', Card>>;
+        BaseAbility<Card, Player, CardActionContext<Card, Player, Game, Name, Source>, Name>, import('./cardCosts.js').EngineAbilityCosts, Record<Name | 'target', Card>>;
 export interface ActionRestriction<Card extends SelectableCard, Context> {
     card?: Card | null;
     gameAction?: ActionNames | ((card: Card, context: Context) => ActionNames);

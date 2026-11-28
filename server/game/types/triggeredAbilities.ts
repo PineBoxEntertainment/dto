@@ -10,10 +10,11 @@ import type TriggeredAbility = require('../triggeredability.js');
 import type BaseAbility = require('../baseability.js');
 
 // Trigger capabilities retain the actual event object/payload. They do not
-// declare every event emitted by the still-JavaScript Game/card engine.
+// declare every custom event emitted by individual card implementations.
 export interface AbilityTriggerEvent {name: string; cancelled: boolean; cancel(): void}
 export interface HandlerReplacingEvent<Event> {replaceHandler(handler: (event: Event) => unknown): void}
-export type TriggerConditions<Event extends AbilityTriggerEvent> = Partial<Record<Event['name'], (event: Event) => boolean>>;
+export type TriggerEventAtName<Event extends AbilityTriggerEvent, Name extends Event['name']> = Event extends unknown ? Name extends Event['name'] ? Event & {name: Name} : never : never;
+export type TriggerConditions<Event extends AbilityTriggerEvent> = {[Name in Event['name']]?: (event: TriggerEventAtName<Event, Name>) => boolean};
 export interface ReactionCard<Player = unknown> extends DrawCard {}
 export interface TraitReactionCard<Player = unknown> extends ReactionCard<Player> {isTraitBlank(): boolean}
 export type ReactionPlayer<Card> = CorePlayer;
@@ -39,7 +40,7 @@ export type SelfReactionPlayer<Card, Player> = Omit<ReactionPlayer<Card>, 'getOp
 export type ReactionContext<Card extends SelectableCard, Player extends SelfReactionPlayer<Card, Player>,
     Game extends TriggerGame<Card, Player, Event>, Event extends AbilityTriggerEvent & Partial<HandlerReplacingEvent<Event>>, Name extends string, Source extends Card & ReactionCard<Player> = Card & ReactionCard<Player>> =
     TriggeredAbilityContext<Game, Player, Source, TriggeredAbility<Card, Player, Event, Game, Name, Source>, Event,
-        Record<string, unknown>, Record<Name | 'target', Card>>;
+        import('./cardCosts.js').EngineAbilityCosts, Record<Name | 'target', Card>>;
 export type ReactionProperties<Card extends SelectableCard, Player extends SelfReactionPlayer<Card, Player>,
     Game extends TriggerGame<Card, Player, Event>, Event extends AbilityTriggerEvent & Partial<HandlerReplacingEvent<Event>>, Name extends string, Source extends Card & ReactionCard<Player> = Card & ReactionCard<Player>> =
     TriggeredDefinitionProperties<Card, Player, ReactionContext<Card, Player, Game, Event, Name, Source>,

@@ -4,8 +4,7 @@ import type Game = require('../../server/game/game.js');
 import type Player = require('../../server/game/player.js');
 import type DrawCard = require('../../server/game/drawcard.js');
 import type DudeCard = require('../../server/game/dudecard.js');
-import type {PossePromptShootout} from '../../server/game/types/possePrompts.js';
-export function possePrompts(game: Game, player: Player, shootout: PossePromptShootout, dude: DudeCard, card: DrawCard) {
+export function possePrompts(game: Game, player: Player, shootout: import('../../server/game/gamesteps/shootout.js'), dude: DudeCard, card: DrawCard) {
     new PossePrompt(game, shootout, player).formPosse(player, [dude]);
     const picker = new ShooterPrompt(game, [player.name]);
     picker.pickShooter(player, dude);

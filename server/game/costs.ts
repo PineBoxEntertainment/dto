@@ -27,7 +27,7 @@ const Costs = {
     bootSelf: function<Context extends CardCostContext = CardCostContext>() {
         let action = new BootCost();
         let unpayAction = new UnbootCost();
-        return new SelfCost<Context>(action, unpayAction);
+        return new SelfCost<NoInfer<Context>>(action, unpayAction);
     },
     /**
      * Cost that will boot the parent card the current card is attached to.
@@ -51,7 +51,7 @@ const Costs = {
      * Cost that requires booting a card that will lead a job and matches the passed condition
      * predicate function.
      */
-    bootLeader: <Context extends CardCostContext = CardCostContext>(condition: CardCondition<CostCard, Context>) => CostBuilders.bootLeader.select<Context>(condition, 'dude'),
+    bootLeader: <Context extends CardCostContext = CardCostContext>(condition: CardCondition<CostCard, Context> = () => true) => CostBuilders.bootLeader.select<Context>(condition, 'dude'),
     /**
      * Cost that requires booting any number of cards that match the
      * passed condition predicate function.

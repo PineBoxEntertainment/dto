@@ -2,16 +2,17 @@ import type Game = require('../../game.js');
 import type Player = require('../../player.js');
 import type DrawCard = require('../../drawcard.js');
 import DudeCard = require('../../dudecard.js');
-import type {PossePromptShootout, PosseTarget} from '../../types/possePrompts.js';
+import type Shootout = require('../shootout.js');
+import type {PosseTarget} from '../../types/possePrompts.js';
 import type {PromptButton} from '../../types/prompts.js';
 import GameActions = require('../../GameActions/index.js');
 import UiPrompt = require('../uiprompt.js');
 
 class ShootoutPossePrompt extends UiPrompt<DrawCard, Player, Game> {
-    shootout: PossePromptShootout;
+    shootout: Shootout;
     player: Player;
     activePromptTitle: string;
-    constructor(game: Game, shootout: PossePromptShootout, player: Player) {
+    constructor(game: Game, shootout: Shootout, player: Player) {
         super(game);
         this.shootout = shootout;
         this.player = player;

@@ -1,6 +1,6 @@
 import type {GhostRockHolder, GhostRockSpend} from './types/ghostRock.js';
 
-class GhostRockSource<Params = GhostRockSpend> {
+class GhostRockSource<Params = Partial<GhostRockSpend>> {
     playerOrCard: GhostRockHolder;
     allowSpendingFunc: (params: Params) => boolean;
     constructor(playerOrCard: GhostRockHolder, allowSpendingFunc: (params: Params) => boolean = () => true) {

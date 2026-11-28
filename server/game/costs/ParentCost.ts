@@ -1,3 +1,4 @@
+import {getPaidCostCards} from '../types/cardCosts.js';
 import type DrawCard = require('../drawcard.js');
 function isPhysicalCard(card: unknown): card is DrawCard {
     return typeof card === 'object' && card !== null && 'attachments' in card && Array.isArray(card.attachments);
@@ -29,7 +30,7 @@ class ParentCost<Context extends CardCostContext = CardCostContext> {
     }
 
     pay(context: Context) {
-        this.action.pay(context.getCostValuesFor(this.name), context);
+        this.action.pay(getPaidCostCards(context, this.name), context);
     }
 
     getParentToBoot(context: Context) {

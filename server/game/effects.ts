@@ -1257,7 +1257,7 @@ const Effects = {
             }
         };
     },
-    canSpendGhostRock: function(allowSpendingFunc: (params: GhostRockSpend) => boolean) {
+    canSpendGhostRock: function(allowSpendingFunc: (params: Partial<GhostRockSpend>) => boolean) {
         return {
             apply: function(card: DrawCard, context: FactoryContext) {
                 let ghostrockSource = new GhostRockSource(card, allowSpendingFunc);

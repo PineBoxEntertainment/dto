@@ -116,8 +116,8 @@ export const gameSummary = v.object<GameSummaryDto>({
     messages: v.optional(v.array(chatMessage)), soloPlayer: v.optional(soloPlayer), useGameTimeLimit: optBoolean, gameTimeLimit: v.optional(numberOrString)
 });
 const score: Guard<SavedGameDto['soloScore']> = (value): value is SavedGameDto['soloScore'] => value === undefined || v.number(value)
-    || v.object({ totalCost: v.number, ghostRock: v.number, aboveCP: optNumber, aboveInf: optNumber, oppDead: v.number,
-        myDead: v.number, numOfDays: v.number, finalScore: v.number })(value);
+    || v.object({ totalCost: numberOrString, ghostRock: v.number, aboveCP: optNumber, aboveInf: optNumber, oppDead: v.number,
+        myDead: v.number, numOfDays: v.number, finalScore: numberOrString })(value);
 export const savedGame = v.object<SavedGameDto>({
     id: optString, gameId: v.string, startedAt: optString, finishedAt: optString, gameType: optString, eventName: optString,
     players: v.array(v.object({ name: v.string, outfit: v.string, legend: optString, standaloneDeckId: optString })),
