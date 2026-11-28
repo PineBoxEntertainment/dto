@@ -1,5 +1,7 @@
-const Handler = require('../../server/game/GameActions/HandlerGameActionWrapper');
-const Choose = require('../../server/game/GameActions/ChooseGameAction');
+import {defined} from '../helpers/assertions.js';
+import {spyObject} from '../helpers/spies.js';
+import Handler = require('../../server/game/GameActions/HandlerGameActionWrapper');
+import Choose = require('../../server/game/GameActions/ChooseGameAction');
 
 describe('Executable action composition', function() {
     it('defers the handler and preserves context identity and a void event handler result', function() {
@@ -7,20 +9,20 @@ describe('Executable action composition', function() {
         const handler = jasmine.createSpy('handler').and.returnValue('ignored');
         const event = new Handler({handler}).createEvent(context);
         expect(handler).not.toHaveBeenCalled();
-        expect(event.handler(event)).toBeUndefined();
+        expect(defined(event.handler)(event)).toBeUndefined();
         expect(handler).toHaveBeenCalledWith(context);
         expect(handler.calls.count()).toBe(1);
     });
 
     it('executes a single choice with the original context without requiring a prompt source', function() {
-        const context = {};
+        const context = {game: {queueStep: jasmine.createSpy('queueStep')}, player: {}};
         const handler = jasmine.createSpy('choice');
         new Choose({Only: handler}).createEvent(context).executeHandler();
         expect(handler).toHaveBeenCalledWith(context);
     });
 
     it('queues multiple choices and runs only the selected callback', function() {
-        const game = jasmine.createSpyObj('game', ['queueStep']);
+        const game = spyObject('game', ['queueStep']);
         const context = {game, player: {}, source: {title: 'source'}};
         const first = jasmine.createSpy('first');
         const second = jasmine.createSpy('second');

@@ -1,22 +1,33 @@
-const EventEmitter = require('events');
-const TimeLimit = require('../../server/game/timeLimit');
-const ReactTimer = require('../../server/game/gamesteps/ReactTimer');
-const Titles = require('../../server/game/gamesteps/TriggeredAbilityWindowTitles');
+import EventEmitter = require('events');
+import {defined} from '../helpers/assertions.js';
+import type {ReactableEvent, ReactionTimerPlayer, WindowTitleCard} from '../../server/game/types/timers.js';
+class TimerGame extends EventEmitter {
+    useGameTimeLimit = true;
+    addAlert = jasmine.createSpy('alert');
+    timeExpired = jasmine.createSpy('expired');
+}
+interface Fixture {
+    game: TimerGame;
+    limit: TimeLimit<TimerGame>;
+    event: ReactableEvent & {ability?: {playTypePlayed: jasmine.Spy
+}};
+    reaction: jasmine.Spy; player: ReactionTimerPlayer<ReactableEvent>;
+}
+import TimeLimit = require('../../server/game/timeLimit');
+import ReactTimer = require('../../server/game/gamesteps/ReactTimer');
+import Titles = require('../../server/game/gamesteps/TriggeredAbilityWindowTitles');
 
-describe('Game time-limit helper', function() {
-    beforeEach(function() {
+describe('Game time-limit helper', function(this: Fixture) {
+    beforeEach(function(this: Fixture) {
         jasmine.clock().install();
         jasmine.clock().mockDate(new Date('2026-01-01T00:00:00Z'));
-        this.game = new EventEmitter();
-        this.game.useGameTimeLimit = true;
-        this.game.addAlert = jasmine.createSpy('alert');
-        this.game.timeExpired = jasmine.createSpy('expired');
+        this.game = new TimerGame();
         this.limit = new TimeLimit(this.game);
     });
-    afterEach(function() {
+    afterEach(function(this: Fixture) {
         jasmine.clock().uninstall();
     });
-    it('starts on setup, expires once, and clears the interval on the following tick', function() {
+    it('starts on setup, expires once, and clears the interval on the following tick', function(this: Fixture) {
         this.limit.initialiseTimeLimit('whenSetupFinished', 1 / 60);
         expect(this.limit.timeLimitStarted).toBe(false);
         this.game.emit('onSetupFinished');
@@ -31,7 +42,7 @@ describe('Game time-limit helper', function() {
         expect(this.limit.timer).toBeUndefined();
         expect(this.game.timeExpired.calls.count()).toBe(1);
     });
-    it('starts only on the first revealed-hand event and accepts stored numeric strings', function() {
+    it('starts only on the first revealed-hand event and accepts stored numeric strings', function(this: Fixture) {
         this.limit.initialiseTimeLimit('whenFirstLowballRevealed', '25');
         this.game.emit('onSetupFinished');
         expect(this.limit.timeLimitStarted).toBe(false);
@@ -40,7 +51,7 @@ describe('Game time-limit helper', function() {
         expect(this.limit.timeLimitInSeconds).toBe(1500);
         expect(this.game.listenerCount('onDrawHandsRevealed')).toBe(0);
     });
-    it('extends the limit by the paused seconds', function() {
+    it('extends the limit by the paused seconds', function(this: Fixture) {
         this.limit.initialiseTimeLimit('whenSetupFinished', 1 / 60);
         this.game.emit('onSetupFinished');
         this.limit.togglePauseTimer();
@@ -51,7 +62,7 @@ describe('Game time-limit helper', function() {
         jasmine.clock().tick(1000);
         expect(this.game.timeExpired.calls.count()).toBe(1);
     });
-    it('does not expire a game whose time limit is disabled', function() {
+    it('does not expire a game whose time limit is disabled', function(this: Fixture) {
         this.limit.initialiseTimeLimit('whenSetupFinished', 1 / 60);
         this.game.useGameTimeLimit = false;
         this.game.emit('onSetupFinished');
@@ -61,25 +72,24 @@ describe('Game time-limit helper', function() {
     });
 });
 
-describe('Reaction timer eligibility', function() {
-    beforeEach(function() {
-        this.event = {name: 'onCardEntersPlay', cancelled: false};
-        this.event.getConcurrentEvents = () => [this.event];
+describe('Reaction timer eligibility', function(this: Fixture) {
+    beforeEach(function(this: Fixture) {
+        this.event = {name: 'onCardEntersPlay', cancelled: false, getConcurrentEvents: () => [this.event]};
         this.reaction = jasmine.createSpy('reaction').and.returnValue(true);
         this.player = {hand: [{}], timerSettings: {actions: true}, allCards: [{getType: () => 'action', hasReactionFor: this.reaction}], isTimerEnabled: () => true};
     });
-    it('checks action reactions against the original concurrent-event root', function() {
-        const child = {name: this.event.name, cancelled: false};
+    it('checks action reactions against the original concurrent-event root', function(this: Fixture) {
+        const child = {name: this.event.name, cancelled: false, getConcurrentEvents: () => []};
         this.event.getConcurrentEvents = () => [child];
         expect(new ReactTimer(this.event, 'reaction').isEnabled(this.player)).toBe(true);
         expect(this.reaction).toHaveBeenCalledWith(this.event, 'reaction');
     });
-    it('ignores cancelled and differently named concurrent events', function() {
-        this.event.getConcurrentEvents = () => [{name: this.event.name, cancelled: true}, {name: 'other', cancelled: false}];
+    it('ignores cancelled and differently named concurrent events', function(this: Fixture) {
+        this.event.getConcurrentEvents = () => [{name: this.event.name, cancelled: true, getConcurrentEvents: () => []}, {name: 'other', cancelled: false, getConcurrentEvents: () => []}];
         expect(new ReactTimer(this.event, 'reaction').isEnabled(this.player)).toBe(false);
         expect(this.reaction).not.toHaveBeenCalled();
     });
-    it('suppresses timers for an empty hand or no-timer flag', function() {
+    it('suppresses timers for an empty hand or no-timer flag', function(this: Fixture) {
         const timer = new ReactTimer(this.event, 'reaction');
         this.player.hand = [];
         expect(timer.isEnabled(this.player)).toBe(false);
@@ -87,29 +97,29 @@ describe('Reaction timer eligibility', function() {
         this.player.noTimer = true;
         expect(timer.isEnabled(this.player)).toBe(false);
     });
-    it('allows an opposing shootout ability timer and reads its play type once', function() {
+    it('allows an opposing shootout ability timer and reads its play type once', function(this: Fixture) {
         this.event.name = 'onAbilityResolutionStarted';
         this.event.context = {player: {}};
         this.event.ability = {playTypePlayed: jasmine.createSpy('type').and.returnValue('resolution')};
         this.player.timerSettings = {shootoutAbilities: true};
         const timer = new ReactTimer(this.event, 'beforereaction');
         expect(timer.isEnabled(this.player)).toBe(true);
-        expect(this.event.ability.playTypePlayed.calls.count()).toBe(1);
-        this.event.context.player = this.player;
+        expect(defined(this.event.ability).playTypePlayed.calls.count()).toBe(1);
+        defined(this.event.context).player = this.player;
         expect(timer.isEnabled(this.player)).toBe(false);
     });
 });
 
-describe('Triggered window titles', function() {
-    it('formats card, phase, and movement descriptions', function() {
+describe('Triggered window titles', function(this: Fixture) {
+    it('formats card, phase, and movement descriptions', function(this: Fixture) {
         expect(Titles.getTitle('reaction', {name: 'onCardEntersPlay', card: {title: 'Jake'}})).toBe('Any reactions to Jake entering play?');
         expect(Titles.getTitle('beforereaction', {name: 'onPhaseStarted', phase: 'gambling'})).toBe('Any reactions to gambling phase starting?');
-        const card = {title: 'Jake', game: {findLocation: () => ({locationCard: {title: 'Deed'}})}};
+        const card: WindowTitleCard = {title: 'Jake', game: {findLocation: () => ({locationCard: {title: 'Deed'}})}};
         expect(Titles.getTitle('reaction', {name: 'onDudeMoved', card, target: 'uuid'})).toBe('Any reactions to Jake moving to Deed?');
         card.game.findLocation = () => undefined;
         expect(Titles.getTitle('reaction', {name: 'onDudeMoved', card, target: 'uuid'})).toBe('Any reactions to Jake moving?');
     });
-    it('formats ordered traits, Grifter setup, and unknown event/type fallbacks', function() {
+    it('formats ordered traits, Grifter setup, and unknown event/type fallbacks', function(this: Fixture) {
         expect(Titles.getTitle('traitreaction', {name: 'onDrawHandsRevealed'})).toBe('Choose trait reaction order for draw hands being revealed');
         expect(Titles.getTitle('reaction', {name: 'onSetupFinished'})).toBe('Choose Grifter to resolve');
         expect(Titles.getTitle('traitreaction', {name: 'other'})).toBe('Choose trait reaction order');
