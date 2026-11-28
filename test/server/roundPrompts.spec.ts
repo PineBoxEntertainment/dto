@@ -1,32 +1,38 @@
-const ReadyPrompt = require('../../server/game/gamesteps/readyprompt.js');
-const GrifterPrompt = require('../../server/game/gamesteps/setup/grifterprompt.js');
-const StartingPossePrompt = require('../../server/game/gamesteps/setup/startingposseprompt.js');
-const NightfallPrompt = require('../../server/game/gamesteps/nightfall/nightfallprompt.js');
-const DiscardPrompt = require('../../server/game/gamesteps/nightfall/discardprompt.js');
-const DiscardToHandSizePrompt = require('../../server/game/gamesteps/nightfall/discardtohandsizeprompt.js');
-const UpkeepPrompt = require('../../server/game/gamesteps/upkeep/upkeepprompt.js');
+import type {RoundPromptCard, RoundPromptPlayer, RoundPromptGame, SoloRoundChoices} from '../../server/game/types/roundPrompts.js';
+import {defined} from '../helpers/assertions.js';
+import type {SpyMethods} from '../helpers/spies.js';
+type Card = RoundPromptCard & {getCoreFaction(): string};
+type TestPlayer = RoundPromptPlayer<Card> & SoloRoundChoices<Card, TestPlayer> & SpyMethods<'setPrompt' | 'cancelPrompt' | 'startPosse' | 'discardCards' | 'payUpkeep' | 'setSelectedCards' | 'clearSelectedCards' | 'setSelectableCards' | 'clearSelectableCards'>;
+type TestGame = RoundPromptGame<Card, TestPlayer> & SpyMethods<'promptForSelect' | 'promptWithMenu' | 'addMessage' | 'addAlert' | 'raiseEvent' | 'queueSimpleStep'>;
+import ReadyPrompt = require('../../server/game/gamesteps/readyprompt.js');
+import GrifterPrompt = require('../../server/game/gamesteps/setup/grifterprompt.js');
+import StartingPossePrompt = require('../../server/game/gamesteps/setup/startingposseprompt.js');
+import NightfallPrompt = require('../../server/game/gamesteps/nightfall/nightfallprompt.js');
+import DiscardPrompt = require('../../server/game/gamesteps/nightfall/discardprompt.js');
+import DiscardToHandSizePrompt = require('../../server/game/gamesteps/nightfall/discardtohandsizeprompt.js');
+import UpkeepPrompt = require('../../server/game/gamesteps/upkeep/upkeepprompt.js');
 
-function player(name, extra = {}) {
-    const p = {name, hand: [], cardsInPlay: [], ghostrock: 3, handSize: 5, availableGrifterActions: 1,
-        equals: other => other === p, setPrompt: jasmine.createSpy('setPrompt'), cancelPrompt: jasmine.createSpy('cancelPrompt'),
+function player(name: string, extra: Partial<TestPlayer> = {}): TestPlayer {
+    const p: TestPlayer = {name, getOpponent: () => p, getCardsToDiscardOnNightfall: () => [], getCardsToDiscardDownToHandSize: () => [], getCardsToDiscardForUpkeep: () => [], hand: [], cardsInPlay: [], ghostrock: 3, handSize: 5, availableGrifterActions: 1,
+        equals: (other: unknown) => other === p, setPrompt: jasmine.createSpy('setPrompt'), cancelPrompt: jasmine.createSpy('cancelPrompt'),
         getFaction: () => 'lawdogs', createContext: () => ({}), getReducedCost: () => 1, startPosse: jasmine.createSpy('startPosse'),
         getNumberOfDiscardsAtNightfall: () => 1, discardAllDuringNightfall: () => false, isOverHandsizeLimit: () => false,
-        discardCards: jasmine.createSpy('discardCards').and.callFake((_cards, callback) => {
+        discardCards: jasmine.createSpy('discardCards').and.callFake((_cards: Card[], callback?: () => void) => {
             if(callback) {
-                callback(); 
-            } 
+                callback();
+            }
         }),
         determineUpkeep: () => 2, payUpkeep: jasmine.createSpy('payUpkeep'), setSelectedCards: jasmine.createSpy('setSelectedCards'),
         clearSelectedCards: jasmine.createSpy('clearSelectedCards'), setSelectableCards: jasmine.createSpy('setSelectableCards'), clearSelectableCards: jasmine.createSpy('clearSelectableCards')};
     return Object.assign(p, extra);
 }
-function card(controller, extra = {}) {
-    return Object.assign({controller, code: 'test', title: 'Test', location: 'hand', startingSize: 1,
+function card(controller: TestPlayer, extra: Partial<Card> = {}): Card {
+    return Object.assign({controller, uuid: 'test', game: {}, isParticipating: () => false, isWanted: () => false, allowGameAction: () => true, code: 'test', title: 'Test', location: 'hand', startingSize: 1,
         getType: () => 'dude', hasKeyword: () => false, isCore: () => false, isUnique: () => true,
         getCoreFaction: () => 'NONE', startingCondition: () => true, isScripted: () => true}, extra);
 }
-function game(players = []) {
-    return {getPlayers: () => players, getPlayersInFirstPlayerOrder: () => players, getPlayerByName: name => players.find(p => p.name === name),
+function game(players: TestPlayer[] = []): TestGame {
+    return {getPlayers: () => players, getPlayersInFirstPlayerOrder: () => players, getPlayerByName: (name: string) => players.find(p => p.name === name),
         isSolo: () => false, promptForSelect: jasmine.createSpy('promptForSelect'), promptWithMenu: jasmine.createSpy('promptWithMenu'),
         addMessage: jasmine.createSpy('addMessage'), addAlert: jasmine.createSpy('addAlert'), raiseEvent: jasmine.createSpy('raiseEvent'),
         queueSimpleStep: jasmine.createSpy('queueSimpleStep')};
@@ -63,7 +69,7 @@ describe('round prompt selection and readiness', () => {
     });
     it('retains the prompt validation flag and only rounds up valid selections', () => {
         const p = player('one'); const prompt = new StartingPossePrompt(game([p])); p.hand = [card(p, {startingSize: 6})];
-        expect(prompt.activePrompt(p).promptInfo.type).toBe('danger'); prompt.onMenuCommand(p); expect(p.startPosse).not.toHaveBeenCalled();
+        expect(defined(prompt.activePrompt(p).promptInfo).type).toBe('danger'); prompt.onMenuCommand(p); expect(p.startPosse).not.toHaveBeenCalled();
         p.hand = [card(p)]; expect(prompt.activePrompt(p).promptInfo).toEqual({}); prompt.onMenuCommand(p); expect(p.startPosse).toHaveBeenCalled();
     });
     it('queues nightfall selections with live current-player ownership and advances after selection', () => {
