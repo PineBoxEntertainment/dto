@@ -1,0 +1,197 @@
+const EventEmitter = require('events');
+const CardAction = require('../../server/game/cardaction.js');
+
+function fixture(properties = {}) {
+    const game = new EventEmitter();
+    const player = {isSpectator: () => false, isAllowed: () => true, canTrigger: () => true,
+        canPlayCheatinResolution: () => true, isCardInPlayableLocation: jasmine.createSpy('playable').and.returnValue(true)};
+    const card = {location: 'play area', controller: player, getType: () => 'dude', hasKeyword: () => false,
+        isAnyBlank: () => false, isTotem: () => false, getGameLocation: () => 'townsquare'};
+    Object.assign(game, {currentPlayWindow: {}, getCurrentPlayWindowName: () => 'high noon',
+        isShootoutPlayWindow: () => false, wasHeadlineUsed: () => false,
+        pushAbilityContext: () => {}, popAbilityContext: () => {},
+        resolveAbility: jasmine.createSpy('resolveAbility'), resolveGameAction: () => ({thenExecute: () => {}})});
+    const action = new CardAction(game, card, Object.assign({title: 'Test action', playType: 'noon', handler: () => true}, properties));
+    return {game, player, card, action};
+}
+
+describe('card action lifecycle', () => {
+    it('retains activation context identities and combo state when queuing resolution', () => {
+        const {game, player, card, action} = fixture();
+        action.options.comboNumber = 2;
+        expect(action.execute(player)).toBe(true);
+        const context = action.activationContexts[0];
+        expect(context.game).toBe(game);
+        expect(context.player).toBe(player);
+        expect(context.source).toBe(card);
+        expect(context.ability).toBe(action);
+        expect(context.comboNumber).toBe(2);
+        expect(game.resolveAbility).toHaveBeenCalledWith(action, context);
+    });
+    it('does not record rejected activations', () => {
+        const {game, player, action} = fixture({condition: () => false});
+        expect(action.execute(player)).toBe(false);
+        expect(action.activationContexts).toEqual([]);
+        expect(game.resolveAbility).not.toHaveBeenCalled();
+    });
+    it('preserves location identity and separates menu visibility from permission', () => {
+        const locations = ['hand', 'play area'];
+        const {player, card, action} = fixture({location: locations, clickToActivate: true});
+        expect(action.location).toBe(locations);
+        expect(action.allowMenu()).toBe(true);
+        player.canTrigger = () => false;
+        expect(action.getMenuItem(7, player).disabled).toBe(true);
+        expect(action.isClickToActivate()).toBe(true);
+        card.location = 'discard pile';
+        expect(action.allowMenu()).toBe(false);
+        expect(action.isEventListeningLocation('hand')).toBe(true);
+    });
+    it('reports exhausted usage and honors allowUsed', () => {
+        const {player, action} = fixture();
+        action.usage.increment();
+        const menu = action.getMenuItem({index: 3}, player);
+        expect(menu).toEqual(jasmine.objectContaining({text: 'Test action', method: 'doAction', arg: {index: 3}, triggeringPlayer: 'controller', disabled: true, menuIcon: 'hourglass'}));
+        action.options.allowUsed = true;
+        expect(action.getMenuItem(3, player).disabled).toBe(false);
+    });
+    it('reports distinct cost, target, and game-action rejection icons', () => {
+        const {action, player} = fixture();
+        spyOn(action, 'canPayCosts').and.returnValue(false);
+        expect(action.getMenuItem(0, player).menuIcon).toBe('usd');
+        action.canPayCosts.and.returnValue(true);
+        spyOn(action, 'canResolveTargets').and.returnValue(false);
+        expect(action.getMenuItem(0, player).menuIcon).toBe('screenshot');
+        action.canResolveTargets.and.returnValue(true);
+        spyOn(action.gameAction, 'allow').and.returnValue(false);
+        expect(action.getMenuItem(0, player).menuIcon).toBe('ban-circle');
+    });
+    it('uses play versus combo permission for action cards', () => {
+        const {player, card, action} = fixture();
+        card.getType = () => 'action';
+        const context = action.createContext(player);
+        expect(action.meetsRequirements(context)).toBe(true);
+        expect(player.isCardInPlayableLocation).toHaveBeenCalledWith(card, 'play');
+        context.comboNumber = 1;
+        player.isCardInPlayableLocation.and.returnValue(false);
+        expect(action.meetsRequirements(context)).toBe(false);
+        expect(player.isCardInPlayableLocation).toHaveBeenCalledWith(card, 'combo');
+    });
+    it('allows blank game abilities but rejects blank card abilities and used headlines', () => {
+        const {game, card, action, player} = fixture();
+        card.isAnyBlank = () => true;
+        expect(action.meetsRequirements(action.createContext(player))).toBe(false);
+        action.abilitySourceType = 'game';
+        expect(action.meetsRequirements(action.createContext(player))).toBe(true);
+        card.hasKeyword = keyword => keyword === 'headline';
+        game.wasHeadlineUsed = () => true;
+        expect(action.meetsRequirements(action.createContext(player))).toBe(false);
+    });
+    it('checks cheatin-resolution eligibility before shootout membership', () => {
+        const {game, player, action} = fixture({playType: 'cheatin resolution'});
+        game.shootout = {isInShootout: () => false};
+        game.isShootoutPlayWindow = () => true;
+        player.canPlayCheatinResolution = () => false;
+        expect(action.defaultCondition()).toBe(false);
+        player.canPlayCheatinResolution = () => true;
+        expect(action.defaultCondition()).toBe(true);
+    });
+    it('restricts totems to their shootout location and exempts outfit goods', () => {
+        const {game, card, action} = fixture({playType: 'shootout'});
+        game.isShootoutPlayWindow = () => true;
+        game.shootout = {shootoutLocation: 'townsquare', isInShootout: jasmine.createSpy('membership').and.returnValue(false)};
+        card.getType = () => 'spell'; card.isTotem = () => true;
+        expect(action.defaultCondition()).toBe(true);
+        game.shootout.shootoutLocation = 'home';
+        expect(action.defaultCondition()).toBe(false);
+        card.getType = () => 'goods'; card.parent = {getType: () => 'outfit'};
+        expect(action.defaultCondition()).toBe(true);
+        card.parent = {getType: () => 'dude'};
+        expect(action.defaultCondition()).toBe(false);
+        expect(game.shootout.isInShootout).toHaveBeenCalledWith(card);
+    });
+    it('lets join actions bypass membership and ignores membership outside shootout plays', () => {
+        const {game, action} = fixture({playType: 'shootout:join'});
+        game.shootout = {isInShootout: () => false}; game.isShootoutPlayWindow = () => true;
+        expect(action.defaultCondition()).toBe(true);
+        action.playType = ['shootout'];
+        expect(action.defaultCondition()).toBe(false);
+        game.isShootoutPlayWindow = () => false;
+        expect(action.defaultCondition()).toBe(true);
+    });
+    it('checks dynamic and multiple restrictions on the original card/context', () => {
+        const {action, player, card} = fixture();
+        const context = action.createContext(player);
+        card.allowGameAction = jasmine.createSpy('restriction').and.returnValue(true);
+        const callback = jasmine.createSpy('actions').and.returnValue(['moveDude', 'boot']);
+        action.actionContext = {card, gameAction: callback};
+        expect(action.allowGameAction(context)).toBe(true);
+        expect(callback).toHaveBeenCalledWith(card, context);
+        expect(card.allowGameAction).toHaveBeenCalledWith(['moveDude', 'boot'], context);
+        action.actionContext.gameAction = ['moveDude', 'boot'];
+        card.allowGameAction.and.callFake(name => name !== 'boot');
+        expect(action.allowGameAction(context)).toBe(false);
+        const replacement = {allowGameAction: jasmine.createSpy('replacement').and.returnValue(false)};
+        card.allowGameAction.and.callFake(() => {
+            action.actionContext = {card: replacement, gameAction: 'boot'};
+            return true;
+        });
+        action.actionContext = {card, gameAction: ['moveDude', 'boot']};
+        expect(action.allowGameAction(context)).toBe(false);
+        expect(replacement.allowGameAction).toHaveBeenCalledWith('boot', context);
+        action.actionContext = {gameAction: 'boot'};
+        expect(action.allowGameAction(context)).toBe(true);
+    });
+    it('keeps the latest activation when deactivating and only refunds that player', () => {
+        const unpay = jasmine.createSpy('unpay');
+        const {action, player} = fixture({cost: {canPay: () => true, pay: () => {}, canUnpay: () => true, unpay}});
+        action.execute(player); action.execute(player);
+        const last = action.activationContexts[1];
+        expect(action.deactivate({})).toBe(false);
+        expect(unpay).not.toHaveBeenCalled();
+        expect(action.deactivate(player)).toBe(true);
+        expect(unpay).toHaveBeenCalledWith(last);
+        expect(last.abilityDeactivated).toBe(true);
+        expect(action.activationContexts[0].abilityDeactivated).toBeUndefined();
+        expect(action.activationContexts.length).toBe(2);
+    });
+    it('does not refund irreversible costs or create a deactivated flag', () => {
+        const {action, player} = fixture({cost: {canPay: () => true, pay: () => {}}});
+        expect(action.deactivate(player)).toBe(false);
+        action.execute(player);
+        expect(action.deactivate(player)).toBe(false);
+        expect(action.activationContexts[0].abilityDeactivated).toBeUndefined();
+    });
+    it('clears activation history at round start and removes only its own listeners', () => {
+        const {game, action, player} = fixture();
+        const unrelated = () => {};
+        game.on('onBeginRound', unrelated); action.registerEvents(); action.execute(player);
+        game.emit('onBeginRound');
+        expect(action.activationContexts).toEqual([]);
+        action.usage.increment(); game.emit('onRoundEnded');
+        expect(action.usage.isUsed()).toBe(false);
+        action.unregisterEvents();
+        expect(game.listeners('onBeginRound')).toEqual([unrelated]);
+        expect(game.listenerCount('onRoundEnded')).toBe(0);
+    });
+    it('retains shootout usage reset selection and location-limited increments', () => {
+        const {action, card, game} = fixture({playType: 'shootout', repeatable: true, limit: 1, isLimitForRound: true});
+        expect(action.usage.eventName).toBe('onShootoutRoundFinished');
+        action.registerEvents(); card.location = 'hand'; action.incrementLimit();
+        expect(action.usage.useCount).toBe(0);
+        card.location = 'play area'; action.incrementLimit();
+        expect(action.usage.isUsed()).toBe(true);
+        game.emit('onShootoutRoundFinished');
+        expect(action.usage.isUsed()).toBe(false);
+    });
+    it('increments usage after scheduling the handler and retains deferred conditions', () => {
+        const ifCondition = () => false; const ifFailMessage = () => 'failed';
+        const {game, action, player} = fixture({ifCondition, ifFailMessage});
+        expect(action.ifCondition).toBe(ifCondition);
+        expect(action.ifFailMessage).toBe(ifFailMessage);
+        const context = action.createContext(player);
+        game.resolveGameAction = jasmine.createSpy('schedule').and.returnValue({thenExecute: () => {}});
+        action.executeHandler(context);
+        expect(game.resolveGameAction).toHaveBeenCalledWith(action.gameAction, context);
+        expect(action.usage.useCount).toBe(1);
+    });
+});

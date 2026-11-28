@@ -14,6 +14,8 @@ class AbilityContext<Game = unknown, Player = unknown, Source = unknown, Ability
     targets = new ResolvedTargets<Targets, Player>();
     resolutionStage: ResolutionStage = 'effect';
     declare causedByPlayType?: AbilityPlayType;
+    declare disableIcon?: 'hourglass' | 'usd' | 'screenshot' | 'ban-circle';
+    declare abilityDeactivated?: boolean;
     cardToUpgrade: Source | null | undefined;
     comboNumber: number | undefined;
     declare target?: TargetValue<Targets[Extract<'target', keyof Targets>]>;

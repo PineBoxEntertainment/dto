@@ -111,8 +111,8 @@ class PlayTypeAbility<Card extends SelectableCard = SelectableCard,
         return true;
     }
 
-    createContext(player: Player): PlayContext<Card, Player, Game, Name> {
-        return new AbilityContext<Game, Player, Card, PlayTypeAbility<Card, Player, Game, Name>, Record<string, unknown>, Record<Name | 'target', Card>>({
+    createContext(player: Player) {
+        return new AbilityContext<Game, Player, Card, this, Record<string, unknown>, Record<Name | 'target', Card>>({
             ability: this,
             game: this.game,
             player: player,

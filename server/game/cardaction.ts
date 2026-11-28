@@ -1,9 +1,16 @@
-const AbilityUsage = require('./abilityusage.js');
-const PlayingTypes = require('./Constants/PlayingTypes.js');
-const Costs = require('./costs.js');
-const EventRegistrar = require('./eventregistrar.js');
-const HandlerGameActionWrapper = require('./GameActions/HandlerGameActionWrapper.js');
-const PlayTypeAbility = require('./playTypeAbility.js');
+import AbilityUsage = require('./abilityusage.js');
+import PlayingTypes = require('./Constants/PlayingTypes.js');
+import LegacyCosts = require('./costs.js');
+import EventRegistrar = require('./eventregistrar.js');
+import LegacyHandlerGameActionWrapper = require('./GameActions/HandlerGameActionWrapper.js');
+import PlayTypeAbility = require('./playTypeAbility.js');
+
+import type {AbilityCost, AbilityGameAction} from './types/abilityDefinitions.js';
+import type {ActionCard, ActionPlayer, SelfActionPlayer, ActionGame, CardActionContext, CardActionProperties, CardActionMenu} from './types/cardActions.js';
+
+// Restrict unchecked factories until costs and GameActions are converted.
+const Costs: {playAction<Context>(): AbilityCost<Context>[]} = LegacyCosts;
+const HandlerGameActionWrapper: new <Context>(properties: {handler: (context: Context) => unknown}) => AbilityGameAction<Context> = LegacyHandlerGameActionWrapper;
 
 const CardTypesForShootout = ['dude', 'goods', 'spell'];
 
@@ -37,8 +44,20 @@ const CardTypesForShootout = ['dude', 'goods', 'spell'];
  *                Default is 'controller', other possible values are 'owner' or 'any'
  * @property {(context: AbilityContext) => boolean} handler
 */
-class CardAction extends PlayTypeAbility {
-    constructor(game, card, properties, isJob = false) {
+class CardAction<Card extends ActionCard = ActionCard,
+    Player extends SelfActionPlayer<Card, Player> = ActionPlayer<Card>,
+    Game extends ActionGame<Card, Player> = ActionGame<Card, Player>, Name extends string = string>
+    extends PlayTypeAbility<Card, Player, Game, Name> {
+    title: string | undefined;
+    condition: CardActionProperties<Card, Player, Game, Name>['condition'];
+    ifCondition: CardActionProperties<Card, Player, Game, Name>['ifCondition'];
+    ifFailMessage: CardActionProperties<Card, Player, Game, Name>['ifFailMessage'];
+    clickToActivate: boolean;
+    actionContext: CardActionProperties<Card, Player, Game, Name>['actionContext'];
+    location: string[];
+    events: EventRegistrar<{onBeginRound(): void}>;
+    activationContexts: CardActionContext<Card, Player, Game, Name>[];
+    constructor(game: Game, card: Card, properties: CardActionProperties<Card, Player, Game, Name>, isJob = false) {
         super(game, card, properties);
         this.title = properties.title;
         if(this.isCardAbility()) {
@@ -60,7 +79,7 @@ class CardAction extends PlayTypeAbility {
         } else {
             this.location = ['play area'];
         }
-        this.events = new EventRegistrar(game, this);
+        this.events = new EventRegistrar<{onBeginRound(): void}>(game, this);
         this.activationContexts = [];
 
         if(card.getType() === 'action') {
@@ -71,7 +90,7 @@ class CardAction extends PlayTypeAbility {
             if(card.getType() !== 'spell' && !isJob && card.getType() !== 'action' && !card.hasKeyword('technique')) {
                 throw new Error('Actions must have a `gameAction` or `handler` property.');
             } else {
-                this.gameAction = new HandlerGameActionWrapper({ handler: () => true });
+                this.gameAction = new HandlerGameActionWrapper<CardActionContext<Card, Player, Game, Name>>({ handler: () => true });
             }
         }
     }
@@ -94,7 +113,7 @@ class CardAction extends PlayTypeAbility {
         return true;
     }
     
-    isLocationValid(location) {
+    isLocationValid(location: string) {
         return this.location.includes(location);
     }
 
@@ -102,8 +121,8 @@ class CardAction extends PlayTypeAbility {
         return this.isLocationValid(this.card.location);
     }
 
-    allowGameAction(context) {
-        if(!this.gameAction.allow(context)) {
+    allowGameAction(context: CardActionContext<Card, Player, Game, Name>) {
+        if(!this.requireGameAction().allow(context)) {
             return false;
         }
         if(!this.actionContext || !this.actionContext.card || !this.actionContext.gameAction) {
@@ -115,10 +134,16 @@ class CardAction extends PlayTypeAbility {
         if(!Array.isArray(this.actionContext.gameAction)) {
             return this.actionContext.card.allowGameAction(this.actionContext.gameAction, context);
         }
-        return this.actionContext.gameAction.every(gameAction => this.actionContext.card.allowGameAction(gameAction, context));
+        return this.actionContext.gameAction.every(gameAction => {
+            // Re-read the live restriction for each action, as legacy callers
+            // may replace it while an allowGameAction callback is running.
+            const card = this.actionContext?.card;
+            if(!card) { throw new TypeError('An action restriction requires a card'); }
+            return card.allowGameAction(gameAction, context);
+        });
     }
 
-    meetsRequirements(context) {
+    meetsRequirements(context: CardActionContext<Card, Player, Game, Name>) {
         if(!super.meetsRequirements(context)) {
             return false;
         }
@@ -182,7 +207,7 @@ class CardAction extends PlayTypeAbility {
     }
 
     // Main execute function that excutes the ability. Once the targets are selected, the executeHandler is called.
-    execute(player) {
+    execute(player: Player) {
         var context = this.createContext(player);
 
         if(!this.meetsRequirements(context)) {
@@ -196,12 +221,12 @@ class CardAction extends PlayTypeAbility {
         return true;
     }
 
-    executeHandler(context) {
+    executeHandler(context: CardActionContext<Card, Player, Game, Name>) {
         super.executeHandler(context);
         this.usage.increment();
     }
 
-    getMenuItem(arg, player) {
+    getMenuItem<Arg>(arg: Arg, player: Player): CardActionMenu<Arg> {
         let context = this.createContext(player);
         let disabled = !this.meetsRequirements(context);
         return { 
@@ -238,7 +263,7 @@ class CardAction extends PlayTypeAbility {
         super.incrementLimit();
     }
 
-    deactivate(player) {
+    deactivate(player: Player) {
         if(this.activationContexts.length === 0) {
             return false;
         }
@@ -262,7 +287,7 @@ class CardAction extends PlayTypeAbility {
         this.activationContexts = [];
     }
 
-    isEventListeningLocation(location) {
+    isEventListeningLocation(location: string) {
         return this.isLocationValid(location);
     }
 
@@ -281,4 +306,4 @@ class CardAction extends PlayTypeAbility {
     }
 }
 
-module.exports = CardAction;
+export = CardAction;

@@ -14,7 +14,7 @@ class AbilityUsage {
         return new AbilityUsage({ limit: 0, repeatable: true });
     }
 
-    constructor(properties: UsageProperties, playType: readonly string[] = []) {
+    constructor(properties: UsageProperties, playType: readonly string[] | 'any' = []) {
         this.limit = properties.limit ?? 0;
         this.repeatable = !!properties.repeatable;
         if(!this.limit) {
