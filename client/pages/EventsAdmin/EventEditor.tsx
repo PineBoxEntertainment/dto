@@ -67,7 +67,8 @@ class EventEditor extends React.Component<Props, EditorState> {
     }
 
     handleCardListChange({ event, textProperty }: Lists & { event: React.ChangeEvent<HTMLTextAreaElement> }) {
-        const split = event.target.value.split('\n');
+        const value = event.currentTarget.value;
+        const split = value.split('\n');
         const cards: string[] = [];
 
         for(const line of split) {
@@ -77,7 +78,7 @@ class EventEditor extends React.Component<Props, EditorState> {
             }
         }
 
-        this.setState(previous => ({ ...previous, ...(textProperty === 'restrictedListText' ? { restrictedListText: event.currentTarget.value, restricted: cards } : { bannedListText: event.currentTarget.value, banned: cards }) }));
+        this.setState(previous => ({ ...previous, ...(textProperty === 'restrictedListText' ? { restrictedListText: value, restricted: cards } : { bannedListText: value, banned: cards }) }));
     }
 
     parseCardLine(line: string) {

@@ -348,7 +348,7 @@ class DeckEditor extends TimedComponent<Props, State> {
                         value={ this.state.numberToAdd.toString() } onChange={ this.onNumberToAddChange.bind(this) } >
                         <div className='col-sm-1 no-x-padding'>
                             <div className='btn-group'>
-                                <button className='btn btn-default' onClick={ this.onAddCard.bind(this) }>
+                                <button aria-label='Add card' className='btn btn-default' onClick={ this.onAddCard.bind(this) }>
                                     <span className='glyphicon glyphicon-menu-down'/>
                                 </button>
                             </div>

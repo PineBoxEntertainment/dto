@@ -1,5 +1,5 @@
 import React from 'react';
-import { render } from 'react-dom';
+import { renderApplication } from './applicationRoot';
 import Application from './Application';
 import { Provider } from 'react-redux';
 import configureStore from './configureStore';
@@ -17,7 +17,7 @@ window.onpopstate = function(e) {
     store.dispatch(navigate(e.target.location.pathname));
 };
 
-render(
+renderApplication(
     <Provider store={ store }>
         <div className='body'>
             <Notifications />
@@ -25,4 +25,4 @@ render(
                 <GameDragProvider><Application /></GameDragProvider>
             </ErrorBoundary>
         </div>
-    </Provider>, document.getElementById('component'));
+    </Provider>);

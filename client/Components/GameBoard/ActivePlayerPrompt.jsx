@@ -178,15 +178,15 @@ class ActivePlayerPrompt extends React.Component {
             right: Math.max(document.documentElement.clientWidth || 0, window.innerWidth || 0) - 210
         };
 
-        return (<Draggable nodeRef={ this.promptNode } handle='grip'
+        return (<Draggable nodeRef={ this.promptNode } handle='.prompt-grip'
             bounds={ activePromptBounds }>
             <div ref={ this.promptNode }>
                 { timer }
-                <grip style={ { cursor: 'grab' } }>
+                <div className='prompt-grip' style={ { cursor: 'grab' } }>
                     <div className={ 'phase-indicator ' + this.props.phase } onClick={ this.props.onTitleClick }>
                         { this.props.phase } phase
                     </div>
-                </grip>
+                </div>
                 { promptTitle }
                 { this.getInfoArea() }
                 <div className='menu-pane'>

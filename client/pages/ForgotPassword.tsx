@@ -3,7 +3,7 @@ import type { BoundActions } from '../ReduxActions/connect';
 import TimedComponent from '../Components/Site/TimedComponent';
 import React from 'react';
 import { connect } from '../ReduxActions/connect';
-import ReCAPTCHA from 'react-google-recaptcha';
+import ReCAPTCHA from '../Components/Form/Captcha';
 
 import AlertPanel from '../Components/Site/AlertPanel';
 import Panel from '../Components/Site/Panel';

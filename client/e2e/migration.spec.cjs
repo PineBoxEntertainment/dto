@@ -4,10 +4,20 @@ const path = require('node:path');
 const checkWireFixtures = require('../tools/check-wire-fixtures.cjs');
 
 const test = base.extend({
-    browserErrors: [async ({ page }, use) => {
+    browserErrors: [async ({ page }, use, info) => {
         const errors = [];
+        const diagnostics = [];
         page.on('pageerror', error => errors.push(error.message));
+        page.on('console', message => {
+            if(['warning', 'error'].includes(message.type())) {
+                diagnostics.push({ type: message.type(), text: message.text() });
+            }
+        });
         await use(errors);
+        fs.mkdirSync(info.outputDir, { recursive: true });
+        const diagnosticPath = info.outputPath('browser-console.json');
+        fs.writeFileSync(diagnosticPath, JSON.stringify(diagnostics, null, 2));
+        await info.attach('browser-console', { contentType: 'application/json', path: diagnosticPath });
         expect(errors).toEqual([]);
     }, { auto: true }]
 });
@@ -121,6 +131,9 @@ test('deck import, rename and deletion preserve the saved deck identity', async 
     await page.getByRole('link', { name: 'New Deck', exact: true }).click();
     await page.getByLabel('Deck Name', { exact: true }).fill('Migration imported deck');
     await page.getByLabel('Cards', { exact: true }).fill(`1 ${card.title} (${card.pack_code})\n2 ${card.title} (${card.pack_code})`);
+    await page.getByRole('combobox', { name: 'Card', exact: true }).fill(card.title);
+    await page.locator('.rbt-menu').getByRole('option').first().click();
+    await page.getByRole('button', { name: 'Add card', exact: true }).click();
     await page.getByRole('button', { name: 'Save', exact: true }).first().click();
     let row = page.locator('.deck-row').filter({ hasText: 'Migration imported deck' });
     await expect(row).toBeVisible();
@@ -367,6 +380,15 @@ test('deck selection starts a real game through lobby and game sockets', async (
     expect(Math.abs(restored.x - saved.left)).toBeLessThan(2);
     expect(Math.abs(restored.y - saved.top)).toBeLessThan(2);
     await popup.locator('.close-button').click();
+
+    const chat = page.getByPlaceholder('Chat...', { exact: true });
+    await chat.fill('/dr');
+    await expect(page.locator('.rbt-menu').getByRole('option').filter({ hasText: 'Draws x cards from your deck' })).toBeVisible();
+    await chat.press('Escape');
+    await chat.fill('React checkpoint chat');
+    await chat.press('Enter');
+    await expect(page.locator('.gamechat .messages')).toContainText('React checkpoint chat');
+    await expect(chat).toHaveValue('');
 
     // Exercise Socket.IO's real Manager lifecycle with both owned connections.
     await page.context().setOffline(true);

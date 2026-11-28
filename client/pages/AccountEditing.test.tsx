@@ -44,7 +44,7 @@ test('user administration saves edited permissions without mutating the cached u
     render(<Provider store={ store }><UserAdmin /></Provider>);
     await userEvent.setup().click(screen.getByRole('checkbox', { name: 'News Editor' }));
     jest.mocked($.ajax).mockResolvedValueOnce({ success: true });
-    await userEvent.setup().click(screen.getByRole('button', { name: 'Save', exact: true }));
+    await userEvent.setup().click(screen.getByRole('button', { name: 'Save' }));
     const body = JSON.parse(String(jest.mocked($.ajax).mock.calls[0][1]?.data));
     expect(body.userToChange.permissions.canEditNews).toBe(true);
     expect(store.getState().admin.currentUser?.permissions.canEditNews).toBe(false);

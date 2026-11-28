@@ -1,6 +1,6 @@
 import React from 'react';
 import Application from './Application';
-import ReactDOM from 'react-dom';
+import { renderApplication } from './applicationRoot';
 import { Provider } from 'react-redux';
 import configureStore from './configureStore';
 import { navigate } from './actions';
@@ -17,14 +17,14 @@ window.onpopstate = function(e) {
 };
 
 const render = () => {
-    ReactDOM.render(<GameDragProvider>
+    renderApplication(<GameDragProvider>
         <Provider store={ store }>
             <div className='body'>
                 <Notifications />
                 <Application />
             </div>
         </Provider>
-    </GameDragProvider>, document.getElementById('component'));
+    </GameDragProvider>);
 };
 
 render();

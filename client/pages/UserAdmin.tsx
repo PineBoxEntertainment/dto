@@ -132,7 +132,7 @@ class UserAdmin extends TimedComponent<Props, State> {
         if(this.props.currentUser) {
             const permissions = this.permissions.map(permission => {
                 return (<Checkbox key={ permission.name } name={ 'permissions.' + permission.name } label={ permission.label } fieldClass='col-xs-4'
-                    onChange={ this.onPermissionToggle.bind(this, permission.name) } checked={ this.state.permissions[permission.name] } />);
+                    onChange={ this.onPermissionToggle.bind(this, permission.name) } checked={ !!this.state.permissions[permission.name] } />);
             });
 
             renderedUser = (
@@ -146,7 +146,7 @@ class UserAdmin extends TimedComponent<Props, State> {
                             </dl>
 
                             <Checkbox name={ 'disabled' } label='Disabled' fieldClass='col-xs-4'
-                                onChange={ this.onDisabledChanged } checked={ this.state.disabled } />
+                                onChange={ this.onDisabledChanged } checked={ !!this.state.disabled } />
                             <Checkbox name={ 'verified' } label='Verified' fieldClass='col-xs-4'
                                 onChange={ this.onVerifiedChanged } checked={ this.state.verified } />
                         </Panel>
@@ -154,7 +154,9 @@ class UserAdmin extends TimedComponent<Props, State> {
                             <Panel title='Possibly linked accounts'>
                                 <ul className='list'>
                                     { this.props.currentUser.linkedAccounts.map(name => {
-                                        return <li key={ name }><a href='javascript:void(0)' onClick={ () => this.onLinkedUserClick(name) }>{ name }</a></li>;
+                                        return <li key={ name }><a href='#' onClick={ event => {
+                                            event.preventDefault(); this.onLinkedUserClick(name);
+                                        } }>{ name }</a></li>;
                                     }) }
                                 </ul>
                             </Panel>

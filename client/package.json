@@ -39,6 +39,10 @@
       "/dist/",
       "/e2e/",
       "/tools/"
+    ],
+    "modulePathIgnorePatterns": [
+      "<rootDir>/out/",
+      "<rootDir>/dist/"
     ]
   },
   "repository": {
@@ -64,13 +68,15 @@
     "@playwright/test": "1.64.1",
     "@pmmmwh/react-refresh-webpack-plugin": "0.6.3",
     "@stylistic/eslint-plugin": "5.10.0",
+    "@testing-library/dom": "10.4.2",
     "@testing-library/jest-dom": "6.9.1",
-    "@testing-library/react": "12.1.5",
+    "@testing-library/react": "16.3.3",
     "@testing-library/user-event": "14.6.8",
     "@types/jest": "30.0.0",
     "@types/node": "24.19.2",
-    "@types/react": "16.14.70",
-    "@types/react-dom": "16.9.25",
+    "@types/react": "18.3.31",
+    "@types/react-dom": "18.3.7",
+    "@types/react-google-recaptcha": "2.1.9",
     "@types/react-transition-group": "4.4.12",
     "@webdiscus/pug-loader": "2.11.1",
     "babel-jest": "30.5.2",
@@ -86,6 +92,7 @@
     "faker": "^4.1.0",
     "file-loader": "^6.2.0",
     "globals": "17.13.0",
+    "hoist-non-react-statics": "3.3.2",
     "jest": "30.5.2",
     "jest-environment-jsdom": "30.5.2",
     "jquery": "^3.6.0",
@@ -101,14 +108,13 @@
     "query-string": "^5.1.1",
     "raven-for-redux": "^1.4.0",
     "raven-js": "^3.27.2",
-    "react": "^16.14.0",
-    "react-async-script": "^0.9.1",
-    "react-bootstrap-typeahead": "^3.4.7",
+    "react": "18.3.1",
+    "react-bootstrap-typeahead": "6.4.1",
     "react-dnd": "16.0.1",
     "react-dnd-touch-backend": "16.0.1",
-    "react-dom": "^16.14.0",
+    "react-dom": "18.3.1",
     "react-draggable": "4.7.2",
-    "react-google-recaptcha": "^0.11.1",
+    "react-google-recaptcha": "3.1.0",
     "react-redux": "8.1.3",
     "react-refresh": "0.19.0",
     "react-transition-group": "4.4.5",
@@ -117,7 +123,7 @@
     "sass": "^1.55.0",
     "sass-loader": "^13.1.0",
     "selenium-webdriver": "^4.0.0",
-    "socket.io-client": "^4.5.3",
+    "socket.io-client": "4.5.3",
     "style-loader": "^0.21.0",
     "typescript": "6.0.3",
     "typescript-eslint": "8.71.2",
@@ -126,14 +132,12 @@
     "webpack": "^5.76.0",
     "webpack-dev-server": "^4.11.1",
     "webpack-hot-middleware": "^2.25.1",
-    "webpack-merge": "^4.2.2",
-    "hoist-non-react-statics": "3.3.2"
+    "webpack-merge": "^4.2.2"
   },
   "dependencies": {
     "@babel/core": "7.29.7",
     "@babel/preset-env": "7.29.7",
     "@babel/preset-react": "7.29.7",
-    "@widgetbot/react-embed": "^1.5.0",
     "ajv": "^8.11.0",
     "bootstrap": "^3.4.1",
     "clean-webpack-plugin": "^3.0.0",
@@ -149,5 +153,14 @@
     "townsquare-deck-helper": "^1.0.9",
     "webpack-cli": "^4.10.0",
     "webpack-dev-middleware": "^3.7.3"
+  },
+  "overrides": {
+    "socket.io-client": {
+      "engine.io-client": "6.2.3",
+      "socket.io-parser": "4.2.4"
+    },
+    "engine.io-client": {
+      "engine.io-parser": "5.0.4"
+    }
   }
 }

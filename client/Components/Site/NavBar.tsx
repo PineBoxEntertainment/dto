@@ -99,12 +99,12 @@ class NavBar extends React.Component<Props, State> {
 
         const contextMenu = this.props.context && this.props.context.map(menuItem => {
             return (
-                <li key={ menuItem.text }><a href='javascript:void(0)' onMouseOver={ this.onMenuItemMouseOver.bind(this, menuItem) }
+                <li key={ menuItem.text }><a href='#' onMouseOver={ this.onMenuItemMouseOver.bind(this, menuItem) }
                     onMouseOut={ this.onMenuItemMouseOut.bind(this) }
-                    onClick={ menuItem.onClick ? event => {
+                    onClick={ event => {
                         event.preventDefault();
                         menuItem.onClick?.();
-                    } : undefined }>{ menuItem.text }</a>{ (this.state.showPopup === menuItem) ? this.state.showPopup?.popup : null }</li>
+                    } }>{ menuItem.text }</a>{ (this.state.showPopup === menuItem) ? this.state.showPopup?.popup : null }</li>
             );
         });
 

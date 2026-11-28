@@ -21,7 +21,7 @@ class Application extends React.Component {
         };
     }
 
-    componentWillMount() {
+    componentDidMount() {
         if(!localStorage) {
             this.setState({ incompatibleBrowser: true });
         } else {
@@ -44,13 +44,18 @@ class Application extends React.Component {
         this.props.loadPacks();
         this.props.loadRestrictedList();
 
-        $(document).ajaxError((event, xhr) => {
+        this.ajaxError = (event, xhr) => {
             if(xhr.status === 403) {
                 this.props.navigate('/unauth');
             }
-        });
+        };
+        $(document).on('ajaxError.townsquare', this.ajaxError);
 
         this.props.connectLobby();
+    }
+
+    componentWillUnmount() {
+        $(document).off('ajaxError.townsquare', this.ajaxError);
     }
 
     componentDidUpdate() {

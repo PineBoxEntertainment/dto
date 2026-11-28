@@ -49,7 +49,7 @@ class EventsAdmin extends TimedComponent<Props, State> {
                         </thead>
                         <tbody>
                             { events.map(event => (
-                                <tr>
+                                <tr key={ event._id }>
                                     <td>{ event.name }</td>
                                     <td>
                                         <button className='btn btn-primary' onClick={ () => navigate(`/events/${event._id}`) }>Edit</button>

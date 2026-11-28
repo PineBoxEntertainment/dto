@@ -5,7 +5,7 @@ import TimedComponent from '../Components/Site/TimedComponent';
 import React from 'react';
 import { connect } from '../ReduxActions/connect';
 import { toastr } from '../Components/Site/Notifications';
-import WidgetBot from '@widgetbot/react-embed';
+import DiscordEmbed from '../Components/Lobby/DiscordEmbed';
 
 import News from '../Components/News/News';
 import AlertPanel from '../Components/Site/AlertPanel';
@@ -154,7 +154,7 @@ class Lobby extends TimedComponent<Props, State> {
                     }
                 </div>
                 { (!this.state.chatType || this.state.chatType === 'discord') && isLoggedIn && user?.discord.server &&
-                    <WidgetBot
+                    <DiscordEmbed
                         server={ user?.discord.server }
                         channel={ user?.discord.channel }
                         className='col-sm-offset-1 col-sm-10 chat-container discord'
