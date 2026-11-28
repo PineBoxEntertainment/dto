@@ -12,10 +12,8 @@ export interface SpellCard extends SelectableCard {
     getSkillForCard?(spell: SpellCard): string | undefined;
 }
 export interface SpellPlayer<Card extends SpellCard> {
-    cardsInPlay: Card[];
-    pullForSkill<Context>(difficulty: number | undefined, skillName: string | undefined,
-        properties: {successHandler(context: Context): unknown; failHandler(context: Context): unknown; pullingDude: Card; source: Card},
-        context: Context): void;
+    cardsInPlay: import('../drawcard.js')[];
+    pullForSkill: import('../player.js')['pullForSkill'];
 }
 export interface SpellActionPlayer<Card extends SpellCard> extends Omit<ActionPlayer<Card>, 'getOpponent'>, SpellPlayer<Card> {
     getOpponent(): SpellActionPlayer<Card> | NonChoosingOpponent;
@@ -26,7 +24,7 @@ export interface SpellReactionPlayer<Card extends SpellCard> extends Omit<Reacti
 export interface SpellContext<Card extends SpellCard, Player extends SpellPlayer<Card>> {
     player: Player;
     target?: unknown;
-    caster?: Card;
+    caster?: import('../dudecard.js');
     difficulty?: number | null;
 }
 export interface SpellGame<Card extends SpellCard, Player, Context extends SelectionContext<Card>> {

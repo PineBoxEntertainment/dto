@@ -1,6 +1,10 @@
 import type { LeavingProperties, LeavingCard, LeavingPlayer } from '../types/movementActions.js';
 import type { ActionContext } from '../types/gameActions.js';
 import type { EventPayloads } from '../types/events.js';
+import type DudeCard = require('../dudecard.js');
+function isBountyDude(card: LeavingCard): card is DudeCard {
+    return card.getType() === 'dude' && 'bounty' in card && typeof card.bounty === 'number' && 'collectBounty' in card && typeof card.collectBounty === 'function';
+}
 import GameAction = require('./GameAction.js');
 
 class AceCard extends GameAction<LeavingProperties> {
@@ -26,7 +30,7 @@ class AceCard extends GameAction<LeavingProperties> {
             params.isFromOpponent = context.player !== card.controller;
         }
         return this.event('onCardAced', params, event => {
-            if(event.originalLocation === 'play area' && event.card.bounty) {
+            if(event.originalLocation === 'play area' && isBountyDude(event.card) && event.card.bounty) {
                 if((event.isCardEffect && event.isFromOpponent) || event.isCasualty) {
                     if(!event.card.collectBounty) { throw new TypeError('A bounty-bearing card requires a bounty collector'); }
                     event.card.collectBounty(event.card.controller.getOpponent());

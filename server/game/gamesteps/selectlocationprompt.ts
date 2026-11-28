@@ -33,7 +33,7 @@ import type {CardSelectionPlayer, CardSelectionGame, CardSelectionProperties} fr
  *                      used to provide a default waitingPromptTitle, if missing
  */
 class SelectLocationPrompt<Card extends SelectableCard = SelectableCard,
-    Player extends Omit<CardSelectionPlayer<Card>, 'getOpponent'> & {getOpponent(): Player} = CardSelectionPlayer<Card>,
+    Player extends Omit<CardSelectionPlayer<Card>, 'getOpponent'> & {getOpponent(): Player | import('../types/prompts.js').NonChoosingOpponent} = CardSelectionPlayer<Card>,
     Context extends SelectionState<Card> | undefined = undefined,
     Game extends CardSelectionGame<Card, Player> & {townsquare: {locationCard: Card}} = CardSelectionGame<Card, Player> & {townsquare: {locationCard: Card}}, MenuArg = unknown>
     extends SelectCardPrompt<Card, Player, Context, Game, MenuArg> {

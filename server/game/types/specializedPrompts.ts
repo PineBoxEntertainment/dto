@@ -18,7 +18,7 @@ export interface CardNameGame<Player, Data> {
     addAlert(type: string, message: string, ...args: unknown[]): unknown;
 }
 export interface ValueChoosingPlayer<Player> extends PromptPlayer {
-    getOpponent(): Player;
+    getOpponent(): Player | import('./prompts.js').NonChoosingOpponent;
 }
 export interface RematchGame<Player> extends UiPromptGame<Player> {
     rematch(): unknown;

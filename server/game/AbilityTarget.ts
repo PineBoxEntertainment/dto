@@ -123,6 +123,11 @@ class AbilityTarget<Card extends SelectableCard = SelectableCard, Player extends
         return choosingOpponent;
     }
 
+    private townSquare(context: Context): Card {
+        // Special-target definitions are the only path that can request the virtual board card.
+        return context.game.townsquare.locationCard as Card;
+    }
+
     resolveAction(result: AbilityChoiceSelection<Card, Player, Name>, context: Context) {
         context.choosingPlayer = result.choosingPlayer;
         context.currentTargetSelection = result;
@@ -130,11 +135,13 @@ class AbilityTarget<Card extends SelectableCard = SelectableCard, Player extends
         if(BaseCardSelector.isAllowedSpecialTarget(this.cardType)) {
             switch(this.cardType) {
                 case 'townsquare':
-                    result.resolve(context.game.townsquare.locationCard); 
+                    result.resolve(this.townSquare(context));
                     this.messages.outputSelected(context.game, context);
                     return;
                 case 'currentHome':
-                    result.resolve(context.choosingPlayer.getOutfitCard()); 
+                    const outfit = context.choosingPlayer.getOutfitCard();
+                    // A special home target retains the outfit identity supplied by its player.
+                    result.resolve(outfit as Card);
                     this.messages.outputSelected(context.game, context);
                     return;
                 case 'location':
@@ -153,8 +160,8 @@ class AbilityTarget<Card extends SelectableCard = SelectableCard, Player extends
             return;
         }
         let buttons: PromptButton<Card>[] = [];
-        if((this.cardType.includes('location') || this.cardType.includes('townsquare')) && 
-            this.selector.canTarget(context.game.townsquare.locationCard, context)) {
+        if((this.cardType.includes('location') || this.cardType.includes('townsquare')) &&
+            this.selector.canTarget(this.townSquare(context), context)) {
             buttons = [{ text: 'Town Square' }];
             this.activePromptTitle = this.activePromptTitle || 'Select target location for movement';
         }
@@ -186,9 +193,9 @@ class AbilityTarget<Card extends SelectableCard = SelectableCard, Player extends
                 return true;
             },
             onMenuCommand: () => {
-                result.resolve(context.game.townsquare.locationCard); 
+                result.resolve(this.townSquare(context));
                 this.messages.outputSelected(context.game, context);
-                return true;               
+                return true;
             }
         };
         context.game.promptForSelect(result.choosingPlayer, Object.assign(promptProperties, otherProperties));

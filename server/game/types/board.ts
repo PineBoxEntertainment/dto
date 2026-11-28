@@ -31,6 +31,6 @@ export interface BoardDude extends BoardSpatialCard {
 export interface BoardGame<Card extends BoardDude = BoardDude> {
     shootout?: unknown;
     townsquare: AdjacencyLocation;
-    findCardInPlayByUuid(uuid: string): Card | null | undefined;
+    findCardInPlayByUuid(uuid: string): BoardSpatialCard | null | undefined;
     filterCardsInPlay(condition: (card: BoardSpatialCard) => unknown): BoardSpatialCard[];
 }

@@ -1,7 +1,7 @@
 const Player = require('../../../server/game/player.js');
 
-// TODO M2 update when cost reducers will be implemented
-xdescribe('Player', function() {
+// Doomtown Shoppin/play reducers use the same printed GR cost.
+describe('Player', function() {
     beforeEach(function() {
         this.gameSpy = jasmine.createSpyObj('game', ['drop']);
 
@@ -10,11 +10,11 @@ xdescribe('Player', function() {
         this.reducerSpy = jasmine.createSpyObj('reducer', ['canReduce', 'getAmount', 'markUsed', 'isExpired', 'unregisterEvents']);
         this.reducerSpy.getAmount.and.returnValue(1);
         this.reducer2Spy = jasmine.createSpyObj('reducer2', ['canReduce', 'getAmount', 'markUsed', 'isExpired', 'unregisterEvents']);
-        this.cardSpy = jasmine.createSpyObj('card', ['getCost', 'getMinCost', 'getAmbushCost']);
+        this.cardSpy = jasmine.createSpyObj('card', ['getCost', 'getMinCost']);
     });
 
     describe('getReducedCost()', function() {
-        describe('when marshaling', function() {
+        describe('when doing Shoppin', function() {
             beforeEach(function() {
                 this.cardSpy.getCost.and.returnValue(4);
                 this.cardSpy.getMinCost.and.returnValue(0);
@@ -22,7 +22,7 @@ xdescribe('Player', function() {
 
             describe('and there are no reducers', function() {
                 it('should return the printed cost of the card', function() {
-                    expect(this.player.getReducedCost('marshal', this.cardSpy)).toBe(4);
+                    expect(this.player.getReducedCost('shoppin', this.cardSpy)).toBe(4);
                 });
             });
 
@@ -33,7 +33,7 @@ xdescribe('Player', function() {
                 });
 
                 it('should return the printed cost of the card', function() {
-                    expect(this.player.getReducedCost('marshal', this.cardSpy)).toBe(4);
+                    expect(this.player.getReducedCost('shoppin', this.cardSpy)).toBe(4);
                 });
             });
 
@@ -44,25 +44,25 @@ xdescribe('Player', function() {
                 });
 
                 it('should calculate the reduction amount using the card', function() {
-                    this.player.getReducedCost('marshal', this.cardSpy);
+                    this.player.getReducedCost('shoppin', this.cardSpy);
                     expect(this.reducerSpy.getAmount).toHaveBeenCalledWith(this.cardSpy);
                 });
 
                 it('should return the reduced cost of the card', function() {
-                    expect(this.player.getReducedCost('marshal', this.cardSpy)).toBe(3);
+                    expect(this.player.getReducedCost('shoppin', this.cardSpy)).toBe(3);
                 });
             });
         });
 
-        describe('when ambushing', function() {
+        describe('when playing', function() {
             beforeEach(function() {
-                this.cardSpy.getAmbushCost.and.returnValue(4);
+                this.cardSpy.getCost.and.returnValue(4);
                 this.cardSpy.getMinCost.and.returnValue(0);
             });
 
             describe('and there are no reducers', function() {
                 it('should return the printed cost of the card', function() {
-                    expect(this.player.getReducedCost('ambush', this.cardSpy)).toBe(4);
+                    expect(this.player.getReducedCost('play', this.cardSpy)).toBe(4);
                 });
             });
 
@@ -73,7 +73,7 @@ xdescribe('Player', function() {
                 });
 
                 it('should return the printed cost of the card', function() {
-                    expect(this.player.getReducedCost('ambush', this.cardSpy)).toBe(4);
+                    expect(this.player.getReducedCost('play', this.cardSpy)).toBe(4);
                 });
             });
 
@@ -84,7 +84,7 @@ xdescribe('Player', function() {
                 });
 
                 it('should return the reduced cost of the card', function() {
-                    expect(this.player.getReducedCost('ambush', this.cardSpy)).toBe(3);
+                    expect(this.player.getReducedCost('play', this.cardSpy)).toBe(3);
                 });
             });
         });
@@ -95,12 +95,12 @@ xdescribe('Player', function() {
             this.player.addCostReducer(this.reducerSpy);
             this.player.addCostReducer(this.reducer2Spy);
             this.reducerSpy.canReduce.and.returnValue(true);
-            this.player.markUsedReducers('marshal', this.cardSpy);
+            this.player.markUsedReducers('shoppin', this.cardSpy);
         });
 
         it('should check that the reducers are eligible', function() {
-            expect(this.reducerSpy.canReduce).toHaveBeenCalledWith('marshal', this.cardSpy);
-            expect(this.reducer2Spy.canReduce).toHaveBeenCalledWith('marshal', this.cardSpy);
+            expect(this.reducerSpy.canReduce).toHaveBeenCalledWith('shoppin', this.cardSpy, undefined);
+            expect(this.reducer2Spy.canReduce).toHaveBeenCalledWith('shoppin', this.cardSpy, undefined);
         });
 
         it('should mark the eligible reducers as used', function() {
@@ -113,7 +113,7 @@ xdescribe('Player', function() {
                 this.reducerSpy.markUsed.and.callFake(() => {
                     this.reducerSpy.isExpired.and.returnValue(true);
                 });
-                this.player.markUsedReducers('marshal', this.cardSpy);
+                this.player.markUsedReducers('shoppin', this.cardSpy);
             });
 
             it('should remove the expired reducer from the list', function() {

@@ -22,7 +22,7 @@ class AbilityResolver<Card extends ResolverCard<Card> = ResolverCard,
     cancelReason?: AbilityCancelReason;
     canPayResults?: CostResolution[];
     playerResult?: TargetSelection<Player, Player>;
-    targetResults?: NamedSelection<Choices, Player>[];
+    targetResults?: TargetSelection<Choices[keyof Choices], Player, keyof Choices & string>[];
     constructor(game: Game, ability: Ability, context: Context) {
         super(game);
 
@@ -108,7 +108,7 @@ class AbilityResolver<Card extends ResolverCard<Card> = ResolverCard,
     }
 
     createSnapshot() {
-        if(this.context.source && ['goods', 'spell', 'dude', 'action', 'deed'].includes(this.context.source.getType())) {
+        if(this.context.source && (new Set<string | undefined>(['goods', 'spell', 'dude', 'action', 'deed'])).has(this.context.source.getType())) {
             // Retain the concrete source method's return type across the generic constraint.
             this.context.cardStateWhenInitiated = this.context.source.createSnapshot() as ReturnType<Card['createSnapshot']>;
         }
@@ -231,7 +231,8 @@ class AbilityResolver<Card extends ResolverCard<Card> = ResolverCard,
             return false;
         }
 
-        this.context.targets.setSelections(results);
+        // Target definitions create each result together with its own name and value.
+        this.context.targets.setSelections(results as NamedSelection<Choices, Player>[]);
 
         if(this.context.targets.hasTargets()) {
             this.game.raiseEvent('onTargetsChosen', { ability: this.ability, player: this.context.player, targets: this.context.targets }, () => {

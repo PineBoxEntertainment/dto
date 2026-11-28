@@ -77,11 +77,11 @@ class NullCard {
         return false;
     }
 
-    isInTownSquare(..._args: unknown[]) {
+    isInTownSquare(..._args: unknown[]): boolean | null | undefined {
         return false;
     }
 
-    isAtHome(..._args: unknown[]) {
+    isAtHome(..._args: unknown[]): boolean | null | undefined {
         return false;
     }
 
@@ -89,15 +89,15 @@ class NullCard {
         return false;
     }
 
-    isInSameLocation(..._args: unknown[]) {
+    isInSameLocation(..._args: unknown[]): boolean | null | undefined {
         return false;
     }
 
-    isInControlledLocation(..._args: unknown[]) {
+    isInControlledLocation(..._args: unknown[]): boolean | null | undefined {
         return false;
     }
 
-    isInOpponentsHome(..._args: unknown[]) {
+    isInOpponentsHome(..._args: unknown[]): boolean | null | undefined {
         return false;
     }
 
@@ -109,7 +109,7 @@ class NullCard {
         return true;
     }
 
-    isAdjacent(..._args: unknown[]): boolean | undefined {
+    isAdjacent(..._args: unknown[]): boolean | null | undefined {
         return false;
     }
 
@@ -117,7 +117,7 @@ class NullCard {
         return [];
     }
 
-    isNearby(..._args: unknown[]): boolean | undefined {
+    isNearby(..._args: unknown[]): boolean | null | undefined {
         return false;
     }
 

@@ -26,7 +26,7 @@ class Automaton extends Player {
     declare deck: EngineDeckData & {standaloneDeckId?: string | number};
     declare standaloneDeckId?: string | number;
     decisionEngine: GunfighterArchetype;
-    constructor(game: Game, user: UserDetails) {
+    constructor(game: Game, user: import('../types/core.js').EngineUser) {
         super(uuid.v1(), user, false, game);
         this.decisionEngine = new GunfighterArchetype(game, this);
     }
@@ -51,7 +51,7 @@ class Automaton extends Player {
         }, updatedOptions, context);
     }
 
-    selectScientistToInvent(gadget: DrawCard, successHandler: (context: object, scientist: DudeCard) => unknown, scientistCondition?: (dude: DudeCard) => unknown) {
+    selectScientistToInvent(gadget: DrawCard, successHandler: (context: import('../types/core.js').PullContext, scientist: DudeCard) => unknown, scientistCondition?: (dude: DudeCard) => unknown) {
         // TODO M2 solo - update this once there will be Automaton rules for this
         super.selectScientistToInvent(gadget, successHandler, scientistCondition);
     }
@@ -72,7 +72,7 @@ class Automaton extends Player {
             const studCards = requireDrawnCards(event);
             if(drawBonus) {
                 let event = this.drawCardsToDrawHand(drawBonus);
-                if(!event.isNull()) {
+                if(!event.isNull?.()) {
                     event.thenExecute((event: unknown) => {
                         const drawCards = requireDrawnCards(event);
                         this.game.addAlert('warn', '{0} draws additional cards to draw hand: {1}', this, drawCards);
@@ -120,6 +120,7 @@ class Automaton extends Player {
     isInCheckAfterMove(dude: DudeCard, destinationUuid: string) {
         let clonedGame = this.game.clone();
         const clonedDude = clonedGame.findCardInPlayByUuid(dude.uuid);
+        if(!(clonedDude instanceof DudeCard)) { throw new TypeError('Simulated dude is absent from the cloned game'); }
         clonedDude.moveToLocation(destinationUuid);
         this.game.simulateSundown(clonedGame);
         return clonedDude.controller.isInCheck();
@@ -173,7 +174,7 @@ class Automaton extends Player {
 
     handlePlayWindow(playWindow: PlayWindowState<Player>) {
         this.makeAutomatonPull(playWindow);
-        this.game.queueSimpleStep(() => playWindow.markActionAsTaken(this));
+        this.game.queueSimpleStep(() => { playWindow.markActionAsTaken(this); });
     }
 
     orderByTargetPriority<Card extends DrawCard>(targets: Card[], gameAction: string, context?: SoloTargetContext) {

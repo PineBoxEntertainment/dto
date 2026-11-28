@@ -1,3 +1,4 @@
+import DudeCard = require('../../server/game/dudecard.js');
 import Search = require('../../server/game/GameActions/Search.js');
 import Reveal = require('../../server/game/GameActions/RevealTopCards.js');
 import Look = require('../../server/game/GameActions/LookAtDeck.js');
@@ -7,7 +8,7 @@ interface Context extends SearchContext {discount: number}
 export function checkSearch(context: Context, player: SearchPlayer, card: SearchCard): void {
     const search = new Search<Context>({
         location: 'discard pile', numToSelect: 1,
-        match: {condition: (card, context) => (card.bounty ?? 0) > context.discount},
+        match: {condition: (card, context) => (card instanceof DudeCard ? card.bounty : 0) > context.discount},
         handler: (cards, context) => context.game.addMessage('Found {0}', cards)
     });
     search.createEvent({context}).thenExecute(event => event.searchedPlayer.searchDrawDeck(1));

@@ -41,7 +41,7 @@ export function checkAbilityDefinitions(game: Game, context: Context, player: Pl
     }});
     ability.selectAnotherTarget<Card[]>(player, context, {onSelect: (_selectedPlayer, cards) => cards.map(target => target.code)});
     const action = new PlayTypeAbility<Card, Player, Game, 'victim'>(game, card, {playType: ['noon', 'shootout'],
-        handler: ctx => ctx.ability?.allowPlayer(ctx.player), targets: {victim: {cardCondition: target => target.code === card.code}}});
+        handler: ctx => ctx.ability?.isCardAbility(), targets: {victim: {cardCondition: target => target.code === card.code}}});
     const playContext = action.createContext(player);
     const round: number = playContext.game.round;
     const source: Card = playContext.source;

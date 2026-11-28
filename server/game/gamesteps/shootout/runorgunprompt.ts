@@ -42,7 +42,7 @@ class RunOrGunPrompt extends PlayerOrderPrompt<DrawCard, Player, Game> {
     }
 
     runOrGun(context: FleeContext, options: MovementOptions) {
-        this.game.promptForSelect(this.currentPlayer, {
+        this.game.promptForSelect(context.player, {
             activePromptTitle: 'Select dudes to flee the shootout',
             multiSelect: true,
             numCards: 0,

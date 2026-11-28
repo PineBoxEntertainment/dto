@@ -33,11 +33,12 @@ export function checkTriggeredSources(game: Game, source: SourcePhysical, town: 
     });
     new SpellAction<Candidate, Player, Game, 'mark', SourcePhysical>(game, source, {onSuccess: context => context.source.sourceFlag});
     new SpellReaction<Candidate, Player, Event, Game, 'mark', SourcePhysical>(game, source, {
-        ...properties, onSuccess: context => context.caster?.kind === 'physical' && context.caster.code
+        ...properties, onSuccess: context => context.caster?.getType() === 'dude' && context.caster.code
     });
     new SpellJobAction<Candidate, Player, Game, 'mark', SourcePhysical>(game, source, {jobProperties: {onSuccess: result => result.mark.kind}});
     const context = reaction.createContext({name: 'onTest', amount: 1, cancelled: false, cancel() {}})[0];
     const code: string = context.source.code;
+    // @ts-expect-error A physical non-dude source cannot serve as a spell caster.
     context.caster = source;
     context.costs.bootLeader = source;
     // @ts-expect-error A target-only town cannot provide a physical reaction source.

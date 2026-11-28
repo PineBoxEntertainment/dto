@@ -30,6 +30,7 @@ const LocationsWithEventHandling = ['play area', 'legend'];
 interface DrawCard {wasTraded?(): boolean}
 function isActingPlayer(player: Viewer): player is Player { return !player.isSpectator(); }
 class DrawCard extends BaseCard {
+    declare selected?: boolean;
     attachments: DrawCard[];
     booted: boolean;
     minCost: number;
@@ -42,7 +43,9 @@ class DrawCard extends BaseCard {
     controlDeterminator: string | undefined;
     declare isBeingRemoved?: boolean;
     attachmentLimits: AttachmentLimit[];
-    actionPlacementLocation: string;
+    actionPlacementLocation: import('./types/gameActions.js').CardLocation;
+    declare entersPlayBooted?: boolean;
+    declare traded?: boolean;
     options: ReferenceConditionalSetProperty<unknown, CardFlag>;
     declare starting?: boolean;
     declare parent?: DrawCard | null;
@@ -128,7 +131,7 @@ class DrawCard extends BaseCard {
         this.currentUpkeep = amount;
     }
 
-    get locationCard() {
+    get locationCard(): DrawCard | import('./townsquarecard.js') | import('./nullcard.js') {
         if(this.isNotPlanted()) {
             return new NullCard();
         }

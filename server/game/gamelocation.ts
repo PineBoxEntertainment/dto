@@ -62,7 +62,7 @@ class GameLocation<Dude extends BoardDude = BoardDude, Game extends BoardGame<Du
         if(!this.locationCard.controllingPlayer) { throw new TypeError('A controlled location requires a controlling player'); }
         playersStats.set(this.locationCard.controllingPlayer.name, 0);
         this.occupants.forEach(dudeUuid => {
-            let dude = this.game.findCardInPlayByUuid(dudeUuid);
+            let dude = this.findOccupant(dudeUuid);
             if(dude) {
                 let determinator = defaultDeterminator;
                 if(dude.controlDeterminator !== 'influence:deed') {
@@ -86,9 +86,16 @@ class GameLocation<Dude extends BoardDude = BoardDude, Game extends BoardGame<Du
         return currentController;
     }
 
+    private findOccupant(uuid: string): Dude | undefined {
+        const card = this.game.findCardInPlayByUuid(uuid);
+        if(!card || !('getStat' in card) || typeof card.getStat !== 'function') { return; }
+        // Occupant UUIDs are registered by addDude, which accepts this location's Dude subtype.
+        return card as Dude;
+    }
+
     getDudes(condition: (card: Dude) => boolean = () => true) {
         return this.occupants.map(dudeUuid => 
-            this.game.findCardInPlayByUuid(dudeUuid)).filter((dude): dude is Dude => !!dude && condition(dude));
+            this.findOccupant(dudeUuid)).filter((dude): dude is Dude => !!dude && condition(dude));
     }
 
     isAdjacent(uuid: string) {

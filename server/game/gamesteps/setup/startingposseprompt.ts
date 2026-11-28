@@ -66,8 +66,8 @@ class StartingPossePrompt<Card extends RoundPromptCard = RoundPromptCard, Player
         if(startingCoreDeeds.length > 1) {
             return `Too many Core deeds (${startingCoreDeeds.length}) in starting gang`;
         }
-        if(startingCoreDeeds.length && !['NONE', player.getFaction()].includes(startingCoreDeeds[0].getCoreFaction())) {
-            return `Core deed faction (${startingCoreDeeds[0].getCoreFaction()}) does not match player faction`;
+        if(startingCoreDeeds.length && !['NONE', player.getFaction()].includes(startingCoreDeeds[0].getCoreFaction?.() || '')) {
+            return `Core deed faction (${startingCoreDeeds[0].getCoreFaction?.() || ''}) does not match player faction`;
         }
         const startingGrifterSize = player.hand.reduce((size, card) => {
             if(card.getType() === 'dude' && card.hasKeyword('grifter')) {

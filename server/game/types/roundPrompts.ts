@@ -9,7 +9,7 @@ export interface RoundPromptCard extends SelectableCard {
     startingSize: number;
     startingCondition(): boolean;
     isCore(): boolean;
-    getCoreFaction(): string;
+    getCoreFaction?(): string;
     isScripted(): boolean | undefined;
 }
 export interface RoundPromptPlayer<Card extends RoundPromptCard = RoundPromptCard> extends PromptPlayer<Card> {
@@ -22,13 +22,13 @@ export interface RoundPromptPlayer<Card extends RoundPromptCard = RoundPromptCar
     passTurn?: boolean;
     upkeepPaid?: boolean;
     selectCard?: boolean;
-    equals(other: unknown): boolean;
-    getFaction(): string | 0;
+    equals(other: unknown): boolean | null | undefined;
+    getFaction(): string | 0 | undefined;
     createContext(): object;
     getReducedCost(playingType: PlayingType, card: Card, context: object): number;
     startPosse(): void;
     getNumberOfDiscardsAtNightfall(): number;
-    discardAllDuringNightfall(): boolean;
+    discardAllDuringNightfall(): boolean | null | undefined;
     isOverHandsizeLimit(): boolean;
     discardCards(cards: Card[], callback?: () => void, options?: {isUpkeep: boolean}): void;
     determineUpkeep(cards: Card[]): number;
@@ -39,10 +39,10 @@ export interface RoundPromptPlayer<Card extends RoundPromptCard = RoundPromptCar
     clearSelectableCards(): void;
 }
 export interface SoloRoundChoices<Card, Player> {
-    getOpponent(): Player;
+    getOpponent(): Player | import('./prompts.js').NonChoosingOpponent;
     getCardsToDiscardOnNightfall(): Card[];
     getCardsToDiscardDownToHandSize(): Card[];
-    getCardsToDiscardForUpkeep(cards: Card[]): Card[];
+    getCardsToDiscardForUpkeep(cards: Card[]): Card[] | undefined;
 }
 export interface RoundPromptGame<Card extends RoundPromptCard = RoundPromptCard,
     Player extends RoundPromptPlayer<Card> = RoundPromptPlayer<Card>> extends PlayerOrderGame<Player> {

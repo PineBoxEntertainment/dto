@@ -178,8 +178,10 @@ class BaseArchetype {
         const moves: SoloMove[] = [];
         dudes.forEach(dude => {
             destinations.forEach(deed => {
-                let reqToMove = dude.requirementsToMove(
-                    dude.getGameLocation(), deed.getGameLocation(), { needToBoot: null });
+                const origin = dude.getGameLocation();
+                const destination = deed.getGameLocation();
+                if(!origin || !destination) { return; }
+                let reqToMove = dude.requirementsToMove(origin, destination, { needToBoot: null });
                 if(!reqToMove.needToBoot) {
                     moves.push({ dudeToMove: dude, destination: deed });
                 }

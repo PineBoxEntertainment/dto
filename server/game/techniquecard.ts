@@ -3,6 +3,7 @@ import TechniqueAction = require('./techniqueaction.js');
 import ActionCard = require('./actioncard.js');
 
 class TechniqueCard extends ActionCard {
+    declare comboTarget?: unknown;
     isSameTao(card: DrawCard & {getTaoKeywords?(): string[]}) {
         if(!card.hasKeyword('technique')) {
             return false;

@@ -1,12 +1,15 @@
 import type {SpellCard, SpellPlayer, SpellContext, SpellGame, SpellProperties} from './types/spells.js';
+import type DrawCard = require('./drawcard.js');
+import type DudeCard = require('./dudecard.js');
+import type {PullContext} from './types/core.js';
 import type {SelectionContext} from './types/selectors.js';
 
 class Spell<Card extends SpellCard, Player extends SpellPlayer<Card>,
-    Context extends SpellContext<Card, Player> & SelectionContext<Card>> {
+    Context extends SpellContext<Card, Player> & SelectionContext<Card> & PullContext> {
     difficulty: SpellProperties<Context>['difficulty'];
     onSuccess: SpellProperties<Context>['onSuccess'];
     onFail: NonNullable<SpellProperties<Context>['onFail']>;
-    constructor(public ability: {card: Card; game: SpellGame<Card, Player, Context>}, properties: SpellProperties<Context>) {
+    constructor(public ability: {card: DrawCard; game: SpellGame<Card, Player, Context>}, properties: SpellProperties<Context>) {
         this.difficulty = properties.difficulty;
         this.onSuccess = properties.onSuccess;
         if(!this.onSuccess) { throw new Error('Spell Actions must have a `onSuccess` property.'); }
@@ -14,8 +17,8 @@ class Spell<Card extends SpellCard, Player extends SpellPlayer<Card>,
         if(this.ability.card.getType() !== 'spell') { throw new Error('This is not a spell card!'); }
     }
     executeSpell(context: Context, abilityHandler?: (context: Context) => unknown) {
-        const possibleCasters = context.player.cardsInPlay.filter(card =>
-            card.location === 'play area' && card.getType() === 'dude' && this.canCast(card));
+        const possibleCasters = context.player.cardsInPlay.filter((card): card is DudeCard =>
+            isCaster(card) && card.location === 'play area' && card.getType() === 'dude' && !!this.canCast(card));
         if(possibleCasters.length === 1) {
             context.caster = possibleCasters[0];
             this.castSpell(context, abilityHandler);
@@ -23,9 +26,10 @@ class Spell<Card extends SpellCard, Player extends SpellPlayer<Card>,
             this.ability.game.promptForSelect(context.player, {
                 activePromptTitle: 'Select spell caster for ' + this.ability.card.title,
                 context,
-                cardCondition: card => possibleCasters.includes(card),
+                cardCondition: card => new Set<unknown>(possibleCasters).has(card),
                 onSelect: (player, card) => {
                     if(!card || Array.isArray(card)) { throw new TypeError('A spell requires one selected caster'); }
+                    if(!isCaster(card)) { throw new TypeError('A spell requires a dude caster'); }
                     context.caster = card;
                     this.castSpell(context, abilityHandler);
                     return true;
@@ -57,12 +61,15 @@ class Spell<Card extends SpellCard, Player extends SpellPlayer<Card>,
     }
     canBeCasted(player: Player) {
         // Preserve the caster object/undefined result, rather than coercing it.
-        return player.cardsInPlay.find(card => card.getType() === 'dude' && this.canCast(card));
+        return player.cardsInPlay.find((card): card is DudeCard => isCaster(card) && card.getType() === 'dude' && !!this.canCast(card));
     }
-    private canCast(card: Card) {
+    private canCast(card: DudeCard) {
         const predicate = card.canCastSpell;
         if(!predicate) { throw new TypeError('A dude must provide spell-casting permission'); }
         return predicate.call(card, this.ability.card);
     }
+}
+function isCaster(card: unknown): card is DudeCard {
+    return typeof card === 'object' && card !== null && 'getType' in card && typeof card.getType === 'function' && card.getType() === 'dude' && 'canCastSpell' in card && typeof card.canCastSpell === 'function' && 'getSkillForCard' in card && typeof card.getSkillForCard === 'function';
 }
 export = Spell;

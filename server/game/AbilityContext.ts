@@ -13,7 +13,7 @@ class AbilityContext<Game = unknown, Player = unknown, Source = unknown, Ability
     costValues: CostHistory<Costs> = {};
     targets = new ResolvedTargets<Targets, Player>();
     resolutionStage: ResolutionStage = 'effect';
-    declare originalLocation?: string;
+    declare originalLocation?: import('./types/gameActions.js').CardLocation;
     declare usedGRSources?: Record<string, import('./types/ghostRock.js').GhostRockPayment[]>;
     declare usedReducers?: Record<string, import('./types/paymentCosts.js').PaidReducer[]>;
     declare grCost?: number;
@@ -22,7 +22,7 @@ class AbilityContext<Game = unknown, Player = unknown, Source = unknown, Ability
     declare disableIcon?: 'hourglass' | 'usd' | 'screenshot' | 'ban-circle';
     declare abilityDeactivated?: boolean;
     declare targetParent?: Targets[keyof Targets];
-    declare caster?: Targets[keyof Targets];
+    declare caster?: import('./dudecard.js');
     declare difficulty?: number | null;
     declare kfDude?: import('./dudecard.js');
     declare pull?: import('./types/techniques.js').PullInfo;

@@ -38,7 +38,7 @@ class AttachmentPrompt extends UiPrompt<DrawCard, Player, Game> {
     continue() {
         this.game.promptForSelect(this.player, {
             activePromptTitle: 'Select target for attachment',
-            cardCondition: (card: DrawCard | TownsquareCard) => card.getType() !== 'townsquare' && this.player.canAttach(this.attachmentCard, card, this.playingType) &&
+            cardCondition: (card: DrawCard | TownsquareCard) => 'attachments' in card && this.player.canAttach(this.attachmentCard, card, this.playingType) &&
                 (this.targetLocation === '' || this.targetLocation === card.gamelocation),
             onSelect: (player: Player, selected: DrawCard | TownsquareCard | (DrawCard | TownsquareCard)[] | undefined) => {
                 const card = requirePhysicalTarget(selected);

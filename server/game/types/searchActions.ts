@@ -7,17 +7,8 @@ import type { ActionContract } from './actionComposition.js';
 import type { AbilityMessageSpec, AbilityMessageOutputter } from './abilities.js';
 import type { EventNode } from './events.js';
 
-export type SearchCard = LeavingCard & SelectableCard & {controller: SearchPlayer; owner: SearchPlayer};
-export interface SearchPlayer extends LeavingPlayer, Omit<ChoosingPlayer<SearchCard>, 'getOpponent'> {
-    name: string;
-    getOpponent(): SearchPlayer | LeavingOpponent;
-    equals(other: unknown): boolean | null | undefined;
-    hand: SearchCard[];
-    drawDeck: SearchCard[];
-    drawDeckAction(amount: number, handler: (card: SearchCard) => unknown): SearchCard[];
-    shuffleDiscardToDrawDeck(suppressEvents?: boolean): unknown;
-    searchDrawDeck(amount: number): SearchCard[];
-}
+export type SearchCard = import('../drawcard.js');
+export type SearchPlayer = import('../player.js');
 export interface SearchGame extends AbilityMessageOutputter {
     getPlayers(): SearchPlayer[];
     queueSimpleStep(handler: () => unknown): unknown;
@@ -25,7 +16,7 @@ export interface SearchGame extends AbilityMessageOutputter {
         addRule(rule: VisibilityRule<VisibilityCard, VisibilityPlayer>): void;
         removeRule(rule: VisibilityRule<VisibilityCard, VisibilityPlayer>): void;
     };
-    getArrayAsText(values: CardLocation | CardLocation[]): string;
+    getArrayAsText<Item>(values: Item[], key?: keyof Item): unknown;
     isCardVisible(card: SearchCard, player: SearchPlayer): boolean;
     promptForSelect(player: SearchPlayer, properties: CardSelectionProperties<SearchCard, SearchPlayer, undefined>): void;
     promptForSelect<Context extends SearchContext>(player: SearchPlayer, properties: CardSelectionProperties<SearchCard, SearchPlayer, Context>): void;

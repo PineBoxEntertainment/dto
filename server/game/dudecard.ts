@@ -411,6 +411,7 @@ class DudeCard extends DrawCard {
 
     acceptCallout(player: Player, targetUuid: string) {
         let targetDude = player.findCardInPlayByUuid(targetUuid);
+        if(!(targetDude instanceof DudeCard)) { return false; }
         this.acceptedCallout = true;
         this.game.addMessage('{0} uses {1} to call out {2} who accepts', this.owner, this, targetDude);
         this.game.raiseEvent('onDudeAcceptedCallOut', { caller: this, callee: targetDude });
@@ -419,13 +420,15 @@ class DudeCard extends DrawCard {
 
     rejectCallout(player: Player, targetUuid: string) {
         let targetDude = player.findCardInPlayByUuid(targetUuid);
+        if(!(targetDude instanceof DudeCard)) { return false; }
         this.shootoutStatus = ShootoutStatuses.None;
         targetDude.shootoutStatus = ShootoutStatuses.None;
         this.acceptedCallout = false;
         this.game.addMessage('{0} uses {1} to call out {2} who refuses', this.controller, this, targetDude);
         if(!targetDude.canRefuseWithoutGoingHomeBooted()) {
-            this.game.resolveGameAction(GameActions.sendHome({ card: targetDude, options: { isCardEffect: false, reason: 'callout_reject' } })).thenExecute((event: {handlerReplaced: boolean}) => {
-                if(!event.handlerReplaced) {
+            this.game.resolveGameAction(GameActions.sendHome({ card: targetDude, options: { isCardEffect: false, reason: 'callout_reject' } })).thenExecute(event => {
+                if(event instanceof NullEvent) { return; }
+                if(!('handlerReplaced' in event && event.handlerReplaced)) {
                     this.game.addMessage('{0}\'s dude {1} runs home to mama after they refused callout from {2}', targetDude.controller, targetDude, this);
                 }
             });
@@ -607,7 +610,7 @@ class DudeCard extends DrawCard {
         return true;
     }
 
-    moveToShootoutLocation(options: MovementOptions = {}) {
+    moveToShootoutLocation(options: MovementOptions = {}): boolean {
         let shootout = this.game.shootout;
         if(!shootout) { throw new TypeError('Moving to a posse requires a shootout'); }
         if(this.gamelocation === shootout.gamelocation) {
@@ -677,6 +680,7 @@ class DudeCard extends DrawCard {
     isDrawAfterShootout() {
         const clonedGame = this.game.simulateEndOfShootout();
         const clonedCard = clonedGame.findCardInPlayByUuid(this.uuid);
+        if(!(clonedCard instanceof DudeCard)) { throw new TypeError('Simulated dude is absent'); }
         return clonedCard.isDraw();
     }
 
@@ -733,8 +737,8 @@ class DudeCard extends DrawCard {
         super.leavesPlay();
 
         if(this.isParticipating()) {
-            this.game.raiseEvent('onDudeLeftPosse', { card: this, shootout: this.game.shootout }, (event: {shootout: NonNullable<DudeCard['game']['shootout']>; card: DudeCard}) => {
-                event.shootout.removeFromPosse(event.card);
+            this.game.raiseEvent('onDudeLeftPosse', { card: this, shootout: this.game.shootout }, event => {
+                event.shootout?.removeFromPosse(event.card);
             });
         }
         this.studReferenceArray = [];

@@ -12,7 +12,7 @@ class HandResult {
     handRank: HandRank;
     declare pokerHands?: PokerHands;
     declare possibleHands?: BaseHand[];
-    constructor(hand: PokerCard[] | null | undefined, doLowest: boolean, forSolo = false) {
+    constructor(hand: PokerCard[] | null | undefined = undefined, doLowest = false, forSolo = false) {
         this.handRank = defaultHandRank;
         if(!hand || !_.isArray(hand)) {
             return;
@@ -39,7 +39,7 @@ class HandResult {
                     }
                 }
             }
-            this.handRank.tiebreakerHighCards.sort((a, b) => b.value - a.value);
+            this.handRank.tiebreakerHighCards.sort((a, b) => Number(b.value) - Number(a.value));
         } else {
             this.handRank.tiebreakerHighCards = [];
         }
@@ -591,7 +591,7 @@ class HighCard extends BaseHand {
             this.rank = 1;
             this.rankName = 'High Card';
             this.rankShortName = 'Hi';
-            this.tiebreaker = hand.filter(card => card.value).map(card => card.value);
+            this.tiebreaker = hand.filter((card): card is RankedCard & {value: number} => typeof card.value === 'number' && !!card.value).map(card => card.value);
             this.cheatin = false;
         }
     }

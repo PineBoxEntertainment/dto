@@ -42,7 +42,7 @@ interface FactoryContext extends EffectContext<BaseCard, Game> {
     dynamicHandRank?: Record<string, number>;
     dynamicKeywords?: Record<string, string[]>;
     cardActionIndex?: Record<string, number>;
-    removeFromGame?: Record<string, string | undefined>;
+    removeFromGame?: Record<string, import('./types/gameActions.js').CardLocation | undefined>;
     originalController?: Record<string, Player>;
     canSpendGhostRock?: Record<string, GhostRockSource>;
     setGritFunc?: Record<string, DudeCard['gritFunc']>;
@@ -229,7 +229,7 @@ function conditionalAdjacency(type: 'adjacent' | 'prevent') {
                 let newAdjacency = findAdjacencies(context, condition);
                 context.dynamicAdjacency![card.uuid] = newAdjacency;
                 let addAdjacencies = newAdjacency.filter(location => !currentAdjacency.includes(location));
-                let removeAdjacencies = currentAdjacency.filter(location => !newAdjacency.includes(location));
+                let removeAdjacencies = currentAdjacency.filter(location => !new Set<unknown>(newAdjacency).has(location));
                 card.addAdjacencyLocations(addAdjacencies, source, type);
                 card.removeAdjacencyLocations(removeAdjacencies, source, type);
             },
@@ -917,7 +917,7 @@ const Effects = {
             card.clearBlank('bulletBonuses');
         }
     },
-    setActionPlacementLocation: function(location: string) {
+    setActionPlacementLocation: function(location: import('./types/gameActions.js').CardLocation) {
         return {
             apply: function(card: DrawCard) {
                 card.actionPlacementLocation = location;

@@ -190,7 +190,7 @@ class ChatCommands {
 
     handRank(player: Player, args: ChatArgs) {
         var num = this.getNumberOrDefault(args[1], 1);
-        let totalRank = Number(player.getHandRank().rank) + player.rankModifier;
+        let totalRank = Number(player.getHandRank()?.rank) + player.rankModifier;
         let change = num - totalRank;
         player.modifyRank(change);
         this.game.addAlert('danger', '{0} uses the /hand-rank command to set their hand rank to {1}',
@@ -220,7 +220,8 @@ class ChatCommands {
         let condition = args[1] === 'kf' ? (card: DudeCard) => card.isKungFu() : (card: DudeCard) => card.isSkilled();
         var num = this.getNumberOrDefault(args[1], 0);
         if(!num && args[1] !== 'kf') {
-            player.handlePulledCard(player.pull(() => true, true));
+            const card = player.pull(() => true, true);
+            if(card) { player.handlePulledCard(card); }
             return;
         }
         this.game.promptForSelect(player, {
@@ -249,7 +250,7 @@ class ChatCommands {
                             menuTitle: 'Select skill',
                             buttons: buttons
                         },
-                        source: this
+                        source: {title: 'Chat command'}
                     });
                 } else {
                     this.selectSkillOrFu(p, skillsOrFu[0]);
@@ -460,7 +461,9 @@ class ChatCommands {
                 this.game.promptForLocation(p, {
                     activePromptTitle: 'Select where to move ' + card.title,
                     waitingPromptTitle: 'Waiting for opponent to select location',
-                    onSelect: (player: Player, location: {uuid: string; title?: string}) => {
+                    onSelect: (player: Player, selected: Target | Target[] | undefined) => {
+                        if(!selected || Array.isArray(selected)) { return false; }
+                        const location = selected;
                         this.handleAction(p, card, `move to ${location.title}`, () => {
                             player.moveDude(card, location.uuid, {
                                 isCardEffect: false,
@@ -709,7 +712,7 @@ class ChatCommands {
             revealTargets: true,
             cardCondition: (card: Target) => card.location === 'draw deck' &&
                 card.controller === player &&
-                topCards.includes(card),
+                topCards.some(topCard => topCard === card),
             onSelect: () => true
         });
         this.game.addAlert('danger',
@@ -785,7 +788,7 @@ class ChatCommands {
         if(!card) {
             return false;
         }
-        if(this.game.restrictedList.isPt && !player.user.permissions.isContributor) {
+        if(this.game.restrictedList?.isPt && !player.user.permissions?.isContributor) {
             return false;
         }
 
@@ -799,7 +802,7 @@ class ChatCommands {
         preparedCard.applyAnyLocationPersistentEffects();
 
         if(preparedCard.isToken()) {
-            player.putIntoPlay(preparedCard, requireOutfit(player).uuid);
+            player.putIntoPlay(preparedCard, {targetLocationUuid: requireOutfit(player).uuid});
         } else {
             if(deck.isDrawCard(card)) {
                 player.moveCard(preparedCard, 'draw deck');
@@ -833,7 +836,7 @@ class ChatCommands {
                     activePromptTitle: 'Select where to ' + title,
                     waitingPromptTitle: 'Waiting for opponent to select parent for attachment',
                     cardCondition: (card: Target) => card.location === 'play area' &&
-                        ('canAttach' in card.controller && card.controller.canAttach(cardToAttach, card, PlayingTypes.Chatcommand)) &&
+                        ('canAttach' in card.controller && 'attachments' in card && card.controller.canAttach(cardToAttach, card, PlayingTypes.Chatcommand)) &&
                         (card.controller === player ||
                         cardToAttach.hasKeyword('condition') ||
                         cardToAttach.hasKeyword('totem') ||

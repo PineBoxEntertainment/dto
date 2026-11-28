@@ -13,7 +13,7 @@ export interface ActionContract<Properties, Event extends EventNode> {
     createEvent(properties: Properties): Event;
 }
 export interface ThenGame<Card extends SelectableCard, Player> extends AbilityDefinitionGame<Card, Player> {
-    resolveAbility(ability: object, context: {game: ThenGame<Card, Player>; player: Player; source: Card}): unknown;
+    resolveAbility: import('../game.js')['resolveAbility'];
 }
 export type SelfPlayer<Card, Player> = Omit<ChoosingPlayer<Card>, 'getOpponent'> & {getOpponent(): Player | NonChoosingOpponent};
 export interface ParentContext<Card, Player, Game> {source: Card; player: Player; game: Game}

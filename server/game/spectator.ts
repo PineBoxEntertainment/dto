@@ -2,6 +2,12 @@ import type {UserDetails, UserRole} from '../types/user.js';
 import type {PromptButton} from './types/prompts.js';
 
 class Spectator<User extends {username: string; role?: UserRole} = UserDetails> {
+    declare left?: boolean;
+    declare disconnected?: boolean;
+    declare disconnectedAt?: Date;
+    declare lobbyId?: string | number;
+    declare connectionSucceeded?: boolean;
+    declare socket?: import('../socket.js');
     user: User;
     name: string;
     id: string | number;
@@ -17,7 +23,7 @@ class Spectator<User extends {username: string; role?: UserRole} = UserDetails> 
         this.menuTitle = 'Spectator mode';
     }
 
-    getCardSelectionState() {
+    getCardSelectionState(_card?: unknown) {
         return {};
     }
 

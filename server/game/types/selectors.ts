@@ -60,7 +60,7 @@ export interface SelectionState<Card> extends MatchingContext {
 export interface SelectionContext<Card> extends SelectionState<Card> {
     game: {
         allCards: Card[];
-        townsquare: { locationCard: Card };
+        townsquare: { locationCard: Card | SelectableCard };
         getPlayers(): unknown[];
     };
 }

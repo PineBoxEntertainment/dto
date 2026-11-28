@@ -149,7 +149,9 @@ class ShootoutPossePrompt extends UiPrompt<DrawCard, Player, Game> {
             return true;
         }
         if(this.shootout.options.jobAbility.posseCondition(this.shootout, dudeSelection)) {
-            this.game.markActionAsTaken(this.shootout.options.jobAbility.context);
+            const context = this.shootout.options.jobAbility.context;
+            if(!context) { throw new TypeError('A job requires its initiating context'); }
+            this.game.markActionAsTaken(context);
             return true;
         }
         this.activePromptTitle = 'Your posse does not pass Job condition! Select dudes to join posse';

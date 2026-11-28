@@ -22,7 +22,8 @@ class ThenAbilityAction<Card extends SelectableCard = SelectableCard,
             const properties = this.abilityPropertiesFactory(context);
             const ability = new ThenClauseAbility<Card, Player, Game, Context, Event, Name>(properties);
             const thenContext = ability.createContext(context, resolvedEvent);
-            if(ability.canResolve(thenContext)) { thenContext.game.resolveAbility(ability, thenContext); }
+            if(ability.canResolve(thenContext)) { // The generic Then DSL retains its context and source types; the engine stores resolvers together.
+                Reflect.apply(thenContext.game.resolveAbility, thenContext.game, [ability, thenContext]); }
         });
         return event;
     }

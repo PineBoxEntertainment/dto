@@ -3,7 +3,7 @@ import PhaseNames = require('../Constants/PhaseNames.js');
 
 export type EffectDuration = 'persistent' | 'custom' | 'untilEndOfPhase' | 'atEndOfPhase' | 'untilEndOfRound' | 'untilEndOfShootoutPhase' | 'untilEndOfShootoutRound';
 export type EffectLocation = 'any' | 'outfit' | 'legend' | 'play area' | 'hand' | 'being played' | 'dead pile' | 'discard pile' | 'draw deck' | 'draw hand';
-export type EffectPhase = typeof PhaseNames[keyof typeof PhaseNames];
+export type EffectPhase = import('./phases.js').PhaseIdentifier | '';
 export interface EffectController { equals(other: unknown): boolean | null | undefined }
 export interface EffectSource extends EffectTarget {
     controller: EffectController;
@@ -25,7 +25,7 @@ export interface EffectContext<Source extends EffectSource = EffectSource, Game 
     game: Game;
     source: Source;
     player: Source['controller'];
-    ability?: { playTypePlayed(): AbilityPlayType | undefined };
+    ability?: { playTypePlayed(): AbilityPlayType | undefined } | null;
     causedByPlayType?: AbilityPlayType;
     resolutionStage?: 'effect';
 }
@@ -70,6 +70,7 @@ export interface ManagedEffect {
     addTargets(targets: EffectTarget[]): void;
     clearInvalidTargets(): void;
     updateAppliedTargets(): void;
+    updateAppliedTarget(target: EffectTarget): void;
     reapply(targets: EffectTarget[]): void;
     cancel(): void;
     setActive(active: boolean, targets: EffectTarget[]): void;
@@ -87,6 +88,12 @@ export interface EffectEngineGame extends EffectTarget {
     shootout?: EffectTarget | null;
     getPlayers(): (EffectTarget & { resetCheatinResInfo(): void })[];
     queueSimpleStep(handler: () => void): void;
-    on(name: string, handler: (...args: never[]) => unknown): unknown;
-    removeListener(name: string, handler: (...args: never[]) => unknown): unknown;
+    on<Event extends object>(name: string, handler: (event: Event) => unknown): unknown;
+    removeListener<Event extends object>(name: string, handler: (event: Event) => unknown): unknown;
 }
+
+// Heterogeneous storage retains metadata but does not expose subtype callbacks for invocation.
+export type StoredEffectProperties = Omit<EffectProperties<never, never, never>, 'match' | 'condition'> & {
+    match?: EffectTarget | EffectTarget[] | ((target: never, context: never) => unknown);
+    condition?: (context: never) => unknown;
+};

@@ -1,7 +1,7 @@
 import Event = require('./event');
 import type { EventNode } from './types/events';
 
-class GroupedCardEvent<Card = unknown> extends Event<{ cards: Card[] }> {
+class GroupedCardEvent<Card = unknown, Payload extends object = Record<string, never>> extends Event<Payload & { cards: Card[] }> {
     declare cards: Card[];
     removeCard(card: unknown): void {
         this.cards = this.cards.filter(c => c !== card);

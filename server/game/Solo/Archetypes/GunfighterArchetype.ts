@@ -201,7 +201,7 @@ class GunfighterArchetype extends BaseArchetype {
                     if(!dudeLocation) {
                         return false;
                     }
-                    if(dudeLocation.card.control && dudeLocation.card.controller === this.player) {
+                    if('control' in dudeLocation.card && dudeLocation.card.control && dudeLocation.card.controller === this.player) {
                         dudeLocation.removeDude(dude);
                         let newController = dudeLocation.determineController();
                         dudeLocation.addDude(dude);
@@ -254,7 +254,10 @@ class GunfighterArchetype extends BaseArchetype {
                     ]);
                     dudeToMove = orderedCallers.find(caller => {
                         let foundCallee = orderedCallees.find(callee => {
-                            let reqForMove = caller.requirementsToMove(caller.getGameLocation(), callee.getGameLocation(), { isCardEffect: false });
+                            const origin = caller.getGameLocation();
+                            const destination = callee.getGameLocation();
+                            if(!origin || !destination) { return false; }
+                            let reqForMove = caller.requirementsToMove(origin, destination, { isCardEffect: false });
                             return !reqForMove.needToBoot;
                         });
                         if(foundCallee) {

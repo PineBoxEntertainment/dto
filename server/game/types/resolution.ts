@@ -13,7 +13,7 @@ export interface ResolverCard<Card = unknown> extends PromptSource {
     location?: string;
     actionPlacementLocation?: string;
     owner: { moveCard(card: Card, location?: string): unknown; handlePulledCard(card: Card): unknown };
-    getType(): string;
+    getType(): string | undefined;
     createSnapshot(): unknown;
     hasKeyword(keyword: string): boolean;
     resetAbilities(): unknown;
@@ -21,20 +21,20 @@ export interface ResolverCard<Card = unknown> extends PromptSource {
 }
 export interface ResolverPlayer<Card> {
     incrementCheatinResPlayed(): unknown;
-    handleTaoTechniques(card: Card, dude: Card | undefined, successful: boolean | undefined): unknown;
+    handleTaoTechniques(card: Card, dude: import('../dudecard.js') | undefined, successful: boolean | undefined): unknown;
 }
 export interface ResolverPull<Card> { pulledCard?: Card; isSuccessful?: boolean; doNotHandlePulledCard?: boolean }
 export interface ResolverContext<Card extends ResolverCard<Card>, Player, Choices extends object> {
     player: Player;
     source?: Card | null;
-    ability?: { resetKfOptions?(): unknown };
+    ability?: { resetKfOptions?(): unknown; playTypePlayed?(): AbilityPlayType | undefined; title?: string };
     resolutionStage: ResolutionStage;
     causedByPlayType?: AbilityPlayType;
     cardStateWhenInitiated?: ReturnType<Card['createSnapshot']>;
     targets: ResolvedTargets<Choices, Player>;
     target?: TargetValue<Choices[Extract<'target', keyof Choices>]>;
     originalLocation?: string;
-    kfDude?: Card;
+    kfDude?: import('../dudecard.js');
     pull?: ResolverPull<Card>;
 }
 export interface ResolverAbility<Context, Card, Player, Choices extends object> {
@@ -51,7 +51,7 @@ export interface ResolverAbility<Context, Card, Player, Choices extends object> 
     isPlayableActionAbility(): boolean;
     needsChoosePlayer(): boolean;
     resolvePlayer(context: Context): TargetSelection<Player, Player> | undefined;
-    resolveTargets(context: Context): NamedSelection<Choices, Player>[];
+    resolveTargets(context: Context): TargetSelection<Choices[keyof Choices], Player, keyof Choices & string>[];
     resolveCosts(context: Context): CostResolution[];
     payCosts(context: Context, onlyExpendAction: boolean): unknown;
     outputMessage(context: Context): unknown;

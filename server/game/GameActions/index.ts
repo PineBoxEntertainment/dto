@@ -12,12 +12,12 @@ type FactoryContext = ParentContext<Target, Player, Game>;
 
 function factory<Properties extends object, Event extends ActionEvent<Event>>(action: ActionContract<Properties, Event>) {
     function create<Context extends FactoryContext = EngineContext>(properties: (context: Context) => Properties): AbilityAdapter<Target, Player, Game, Context, Properties, Event>;
-    function create(properties: Properties): AbilityAdapter<Target, Player, Game, EngineContext | undefined, Properties, Event>;
+    function create(properties: Properties): AbilityAdapter<Target, Player, Game, import('../types/gameActions.js').ActionContext | undefined, Properties, Event>;
     function create<Context extends FactoryContext = EngineContext>(properties: Properties | ((context: Context) => Properties)) {
         if(typeof properties === 'function') {
             return new AbilityAdapter<Target, Player, Game, Context, Properties, Event>(action, properties);
         }
-        return new AbilityAdapter<Target, Player, Game, EngineContext | undefined, Properties, Event>(action, properties);
+        return new AbilityAdapter<Target, Player, Game, import('../types/gameActions.js').ActionContext | undefined, Properties, Event>(action, properties);
     }
     return create;
 }
@@ -202,7 +202,7 @@ const GameActions = {
     sendHome: factory(SendHome),
     shuffle: factory(Shuffle),
     shuffleIntoDeck: factory(ShuffleIntoDeck),
-    simultaneously: function<Context extends FactoryContext = EngineContext>(actions: ActionContract<Context, EventNode>[] | ((context: Context) => ActionContract<Context, EventNode>[])) {
+    simultaneously: function<Context extends object | undefined = import('../types/gameActions.js').ActionContext | undefined>(actions: ActionContract<Context, EventNode>[] | ((context: Context) => ActionContract<Context, EventNode>[])) {
         return new SimultaneousAction<Target, Player, Game, Context>(actions);
     },
     takeControl: factory(TakeControl),

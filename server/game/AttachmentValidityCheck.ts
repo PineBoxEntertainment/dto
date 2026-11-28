@@ -64,8 +64,8 @@ class AttachmentValidityCheck {
             cardCondition: (card: DrawCard | TownsquareCard) => limitObject.cards.some(attachment => attachment === card),
             multiSelect: true,
             numCards: limitObject.cards.length - limitObject.limit,
-            onSelect: (player: Player, cards: DrawCard | DrawCard[] | undefined) => {
-                if(!Array.isArray(cards)) { throw new TypeError('Discarding over-limit attachments requires a card collection'); }
+            onSelect: (player: Player, cards: DrawCard | TownsquareCard | (DrawCard | TownsquareCard)[] | undefined) => {
+                if(!Array.isArray(cards) || !cards.every((card): card is DrawCard => limitObject.cards.some(attachment => attachment === card))) { throw new TypeError('Discarding over-limit attachments requires physical attachments'); }
                 player.discardCards(cards, () =>
                     this.game.addMessage('{0} discards over the limit {1}(s): {2}', player, attType, cards)
                 );

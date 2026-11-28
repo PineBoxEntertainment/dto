@@ -89,7 +89,7 @@ describe('Ghost-rock cost factories', function() {
     });
 
     it('reverses an opponent transfer when refunded', function() {
-        const opponent = {};
+        const opponent = {ghostrock: 0};
         this.player.getOpponent.and.returnValue(opponent);
         const cost = Costs.payGhostRock(2, true);
         cost.pay(this.context);

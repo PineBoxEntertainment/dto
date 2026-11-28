@@ -1,3 +1,4 @@
+import NullEvent = require('../NullEvent.js');
 import type {PlayTarget, StandardPlayContext, StandardPlayProperties, StandardPlayCallback, StandardPlayEvent} from '../types/standardPlay.js';
 import type Player = require('../player.js');
 import type Game = require('../game.js');
@@ -57,11 +58,12 @@ class PutIntoPlayCardAction extends BaseAbility<PlayTarget, Player, StandardPlay
                 minimum: this.properties.minimum,
                 playingTypes: PlayingTypes.Any
             });
-            player.addCostReducer(this.costReducer);
+            if(!this.costReducer) { throw new TypeError('Play cost reducer was not initialized'); }
+                player.addCostReducer(this.costReducer);
         }
         context.targetParent = this.properties.targetParent;
         let resolvedCosts = super.resolveCosts(context);
-        if(resolvedCosts.some(resolvedCost => !resolvedCost.value)) {
+        if(this.costReducer && resolvedCosts.some(resolvedCost => !resolvedCost.value)) {
             player.removeCostReducer(this.costReducer);
         }
         return resolvedCosts;
@@ -73,11 +75,13 @@ class PutIntoPlayCardAction extends BaseAbility<PlayTarget, Player, StandardPlay
             player: player,
             card: source,
             params: Object.assign(this.properties, { context: context })
-        })).thenExecute((event: StandardPlayEvent) => {
+        })).thenExecute(event => {
+            if(event instanceof NullEvent) { return; }
             if(this.costReducer) {
                 event.player.removeCostReducer(this.costReducer);
             }
-        }).thenExecute((event: StandardPlayEvent) => {
+        }).thenExecute(event => {
+            if(event instanceof NullEvent) { return; }
             if(this.callback) {
                 this.callback(event);
             }

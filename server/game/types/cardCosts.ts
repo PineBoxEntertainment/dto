@@ -6,28 +6,9 @@ import type { ThenGame } from './actionComposition.js';
 
 export type PrimitiveCardCostName = 'ace' | 'boot' | 'bootLeader' | 'discardFromHand' | 'discardFromPlay' | 'discardToken' | 'lowerBounty' | 'placeInDeadPileFromHand' | 'putIntoPlay' | 'raiseBounty' | 'removeFromGame' | 'returnToHand' | 'reveal' | 'unboot';
 export type CardCostName = PrimitiveCardCostName | `self${PrimitiveCardCostName}` | `parent${PrimitiveCardCostName}` | `specific${PrimitiveCardCostName}` | 'discardFromDeck';
-export type CostCard = LeavingCard & SelectableCard & {
-    controller: CostPlayer;
-    owner: CostPlayer;
-    parent?: CostCard | null;
-    locationCard?: CostCard | null;
-    tokens: Partial<Record<string, number>>;
-    canBeAced(): boolean;
-    isTotem(): boolean;
-};
-export interface CostPlayer extends LeavingPlayer, Omit<ChoosingPlayer<CostCard>, 'getOpponent'> {
-    equals(other: unknown): boolean;
-    getOpponent(): CostPlayer;
-    drawDeck: CostCard[];
-    aceCards(cards: CostCard[]): unknown;
-    discardCards(cards: CostCard[]): unknown;
-    canPutIntoPlay(card: CostCard): boolean;
-    putIntoPlay(card: CostCard): unknown;
-    returnCardToHand(card: CostCard): unknown;
-}
-export interface CostGame extends ThenGame<CostCard, CostPlayer> {
-    promptForSelect<Context extends SelectionContext<CostCard>>(player: CostPlayer, properties: CardSelectionProperties<CostCard, CostPlayer, Context>): void;
-}
+export type CostCard = import('../drawcard.js');
+export type CostPlayer = import('../player.js');
+export type CostGame = import('../game.js');
 export interface CardCostContext {
     game: CostGame;
     player: CostPlayer;

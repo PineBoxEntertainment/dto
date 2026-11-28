@@ -1,6 +1,6 @@
 import type { EventNode, EventEmitter, EventHandler } from './types/events';
 
-class NullEvent implements EventNode {
+class NullEvent<CallbackEvent extends EventNode = EventNode> implements EventNode {
     attachedEvents: EventNode[];
     cancelled: boolean;
     constructor() {
@@ -42,7 +42,7 @@ class NullEvent implements EventNode {
     thenAttachEvent(_event: EventNode): void {
     }
 
-    thenExecute(_handler: EventHandler): this {
+    thenExecute(_handler: EventHandler<CallbackEvent>): this {
         return this;
     }
 

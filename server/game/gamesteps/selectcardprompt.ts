@@ -57,7 +57,7 @@ type Defaults<Card, Player, MenuArg> = {
  *                      if it is the only selectable card.
  */
 class SelectCardPrompt<Card extends SelectableCard = SelectableCard,
-    Player extends Omit<CardSelectionPlayer<Card>, 'getOpponent'> & { getOpponent(): Player } = CardSelectionPlayer<Card>,
+    Player extends Omit<CardSelectionPlayer<Card>, 'getOpponent'> & { getOpponent(): Player | import('../types/prompts.js').NonChoosingOpponent } = CardSelectionPlayer<Card>,
     Context extends SelectionState<Card> | undefined = undefined,
     Game extends CardSelectionGame<Card, Player> = CardSelectionGame<Card, Player>, MenuArg = unknown>
     extends UiPrompt<Card, Player, Game, MenuArg> {
@@ -87,7 +87,10 @@ class SelectCardPrompt<Card extends SelectableCard = SelectableCard,
         // TODO M2 Solo - temporary code
         if(this.choosingPlayer === this.game.automaton) {
             this.forSolo = true;
-            this.choosingPlayer = this.choosingPlayer.getOpponent();
+            const opponent = this.choosingPlayer.getOpponent();
+            const choosingOpponent = this.game.getPlayers().find(player => player === opponent);
+            if(!choosingOpponent) { throw new TypeError('Opponent selection requires a participating player'); }
+            this.choosingPlayer = choosingOpponent;
             this.promptInfo = { type: 'info', message: this.game.automaton.name };
         // *****
         } else {

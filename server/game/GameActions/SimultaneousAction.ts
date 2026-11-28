@@ -9,7 +9,7 @@ import type { ActionContract, ThenGame, SelfPlayer, ParentContext, ThenFactory }
 
 class SimultaneousAction<Card extends SelectableCard = SelectableCard,
     Player extends SelfPlayer<Card, Player> = ChoosingPlayer<Card>, Game extends ThenGame<Card, Player> = ThenGame<Card, Player>,
-    Context extends ParentContext<Card, Player, Game> = ParentContext<Card, Player, Game>, Name extends string = string> extends GameAction<Context> {
+    Context extends object | undefined = ParentContext<Card, Player, Game>, Name extends string = string> extends GameAction<NonNullable<Context>> {
     actionFactory: ActionContract<Context, EventNode>[] | ((context: Context) => ActionContract<Context, EventNode>[]);
     constructor(factory: ActionContract<Context, EventNode>[] | ((context: Context) => ActionContract<Context, EventNode>[])) {
         super();
@@ -26,8 +26,8 @@ class SimultaneousAction<Card extends SelectableCard = SelectableCard,
         }
         return event;
     }
-    then(factory: ThenFactory<Card, Player, Game, Context, EventNode, Name>) {
-        return new ThenAbilityAction<Card, Player, Game, Context, EventNode, Name>(this, factory);
+    then(factory: ThenFactory<Card, Player, Game, NonNullable<Context> & ParentContext<Card, Player, Game>, EventNode, Name>) {
+        return new ThenAbilityAction<Card, Player, Game, NonNullable<Context> & ParentContext<Card, Player, Game>, EventNode, Name>(this, factory);
     }
     resolveActions(context: Context) {
         return typeof this.actionFactory === 'function' ? this.actionFactory(context) : this.actionFactory;

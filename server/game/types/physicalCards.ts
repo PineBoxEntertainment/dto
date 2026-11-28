@@ -17,3 +17,10 @@ export interface EngineDeckData {
     legend?: EngineCardData | null;
     drawCards?: EngineDeckCardEntry[];
 }
+
+export function isDudeCard(card: DrawCard): card is import('../dudecard.js') {
+    return card.getType() === 'dude';
+}
+export function isDeedCard(card: DrawCard): card is import('../deedcard.js') {
+    return card.getType() === 'deed';
+}

@@ -5,6 +5,7 @@ import type BaseCardSelector = require('../CardSelectors/BaseCardSelector.js');
 
 // Prompt capabilities and mutable input data; these are not the full Game/Player classes.
 export interface PromptSource { title?: string }
+export interface SerializedPromptCard {uuid: string; title?: string}
 export interface PromptCard extends PromptSource {
     uuid: string;
     selected?: boolean;
@@ -45,11 +46,11 @@ export interface PromptPlayer<Card = unknown> {
     setPrompt(prompt: PromptData<Card>): void;
     cancelPrompt(): void;
 }
-export interface NonChoosingOpponent { name: string; isCheatin(): boolean | undefined }
+export type NonChoosingOpponent = import('./core.js').EmptyOpponent;
 export interface ChoosingPlayer<Card = unknown> extends PromptPlayer<Card> {
     getOpponent(): ChoosingPlayer<Card> | NonChoosingOpponent;
     isCheatin(): boolean | undefined;
-    getOutfitCard(): Card;
+    getOutfitCard(): unknown;
 }
 export interface UiPromptGame<Player> {
     isSolo(): boolean;
@@ -137,7 +138,7 @@ export interface TargetSelectPrompt<Card extends SelectableCard, Player, Context
 }
 export interface TargetingGame<Card extends SelectableCard, Player> extends ChoosingGame<Card, Player>, AbilityMessageOutputter {
     allCards: Card[];
-    townsquare: { locationCard: Card };
+    townsquare: { locationCard: Card | SelectableCard };
     shootout?: unknown;
     getPlayersInFirstPlayerOrder(): Player[];
     getOpponentsInFirstPlayerOrder(player: Player): Player[];
@@ -147,7 +148,7 @@ export interface TargetingGame<Card extends SelectableCard, Player> extends Choo
 export type SpecialTarget = Extract<SelectorCardType, 'townsquare' | 'location' | 'currentHome'>;
 
 export interface CardSelectionPlayer<Card> extends PromptPlayer<Card> {
-    getOpponent(): CardSelectionPlayer<Card>;
+    getOpponent(): CardSelectionPlayer<Card> | NonChoosingOpponent;
     selectedCards: Card[] | undefined;
     setSelectedCards(cards: Card[] | undefined): void;
     clearSelectedCards(): void;

@@ -73,7 +73,7 @@ export type ActionPlayType = Exclude<AbilityPlayType, 'react'>;
 export type TriggeringPlayer = 'controller' | 'owner' | 'any';
 export interface PlayTypePlayer<Card> {
     isSpectator(): boolean;
-    isAllowed(card: Card, triggeringPlayer: TriggeringPlayer): boolean;
+    isAllowed(card: unknown, triggeringPlayer: TriggeringPlayer): boolean | null | undefined;
 }
 export interface PlayTypeGame<Card extends SelectableCard, Player> extends AbilityDefinitionGame<Card, Player> {
     currentPlayWindow?: unknown;

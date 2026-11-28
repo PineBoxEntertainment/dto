@@ -13,6 +13,11 @@ class MenuPrompt<Card extends PromptCard = PromptCard, Player extends ChoosingPl
         }
     }
 
+    static legacy<Card extends PromptCard, Player extends ChoosingPlayer<Card>, Context extends object, Game extends UiPromptGame<Player>>(game: Game, player: Player, context: Context, properties: import('../types/prompts.js').MenuPromptProperties<Card>) {
+        // Legacy callers supply method strings; onMenuCommand validates the receiver and displayed button.
+        return new MenuPrompt<Card, Player, Context, Game>(game, player, context, properties as CheckedMenuProperties<Card, Context>);
+    }
+
     activeCondition(player: Player) {
         if(this.player === this.game.automaton) {
             return player === this.player.getOpponent();

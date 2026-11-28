@@ -64,7 +64,7 @@ class JobAction<Card extends JobCandidate<Player> = JobCard<unknown>,
 
     executeHandler(context: CardActionContext<Card, Player, Game, Name, Source>) {
         if(!context.ability) { throw new TypeError('A job context requires an ability'); }
-        let jobCard = context.ability.card;
+        let jobCard = this.card;
         if(jobCard.getType() === 'dude' || (jobCard.parent && jobCard.parent.getType() === 'dude')) {
             let leader = jobCard.getType() === 'dude' ? jobCard : jobCard.parent;
             if(!leader) { throw new TypeError('A job requires a leader'); }

@@ -19,7 +19,8 @@ export function checkRoundPrompts(game: Game, player: Player, card: Card) {
     upkeep.selectedCards[0].code;
     discard.discardCards(player, [card]);
     const flag: boolean | undefined = ready.completionCondition(player);
-    const score: number = requireAutomaton<Card, Player>(game).getOpponent().score;
+    const opponent = requireAutomaton<Card, Player>(game).getOpponent();
+    const score: number | undefined = 'score' in opponent ? opponent.score : undefined;
     const round: number = discard.game.round;
     game.promptForSelect(player, {multiSelect: true, cardCondition: c => c.uuid === card.uuid,
         onSelect: (p, result) => {p.score += requireCardArray(result).length; return true;}});

@@ -120,11 +120,14 @@ class UpkeepPrompt<Card extends RoundPromptCard = RoundPromptCard, Player extend
     handleSolo() {
         const requiredUpkeep = this.getRequiredUpkeep(requireAutomaton<Card, Player>(this.game));
         if(requiredUpkeep > 0) {
-            this.selectedCards = requireAutomaton<Card, Player>(this.game).getCardsToDiscardForUpkeep(this.getCardsWithUpkeep(requireAutomaton<Card, Player>(this.game)));
+            this.selectedCards = requireAutomaton<Card, Player>(this.game).getCardsToDiscardForUpkeep(this.getCardsWithUpkeep(requireAutomaton<Card, Player>(this.game))) || [];
         }
         if(!this.onMenuCommand(requireAutomaton<Card, Player>(this.game))) {
             this.game.addAlert('warn', '{0} could not pay the upkeep, please resolve manually', this.currentPlayer);
-            this.game.promptWithMenu(requireAutomaton<Card, Player>(this.game).getOpponent(), this, {
+            const opponent = requireAutomaton<Card, Player>(this.game).getOpponent();
+            const player = this.game.getPlayers().find(player => player === opponent);
+            if(!player) { throw new TypeError('Solo upkeep requires a human opponent'); }
+            this.game.promptWithMenu(player, this, {
                 activePrompt: {
                     menuTitle: `Resolve upkeep for ${requireAutomaton<Card, Player>(this.game).name} manually`,
                     buttons: [

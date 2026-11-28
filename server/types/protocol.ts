@@ -102,6 +102,8 @@ export interface StartGameDto {
     password?: string;
 }
 
+export interface SoloScore {totalCost: number | string; ghostRock: number; aboveCP?: number; aboveInf?: number; oppDead: number; myDead: number; numOfDays: number; finalScore: number | string}
+
 export interface SavedGameDto {
     id?: string;
     gameId: string;
@@ -112,16 +114,7 @@ export interface SavedGameDto {
     players: { name: string; outfit: string; legend?: string; standaloneDeckId?: string }[];
     winner?: string;
     winReason?: string;
-    soloScore?: number | {
-        totalCost: number;
-        ghostRock: number;
-        aboveCP?: number;
-        aboveInf?: number;
-        oppDead: number;
-        myDead: number;
-        numOfDays: number;
-        finalScore: number;
-    };
+    soloScore?: number | SoloScore;
 }
 
 export interface RouterToNodePayloads {

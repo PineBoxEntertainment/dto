@@ -4,14 +4,10 @@ import type {ReducerPlayer} from './reducers.js';
 import type { PlayingType } from './reducers.js';
 
 export interface LeavingOpponent extends NonChoosingOpponent {modifyGhostRock(amount: number): unknown}
-export interface LeavingPlayer extends ActionPlayer {getOpponent(): LeavingPlayer | LeavingOpponent | undefined}
-export interface LeavingCard extends ActionCard {
-    controller: LeavingPlayer;
-    gamelocation: string;
-    isParticipating(): boolean | null | undefined;
-    collectBounty?(player?: BountyCollector): unknown;
-}
+export type LeavingPlayer = import('../player.js');
+export type LeavingCard = import('../drawcard.js');
 export interface MovementOptions<Context = ActionContext> extends ActionOptions {
+    markActionAsTaken?: boolean;
     moveType?: 'default' | 'toHome' | 'toPosse' | 'cardEffect' | 'shootout';
     needToBoot?: boolean | null;
     allowBooted?: boolean;
@@ -29,7 +25,7 @@ export interface PutIntoPlayOptions {
     target?: string;
     force?: boolean;
     playingType?: PlayingType;
-    context?: object;
+    context?: import('./core.js').EngineFrame;
 }
 export interface ActionShootout {
     leaderPlayer: unknown;
@@ -44,39 +40,13 @@ export interface MovementGame {
     startShootout(caller: MovementCard, callee: MovementCard): unknown;
     raiseEvent(name: 'onDudeJoiningPosse' | 'onDudeJoinedPosse', properties: {card: MovementCard; leaderPosse: boolean | null | undefined; options: MovementOptions}): unknown;
 }
-export interface MovementPlayer extends LeavingPlayer {
-    game: MovementGame;
-    getOpponent(): MovementPlayer | LeavingOpponent | undefined;
-    equals(other: unknown): boolean | null | undefined;
-    moveDude(card: MovementCard, target: string, options: MovementOptions): unknown;
-    bootCard(card: MovementCard): unknown;
-    canControl(card: MovementCard): boolean;
-    canPutIntoPlay(card: MovementCard, options: PutIntoPlayOptions): boolean;
-    putIntoPlay(card: MovementCard, options: PutIntoPlayOptions): unknown;
-}
-export interface MovementCard extends LeavingCard {
-    bounty: number;
-    increaseBounty: BountyCard['increaseBounty'];
-    decreaseBounty: BountyCard['decreaseBounty'];
-    owner: MovementPlayer;
-    controller: MovementPlayer;
-    game: MovementGame;
-    acceptedCallout?: boolean;
-    canBeCalledOut(): boolean;
-    callOut(callee: MovementCard, canReject: boolean): unknown;
-    canCallOutAdjacent(): boolean | null | undefined;
-    isAdjacent(location: string): boolean | undefined;
-    canJoinWithoutBooting(): boolean | null | undefined;
-    requirementsToJoinPosse(allowBooted?: boolean): {canJoin: boolean; needToBoot?: boolean};
-    moveToShootoutLocation(options: MovementOptions): unknown;
-    isAtHome(): boolean;
-    sendHome(options: MovementOptions, context?: ActionContext): unknown;
-}
-export interface LeavingProperties extends ActionProperties {card: LeavingCard; canPrevent?: boolean}
+export type MovementPlayer = import('../player.js');
+export type MovementCard = import('../dudecard.js');
+export interface LeavingProperties extends ActionProperties {card: LeavingCard; canPrevent?: boolean; originalLocation?: import('./gameActions.js').CardLocation}
 export interface MovementProperties extends ActionProperties {card: MovementCard; options?: MovementOptions}
 export interface MoveProperties extends MovementProperties {targetUuid: string}
 export interface CallOutProperties extends ActionProperties {caller: MovementCard; callee: MovementCard; isCardEffect?: boolean; canReject?: boolean}
-export interface PutIntoPlayPlayer extends ActionPlayer, ReducerPlayer {
+export interface PutIntoPlayPlayer extends ActionPlayer {
     canPutIntoPlay(card: ActionCard, options: PutIntoPlayOptions): boolean;
     putIntoPlay(card: ActionCard, options: PutIntoPlayOptions): unknown;
 }

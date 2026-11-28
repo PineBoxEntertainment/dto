@@ -15,7 +15,7 @@ class RaiseBountyCost {
     }
 
     private isBountyCard(card: CostCard): card is CostCard & BountyCard {
-        return typeof card.bounty === 'number' && typeof card.increaseBounty === 'function' && typeof card.decreaseBounty === 'function';
+        return 'bounty' in card && 'increaseBounty' in card && 'decreaseBounty' in card && typeof card.bounty === 'number' && typeof card.increaseBounty === 'function' && typeof card.decreaseBounty === 'function';
     }
 
     private requireBountyCard(card: CostCard) {

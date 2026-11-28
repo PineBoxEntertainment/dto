@@ -16,6 +16,7 @@ export interface EventNode {
     parent?: EventParent | null;
     parentEvent?: EventNode;
     attachedEvents?: EventNode[];
+    clearAttachedEvents?(): void;
     card?: unknown;
     readonly resolved: boolean;
     readonly cancelled: boolean;
@@ -28,6 +29,7 @@ export interface EventNode {
     getPrimaryEvent(): EventNode | undefined;
     thenExecute(handler: EventHandler): this;
     toString(): string;
+    isNull?(): boolean;
 }
 
 // Pilot payloads verified against the matching GameActions. Expand this map as
@@ -38,7 +40,7 @@ export interface EventPayloads<Card = unknown, Player = unknown, Context = unkno
     onCardUnbooted: { card: Card };
     onCardLeftHand: { player: Player; card: Card };
     onCardAttached: { attachment: Card; target: Card };
-    onCardsDrawn: { amount: number; cards: Card[]; player: Player; reason: string; source?: Card; target: CardLocation };
+    onCardsDrawn: { amount: number; cards: Card[]; player: Player; reason: string | undefined; source?: Card; target: CardLocation };
     onGhostRockGained: { player: Player; amount: number };
     onDeckShuffled: { player: Player };
     onCardBountyAdded: { card: Card; bounty: number; maxAmount: number; reason: 'default' | 'b&e' };
@@ -59,7 +61,7 @@ export interface EventPayloads<Card = unknown, Player = unknown, Context = unkno
     onCardCallOutFinished: {caller: Card; callee: Card; isCardEffect: boolean; canReject: boolean};
     onDudeMoved: {card: Card; target: string; options: MovementOptions<Context>};
     onDudeSentHome: {card: Card; options: MovementOptions<Context>; context?: Context};
-    onDudeLeftPosse: {card: Card; shootout: ActionShootout; context?: Context};
+    onDudeLeftPosse: {card: Card; shootout: import('../gamesteps/shootout.js'); context?: Context};
     _DO_NOT_USE_: {card: Card; leaderPosse: boolean | null | undefined; options: MovementOptions<Context>};
     onCardPutIntoPlay: {player: Player; card: Card; options: PutIntoPlayOptions};
     onCardsShuffledIntoDeck: {cards: Card[]};

@@ -103,7 +103,7 @@ class TriggeredAbility<Card extends SelectableCard = ReactionCard,
         return listener(event);
     }
 
-    meetsRequirements(context: ReactionContext<Card, Player, Game, Event, Name, Source>): boolean | Card | undefined {
+    meetsRequirements(context: ReactionContext<Card, Player, Game, Event, Name, Source>): boolean | Card | import('./dudecard.js') | undefined {
         if(!super.meetsRequirements(context)) {
             return false;
         }

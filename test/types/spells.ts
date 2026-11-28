@@ -12,7 +12,7 @@ export function checkSpells(game: Game, player: Player, card: Card): void {
         onFail: context => context.player.id
     });
     const context = action.createContext(player);
-    const eligible: Card | boolean | undefined = action.meetsRequirements(context);
+    const eligible: import('../../server/game/dudecard.js') | boolean | undefined = action.meetsRequirements(context);
     action.spell.castSpell(context, value => value.source.code);
     new SpellJobAction<Card, Player, Game>(game, card, {jobProperties: {onSuccess: job => job.mark.code}});
     void eligible;

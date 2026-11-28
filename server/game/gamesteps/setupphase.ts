@@ -47,6 +47,7 @@ class SetupPhase<Card extends PhaseCard = PhaseCard, Player extends PhasePlayer<
 
     drawStartingPosse() {
         for(const player of this.game.getPlayers()) {
+            if(player.startingPosse === undefined) { throw new TypeError('Starting posse is not prepared'); }
             player.drawCardsToHand(player.startingPosse);
         }
     }

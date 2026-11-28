@@ -1,6 +1,8 @@
 import type { MovementCard, CallOutProperties } from '../types/movementActions.js';
 
 
+import type {EventPayloads} from '../types/events.js';
+import type Event = require('../event.js');
 import GameAction = require('./GameAction.js');
 
 class CallOut extends GameAction<CallOutProperties> {
@@ -16,7 +18,7 @@ class CallOut extends GameAction<CallOutProperties> {
             callee.canBeCalledOut();
     }
 
-    createEvent({ caller, callee, isCardEffect = true, canReject = true }: CallOutProperties) {
+    createEvent({ caller, callee, isCardEffect = true, canReject = true }: CallOutProperties): Event<EventPayloads<MovementCard>['onCardCallOutFinished']> & EventPayloads<MovementCard>['onCardCallOutFinished'] {
         return this.event('onCardCallOutFinished', { caller: caller, callee: callee, isCardEffect: isCardEffect, canReject: canReject }, event => {
             event.caller.callOut(event.callee, event.canReject);
         }).thenExecute(event => {

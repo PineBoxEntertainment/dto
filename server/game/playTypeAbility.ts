@@ -16,7 +16,7 @@ const AllowedTypesForPhase: Record<string, readonly ActionPlayType[] | undefined
 
 type PlayContext<Card extends SelectableCard, Player extends Omit<ChoosingPlayer<Card>, 'getOpponent'> & {getOpponent(): Player | NonChoosingOpponent} & PlayTypePlayer<Card>,
     Game extends PlayTypeGame<Card, Player>, Name extends string, Source extends Card = Card> = AbilityContext<Game, Player, Source,
-        PlayTypeAbility<Card, Player, Game, Name, Source>, Record<string, unknown>, Record<Name | 'target', Card>>;
+        BaseAbility<Card, Player, PlayContext<Card, Player, Game, Name, Source>, Name>, Record<string, unknown>, Record<Name | 'target', Card>>;
 type PlayProperties<Card extends SelectableCard, Player extends Omit<ChoosingPlayer<Card>, 'getOpponent'> & {getOpponent(): Player | NonChoosingOpponent} & PlayTypePlayer<Card>,
     Game extends PlayTypeGame<Card, Player>, Name extends string, Source extends Card = Card> = AbilityDefinitionProperties<Card, Player, PlayContext<Card, Player, Game, Name, Source>,
         BaseAbility<Card, Player, PlayContext<Card, Player, Game, Name, Source>, Name>, Name> & {
@@ -87,7 +87,7 @@ class PlayTypeAbility<Card extends SelectableCard = SelectableCard,
         return !player.isSpectator() && player.isAllowed(this.card, this.triggeringPlayer);
     }
 
-    meetsRequirements(context: PlayContext<Card, Player, Game, Name, Source>): boolean | number | Card | undefined {
+    meetsRequirements(context: PlayContext<Card, Player, Game, Name, Source>): boolean | number | Card | import('./dudecard.js') | undefined {
         if(!super.meetsRequirements(context)) {
             return false;
         }

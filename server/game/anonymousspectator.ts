@@ -11,7 +11,7 @@ class AnonymousSpectator {
         this.menuTitle = 'Spectator mode';
     }
 
-    getCardSelectionState() {
+    getCardSelectionState(_card?: unknown) {
         return {};
     }
 

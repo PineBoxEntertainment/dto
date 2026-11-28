@@ -28,6 +28,7 @@ const {flatMap} = ArrayHelpers;
 class BaseAbility<Card extends SelectableCard = SelectableCard,
     Player extends Omit<ChoosingPlayer<Card>, 'getOpponent'> & { getOpponent(): Player | NonChoosingOpponent } = ChoosingPlayer<Card>,
     Context extends AbilityDefinitionContext<Card, Player> = AbilityDefinitionContext<Card, Player>, Name extends string = string> {
+    declare actionContext?: {card?: Card | null; gameAction?: import('./types/selectors.js').SelectorGameAction<Card, Context>};
     cost: AbilityCost<Context>[];
     targets: AbilityTarget<Card, Player, Context, Name | 'target'>[];
     choosePlayerDefinition: AbilityChoosePlayerDefinition<Card, Player, Context> | null;
@@ -142,7 +143,7 @@ class BaseAbility<Card extends SelectableCard = SelectableCard,
         );
     }
 
-    meetsRequirements(_context: Context): boolean | number | Card | undefined {
+    meetsRequirements(_context: Context): boolean | number | Card | import('./dudecard.js') | undefined {
         return !this.cannotBeUsed;
     }
 

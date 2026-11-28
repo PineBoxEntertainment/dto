@@ -141,7 +141,7 @@ class CardAction<Card extends SelectableCard = ActionCard,
         });
     }
 
-    meetsRequirements(context: CardActionContext<Card, Player, Game, Name, Source>): boolean | number | Card | undefined {
+    meetsRequirements(context: CardActionContext<Card, Player, Game, Name, Source>): boolean | number | Card | import('./dudecard.js') | undefined {
         if(!super.meetsRequirements(context)) {
             return false;
         }
@@ -214,7 +214,7 @@ class CardAction<Card extends SelectableCard = ActionCard,
 
         this.activationContexts.push(context);
 
-        this.game.resolveAbility(this, context);
+        this.game.resolveAbility<Record<Name | 'target', Card>, CardActionContext<Card, Player, Game, Name, Source>, this>(this, context);
 
         return true;
     }

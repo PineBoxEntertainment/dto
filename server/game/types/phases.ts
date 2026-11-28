@@ -21,11 +21,11 @@ export interface PhaseCard extends RoundPromptCard, PlayWindowCard {
     applyPersistentEffects(): void;
 }
 export interface PhasePlayer<Card extends PhaseCard = PhaseCard> extends RoundPromptPlayer<Card>, PlayWindowPlayer<Card>, DrawHandPlayer<Card> {
-    phase: PhaseIdentifier | '';
+    phase: PhaseIdentifier | '' | undefined;
     cardsInPlay: Card[];
     outfit?: Card;
     legend?: Card;
-    startingPosse: number;
+    startingPosse: number | undefined;
     handSize: number;
     readyToStart?: boolean;
     debtor?: boolean;
@@ -62,7 +62,7 @@ export interface PhaseEvents<Player> extends PlayWindowEvents<Player> {
 }
 export interface PhaseGame<Card extends PhaseCard = PhaseCard, Player extends PhasePlayer<Card> = PhasePlayer<Card>> extends RoundPromptGame<Card, Player>, PlayWindowGame<Card, Player>, DrawHandGame<Card, Player> {
     automaton?: Player & import('./roundPrompts.js').SoloRoundChoices<Card, Player> & SoloDrawHand<Player> & {handlePlayWindow(window: import('./playWindows.js').PlayWindowState<Player>): unknown};
-    currentPhase: PhaseIdentifier | '';
+    currentPhase: PhaseIdentifier | '' | undefined;
     allCards: Card[];
     getPlayers(): Player[];
     isPhaseSkipped(name: PhaseIdentifier): boolean;
@@ -77,7 +77,7 @@ export interface PhaseGame<Card extends PhaseCard = PhaseCard, Player extends Ph
     drawHands(amount?: number, context?: null, reason?: string): void;
     revealHands(): void;
     discardDrawHands(): void;
-    resolveTiebreaker(first: Player, second: Player, lowball: boolean): 'exact tie' | {winner: Player};
+    resolveTiebreaker(first: Player, second: Player, lowball: boolean): {winner?: Player; decision: 'exact tie' | 'rank modifier' | 'tiebreaker'};
     setFirstPlayer(player: Player): void;
     gatherAllCards(): void;
     activatePersistentEffects(): void;

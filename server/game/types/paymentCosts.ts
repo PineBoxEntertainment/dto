@@ -2,29 +2,14 @@ import type {PlayingType, ReducerCard} from './reducers.js';
 import type {GhostRockPayment} from './ghostRock.js';
 import type {CardCostResolution} from './cardCosts.js';
 
-export interface PaidReducer {
+import type {ManagedReducer} from './core.js';
+export interface PaidReducer extends ManagedReducer {
     isExpired(): boolean;
     registerEvents(): void;
     markUnused(): void;
 }
-export interface PaymentCard extends ReducerCard {
-    uuid: string;
-    title?: string;
-    location: string | undefined;
-    controller: {moveCard(card: PaymentCard, location: string | undefined, options?: {raiseEvents: boolean}): unknown};
-    resetAbilities(): void;
-}
-export interface PaymentPlayer {
-    isCardInPlayableLocation(card: PaymentCard, playingType: PlayingType): boolean;
-    canPlay(card: PaymentCard): boolean;
-    getReducedCost(playingType: PlayingType, card: PaymentCard, context: PaymentContext): number;
-    getCostReduction(playingType: PlayingType, card: PaymentCard, context: PaymentContext): number;
-    getSpendableGhostRock(params: PaymentParameters): number;
-    markUsedReducers(playingType: PlayingType, card: PaymentCard, context: PaymentContext): PaidReducer[];
-    addCostReducer(reducer: PaidReducer): void;
-    getOpponent(): unknown;
-    pull(handler: (card: import('../drawcard.js'), value: import('../drawcard.js')['value'], suit: string) => unknown, keepCard: boolean): unknown;
-}
+export type PaymentCard = import('../drawcard.js');
+export type PaymentPlayer = import('../player.js');
 export interface PaymentParameters {
     amount?: number;
     player?: PaymentPlayer;
@@ -33,8 +18,8 @@ export interface PaymentParameters {
     context?: PaymentContext;
 }
 export interface PaymentGame {
-    spendGhostRock(params: PaymentParameters & {amount: number | undefined; player: PaymentPlayer}, handler?: (payments: GhostRockPayment[]) => unknown): unknown;
-    transferGhostRock(params: {from: unknown; to: unknown; amount: number | undefined}): unknown;
+    spendGhostRock(params: PaymentParameters & {amount: number; player: PaymentPlayer}, handler?: (payments: GhostRockPayment[]) => unknown): unknown;
+    transferGhostRock(params: {from: PaymentPlayer; to: PaymentPlayer; amount: number}): unknown;
     addMessage(format: string, ...args: unknown[]): unknown;
     getAvailableKfDudes(context: PaymentContext, unbooted: boolean): {booted: boolean}[];
 }
@@ -45,7 +30,7 @@ export interface PaymentContext {
     costs: {ghostrock?: number; bootKfDude?: boolean};
     cardToUpgrade?: unknown;
     comboNumber?: number;
-    originalLocation?: string;
+    originalLocation?: import('./gameActions.js').CardLocation;
     usedGRSources?: Record<string, GhostRockPayment[]>;
     usedReducers?: Record<string, PaidReducer[]>;
     grCost?: number;

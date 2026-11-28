@@ -301,7 +301,7 @@ const Costs = {
                 if(toOpponent) {
                     context.game.transferGhostRock({
                         from: context.player,
-                        to: context.player.getOpponent(),
+                        to: requirePaymentOpponent(context),
                         amount: amount
                     });
                 } else {
@@ -316,9 +316,9 @@ const Costs = {
             unpay: function(context) {
                 if(toOpponent) {
                     context.game.transferGhostRock({
-                        from: context.player.getOpponent(),
+                        from: requirePaymentOpponent(context),
                         to: context.player,
-                        amount: context.grCost
+                        amount: Number(context.grCost)
                     });
                 } else {
                     if(context.usedGRSources?.[context.source.uuid]) {
@@ -364,7 +364,7 @@ const Costs = {
                 let player = opponentObj || context.player;
                 context.game.spendGhostRock({
                     player: player,
-                    amount: context.grCost,
+                    amount: Number(context.grCost),
                     playingType: playingType,
                     context: context
                 });
@@ -378,5 +378,10 @@ function requirePaidReducers(context: PaymentContext) {
     const reducers = context.usedReducers?.[context.source.uuid];
     if(!reducers) { throw new TypeError('Cannot refund reducers before the cost is paid'); }
     return reducers;
+}
+function requirePaymentOpponent(context: PaymentContext) {
+    const opponent = context.player.getOpponent();
+    if(!('ghostrock' in opponent)) { throw new TypeError('Opponent payment requires an active opponent'); }
+    return opponent;
 }
 export = Costs;

@@ -1,7 +1,7 @@
 import { Server as SocketIOServer, type ServerOptions } from 'socket.io';
 import type { SocketIoSocket, SocketIoServer, SocketRequest, GameCommandArguments } from '../types/socket.js';
 import type { StartGameDto, GameSummaryDto, SavedGameDto, RouterToNodePayloads } from '../types/protocol.js';
-import type { EngineGame } from './engine.js';
+import type EngineGame = require('../game/game.js');
 import type User = require('../models/User.js');
 import { gameSummary, savedGame, userData, gameCommandArguments } from '../communication/validation.js';
 import { isRecord, jwtUserId } from '../api/validation.js';
@@ -258,7 +258,7 @@ class GameServer {
     }
 
     onStartGame(pendingGame: StartGameDto) {
-        let game = new Game(pendingGame, { router: this, cardData: this.cardData, packData: this.packData, restrictedListData: this.restrictedListData }) as unknown as EngineGame;
+        let game = new Game(pendingGame, { router: this, cardData: this.cardData, packData: this.packData, restrictedListData: this.restrictedListData });
         game.on('onTimeExpired', () => {
             this.sendGameState(game);
         });

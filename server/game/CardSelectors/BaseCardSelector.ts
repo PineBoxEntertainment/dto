@@ -150,7 +150,7 @@ class BaseCardSelector<Card extends SelectableCard = SelectableCard, Context ext
      */
     hasEnoughTargets(context: NonNullable<Context> & SelectionContext<Card>): boolean {
         if(this.cardType.some(cardType => TownsquareTargets.includes(cardType)) && 
-            this.canTarget(context.game.townsquare.locationCard, context)) {
+            this.canTarget(context.game.townsquare.locationCard as Card, context)) {
             return true;
         }
         return this.optional || this.isSpecialTarget() ||

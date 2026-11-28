@@ -41,7 +41,7 @@ describe('Card cost selection and history', function() {
     });
 
     it('chooses the totem location card and falls back to its attachment parent', function() {
-        const location = {};
+        const location = {attachments: []};
         const parent = {};
         this.source.isTotem = () => true;
         this.source.locationCard = location;

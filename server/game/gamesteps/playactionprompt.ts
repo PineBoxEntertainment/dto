@@ -3,7 +3,7 @@ import type Player = require('../player.js');
 import type DrawCard = require('../drawcard.js');
 import type AbilityContext = require('../AbilityContext.js');
 type PlayAction = ReturnType<DrawCard['getPlayActions']>[number];
-type PlayChoiceContext = AbilityContext<Game, Player, DrawCard, PlayAction>;
+type PlayChoiceContext = import('../types/standardPlay.js').StandardPlayContext;
 import BaseStep = require('./basestep.js');
 
 class PlayActionPrompt extends BaseStep<Game, Player, DrawCard> {

@@ -59,7 +59,7 @@ class GamblingPhase<Card extends PhaseCard = PhaseCard, Player extends PhasePlay
             let tiebreakResult = this.game.resolveTiebreaker(players[0], players[1], true);
 
             onTiebreaker = true;
-            winner = tiebreakResult === 'exact tie' ? undefined : tiebreakResult.winner;
+            winner = tiebreakResult.decision === 'exact tie' ? undefined : tiebreakResult.winner;
         }
 
         return { player: winner, onTiebreaker: onTiebreaker };

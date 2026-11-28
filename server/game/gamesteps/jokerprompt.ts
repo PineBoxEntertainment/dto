@@ -8,8 +8,8 @@ class JokerPrompt extends BaseStep<Game, Player, DrawCard> {
     jokerCard: DrawCard;
     callback: PullCallback;
     selectedValue: number;
-    bonusValue: number | undefined;
-    constructor(game: Game, jokerCard: DrawCard, callback: PullCallback, bonusValue?: number) {
+    bonusValue: number | null | undefined;
+    constructor(game: Game, jokerCard: DrawCard, callback: PullCallback, bonusValue?: number | null) {
         super(game);
         this.jokerCard = jokerCard;
         this.callback = callback;
