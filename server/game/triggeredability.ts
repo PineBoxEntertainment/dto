@@ -1,11 +1,31 @@
-const BaseAbility = require('./baseability.js');
-const PlayingTypes = require('./Constants/PlayingTypes.js');
-const Costs = require('./costs.js');
-const HandlerGameActionWrapper = require('./GameActions/HandlerGameActionWrapper.js');
-const TriggeredAbilityContext = require('./TriggeredAbilityContext.js');
+import BaseAbility = require('./baseability.js');
+import PlayingTypes = require('./Constants/PlayingTypes.js');
+import LegacyCosts = require('./costs.js');
+import LegacyHandlerGameActionWrapper = require('./GameActions/HandlerGameActionWrapper.js');
+import TriggeredAbilityContext = require('./TriggeredAbilityContext.js');
+import type { AbilityCost, AbilityGameAction } from './types/abilityDefinitions.js';
+import type { TriggeredAbilityType } from './types/events.js';
+import type { AbilityTriggerEvent, HandlerReplacingEvent, ReactionCard, ReactionPlayer, SelfReactionPlayer,
+    TriggerGame, ReactionContext, ReactionProperties } from './types/triggeredAbilities.js';
 
-class TriggeredAbility extends BaseAbility {
-    constructor(game, card, eventType, properties) {
+// Restrict these unchecked factories to the capabilities this class consumes.
+// Their implementations will be converted with costs and GameActions.
+const Costs: {playAction<Context>(): AbilityCost<Context>[]} = LegacyCosts;
+const HandlerGameActionWrapper: new <Context>(properties: {handler: (context: Context) => unknown}) => AbilityGameAction<Context> = LegacyHandlerGameActionWrapper;
+
+class TriggeredAbility<Card extends ReactionCard<Player> = ReactionCard,
+    Player extends SelfReactionPlayer<Card, Player> = ReactionPlayer<Card>,
+    Event extends AbilityTriggerEvent & Partial<HandlerReplacingEvent<Event>> = AbilityTriggerEvent,
+    Game extends TriggerGame<Card, Player, Event> = TriggerGame<Card, Player, Event>, Name extends string = string>
+    extends BaseAbility<Card, Player, ReactionContext<Card, Player, Game, Event, Name>, Name> {
+    game: Game;
+    card: Card;
+    when: Record<string, ((event: Event) => boolean) | undefined> | undefined;
+    playerFunc: (player: Player) => boolean;
+    eventType: TriggeredAbilityType;
+    location: string[];
+    declare events?: {name: string; handler: (event: Event) => void}[] | null;
+    constructor(game: Game, card: Card, eventType: TriggeredAbilityType, properties: ReactionProperties<Card, Player, Game, Event, Name>) {
         super(properties);
 
         this.game = game;
@@ -28,7 +48,7 @@ class TriggeredAbility extends BaseAbility {
             if(card.getType() !== 'spell') {
                 throw new Error('Reactions must have a `gameAction` or `handler` property.');
             } else {
-                this.gameAction = new HandlerGameActionWrapper({ handler: () => true });
+                this.gameAction = new HandlerGameActionWrapper<ReactionContext<Card, Player, Game, Event, Name>>({ handler: () => true });
             }
         }
     }
@@ -37,8 +57,8 @@ class TriggeredAbility extends BaseAbility {
         return true;
     }
 
-    buildLocation(card, location) {
-        const DefaultLocationForType = {
+    buildLocation(card: Card, location: string | string[] | undefined) {
+        const DefaultLocationForType: Record<string, string | undefined> = {
             action: 'hand'
         };
 
@@ -51,7 +71,7 @@ class TriggeredAbility extends BaseAbility {
         return defaultedLocation;
     }
 
-    eventHandler(event) {
+    eventHandler(event: Event) {
         if(!this.isTriggeredByEvent(event)) {
             return;
         }
@@ -59,10 +79,10 @@ class TriggeredAbility extends BaseAbility {
         this.game.registerAbility(this, event);
     }
 
-    createContext(event) {
+    createContext(event: Event) {
         let players = this.game.getPlayers().filter(player => this.playerFunc(player));
         let contexts = players.map(player => 
-            new TriggeredAbilityContext({
+            new TriggeredAbilityContext<Game, Player, Card, this, Event, Record<string, unknown>, Record<Name | 'target', Card>>({
                 ability: this,
                 event: event,
                 game: this.game,
@@ -72,12 +92,12 @@ class TriggeredAbility extends BaseAbility {
         return contexts;
     }
 
-    triggersFor(eventName) {
-        return !!this.when[eventName];
+    triggersFor(eventName: Event['name'] | 'onSetupFinished') {
+        return !!this.requireWhen()[eventName];
     }
 
-    isTriggeredByEvent(event) {
-        let listener = this.when[event.name];
+    isTriggeredByEvent(event: Event) {
+        let listener = this.requireWhen()[event.name];
 
         if(!listener || event.cancelled) {
             return false;
@@ -86,7 +106,7 @@ class TriggeredAbility extends BaseAbility {
         return listener(event);
     }
 
-    meetsRequirements(context) {
+    meetsRequirements(context: ReactionContext<Card, Player, Game, Event, Name>) {
         if(!super.meetsRequirements(context)) {
             return false;
         }
@@ -123,7 +143,7 @@ class TriggeredAbility extends BaseAbility {
         return true;
     }
 
-    isEventListeningLocation(location) {
+    isEventListeningLocation(location: string) {
         // Reactions for playable event cards need to listen for
         // game events in all open information locations plus while in hand.
         // The location property of the ability will prevent it from firing in
@@ -156,13 +176,13 @@ class TriggeredAbility extends BaseAbility {
             return;
         }
 
-        var eventNames = Object.keys(this.when);
+        var eventNames = Object.keys(this.requireWhen());
 
         this.events = [];
         for(let eventName of eventNames) {
             var event = {
                 name: eventName + ':' + this.eventType,
-                handler: event => this.eventHandler(event)
+                handler: (event: Event) => this.eventHandler(event)
             };
             this.game.on(event.name, event.handler);
             this.events.push(event);
@@ -184,6 +204,10 @@ class TriggeredAbility extends BaseAbility {
             this.events = null;
         }
     }
+    requireWhen(): Record<string, ((event: Event) => boolean) | undefined> {
+        if(!this.when) { throw new TypeError('A triggered ability requires trigger conditions'); }
+        return this.when;
+    }
 }
 
-module.exports = TriggeredAbility;
+export = TriggeredAbility;

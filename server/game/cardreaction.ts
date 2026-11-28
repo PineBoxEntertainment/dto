@@ -1,8 +1,7 @@
-const AbilityUsage = require('./abilityusage.js');
-const PromptedTriggeredAbility = require('./promptedtriggeredability.js');
-
-/** @typedef {import('./costs')} Costs */
-/** @typedef {import('./AbilityContext')} AbilityContext */
+import AbilityUsage = require('./abilityusage.js');
+import PromptedTriggeredAbility = require('./promptedtriggeredability.js');
+import type { AbilityTriggerEvent, HandlerReplacingEvent, ReactionCard, ReactionPlayer, SelfReactionPlayer,
+    TriggerGame, ReactionContext, ReactionProperties, ReactionTitleProperties } from './types/triggeredAbilities.js';
 
 /** 
  * @typedef {Object} ReactionAbilityProperties 
@@ -41,13 +40,18 @@ const PromptedTriggeredAbility = require('./promptedtriggeredability.js');
  * @property {boolean} cannotBeCanceled - optional boolean that determines whether an ability can
  *                    be canceled using a cancel reaction.
  */
-class CardReaction extends PromptedTriggeredAbility {
-    constructor(game, card, properties) {
+class CardReaction<Card extends ReactionCard<Player> = ReactionCard,
+    Player extends SelfReactionPlayer<Card, Player> = ReactionPlayer<Card>,
+    Event extends AbilityTriggerEvent & Partial<HandlerReplacingEvent<Event>> = AbilityTriggerEvent,
+    Game extends TriggerGame<Card, Player, Event> = TriggerGame<Card, Player, Event>, Name extends string = string>
+    extends PromptedTriggeredAbility<Card, Player, Event, Game, Name> {
+    constructor(game: Game, card: Card,
+        properties: ReactionProperties<Card, Player, Game, Event, Name> & ReactionTitleProperties<ReactionContext<Card, Player, Game, Event, Name>>) {
         super(game, card, 'reaction', properties);
         this.usage = new AbilityUsage(properties);
     }
 
-    executeHandler(context) {
+    executeHandler(context: ReactionContext<Card, Player, Game, Event, Name>) {
         super.executeHandler(context);
         this.usage.increment();
         if(this.card.hasKeyword('grifter')) {
@@ -55,7 +59,7 @@ class CardReaction extends PromptedTriggeredAbility {
         }
     }
 
-    meetsRequirements(context) {
+    meetsRequirements(context: ReactionContext<Card, Player, Game, Event, Name>) {
         if(!super.meetsRequirements(context)) {
             return false;
         }
@@ -75,9 +79,9 @@ class CardReaction extends PromptedTriggeredAbility {
         return true;
     }
 
-    playTypePlayed() {
+    playTypePlayed(): 'react' {
         return 'react';
     }
 }
 
-module.exports = CardReaction;
+export = CardReaction;

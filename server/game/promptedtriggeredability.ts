@@ -1,4 +1,7 @@
-const TriggeredAbility = require('./triggeredability.js');
+import TriggeredAbility = require('./triggeredability.js');
+import type { TriggeredAbilityType } from './types/events.js';
+import type { AbilityTriggerEvent, HandlerReplacingEvent, ReactionCard, ReactionPlayer, SelfReactionPlayer,
+    TriggerGame, ReactionContext, ReactionProperties, ReactionTitleProperties } from './types/triggeredAbilities.js';
 
 /**
  * Represents a reaction ability provided by card text.
@@ -32,16 +35,26 @@ const TriggeredAbility = require('./triggeredability.js');
  * cannotBeCanceled - optional boolean that determines whether an ability can
  *                    be canceled using a cancel reaction.
  */
-class PromptedTriggeredAbility extends TriggeredAbility {
-    constructor(game, card, type, properties) {
+class PromptedTriggeredAbility<Card extends ReactionCard<Player> = ReactionCard,
+    Player extends SelfReactionPlayer<Card, Player> = ReactionPlayer<Card>,
+    Event extends AbilityTriggerEvent & Partial<HandlerReplacingEvent<Event>> = AbilityTriggerEvent,
+    Game extends TriggerGame<Card, Player, Event> = TriggerGame<Card, Player, Event>, Name extends string = string>
+    extends TriggeredAbility<Card, Player, Event, Game, Name> {
+    title: ReactionTitleProperties<ReactionContext<Card, Player, Game, Event, Name>>['title'];
+    constructor(game: Game, card: Card, type: TriggeredAbilityType,
+        properties: ReactionProperties<Card, Player, Game, Event, Name> & ReactionTitleProperties<ReactionContext<Card, Player, Game, Event, Name>>) {
         super(game, card, type, properties);
 
         this.title = properties.title;
     }
 
-    getTitle(context) {
-        return this.title ? this.title(context) : null;
+    getTitle(context: ReactionContext<Card, Player, Game, Event, Name>) {
+        // Literal card titles exist in legacy definitions, but this legacy
+        // dynamic-title method only supports calling functions.
+        const title = this.title;
+        if(title && typeof title !== 'function') { throw new TypeError('A dynamic reaction title must be a function'); }
+        return typeof title === 'function' ? title(context) : null;
     }
 }
 
-module.exports = PromptedTriggeredAbility;
+export = PromptedTriggeredAbility;

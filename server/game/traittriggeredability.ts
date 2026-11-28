@@ -1,6 +1,6 @@
-const TriggeredAbility = require('./triggeredability.js');
-
-/** @typedef {import('./AbilityContext')} AbilityContext */
+import TriggeredAbility = require('./triggeredability.js');
+import type { AbilityTriggerEvent, HandlerReplacingEvent, TraitReactionCard, ReactionPlayer, SelfReactionPlayer,
+    TriggerGame, ReactionContext } from './types/triggeredAbilities.js';
 
 /**
  * @typedef {Object} TraitAbilityProperties 
@@ -26,8 +26,12 @@ const TriggeredAbility = require('./triggeredability.js');
  * @property {string | Array.<string>} location - string or array of string  indicating the location the card should
  *            be in in order to activate the reaction. Defaults to 'play area'.
  */
-class TraitTriggeredAbility extends TriggeredAbility {
-    meetsRequirements(context) {
+class TraitTriggeredAbility<Card extends TraitReactionCard<Player> = TraitReactionCard,
+    Player extends SelfReactionPlayer<Card, Player> = ReactionPlayer<Card>,
+    Event extends AbilityTriggerEvent & Partial<HandlerReplacingEvent<Event>> = AbilityTriggerEvent,
+    Game extends TriggerGame<Card, Player, Event> = TriggerGame<Card, Player, Event>, Name extends string = string>
+    extends TriggeredAbility<Card, Player, Event, Game, Name> {
+    meetsRequirements(context: ReactionContext<Card, Player, Game, Event, Name>) {
         if(!super.meetsRequirements(context)) {
             return false;
         }
@@ -44,4 +48,4 @@ class TraitTriggeredAbility extends TriggeredAbility {
     }
 }
 
-module.exports = TraitTriggeredAbility;
+export = TraitTriggeredAbility;
