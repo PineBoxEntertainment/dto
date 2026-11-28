@@ -7,7 +7,7 @@ import type { PendingGameDetails, PendingParticipant, PendingAutomaton } from '.
 import type { CardReference, EventData, RestrictedListData } from './types/cards.js';
 import type { DeckData } from './types/deck.js';
 import type { UserDetails } from './types/user.js';
-import type { GameNode, PlayerSummaryDto, ChatMessageDto } from './types/protocol.js';
+import type { GameNode, PlayerSummaryDto } from './types/protocol.js';
 
 class PendingGame {
     owner: User;
@@ -21,10 +21,7 @@ class PendingGame {
     showHand?: boolean;
     gameType?: string;
     createdAt: Date;
-    gameChat: {
-        messages: (Omit<ChatMessageDto, 'date'> & { date: Date })[];
-        addMessage(message: string, ...args: unknown[]): void;
-    };
+    gameChat: GameChat;
     useGameTimeLimit?: boolean;
     gameTimeLimit?: number | string;
     soloPlayer?: PendingAutomaton;
@@ -347,7 +344,7 @@ class PendingGame {
             gameType: this.gameType,
             event: this.event,
             id: this.id,
-            messages: activePlayer ? this.gameChat.messages : undefined,
+            messages: activePlayer ? this.gameChat.getWireMessages() : undefined,
             name: this.name,
             needsPassword: !!this.password,
             node: this.node ? this.node.identity : undefined,

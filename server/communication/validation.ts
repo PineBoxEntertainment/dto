@@ -105,8 +105,9 @@ const fragments: Guard<MessageFragments> = (value): value is MessageFragments =>
             && v.cardReference({ code: item.code, type_code: item.type }))
     )));
 const chatText: Guard<string | MessageFragments> = (value): value is string | MessageFragments => v.string(value) || fragments(value);
-const chatMessage = v.object<ChatMessageDto>({ date: v.string, message: (value): value is ChatMessageDto['message'] =>
-    chatText(value) || v.object({ alert: v.object({ type: v.string, message: chatText }) })(value) });
+export const chatMessageContent: Guard<ChatMessageDto['message']> = (value): value is ChatMessageDto['message'] =>
+    chatText(value) || v.object({ alert: v.object({ type: v.string, message: chatText }) })(value);
+const chatMessage = v.object<ChatMessageDto>({ date: v.string, message: chatMessageContent });
 export const gameSummary = v.object<GameSummaryDto>({
     id: v.string, name: v.string, owner: v.string, createdAt: v.string, startedAt: optString, started: optBoolean,
     gameType: optString, allowSpectators: optBoolean, showHand: optBoolean, needsPassword: optBoolean, password: optString,

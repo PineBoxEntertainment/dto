@@ -1,4 +1,9 @@
+import type {PromptButton} from './types/prompts.js';
+
 class AnonymousSpectator {
+    name: string;
+    buttons: PromptButton[];
+    menuTitle: string;
     constructor() {
         this.name = 'Anonymous';
 
@@ -15,4 +20,4 @@ class AnonymousSpectator {
     }
 }
 
-module.exports = AnonymousSpectator;
+export = AnonymousSpectator;

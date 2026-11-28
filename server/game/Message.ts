@@ -1,9 +1,12 @@
-const {flatten} = require('../Array');
-const BaseCard = require('./basecard');
-const Spectator = require('./spectator');
+import ArrayHelpers = require('../Array.js');
+import {fragmentRecord} from './types/chat.js';
+import BaseCard = require('./basecard.js');
+import Spectator = require('./spectator.js');
 
 class Message {
-    static fragment(format, ...args) {
+    format: string;
+    args: unknown;
+    static fragment(format: string, ...args: unknown[]) {
         if(args.length === 1 && !format.includes('{0}')) {
             return new Message({ format, args: args[0] });
         }
@@ -11,23 +14,24 @@ class Message {
         return new Message({ format, args });
     }
 
-    static format(format, ...args) {
+    static format(format: string, ...args: unknown[]) {
         return this.fragment(format, ...args).flatten();
     }
 
-    constructor({ format, args }) {
+    constructor({ format, args }: {format: string; args: unknown}) {
         this.format = format;
         this.args = args;
     }
 
-    flatten() {
+    flatten(): unknown[] {
         let messageFragments = this.format.split(/(\{\w+\})/);
-        let returnedFraments = [];
+        let returnedFraments: unknown[] = [];
 
         for(const fragment of messageFragments) {
             let argMatch = fragment.match(/\{(\w+)\}/);
             if(argMatch) {
-                let arg = this.args[argMatch[1]];
+                if(this.args === null || this.args === undefined) { throw new TypeError('Missing message arguments'); }
+                const arg: unknown = Reflect.get(Object(this.args), argMatch[1]);
                 if(arg || arg === 0) {
                     returnedFraments.push(this.formatArg(arg));
                 }
@@ -36,10 +40,10 @@ class Message {
             }
         }
 
-        return flatten(returnedFraments);
+        return ArrayHelpers.flatten<unknown>(returnedFraments);
     }
 
-    formatArg(arg) {
+    formatArg(arg: unknown): unknown {
         if(Array.isArray(arg)) {
             return this.formatArray(arg);
         } else if(arg instanceof BaseCard) {
@@ -48,14 +52,14 @@ class Message {
             return { name: arg.user.username, argType: 'nonAvatarPlayer' };
         } else if(arg instanceof Message) {
             return arg.flatten();
-        } else if(arg && arg.title === 'Town Square') {
-            return arg.title;
+        } else if(fragmentRecord(arg)?.title === 'Town Square') {
+            return fragmentRecord(arg)?.title;
         }
 
         return arg;
     }
 
-    formatArray(arg) {
+    formatArray(arg: unknown[]): unknown[] | string {
         if(arg.length === 0) {
             return '';
         }
@@ -69,4 +73,4 @@ class Message {
     }
 }
 
-module.exports = Message;
+export = Message;
