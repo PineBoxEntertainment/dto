@@ -6,8 +6,9 @@ import type { ApplicationConfig } from './types/config.js';
 process.env.NODE_CONFIG_DIR = process.env.NODE_CONFIG_DIR || paths.resolve('config');
 const config: typeof import('config') = createRequire(__filename)('config');
 
-// JSON configuration is an unchecked boundary until the service migration adds
-// validation. The assertion adds known keys without changing the runtime object.
+// node-config loads local JSON outside the compiler. This assertion adds the
+// known key contract without changing the runtime object. Required settings are
+// checked by their consumers; see docs/typescript-contracts.md for this boundary.
 const applicationConfig = config as typeof config & ApplicationConfig;
 
 export = applicationConfig;
