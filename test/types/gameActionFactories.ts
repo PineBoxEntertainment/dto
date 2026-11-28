@@ -1,7 +1,7 @@
 import GameActions = require('../../server/game/GameActions/index.js');
 import DrawCard = require('../../server/game/drawcard.js');
 import DudeCard = require('../../server/game/dudecard.js');
-import type {CardActionContext} from '../../server/game/types/cardActions.js';
+import type { CardActionContext } from '../../server/game/types/cardActions.js';
 import type Player = require('../../server/game/player.js');
 import type Game = require('../../server/game/game.js');
 import type TownsquareCard = require('../../server/game/townsquarecard.js');
@@ -15,7 +15,7 @@ export function checkFactories(card: DrawCard, dude: DudeCard, context: Context)
     GameActions.addBounty({card: dude, amount: 2}).thenExecute(event => event.bounty.toFixed());
     const move = GameActions.moveDude((context: Context) => ({card: dude, targetUuid: context.source.uuid}));
     move.createEvent(context).card.canJoinWithoutBooting();
-    move.then(parent => ({handler: then => then.parentContext.source.uuid + then.event.target}));
+    move.then(_parent => ({handler: then => then.parentContext.source.uuid + then.event.target}));
     GameActions.search({handler: (_cards, context) => context.source.uuid});
     GameActions.choose({Boot: context => context.source.uuid});
     GameActions.simultaneously([move]).createEvent(context);

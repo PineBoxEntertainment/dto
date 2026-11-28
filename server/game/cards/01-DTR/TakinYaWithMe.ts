@@ -29,12 +29,12 @@ class TakinYaWithMe extends ActionCard {
     }
     canBeTakenWithMe(player: Player, shootout: Shootout, takenCasualties: DrawCard[]) {
         const opponentPosse = shootout.getPosseByPlayer(requireOpponent(player));
-        if (!opponentPosse) {
+        if(!opponentPosse) {
             return false;
         }
-        let opponentPosseDudes = opponentPosse.getDudes();
+        const opponentPosseDudes = opponentPosse.getDudes();
         const reducer = (highest: number, current: number) => current > highest ? current : highest;
-        let highestBullets = takenCasualties.map(casualty => casualty.bullets || 0).reduce(reducer, 0);
+        const highestBullets = takenCasualties.map(casualty => casualty.bullets || 0).reduce(reducer, 0);
         return opponentPosseDudes.some(dude => Number(dude.bullets) <= highestBullets);
     }
 }

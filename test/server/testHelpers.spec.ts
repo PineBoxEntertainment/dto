@@ -6,7 +6,9 @@ describe('Typed integration fixtures', () => {
     it('keeps each player wrapper associated with its actual player', () => {
         const flow = new GameFlowWrapper({numOfPlayers: 2});
         const seen: string[] = [];
-        flow.eachPlayerInFirstPlayerOrder(wrapper => { seen.push(wrapper.name); });
+        flow.eachPlayerInFirstPlayerOrder(wrapper => {
+            seen.push(wrapper.name);
+        });
         expect(seen.sort()).toEqual(['player1', 'player2']);
         expect(flow.playerToPlayerWrapperIndex.get(flow.allPlayers[0].player)).toBe(flow.allPlayers[0]);
         expect(flow.playerToPlayerWrapperIndex.get(flow.allPlayers[1].player)).toBe(flow.allPlayers[1]);

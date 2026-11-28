@@ -31,7 +31,7 @@ class AnalyticalCognisizer extends GoodsCard {
             handler: context => {
                 const savedEventHandler = context.event.handler;
                 context.replaceHandler(event => {
-                    if (event.suit) {
+                    if(event.suit) {
                         event.suit = 'Hearts';
                     }
                     savedEventHandler(event);

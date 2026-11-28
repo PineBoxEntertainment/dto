@@ -1,4 +1,4 @@
-import { findOpponent, requireOpponent, requireDude, requireAbility, requireShootout } from '../../types/cardScripts.js';
+import { findOpponent, requireDude, requireAbility, requireShootout } from '../../types/cardScripts.js';
 import { isDudeCard } from '../../types/physicalCards.js';
 import type AbilityDsl = require('../../abilitydsl.js');
 import DudeCard = require('../../dudecard.js');
@@ -56,11 +56,11 @@ class LewisGrizzlyEvans extends DudeCard {
         });
     }
     areWeaponsInOppPosse() {
-        if (!this.game.shootout) {
+        if(!this.game.shootout) {
             return false;
         }
         const oppPosse = this.game.shootout.getPosseByPlayer(findOpponent(this.controller));
-        if (!oppPosse) {
+        if(!oppPosse) {
             return false;
         }
         return oppPosse.findInPosse(dude => dude.hasAttachmentWithKeywords(['weapon']));

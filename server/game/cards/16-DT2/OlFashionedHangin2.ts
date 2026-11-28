@@ -24,10 +24,10 @@ class OlFashionedHangin2 extends ActionCard {
             },
             onSuccess: (job, optionalContext) => {
                 const context = requireContext(optionalContext);
-                if (job.mark.location === 'play area') {
+                if(job.mark.location === 'play area') {
                     this.game.resolveGameAction(GameActions.aceCard({ card: requireCard(job.mark) }), context);
                 }
-                if (job.leader.location === 'play area') {
+                if(job.leader.location === 'play area') {
                     this.game.addMessage('{0}\'s hangman, {1}, gains 1 CP as a result of {2}', context.player, job.leader, this);
                     job.leader.modifyControl(1);
                 }

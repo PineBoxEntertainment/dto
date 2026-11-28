@@ -20,7 +20,7 @@ class SimultaneousEvents implements EventNode {
     }
 
     emitTo(emitter: EventEmitter, suffix?: string): void {
-        for(let event of this.activeChildEvents) {
+        for(const event of this.activeChildEvents) {
             event.emitTo(emitter, suffix);
         }
     }
@@ -34,7 +34,7 @@ class SimultaneousEvents implements EventNode {
     }
 
     cancel() {
-        for(let event of this.activeChildEvents) {
+        for(const event of this.activeChildEvents) {
             event.cancel();
         }
 
@@ -44,17 +44,17 @@ class SimultaneousEvents implements EventNode {
     }
 
     executeHandler() {
-        for(let event of this.activeChildEvents) {
+        for(const event of this.activeChildEvents) {
             event.executeHandler();
         }
     }
 
     executePostHandler() {
-        for(let event of this.activeChildEvents) {
+        for(const event of this.activeChildEvents) {
             event.executePostHandler();
         }
 
-        for(let postHandler of this.postHandlers) {
+        for(const postHandler of this.postHandlers) {
             postHandler(this);
         }
     }

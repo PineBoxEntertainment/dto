@@ -65,7 +65,7 @@ class DariusHellstromme extends LegendCard {
                         source: this
                     });
                 });
-                if (context.event.name === 'onCardDiscarded') {
+                if(context.event.name === 'onCardDiscarded') {
                     context.replaceHandler(event => {
                         this.game.resolveGameAction(GameActions.aceCard({ card: requireCard(event.card) }), context).thenExecute(() => {
                             this.game.addMessage('{0} uses {1} to ace {2} instead of discarding', context.player, this, event.card);

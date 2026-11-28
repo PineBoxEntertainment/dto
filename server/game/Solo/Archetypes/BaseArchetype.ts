@@ -24,7 +24,6 @@ import type {Priority, SoloConditionTables, SoloTargetContext, PriorityControlle
  *          Array.<DrawCard>} orderByTargetPriorities
 */
 
-/* eslint-disable no-unused-vars */
 class BaseArchetype {
     game: Game;
     player: Automaton;
@@ -51,7 +50,6 @@ class BaseArchetype {
     programmedReflex(type: 'upkeepDiscard', properties?: object): (cards: DrawCard[]) => DrawCard[] | undefined;
     programmedReflex(type: 'assignCasualties', properties?: object): (context: CasualtySummary, first?: DrawCard) => CasualtyResolution[] | undefined;
     programmedReflex(type: string, properties: {isFlee?: boolean; forNightfall?: boolean} = {}): ((...args: never[]) => unknown) | undefined {
-
         switch(type) {
             case 'react':
             case 'jobOppose':
@@ -180,8 +178,10 @@ class BaseArchetype {
             destinations.forEach(deed => {
                 const origin = dude.getGameLocation();
                 const destination = deed.getGameLocation();
-                if(!origin || !destination) { return; }
-                let reqToMove = dude.requirementsToMove(origin, destination, { needToBoot: null });
+                if(!origin || !destination) {
+                    return;
+                }
+                const reqToMove = dude.requirementsToMove(origin, destination, { needToBoot: null });
                 if(!reqToMove.needToBoot) {
                     moves.push({ dudeToMove: dude, destination: deed });
                 }
@@ -219,8 +219,8 @@ class BaseArchetype {
     }
 
     static handleCasualty(type: CasualtyType, casualty: DrawCard, resolutions: CasualtyResolution[], casualtyContext: CasualtySummary) {
-        let maxCoveredNum = casualty.coversCasualties('any');
-        let coveredNum = casualty.coversCasualties(type);
+        const maxCoveredNum = casualty.coversCasualties('any');
+        const coveredNum = casualty.coversCasualties(type);
         if(!coveredNum) {
             return resolutions;
         }
@@ -241,7 +241,9 @@ class BaseArchetype {
 }
 
 function requireVictims(context: CasualtySummary) {
-    if(!context.availableVictims) { throw new TypeError('Solo casualties require their available victims'); }
+    if(!context.availableVictims) {
+        throw new TypeError('Solo casualties require their available victims');
+    }
     return context.availableVictims;
 }
 export = BaseArchetype;

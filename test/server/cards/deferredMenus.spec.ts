@@ -54,19 +54,25 @@ describe('Deferred base-set card menus', () => {
     it('resolves both Union Casino bets and awards control for a four-ghost-rock difference', () => {
         const {game, player, target} = fixture(true);
         const opponent = game.getPlayerByName('Bob');
-        if(!opponent) { throw new Error('Expected second bettor'); }
+        if(!opponent) {
+            throw new Error('Expected second bettor');
+        }
         const card = new TheUnionCasino(player, {title: 'The Union Casino', type_code: 'deed'});
         card.location = 'play area';
         const action = card.abilities.actions[0], context = Object.assign(action.createContext(player), {target});
         const before = target.control || 0;
         const click = (bettor: Player, arg: string) => {
             const button = bettor.promptState.buttons.find(button => button.arg === arg);
-            if(!button?.promptId) { throw new Error('Expected active bet button'); }
+            if(!button?.promptId) {
+                throw new Error('Expected active bet button');
+            }
             game.menuButton(bettor.name, arg, button.method, button.promptId); game.continue();
         };
         action.executeHandler(context); game.continue();
         expect(player.promptState.menuTitle.trim()).toBe('Place a bet');
-        for(let count = 0; count < 4; count++) { click(player, 'moreGR'); }
+        for(let count = 0; count < 4; count++) {
+            click(player, 'moreGR');
+        }
         click(player, 'bet');
         expect(opponent.promptState.menuTitle.trim()).toBe('Place a counter bet');
         click(opponent, 'bet');
@@ -109,7 +115,9 @@ describe('Deferred base-set card menus', () => {
         const card = new ElanderBoldman(player, {type_code: 'dude'}); card.location = 'play area';
         const first = new GoodsCard(player, {type_code: 'goods', title: 'First weapon', keywords: 'Gadget * Weapon', bullets: 1});
         const second = new GoodsCard(player, {type_code: 'goods', title: 'Second weapon', keywords: 'Gadget * Weapon', bullets: 2});
-        for(const weapon of [first, second]) { weapon.parent = target; weapon.location = 'play area'; target.attachments.push(weapon); }
+        for(const weapon of [first, second]) {
+            weapon.parent = target; weapon.location = 'play area'; target.attachments.push(weapon);
+        }
         game.allCards.push(card, first, second);
         expect(target.getAttachmentsByKeywords(['Gadget', 'Weapon']).length).toBe(2);
         const action = card.abilities.actions[0], context = Object.assign(action.createContext(player), {target});

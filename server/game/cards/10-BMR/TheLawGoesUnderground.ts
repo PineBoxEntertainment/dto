@@ -23,7 +23,6 @@ class TheLawGoesUnderground extends ActionCard {
                 })
             }),
             handler: context => {
-
                 const actor = requireDude(context.costs.boot ? context.costs.boot : context.costs.discardFromPlay);
                 const actorIsDeputy = actor.hasKeyword('deputy');
                 if(actorIsDeputy) {
@@ -37,6 +36,5 @@ class TheLawGoesUnderground extends ActionCard {
         });
     }
 }
-
 
 export = TheLawGoesUnderground;

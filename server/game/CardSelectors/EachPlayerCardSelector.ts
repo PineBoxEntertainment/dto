@@ -14,7 +14,7 @@ class EachPlayerCardSelector<Card extends SelectableCard = SelectableCard, Conte
     }
 
     isPlayerSatisfied(card: Card, selectedCards: Card[]): boolean {
-        let count = selectedCards.filter(selectedCard => selectedCard.controller.equals(card.controller)).length;
+        const count = selectedCards.filter(selectedCard => selectedCard.controller.equals(card.controller)).length;
         return count >= this.numCardsPerPlayer;
     }
 
@@ -29,8 +29,8 @@ class EachPlayerCardSelector<Card extends SelectableCard = SelectableCard, Conte
 
     hasEnoughTargets(context: NonNullable<Context> & SelectionContext<Card>): boolean {
         return this.optional || context.game.getPlayers().every(player => {
-            let playerCards = context.game.allCards.filter(card => card.controller.equals(player));
-            let matchingCards = playerCards.filter(card => super.canTarget(card, context));
+            const playerCards = context.game.allCards.filter(card => card.controller.equals(player));
+            const matchingCards = playerCards.filter(card => super.canTarget(card, context));
             return matchingCards.length >= this.numCardsPerPlayer;
         });
     }

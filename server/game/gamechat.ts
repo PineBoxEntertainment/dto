@@ -21,17 +21,17 @@ class GameChat {
     }
 
     addChatMessage(format: string, player: ChatParticipant, message: unknown) {
-        let args = [
+        const args = [
             { name: player.name, argType: 'player', role: player.user && player.user.role },
             message
         ];
-        let formattedMessage = this.formatMessage(format, args);
+        const formattedMessage = this.formatMessage(format, args);
 
         this.messages.push({ date: new Date(), message: formattedMessage });
     }
 
     getFormattedMessage(message: string, ...args: unknown[]) {
-        let argList = args.map(arg => {
+        const argList = args.map(arg => {
             if(arg instanceof Spectator) {
                 return { name: arg.name, argType: 'nonAvatarPlayer', role: arg.role };
             } else if(fragmentRecord(arg)?.name && fragmentRecord(arg)?.argType === 'player') {
@@ -45,13 +45,13 @@ class GameChat {
     }
 
     addMessage(message: string, ...args: unknown[]) {
-        let formattedMessage = this.getFormattedMessage(message, ...args);
+        const formattedMessage = this.getFormattedMessage(message, ...args);
 
         this.messages.push({ date: new Date(), message: formattedMessage });
     }
 
     addAlert(type: string, message: string, ...args: unknown[]) {
-        let formattedMessage = this.getFormattedMessage(message, ...args);
+        const formattedMessage = this.getFormattedMessage(message, ...args);
 
         this.messages.push({ date: new Date(), message: { alert: { type: type, message: formattedMessage } } });
     }

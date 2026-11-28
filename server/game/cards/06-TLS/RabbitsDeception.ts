@@ -20,7 +20,7 @@ class RabbitsDeception extends TechniqueCard {
                 requireShootout(this.game).sendHome(context.kfDude, context).thenExecute(() => {
                     this.game.addMessage('{0} uses {1} to send {2} home booted', context.player, this, context.kfDude);
                 });
-                if (!wasBooted) {
+                if(!wasBooted) {
                     resolvedAbility.selectAnotherTarget(context.player, context, {
                         activePromptTitle: 'Select a dude to send home booted',
                         waitingPromptTitle: 'Waiting for opponent to select dude',
@@ -36,7 +36,7 @@ class RabbitsDeception extends TechniqueCard {
                         }
                     });
                 }
-            },
+            }
         });
     }
 }

@@ -16,7 +16,7 @@ class SecretPaths extends SpellCard {
                 const chosenTarget = requireBoardCard(context.target);
                 const dudesToMove = this.game.getDudesAtLocation(this.gamelocation, dude => dude.controller === context.player && !dude.booted);
                 const movedDudes: DudeCard[] = [];
-                let action = GameActions.simultaneously(dudesToMove.map(card => GameActions.moveDude({
+                const action = GameActions.simultaneously(dudesToMove.map(card => GameActions.moveDude({
                     card,
                     targetUuid: chosenTarget.uuid,
                     options: { allowBooted: false }
@@ -24,7 +24,7 @@ class SecretPaths extends SpellCard {
                 this.game.resolveGameAction(action, context).thenExecute(() => {
                     this.game.addMessage('{0} uses {1} to move {2} to {3}', context.player, this, movedDudes, chosenTarget);
                 });
-            },
+            }
         });
     }
 }

@@ -37,7 +37,7 @@ class Gateway extends SpellCard {
                     },
                     source: this
                 });
-            },
+            }
         });
         this.spellAction({
             title: 'Shootout: Join Abomination',
@@ -60,7 +60,7 @@ class Gateway extends SpellCard {
                 this.game.resolveGameAction(GameActions.joinPosse({ card: chosenTarget }), context).thenExecute(() => {
                     this.game.addMessage('{0} uses {1} to join {2} to posse', context.player, this, chosenTarget);
                 });
-            },
+            }
         });
     }
 }

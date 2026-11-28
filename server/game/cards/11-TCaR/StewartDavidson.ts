@@ -38,11 +38,11 @@ class StewartDavidson extends DudeCard {
         });
     }
     minInfNotWanted(context: ScriptContext) {
-        if (this.game.getNumberOfPlayers() === 1) {
+        if(this.game.getNumberOfPlayers() === 1) {
             return 0;
         }
         return this.game.getDudesInPlay(requireOpponent(context.player)).reduce((minInf, dude) => {
-            if (dude.isWanted() || Number(dude.influence) > minInf) {
+            if(dude.isWanted() || Number(dude.influence) > minInf) {
                 return minInf;
             }
             return Number(dude.influence);

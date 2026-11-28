@@ -1,7 +1,6 @@
-import {player as playerFixture, spiedGame} from '../../helpers/fixtures.js';
+import { player as playerFixture, spiedGame } from '../../helpers/fixtures.js';
 
 import type Player from '../../../server/game/player.js';
-import type Game from '../../../server/game/game.js';
 
 interface Fixture {
     owner: Player;

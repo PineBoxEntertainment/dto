@@ -40,7 +40,7 @@ class Censure extends SpellCard {
                     source: this
                 });
                 /* Check if this is a shootout and if so, reduce casualties */
-                if (this.game.shootout) {
+                if(this.game.shootout) {
                     this.game.resolveGameAction(GameActions.decreaseCasualties({
                         player: context.player,
                         amount: 3
@@ -69,17 +69,17 @@ class Censure extends SpellCard {
                         source: this
                     });
                 }
-            },
+            }
         });
     }
     chooseMe(player: Player) {
-        if (player.modifyRank(2, this.abilityContext)) {
+        if(player.modifyRank(2, this.abilityContext)) {
             this.game.addMessage('{0} uses {1} to raise their hand rank by 2', player, this);
         }
         return true;
     }
     chooseOpponent(player: Player) {
-        if (requireOpponent(player).modifyRank(2, requireContext(this.abilityContext))) {
+        if(requireOpponent(player).modifyRank(2, requireContext(this.abilityContext))) {
             this.game.addMessage('{0} uses {1} to raise {2}\'s hand rank by 2', player, this, player.getOpponent());
         }
         return true;

@@ -17,13 +17,13 @@ class MaxStatCardSelector<Card extends SelectableCard = SelectableCard, Context 
     }
 
     wouldExceedLimit(selectedCards: Card[], card: Card): boolean {
-        let currentStatSum = selectedCards.reduce((sum, c) => sum + this.cardStat(c), 0);
+        const currentStatSum = selectedCards.reduce((sum, c) => sum + this.cardStat(c), 0);
 
         return this.cardStat(card) + currentStatSum > this.maxStat();
     }
 
     hasReachedLimit(selectedCards: Card[], _numPlayers?: number): boolean {
-        let currentStatSum = selectedCards.reduce((sum, c) => sum + this.cardStat(c), 0);
+        const currentStatSum = selectedCards.reduce((sum, c) => sum + this.cardStat(c), 0);
         return currentStatSum >= this.maxStat();
     }
 }

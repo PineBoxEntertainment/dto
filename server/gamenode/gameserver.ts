@@ -14,7 +14,7 @@ import fs = require('fs');
 import paths = require('../paths');
 
 import config = require('../config');
-const { detectBinary } = require('../util');
+import { detectBinary } from '../util.js';
 import logger = require('../log.js');
 import ZmqSocket = require('./zmqsocket.js');
 import Game = require('../game/game.js');
@@ -22,7 +22,7 @@ import Socket = require('../socket.js');
 import version = require('../../version.js');
 
 if(config.sentryDsn) {
-    Raven.config(config.sentryDsn, { 
+    Raven.config(config.sentryDsn, {
         release: version.build,
         environment: process.env.NODE_ENV
     }).install();
@@ -58,10 +58,12 @@ class GameServer {
         this.protocol = 'https';
 
         try {
-            if(!config.keyPath || !config.certPath) { throw new Error('TLS certificates are not configured'); }
+            if(!config.keyPath || !config.certPath) {
+                throw new Error('TLS certificates are not configured');
+            }
             privateKey = fs.readFileSync(paths.resolve(config.keyPath)).toString();
             certificate = fs.readFileSync(paths.resolve(config.certPath)).toString();
-        } catch(e) {
+        } catch{
             this.protocol = 'http';
         }
 
@@ -84,7 +86,9 @@ class GameServer {
         }
 
         this.server = dependencies.server || server;
-        if(dependencies.listen !== false) { this.server.listen(Number(process.env.PORT || config.socketioPort || 5000)); }
+        if(dependencies.listen !== false) {
+            this.server.listen(Number(process.env.PORT || config.socketioPort || 5000));
+        }
 
         const options: Partial<ServerOptions> = {
             perMessageDeflate: false,
@@ -109,8 +113,8 @@ class GameServer {
     }
 
     debugDump() {
-        var games = Object.values(this.games).map( game => {
-            var players = Object.values(game.playersAndSpectators).map( player => {
+        const games = Object.values(this.games).map(game => {
+            const players = Object.values(game.playersAndSpectators).map(player => {
                 return {
                     name: player.name,
                     left: player.left,
@@ -139,8 +143,8 @@ class GameServer {
         logger.error(e);
 
         if(config.sentryDsn) {
-            let gameState = game.getState();
-            let debugData: Record<string, unknown> = {};
+            const gameState = game.getState();
+            const debugData: Record<string, unknown> = {};
 
             if(e instanceof Error && e.message.includes('Maximum call stack')) {
                 debugData.badSerializaton = detectBinary(gameState);
@@ -150,7 +154,7 @@ class GameServer {
 
                 debugData.messages = game.getPlainTextLog();
 
-                game.getPlayers().forEach( player => {
+                game.getPlayers().forEach(player => {
                     debugData[player.name] = player.getState?.(player);
                 });
             }
@@ -164,7 +168,7 @@ class GameServer {
     }
 
     closeGame(game: EngineGame) {
-        for(let player of Object.values(game.getPlayersAndSpectators())) {
+        for(const player of Object.values(game.getPlayersAndSpectators())) {
             if(player.socket) {
                 player.socket.tIsClosing = true;
                 player.socket.disconnect();
@@ -178,14 +182,14 @@ class GameServer {
     clearStaleAndFinishedGames() {
         const timeout = 20 * 60 * 1000;
 
-        let staleGames = Object.values(this.games).filter(game => game.finishedAt && (Date.now() - game.finishedAt.getTime() > timeout));
-        for(let game of staleGames) {
+        const staleGames = Object.values(this.games).filter(game => game.finishedAt && (Date.now() - game.finishedAt.getTime() > timeout));
+        for(const game of staleGames) {
             logger.info('closed finished game', game.id, 'due to inactivity');
             this.closeGame(game);
         }
 
-        let emptyGames = Object.values(this.games).filter(game => game.isEmpty());
-        for(let game of emptyGames) {
+        const emptyGames = Object.values(this.games).filter(game => game.isEmpty());
+        for(const game of emptyGames) {
             logger.info('closed empty game', game.id);
             this.closeGame(game);
         }
@@ -202,8 +206,8 @@ class GameServer {
     }
 
     findGameForUser(username: string) {
-        return Object.values(this.games).find( game => {
-            var player = game.playersAndSpectators[username];
+        return Object.values(this.games).find(game => {
+            const player = game.playersAndSpectators[username];
 
             if(!player || player.left) {
                 return false;
@@ -214,7 +218,7 @@ class GameServer {
     }
 
     sendGameState(game: EngineGame) {
-        Object.values(game.getPlayersAndSpectators()).forEach( player => {
+        Object.values(game.getPlayersAndSpectators()).forEach(player => {
             if(player.left || player.disconnectedAt || !player.socket) {
                 return;
             }
@@ -244,7 +248,7 @@ class GameServer {
     rematch(game: EngineGame) {
         this.zmqSocket.send('REMATCH', { game: this.getSavedGame(game) });
 
-        for(let player of Object.values(game.getPlayersAndSpectators())) {
+        for(const player of Object.values(game.getPlayersAndSpectators())) {
             if(player.left || player.disconnected || !player.socket) {
                 continue;
             }
@@ -258,19 +262,23 @@ class GameServer {
     }
 
     onStartGame(pendingGame: StartGameDto) {
-        let game = new Game(pendingGame, { router: this, cardData: this.cardData, packData: this.packData, restrictedListData: this.restrictedListData });
+        const game = new Game(pendingGame, { router: this, cardData: this.cardData, packData: this.packData, restrictedListData: this.restrictedListData });
         game.on('onTimeExpired', () => {
             this.sendGameState(game);
         });
         this.games[pendingGame.id] = game;
 
         game.started = true;
-        for(let player of Object.values(pendingGame.players)) {
-            if(!player.deck) { throw new Error('Cannot start a game without a selected player deck'); }
+        for(const player of Object.values(pendingGame.players)) {
+            if(!player.deck) {
+                throw new Error('Cannot start a game without a selected player deck');
+            }
             game.selectDeck(player.name, player.deck);
         }
         if(game.gameType === 'solo') {
-            if(!pendingGame.soloPlayer?.deck) { throw new Error('Cannot start a solo game without an automaton deck'); }
+            if(!pendingGame.soloPlayer?.deck) {
+                throw new Error('Cannot start a solo game without an automaton deck');
+            }
             game.selectDeckForAutomaton(pendingGame.soloPlayer.deck);
         }
 
@@ -281,7 +289,7 @@ class GameServer {
     }
 
     onSpectator(pendingGame: RouterToNodePayloads['SPECTATOR']['game'], user: RouterToNodePayloads['SPECTATOR']['user']) {
-        var game = this.games[pendingGame.id];
+        const game = this.games[pendingGame.id];
         if(!game) {
             return;
         }
@@ -292,11 +300,15 @@ class GameServer {
     }
 
     onGameSync(callback: (games: GameSummaryDto[]) => void) {
-        var gameSummaries = Object.values(this.games).map( game => {
+        const gameSummaries = Object.values(this.games).map(game => {
             const snapshot = game.getSummary(undefined, { fullData: true });
-            if(!isRecord(snapshot)) { throw new Error('Invalid engine game summary'); }
+            if(!isRecord(snapshot)) {
+                throw new Error('Invalid engine game summary');
+            }
             const retGame: unknown = serialize({ ...snapshot, password: game.password });
-            if(!gameSummary(retGame)) { throw new Error('Invalid serialized engine game summary'); }
+            if(!gameSummary(retGame)) {
+                throw new Error('Invalid serialized engine game summary');
+            }
 
             return retGame;
         });
@@ -307,7 +319,7 @@ class GameServer {
     }
 
     onFailedConnect(gameId: string, username: string) {
-        var game = this.findGameForUser(username);
+        const game = this.findGameForUser(username);
         if(!game || game.id !== gameId) {
             return;
         }
@@ -324,12 +336,12 @@ class GameServer {
     }
 
     onCloseGame(gameId: string) {
-        let game = this.games[gameId];
+        const game = this.games[gameId];
         if(!game) {
             return;
         }
 
-        for(let player of Object.values(game.getPlayersAndSpectators())) {
+        for(const player of Object.values(game.getPlayersAndSpectators())) {
             if(player.socket) {
                 player.socket.send('cleargamestate');
                 player.socket.leaveChannel(game.id);
@@ -360,7 +372,7 @@ class GameServer {
             return;
         }
 
-        var player = game.playersAndSpectators[socket.user.username];
+        const player = game.playersAndSpectators[socket.user.username];
         if(!player) {
             return;
         }
@@ -388,20 +400,22 @@ class GameServer {
     }
 
     onSocketDisconnected(socket: Socket, reason: string) {
-        if(!socket.user) { return; }
-        let game = this.findGameForUser(socket.user.username);
+        if(!socket.user) {
+            return;
+        }
+        const game = this.findGameForUser(socket.user.username);
         if(!game) {
             return;
         }
 
         logger.info(`user '${socket.user.username}' disconnected from a game: ${reason}`);
 
-        let player = game.playersAndSpectators[socket.user.username];
+        const player = game.playersAndSpectators[socket.user.username];
         if(player.id !== socket.id) {
             return;
         }
 
-        let isSpectator = player && player.isSpectator();
+        const isSpectator = player && player.isSpectator();
 
         game.disconnect(socket.user.username);
 
@@ -419,13 +433,13 @@ class GameServer {
     }
 
     onLeaveGame(socket: AuthenticatedSocket) {
-        var game = this.findGameForUser(socket.user.username);
+        const game = this.findGameForUser(socket.user.username);
         if(!game) {
             return;
         }
 
-        let player = game.playersAndSpectators[socket.user.username];
-        let isSpectator = player.isSpectator();
+        const player = game.playersAndSpectators[socket.user.username];
+        const isSpectator = player.isSpectator();
 
         game.leave(socket.user.username);
 
@@ -450,15 +464,23 @@ class GameServer {
 
     private getSavedGame(game: EngineGame): SavedGameDto {
         const value: unknown = serialize(game.getSaveState());
-        if(!savedGame(value)) { throw new Error('Invalid serialized engine save data'); }
+        if(!savedGame(value)) {
+            throw new Error('Invalid serialized engine save data');
+        }
         return value;
     }
 
     onGameMessage(socket: AuthenticatedSocket, ...message: GameCommandArguments) {
-        if(!gameCommandArguments(message)) { return; }
+        if(!gameCommandArguments(message)) {
+            return;
+        }
         const game = this.findGameForUser(socket.user.username);
-        if(!game) { return; }
-        if(message[0] === 'leavegame') { this.onLeaveGame(socket); return; }
+        if(!game) {
+            return;
+        }
+        if(message[0] === 'leavegame') {
+            this.onLeaveGame(socket); return;
+        }
         this.runAndCatchErrors(game, () => {
             const username = socket.user.username;
             switch(message[0]) {
@@ -484,9 +506,14 @@ class GameServer {
 
     close() {
         clearInterval(this.timer);
-        if(this.ownsTransport) { this.zmqSocket.close(); }
-        if(this.ownsIo) { this.io.close(); }
-        else if(this.server.listening) { this.server.close(); }
+        if(this.ownsTransport) {
+            this.zmqSocket.close();
+        }
+        if(this.ownsIo) {
+            this.io.close();
+        } else if(this.server.listening) {
+            this.server.close();
+        }
     }
 }
 export = GameServer;

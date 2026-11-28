@@ -22,17 +22,17 @@ class MorganRegulators extends OutfitCard {
             cost: ability.costs.bootSelf(),
             target: {
                 activePromptTitle: 'Choose your dude',
-                cardCondition: { 
-                    location: 'play area', 
-                    controller: 'current', 
-                    condition: card => isDudeCard(card) && (!card.isInTownSquare()) 
+                cardCondition: {
+                    location: 'play area',
+                    controller: 'current',
+                    condition: card => isDudeCard(card) && (!card.isInTownSquare())
                 },
                 cardType: ['dude'],
                 gameAction: 'moveDude'
             },
             handler: context => {
-const chosenTarget = requireDude(context.target);
-const resolvedAbility = requireAbility(context);
+                const chosenTarget = requireDude(context.target);
+                const resolvedAbility = requireAbility(context);
 
                 this.applyAbilityEffect(resolvedAbility, ability => ({
                     match: chosenTarget,
@@ -44,16 +44,15 @@ const resolvedAbility = requireAbility(context);
                 }), context);
                 if(chosenTarget.hasHorse() && chosenTarget.booted) {
                     this.game.resolveGameAction(GameActions.unbootCard({ card: chosenTarget }), context);
-                    this.game.addMessage('{0} uses {1} to move {2} to Town Square, make them a stud and unboots them', 
+                    this.game.addMessage('{0} uses {1} to move {2} to Town Square, make them a stud and unboots them',
                         context.player, this, chosenTarget);
                 } else {
-                    this.game.addMessage('{0} uses {1} to move {2} to Town Square and make them a stud', 
+                    this.game.addMessage('{0} uses {1} to move {2} to Town Square and make them a stud',
                         context.player, this, chosenTarget);
                 }
             }
         });
     }
 }
-
 
 export = MorganRegulators;

@@ -18,7 +18,9 @@ export function checkSources(game: Game, player: Player, source: Physical, town:
             const code: string = context.source.code;
             const round: number = context.game.round;
             const chosen: Candidate | Candidate[] | null | undefined = context.targets.getTarget('mark');
-            if(chosen && !Array.isArray(chosen) && chosen.kind === 'physical') { const cost: number = chosen.cost; void cost; }
+            if(chosen && !Array.isArray(chosen) && chosen.kind === 'physical') {
+                const cost: number = chosen.cost; void cost;
+            }
             return [code, round];
         },
         targets: {mark: {cardType: 'townsquare', cardCondition: card => card.kind === 'townsquare' || card.code === source.code}}

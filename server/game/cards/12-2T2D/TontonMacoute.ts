@@ -22,10 +22,9 @@ class TontonMacoute extends DudeCard {
                 this.abilityContext = Object.assign(context, { target: chosenTarget });
                 this.targetWeapons = chosenTarget.getAttachmentsByKeywords(['weapon'])
                     .filter(weapon => !weapon.booted && weapon.allowGameAction('boot', context));
-                if (this.targetWeapons.length === 0) {
+                if(this.targetWeapons.length === 0) {
                     this.reduceBullets(context.player);
-                }
-                else {
+                } else {
                     this.game.promptWithMenu(context.player, this, {
                         activePrompt: {
                             menuTitle: `Choose action on ${chosenTarget.title}`,

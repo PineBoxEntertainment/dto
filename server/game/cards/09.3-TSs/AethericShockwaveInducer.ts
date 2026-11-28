@@ -10,7 +10,7 @@ class AethericShockwaveInducer extends GoodsCard {
             handler: context => {
                 const resolvedAbility = requireAbility(context);
                 context.player.pull((pulledCard, pulledValue, pulledSuit) => {
-                    if (pulledSuit === 'Clubs') {
+                    if(pulledSuit === 'Clubs') {
                         this.untilEndOfShootoutRound(resolvedAbility, ability => ({
                             match: this,
                             effect: ability.effects.modifyBullets(-3)

@@ -10,7 +10,7 @@ class MeetTheNewBoss2 extends ActionCard {
             message: context => this.game.addMessage('{0} plays {1} to start a job marking Town Square', context.player, this),
             onSuccess: (job, optionalContext) => {
                 const context = requireContext(optionalContext);
-                if (job.leader.location !== 'play area') {
+                if(job.leader.location !== 'play area') {
                     return true;
                 }
                 this.lastingEffect(requireAbility(context), ability => ({

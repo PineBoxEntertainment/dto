@@ -9,8 +9,8 @@ interface Fixture {
     client: ZmqSocket;
     identity: Buffer;
     hello: {command: 'HELLO';
-    arg: NodeToRouterPayloads['HELLO']
-}}
+        arg: NodeToRouterPayloads['HELLO']
+    }}
 import zmq = require('zeromq/v5-compat');
 import ZmqSocket = require('../../../server/gamenode/zmqsocket');
 
@@ -34,7 +34,9 @@ describe('ZmqSocket transport', function(this: Fixture) {
         }).then(([identity, message]) => {
             this.identity = identity;
             const hello = parseWorkerMessage([identity, message]);
-            if(hello.command !== 'HELLO') { throw new Error('Expected worker registration'); }
+            if(hello.command !== 'HELLO') {
+                throw new Error('Expected worker registration');
+            }
             this.hello = hello;
             done();
         }).catch(done.fail);

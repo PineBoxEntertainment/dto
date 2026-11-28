@@ -1,4 +1,4 @@
-import { requireDude, requireContext, requireBoardCard } from '../../types/cardScripts.js';
+import { requireDude, requireBoardCard } from '../../types/cardScripts.js';
 import type AbilityDsl = require('../../abilitydsl.js');
 import GameActions = require('../../GameActions/index.js');
 import SpellCard = require('../../spellcard.js');
@@ -26,7 +26,7 @@ class ShadowWalk2 extends SpellCard {
                     },
                     source: this
                 });
-            },
+            }
         });
         this.spellAction({
             title: 'Shootout: Shadow Walk',
@@ -48,7 +48,7 @@ class ShadowWalk2 extends SpellCard {
                     },
                     source: this
                 });
-            },
+            }
         });
     }
 }

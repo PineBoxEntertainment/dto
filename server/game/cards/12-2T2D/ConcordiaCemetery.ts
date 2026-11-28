@@ -19,7 +19,7 @@ class ConcordiaCemetery extends DeedCard {
             handler: context => {
                 this.modifyProduction(1);
                 let addControlText = '';
-                if (Number(requireDude(context.event.card).getGrit(context)) >= 11) {
+                if(Number(requireDude(context.event.card).getGrit(context)) >= 11) {
                     this.modifyControl(1);
                     addControlText += ' and +1 permanent CP';
                 }

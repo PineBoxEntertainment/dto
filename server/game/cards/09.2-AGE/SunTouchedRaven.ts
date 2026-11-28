@@ -39,7 +39,7 @@ class SunTouchedRaven extends SpellCard {
                         source: this
                     });
                 });
-            },
+            }
         });
     }
 }

@@ -60,11 +60,10 @@ class DecimatorArray extends GoodsCard {
                 const chosenTarget = requireCard(context.target);
                 const resolvedAbility = requireAbility(context);
                 this.cardContext = context;
-                if (chosenTarget.suit === 'Hearts') {
+                if(chosenTarget.suit === 'Hearts') {
                     this.cardToChange = chosenTarget;
                     this.game.promptForValue(context.player, `Change value in ${chosenTarget.value} of ${chosenTarget.suit} to`, 'chooseValue', this, this);
-                }
-                else {
+                } else {
                     this.untilEndOfShootoutRound(resolvedAbility, ability => ({
                         match: chosenTarget,
                         effect: ability.effects.setSuit('Hearts', this.uuid)

@@ -43,6 +43,8 @@ describe('Compiled deployment checks', () => {
             expect(() => checkRelease(root)).not.toThrow();
             writeFileSync(path.join(root, 'public/server-version.json'), JSON.stringify({ ...metadata, build: 'old' }));
             expect(() => checkRelease(root)).toThrow();
-        } finally { rmSync(root, { recursive: true, force: true }); }
+        } finally {
+            rmSync(root, { recursive: true, force: true });
+        }
     });
 });

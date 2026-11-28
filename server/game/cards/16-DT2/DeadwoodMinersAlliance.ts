@@ -27,10 +27,10 @@ class DeadwoodMinersAlliance extends OutfitCard {
                 let bountyAmount = 1;
                 let amountGR = 1;
                 const targetLocation = requireDude(context.costs.boot).locationCard;
-                if (targetLocation && targetLocation.isPublic()) {
+                if(targetLocation && targetLocation.isPublic()) {
                     bountyAmount += 1;
                 }
-                if (targetLocation && targetLocation.isPrivate()) {
+                if(targetLocation && targetLocation.isPrivate()) {
                     amountGR += 1;
                 }
                 this.game.resolveGameAction(GameActions.addBounty({

@@ -16,7 +16,7 @@ const AllowedTypesForPhase: Record<string, readonly ActionPlayType[] | undefined
 
 type PlayContext<Card extends SelectableCard, Player extends Omit<ChoosingPlayer<Card>, 'getOpponent'> & {getOpponent(): Player | NonChoosingOpponent} & PlayTypePlayer<Card>,
     Game extends PlayTypeGame<Card, Player>, Name extends string, Source extends Card = Card> = AbilityContext<Game, Player, Source,
-        BaseAbility<Card, Player, PlayContext<Card, Player, Game, Name, Source>, Name>, import('./types/cardCosts.js').EngineAbilityCosts, Record<Name | 'target', Card>>;
+    BaseAbility<Card, Player, PlayContext<Card, Player, Game, Name, Source>, Name>, import('./types/cardCosts.js').EngineAbilityCosts, Record<Name | 'target', Card>>;
 type PlayProperties<Card extends SelectableCard, Player extends Omit<ChoosingPlayer<Card>, 'getOpponent'> & {getOpponent(): Player | NonChoosingOpponent} & PlayTypePlayer<Card>,
     Game extends PlayTypeGame<Card, Player>, Name extends string, Source extends Card = Card> = AbilityDefinitionProperties<Card, Player, PlayContext<Card, Player, Game, Name, Source>,
         BaseAbility<Card, Player, PlayContext<Card, Player, Game, Name, Source>, Name>, Name> & {
@@ -47,8 +47,8 @@ class PlayTypeAbility<Card extends SelectableCard = SelectableCard,
         if(!properties.playType) {
             return 'any';
         }
-        let result = Array.isArray(properties.playType) ? properties.playType : [properties.playType];
-        let errorType = result.find(type => !ActionPlayTypes.includes(type));
+        const result = Array.isArray(properties.playType) ? properties.playType : [properties.playType];
+        const errorType = result.find(type => !ActionPlayTypes.includes(type));
         if(errorType) {
             throw new Error(`'${errorType}' is not a valid 'playType' property`);
         }
@@ -58,29 +58,29 @@ class PlayTypeAbility<Card extends SelectableCard = SelectableCard,
 
     playTypePlayed(context?: {causedByPlayType?: AbilityPlayType}): AbilityPlayType | undefined {
         // "causedByPlayType" attribute is stored in the context when effect is created.
-        // It is used because the returning the playType based on current Play Window 
+        // It is used because the returning the playType based on current Play Window
         // can be incorrect (e.g. effect created by shootout action that is checked during resolution).
         if(context && context.causedByPlayType) {
             return context.causedByPlayType;
         }
-        // if there is no causedByPlayType in the context (we are not checking for effect), 
+        // if there is no causedByPlayType in the context (we are not checking for effect),
         // return playType based on current Play Window.
         if(this.playType.includes('noon') && this.game.getCurrentPlayWindowName() === 'high noon') {
             return 'noon';
-        } 
+        }
         if(this.playType.includes('shootout') && this.game.getCurrentPlayWindowName() === 'shootout plays') {
             return 'shootout';
-        } 
+        }
         if(this.playType.includes('shootout:join') && this.game.getCurrentPlayWindowName() === 'shootout plays') {
             return 'shootout:join';
-        }																												  
+        }
         if(this.playType.includes('resolution') && this.game.getCurrentPlayWindowName() === 'shootout resolution') {
             return 'resolution';
-        } 
-        if(this.playType.includes('cheatin resolution') && 
+        }
+        if(this.playType.includes('cheatin resolution') &&
             (this.game.getCurrentPlayWindowName() === 'shootout resolution' || this.game.getCurrentPlayWindowName() === 'gambling')) {
             return 'cheatin resolution';
-        } 
+        }
     }
 
     allowPlayer(player: Player) {
@@ -101,7 +101,7 @@ class PlayTypeAbility<Card extends SelectableCard = SelectableCard,
                 return false;
             }
             const windowName = this.game.getCurrentPlayWindowName();
-            let allowedTypes = windowName === undefined ? undefined : AllowedTypesForPhase[windowName];
+            const allowedTypes = windowName === undefined ? undefined : AllowedTypesForPhase[windowName];
             if(!allowedTypes) {
                 return false;
             }
@@ -109,7 +109,7 @@ class PlayTypeAbility<Card extends SelectableCard = SelectableCard,
                 return false;
             }
         }
-        
+
         return true;
     }
 

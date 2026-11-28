@@ -8,21 +8,20 @@ class KassandraNilsson extends DudeCard {
             title: 'Move to Location',
             playType: ['noon', 'shootout:join'],
             actionContext: { card: this, gameAction: () => {
-                    if (this.game.shootout) {
-                        const actionArray = ['joinPosse'];
-                        if (this.isInShootoutLocation()) {
-                            actionArray.unshift('moveDude');
-                        }
-                        return actionArray;
+                if(this.game.shootout) {
+                    const actionArray = ['joinPosse'];
+                    if(this.isInShootoutLocation()) {
+                        actionArray.unshift('moveDude');
                     }
-                    return 'moveDude';
-                } },
+                    return actionArray;
+                }
+                return 'moveDude';
+            } },
             handler: context => {
-                if (this.game.shootout && requireShootout(this.game).getPosseByPlayer(this.controller)?.findInPosse(dude => dude.hasHorse())) {
+                if(this.game.shootout && requireShootout(this.game).getPosseByPlayer(this.controller)?.findInPosse(dude => dude.hasHorse())) {
                     this.game.resolveGameAction(GameActions.joinPosse({ card: this }), context)
                         .thenExecute(() => this.game.addMessage('{0} uses {1} to join posse', context.player, this, context.target));
-                }
-                else {
+                } else {
                     this.game.promptForLocation(context.player, {
                         activePromptTitle: 'Select where Kassandra should move to',
                         waitingPromptTitle: 'Waiting for opponent to select location',

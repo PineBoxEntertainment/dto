@@ -19,7 +19,7 @@ class BlackOwl extends DudeCard {
                     match: chosenTarget,
                     effect: ability.effects.modifyValue(5)
                 }));
-                if (!this.booted) {
+                if(!this.booted) {
                     this.game.promptForYesNo(context.player, {
                         title: 'Do you want to boot to select first casualty?',
                         onYes: player => {
@@ -36,8 +36,7 @@ class BlackOwl extends DudeCard {
                         },
                         source: this
                     });
-                }
-                else {
+                } else {
                     this.game.addMessage('{0} uses {1} to give {2} +5 value', context.player, this, chosenTarget);
                 }
             }

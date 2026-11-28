@@ -7,7 +7,7 @@ class LongStridesRanch extends DeedCard {
     setupCardAbilities(ability: typeof AbilityDsl) {
         this.persistentEffect({
             condition: () => this.controller.cardsInPlay.reduce((count, card) => {
-                if (card.hasKeyword('horse')) {
+                if(card.hasKeyword('horse')) {
                     return count + 1;
                 }
                 return count;

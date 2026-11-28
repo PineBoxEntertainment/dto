@@ -25,7 +25,7 @@ class WalkThePath extends SpellCard {
                 }), context).thenExecute(() => {
                     this.game.addMessage('{0} uses {1} to move {2} to {3}', context.player, this, chosenTarget, attachedDude.locationCard);
                 });
-            },
+            }
         });
         this.spellAction({
             title: 'Shootout: Walk the Path',
@@ -41,21 +41,19 @@ class WalkThePath extends SpellCard {
             onSuccess: (context) => {
                 const chosenTarget = requireDude(context.target);
                 this.game.resolveGameAction(GameActions.joinPosse({ card: chosenTarget }), context).thenExecute(event => {
-                    if (event.card.booted) {
+                    if(event.card.booted) {
                         this.game.resolveGameAction(GameActions.unbootCard({ card: chosenTarget }), context).thenExecute(event => {
-                            if (event.card.booted) {
+                            if(event.card.booted) {
                                 this.game.addMessage('{0} uses {1} to join {2} to posse', context.player, this, chosenTarget);
-                            }
-                            else {
+                            } else {
                                 this.game.addMessage('{0} uses {1} to join {2} to posse and unboots them', context.player, this, chosenTarget);
                             }
                         });
-                    }
-                    else {
+                    } else {
                         this.game.addMessage('{0} uses {1} to join {2} to posse.', context.player, this, chosenTarget);
                     }
                 });
-            },
+            }
         });
     }
 }

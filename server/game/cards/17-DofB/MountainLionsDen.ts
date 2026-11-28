@@ -21,7 +21,7 @@ class MountainLionsDen extends SpellCard {
                     ]
                 }));
                 this.game.addMessage('{0} uses {1} to give each dude in their posse +1 bullets, and their bullets cannot be affected', context.player, this);
-            },
+            }
         });
     }
 }

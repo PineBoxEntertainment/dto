@@ -17,7 +17,7 @@ class AmbroseDouglas extends DudeCard {
                     match: this,
                     effect: ability.effects.modifyInfluence(1)
                 }));
-                if (requireCard(context.costs.discardFromHand).getType() === 'spell' || requireCard(context.costs.discardFromHand).hasKeyword('mystical')) {
+                if(requireCard(context.costs.discardFromHand).getType() === 'spell' || requireCard(context.costs.discardFromHand).hasKeyword('mystical')) {
                     this.game.promptForYesNo(context.player, {
                         title: 'Do you want to unboot your Outfit?',
                         onYes: player => {

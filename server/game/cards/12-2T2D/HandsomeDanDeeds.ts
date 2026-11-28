@@ -11,7 +11,7 @@ class HandsomeDanDeeds extends DudeCard {
             cost: ability.costs.bootSelf(),
             ifCondition: context => {
                 const thisLocationCard = this.locationCard;
-                if (!thisLocationCard) {
+                if(!thisLocationCard) {
                     return false;
                 }
                 return thisLocationCard.owner === context.player &&
@@ -34,7 +34,7 @@ class HandsomeDanDeeds extends DudeCard {
                 }, () => this.danMoved = true);
                 this.game.once('onSundownAfterVictoryCheck', () => {
                     const thisLocationCard = this.locationCard;
-                    if (!this.danMoved && this.controller.getSpendableGhostRock() >= 4) {
+                    if(!this.danMoved && this.controller.getSpendableGhostRock() >= 4) {
                         this.game.promptForYesNo(this.controller, {
                             title: 'Do you want to pay 4 GR?',
                             onYes: player => {

@@ -56,10 +56,9 @@ class JokersSmile extends DeedCard {
                     autoSelect: true,
                     onSelect: (player, card) => {
                         const selectedCard = requireCard(card);
-                        if (player.moveCardWithContext(selectedCard, 'discard pile', context)) {
+                        if(player.moveCardWithContext(selectedCard, 'discard pile', context)) {
                             this.game.addMessage('{0} uses {1} and pays 1 GR to move {2} from Boot Hill to discard pile', player, this, selectedCard);
-                        }
-                        else {
+                        } else {
                             this.game.addMessage('{0} uses {1}, but some effect prevents them from moving {2}', player, this, selectedCard);
                         }
                         return true;

@@ -18,7 +18,7 @@ class SilverPheasantsBounty extends SpellCard {
             onSuccess: (context) => {
                 context.player.modifyGhostRock(2);
                 this.game.addMessage('{0} uses {1} to gain 2 GR', context.player, this);
-            },
+            }
         });
     }
 }

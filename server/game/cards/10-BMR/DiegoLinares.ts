@@ -12,7 +12,7 @@ class DiegoLinares extends DudeCard {
                     event.gadget.hasOneOfKeywords(['horse', 'sidekick'])
             },
             handler: context => {
-const resolvedAbility = requireAbility(context);
+                const resolvedAbility = requireAbility(context);
 
                 this.lastingEffect(resolvedAbility, ability => ({
                     until: {
@@ -25,6 +25,5 @@ const resolvedAbility = requireAbility(context);
         });
     }
 }
-
 
 export = DiegoLinares;

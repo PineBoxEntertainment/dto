@@ -1,5 +1,5 @@
-import {defined, dude} from '../../helpers/assertions.js';
-import type {IntegrationContext} from '../../helpers/integrationhelper.js';
+import { defined, dude } from '../../helpers/assertions.js';
+import type { IntegrationContext } from '../../helpers/integrationhelper.js';
 import type DrawCard = require('../../../server/game/drawcard.js');
 
 interface Fixture extends IntegrationContext { jake: DrawCard; jacqueline: DrawCard; allie: DrawCard; action: DrawCard['abilities']['actions'][number]; originalControl: number; }
@@ -71,7 +71,7 @@ describe('ability limits', function(this: Fixture) {
                 // without coupling this scenario to a second card's costs.
                 this.game.beforeEventHandlers.onAbilityResolutionStarted = [{
                     condition: event => 'ability' in event && event.ability === this.action,
-                    handler: event => this.action.cancel(true),
+                    handler: _event => this.action.cancel(true),
                     useOnce: true
                 }];
                 this.player1.clickMenu(this.allie, 'Use ability');

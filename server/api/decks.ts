@@ -8,14 +8,14 @@ import { wrapAuthenticated } from './http.js';
 import * as validation from './validation.js';
 
 export function init(server: Application, options: ApiOptions) {
-    let deckService = new DeckService(options.db);
+    const deckService = new DeckService(options.db);
 
     server.get('/api/decks/:id', passport.authenticate('jwt', { session: false }), wrapAuthenticated(async function(req, res) {
         if(!req.params.id || req.params.id === '') {
             return res.status(404).send({ message: 'No such deck' });
         }
 
-        let deck = await deckService.getById(req.params.id);
+        const deck = await deckService.getById(req.params.id);
 
         if(!deck) {
             return res.status(404).send({ message: 'No such deck' });
@@ -29,12 +29,12 @@ export function init(server: Application, options: ApiOptions) {
     }));
 
     server.get('/api/decks', passport.authenticate('jwt', { session: false }), wrapAuthenticated(async function(req, res) {
-        let decks = await deckService.findByUserName(req.user.username);
+        const decks = await deckService.findByUserName(req.user.username);
         res.send({ success: true, decks: decks });
     }));
 
     server.put('/api/decks/:id', passport.authenticate('jwt', { session: false }), wrapAuthenticated(async function(req, res) {
-        let deck = await deckService.getById(req.params.id);
+        const deck = await deckService.getById(req.params.id);
 
         if(!deck) {
             return res.status(404).send({ message: 'No such deck' });
@@ -60,9 +60,9 @@ export function init(server: Application, options: ApiOptions) {
     }));
 
     server.delete('/api/decks/:id', passport.authenticate('jwt', { session: false }), wrapAuthenticated(async function(req, res) {
-        let id = req.params.id;
+        const id = req.params.id;
 
-        let deck = await deckService.getById(id);
+        const deck = await deckService.getById(id);
 
         if(!deck) {
             return res.status(404).send({ success: false, message: 'No such deck' });

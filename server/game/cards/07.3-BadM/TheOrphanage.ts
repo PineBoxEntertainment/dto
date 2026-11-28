@@ -27,7 +27,7 @@ class TheOrphanage extends DeedCard {
     }
     getDeedControlWoOrphanage(card: DrawCard) {
         const effects = this.game.effectEngine.getAppliedEffectsOnTarget(card);
-        if (effects && effects.some(effect => this.equals(effect.source))) {
+        if(effects && effects.some(effect => this.equals(effect.source))) {
             return card.control + 1;
         }
         return card.control;

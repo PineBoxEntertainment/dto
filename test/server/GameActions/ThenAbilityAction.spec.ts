@@ -13,7 +13,7 @@ interface Fixture {
     gameSpy: WithSpies<Game, 'popAbilityContext' | 'pushAbilityContext' | 'resolveAbility'>;
     context: Context;
     abilityProps: {handler: () => boolean
-}; action: Action; thenExecute: EventHandler; }
+    }; action: Action; thenExecute: EventHandler; }
 import ThenAbilityAction = require('../../../server/game/GameActions/ThenAbilityAction');
 import ThenClauseAbility = require('../../../server/game/ThenClauseAbility');
 

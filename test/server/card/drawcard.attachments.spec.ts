@@ -13,7 +13,7 @@ import DrawCard = require('../../../server/game/drawcard');
 
 describe('DrawCard', function(this: Fixture) {
     function createPlayerSpy(name: string) {
-        let player = spyMethods(playerFixture(), ['getCardSelectionState', 'isSpectator']);
+        const player = spyMethods(playerFixture(), ['getCardSelectionState', 'isSpectator']);
         player.name = name;
         return player;
     }

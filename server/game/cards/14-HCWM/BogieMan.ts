@@ -18,7 +18,7 @@ class BogieMan extends DudeCard {
     findHighestInfInBootHill() {
         const oppDeadPile = this.controller.getOpponent().deadPile;
         return this.controller.deadPile.concat(oppDeadPile).reduce<number>((max, card) => {
-            if (Number(card.getPrintedStat('influence')) > max) {
+            if(Number(card.getPrintedStat('influence')) > max) {
                 return Number(card.getPrintedStat('influence'));
             }
             return max;

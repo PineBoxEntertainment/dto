@@ -15,25 +15,25 @@ class ReadyFerAnythin extends ActionCard {
                 const chosenTarget = requireDude(context.target);
                 const resolvedAbility = requireAbility(context);
                 let suffix = '';
-                if (chosenTarget.hasSidekick()) {
+                if(chosenTarget.hasSidekick()) {
                     this.applyAbilityEffect(resolvedAbility, ability => ({
                         match: chosenTarget,
                         effect: ability.effects.modifyInfluence(1)
                     }));
                     suffix += ' and gives them +1 influence';
                 }
-                if (chosenTarget.hasWeapon()) {
+                if(chosenTarget.hasWeapon()) {
                     context.player.drawCardsToHand(1, context);
                     suffix += (suffix ? ' and ' : ', ') + 'draws a card';
                 }
-                if (chosenTarget.hasAttire()) {
+                if(chosenTarget.hasAttire()) {
                     this.applyAbilityEffect(resolvedAbility, ability => ({
                         match: chosenTarget,
                         effect: ability.effects.setAsStud()
                     }));
                     suffix += (suffix ? ' and ' : ', ') + 'makes them a stud';
                 }
-                if (chosenTarget.hasHorse()) {
+                if(chosenTarget.hasHorse()) {
                     this.applyAbilityEffect(resolvedAbility, ability => ({
                         match: chosenTarget,
                         effect: ability.effects.modifyBullets(1)

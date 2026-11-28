@@ -24,7 +24,7 @@ class MantisPinch extends TechniqueCard {
             },
             onSuccess: (context) => {
                 this.mantisBlank(context);
-            },
+            }
         });
         this.techniqueAction({
             title: 'Shootout: Mantis Pinch',
@@ -39,18 +39,18 @@ class MantisPinch extends TechniqueCard {
             },
             onSuccess: (context) => {
                 this.mantisBlank(context);
-            },
+            }
         });
     }
     mantisBlank(context: ScriptContext) {
         const target = requireCard(context.target);
         this.context = Object.assign(context, { target });
         const abilities = [...target.abilities.actions, ...target.abilities.reactions].filter(ability => ability.printed);
-        if (abilities.length === 0) {
+        if(abilities.length === 0) {
             this.game.addMessage('{0} uses {1} on {2}, but it/they do not have any printed ability', context.player, this, context.target);
             return;
         }
-        if (abilities.length > 1) {
+        if(abilities.length > 1) {
             const buttons = abilities.map(ability => {
                 const title = 'title' in ability && typeof ability.title === 'string' ? ability.title : undefined;
                 return { text: title, arg: title, method: 'blankAbility' };
@@ -62,8 +62,7 @@ class MantisPinch extends TechniqueCard {
                 },
                 source: this
             });
-        }
-        else {
+        } else {
             requireContext(this.context).defaultAbility = true;
             this.blankAbility(context.player, 'title' in abilities[0] && typeof abilities[0].title === 'string' ? abilities[0].title : undefined);
         }
@@ -73,10 +72,9 @@ class MantisPinch extends TechniqueCard {
             match: requireContext(this.context).target,
             effect: ability.effects.cannotTriggerCardAbilities(ability => 'title' in ability && ability.title === arg)
         }));
-        if (requireContext(this.context).defaultAbility) {
+        if(requireContext(this.context).defaultAbility) {
             this.game.addMessage('{0} uses {1} on {2} to make their/its ability unusable', player, this, requireContext(this.context).target);
-        }
-        else {
+        } else {
             this.game.addMessage('{0} uses {1} on {2} to make "{3}" ability unusable', player, this, requireContext(this.context).target, arg);
         }
         return true;

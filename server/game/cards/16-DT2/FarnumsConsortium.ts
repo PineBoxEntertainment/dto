@@ -18,19 +18,18 @@ class FarnumsConsortium extends OutfitCard {
             playType: ['noon'],
             cost: ability.costs.bootSelf(),
             ifCondition: () => {
-                if (this.game.getNumberOfPlayers() === 1) {
+                if(this.game.getNumberOfPlayers() === 1) {
                     return true;
                 }
                 return this.owner.hand.length < this.owner.getOpponent().hand.length;
             },
             ifFailMessage: context => this.game.addMessage('{0} uses {1} but it fails because they do not have fewer cards than {2}', context.player, this, context.player.getOpponent()),
             handler: context => {
-                if (context.player.getSpendableGhostRock() >= 2) {
+                if(context.player.getSpendableGhostRock() >= 2) {
                     context.player.spendGhostRock(2);
                     context.player.drawCardsToHand(1, context);
                     this.game.addMessage('{0} uses {1} and pays 2 GR to draw a card', context.player, this);
-                }
-                else {
+                } else {
                     this.game.addMessage('{0} uses {1} but does not have 2 GR to pay', context.player, this);
                 }
             }

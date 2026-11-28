@@ -1,4 +1,4 @@
-import type { ReducerCard, ReducerProperties, ReducerGame, ReducerPlayer, PlayingType } from './types/reducers.js';
+import type { ReducerCard, ReducerProperties, ReducerPlayer, PlayingType } from './types/reducers.js';
 import BaseCostReducer = require('./basecostreducer.js');
 import PlayingTypes = require('./Constants/PlayingTypes.js');
 
@@ -26,7 +26,7 @@ class SingleCostReducer<Card extends ReducerCard = ReducerCard, Context = unknow
 
     markUnused() {
         this.player.addCostReducer(this);
-        this.used = false;   
+        this.used = false;
     }
 
     isExpired() {

@@ -25,7 +25,7 @@ class Unprepared extends ActionCard {
                         ability.effects.cannotTriggerCardAbilities(ability => !ability.isTraitAbility())
                     ]
                 }));
-                if (chosenTarget.attachments.length > 0) {
+                if(chosenTarget.attachments.length > 0) {
                     context.player.bootCards(chosenTarget.attachments, context);
                     this.applyAbilityEffect(resolvedAbility, ability => ({
                         match: chosenTarget.attachments,

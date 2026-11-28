@@ -1,15 +1,15 @@
-import {type WithSpies} from '../../helpers/spies.js';
+import { type WithSpies } from '../../helpers/spies.js';
 
-import {spiedCard, game, player, card} from '../../helpers/fixtures.js';
+import { spiedCard } from '../../helpers/fixtures.js';
 import type DrawCard = require('../../../server/game/drawcard.js');
 import type Player = require('../../../server/game/player.js');
 import type Game = require('../../../server/game/game.js');
 interface Fixture {
     card: WithSpies<DrawCard, 'allowGameAction' | 'modifyGhostRock'>;
     context: {game: Game;
-    player: Player;
-    source: DrawCard
-}; }
+        player: Player;
+        source: DrawCard
+    }; }
 import GameActions = require('../../../server/game/GameActions/index.js');
 
 describe('Game action factory compatibility', function(this: Fixture) {

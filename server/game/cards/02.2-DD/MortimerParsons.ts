@@ -11,14 +11,14 @@ class MortimerParsons extends DudeCard {
             handler: context => {
                 const resolvedAbility = requireAbility(context);
                 const shootout = requireShootout(this.game);
-                if (Number(this.influence) > 0) {
+                if(Number(this.influence) > 0) {
                     this.untilEndOfRound(resolvedAbility, ability => ({
                         match: this,
                         effect: ability.effects.setInfluence(0)
                     }));
                 }
                 shootout.sendHome(this, context);
-                if (shootout.checkEndCondition()) {
+                if(shootout.checkEndCondition()) {
                     shootout.cancelStep();
                 }
             }

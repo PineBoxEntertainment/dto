@@ -1,4 +1,4 @@
-import { requireDudes, requireContext, requireAbility, requireCard } from '../../types/cardScripts.js';
+import { requireDudes, requireContext, requireAbility } from '../../types/cardScripts.js';
 import type Player = require('../../player.js');
 import type { ScriptContext } from '../../types/cardScripts.js';
 import { isDudeCard } from '../../types/physicalCards.js';
@@ -20,11 +20,11 @@ class DiesIrae extends SpellCard {
                     until: 'onShootoutPhaseFinished',
                     condition: event => event.card.controller.equals(context.player)
                 }, () => {
-                    let deadDudes = context.player.deadPile.filter(card => isDudeCard(card));
-                    if (!deadDudes.length) {
+                    const deadDudes = context.player.deadPile.filter(card => isDudeCard(card));
+                    if(!deadDudes.length) {
                         return;
                     }
-                    if (deadDudes.length > 4) {
+                    if(deadDudes.length > 4) {
                         this.game.promptForSelect(context.player, {
                             activePromptTitle: 'Select 4 dudes to contribute',
                             waitingPromptTitle: 'Waiting for opponent to select 4 dead dudes',
@@ -32,7 +32,7 @@ class DiesIrae extends SpellCard {
                             numCards: 4,
                             multiSelect: true,
                             onSelect: (player, cards) => {
-                                if (!Array.isArray(cards)) {
+                                if(!Array.isArray(cards)) {
                                     throw new TypeError('This selection requires a card collection');
                                 }
                                 const selectedCards = requireDudes(cards);
@@ -41,8 +41,7 @@ class DiesIrae extends SpellCard {
                             },
                             source: this
                         });
-                    }
-                    else {
+                    } else {
                         this.diesIraeBonus(context.player, deadDudes);
                     }
                 });
@@ -52,27 +51,27 @@ class DiesIrae extends SpellCard {
                 }));
                 this.game.addMessage('{0} uses {1} to choose 4 dudes from Boot Hill to contribute once they pick their shooter. ' +
                     'Their dudes cannot flee shootout this round', context.player, this);
-            },
+            }
         });
     }
     diesIraeBonus(player: Player, cards: import('../../dudecard.js')[]) {
         let studBonus = 0;
         let drawBonus = 0;
         cards.forEach(card => {
-            if (card.isDraw()) {
+            if(card.isDraw()) {
                 drawBonus += 1;
             }
-            if (card.isStud()) {
+            if(card.isStud()) {
                 studBonus += 1;
             }
         });
-        if (studBonus) {
+        if(studBonus) {
             this.untilEndOfShootoutRound(requireAbility(requireContext(this.abilityContext)), ability => ({
                 match: player,
                 effect: ability.effects.modifyPosseStudBonus(studBonus)
             }));
         }
-        if (drawBonus) {
+        if(drawBonus) {
             this.untilEndOfShootoutRound(requireAbility(requireContext(this.abilityContext)), ability => ({
                 match: player,
                 effect: ability.effects.modifyPosseDrawBonus(drawBonus)

@@ -20,7 +20,7 @@ class Kidnappin extends ActionCard {
                 this.game.once('onLeaderPosseFormed', event => event.shootout.actOnLeaderPosse(dude => this.game.resolveGameAction(GameActions.addBounty({ card: dude }), context)));
             },
             onSuccess: (job, context) => {
-                if (this.game.discardFromPlay([requireDude(job.mark)], () => true, { isCardEffect: true }, context)) {
+                if(this.game.discardFromPlay([requireDude(job.mark)], () => true, { isCardEffect: true }, context)) {
                     this.game.addMessage('{0} was discarded as a result of the {1}', job.mark, this);
                 }
             }

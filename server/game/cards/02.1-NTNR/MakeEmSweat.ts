@@ -24,12 +24,11 @@ class MakeEmSweat extends ActionCard {
                     match: chosenTarget,
                     effect: ability.effects.modifyBullets(-Number(requireDude(context.costs.boot).bullets))
                 }));
-                if (Number(chosenTarget.bullets) <= 0 && !chosenTarget.booted) {
+                if(Number(chosenTarget.bullets) <= 0 && !chosenTarget.booted) {
                     this.game.resolveGameAction(GameActions.bootCard({ card: chosenTarget }), context).thenExecute(() => {
                         this.game.addMessage('{0} uses {1} and boots {2} to reduce {3}\'s bullets by {4} and boot {3}', context.player, this, context.costs.boot, chosenTarget, Number(requireDude(context.costs.boot).bullets));
                     });
-                }
-                else {
+                } else {
                     this.game.addMessage('{0} uses {1} and boots {2} to reduce {3}\'s bullets by {4}', context.player, this, context.costs.boot, chosenTarget, Number(requireDude(context.costs.boot).bullets));
                 }
             }

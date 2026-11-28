@@ -47,7 +47,7 @@ class GameAction<Properties extends object = ActionProperties> {
      * @param {*} props
      */
     isImmune(props: Properties & ActionProperties) {
-        let { card, context, options } = props;
+        const { card, context, options } = props;
         return !!card && !card.allowGameAction(this.name, context, options);
     }
 
@@ -66,8 +66,8 @@ class GameAction<Properties extends object = ActionProperties> {
     }
 
     atomic(...events: EventNode[]) {
-        let event = new AtomicEvent();
-        for(let childEvent of events) {
+        const event = new AtomicEvent();
+        for(const childEvent of events) {
             event.addChildEvent(childEvent);
         }
         return event;

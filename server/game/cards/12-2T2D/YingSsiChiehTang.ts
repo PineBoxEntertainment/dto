@@ -18,14 +18,14 @@ class YingSsiChiehTang extends DudeCard {
                             const selectedCard = requireCard(card);
                             this.game.resolveGameAction(GameActions.discardCard({ card: selectedCard }), context).thenExecute(() => {
                                 this.game.addMessage('{0} uses {1} to draw {2} to their draw hand and discard {2}', player, this, event.cards, selectedCard);
-                                if (!event.cards.includes(selectedCard)) {
+                                if(!event.cards.includes(selectedCard)) {
                                     player.determineHandResult('\'s hand has been changed to');
                                 }
                             });
                             return true;
                         },
                         onCancel: player => {
-                            if (player.drawHand.length > 5) {
+                            if(player.drawHand.length > 5) {
                                 return false;
                             }
                             return true;

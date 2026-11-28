@@ -1,4 +1,4 @@
-import DrawCard = require('../../drawcard.js');
+
 import { isDudeCard } from '../../types/physicalCards.js';
 import type AbilityDsl = require('../../abilitydsl.js');
 import DudeCard = require('../../dudecard.js');
@@ -18,7 +18,7 @@ class FrankBryant extends DudeCard {
         });
         this.persistentEffect({
             targetController: 'opponent',
-            // Add always-on condition if effect is state dependent so it will be 
+            // Add always-on condition if effect is state dependent so it will be
             // rechecked after every event
             condition: () => true,
             match: card => card.location === 'play area' && isDudeCard(card) &&

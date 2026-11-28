@@ -1,4 +1,4 @@
-import { requireCard, requireDude, requireAbility } from '../../types/cardScripts.js';
+import { requireCard, requireAbility } from '../../types/cardScripts.js';
 import type AbilityDsl = require('../../abilitydsl.js');
 import OutfitCard = require('../../outfitcard.js');
 class SmithRobardsTradeShow extends OutfitCard {
@@ -22,7 +22,7 @@ class SmithRobardsTradeShow extends OutfitCard {
                     title: this.title
                 });
                 const gadgetLocationCard = requireCard(context.costs.boot).locationCard;
-                if (gadgetLocationCard && gadgetLocationCard.controller === this.owner &&
+                if(gadgetLocationCard && gadgetLocationCard.controller === this.owner &&
                     gadgetLocationCard.owner !== this.owner) {
                     this.applyAbilityEffect(resolvedAbility, ability => ({
                         match: requireCard(context.costs.boot),

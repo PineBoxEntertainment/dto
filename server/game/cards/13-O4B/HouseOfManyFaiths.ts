@@ -36,37 +36,36 @@ class HouseOfManyFaiths extends OutfitCard {
                 const resolvedAbility = requireAbility(context);
                 let msgText = '{0} uses {1}';
                 let shuffleText = '';
-                if (context.player.hand.length > 0) {
+                if(context.player.hand.length > 0) {
                     context.player.shuffleCardIntoDeck(requireCard(context.targets.getTarget('handCard')));
                     shuffleText += ', shuffles card from hand';
                 }
-                if (context.player.discardPile.length > 0) {
+                if(context.player.discardPile.length > 0) {
                     context.player.shuffleCardIntoDeck(requireCard(context.targets.getTarget('discardCard')));
-                    if (shuffleText !== '') {
+                    if(shuffleText !== '') {
                         shuffleText += ', ';
-                    }
-                    else {
+                    } else {
                         shuffleText += ', shuffles ';
                     }
                     shuffleText += 'card from discard';
                 }
-                if (shuffleText !== '') {
+                if(shuffleText !== '') {
                     msgText += shuffleText + ' into their deck';
                 }
                 let otherText = '';
-                if (this.gamelocation !== this.game.townsquare.uuid) {
+                if(this.gamelocation !== this.game.townsquare.uuid) {
                     const event = this.game.resolveGameAction(GameActions.moveDude({
                         card: requireDude(context.targets.getTarget('blessedDude')),
                         targetUuid: this.game.townsquare.uuid
                     }), context);
-                    if (!(event instanceof NullEvent)) {
+                    if(!(event instanceof NullEvent)) {
                         otherText += 'moves to Town Square ';
                     }
                 }
-                if (this.booted) {
+                if(this.booted) {
                     const event = this.game.resolveGameAction(GameActions.unbootCard({ card: requireDude(context.targets.getTarget('blessedDude')) }), context);
-                    if (!(event instanceof NullEvent)) {
-                        if (otherText !== '') {
+                    if(!(event instanceof NullEvent)) {
+                        if(otherText !== '') {
                             otherText += 'and ';
                         }
                         otherText += 'unboots ';
@@ -77,7 +76,7 @@ class HouseOfManyFaiths extends OutfitCard {
                     effect: ability.effects.modifyInfluence(1)
                 }));
                 msgText += ' and chooses {2} who ';
-                if (otherText !== '') {
+                if(otherText !== '') {
                     msgText += otherText + 'and ';
                 }
                 msgText += 'gets +1 influence';

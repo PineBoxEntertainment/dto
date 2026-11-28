@@ -68,8 +68,10 @@ class PendingGame {
     }
 
     getSaveState() {
-        var players = Object.values(this.getPlayers()).map( player => {
-            if(!player.outfit?.cardData.title) { throw new Error('Cannot save a pending game without outfit data'); }
+        const players = Object.values(this.getPlayers()).map(player => {
+            if(!player.outfit?.cardData.title) {
+                throw new Error('Cannot save a pending game without outfit data');
+            }
             return {
                 legend: player.legend ? player.legend.cardData.title : undefined,
                 outfit: player.outfit.cardData.title,
@@ -120,7 +122,7 @@ class PendingGame {
     }
 
     addSoloPlayer() {
-        let user: PendingAutomaton['user'] = {
+        const user: PendingAutomaton['user'] = {
             username: 'POST-A-TRON',
             settings: {},
             forSoloPlayer: true
@@ -195,7 +197,7 @@ class PendingGame {
     }
 
     leave(playerName: string) {
-        var player = this.getPlayerOrSpectator(playerName);
+        const player = this.getPlayerOrSpectator(playerName);
         if(!player) {
             return;
         }
@@ -220,7 +222,7 @@ class PendingGame {
     }
 
     disconnect(playerName: string) {
-        var player = this.getPlayerOrSpectator(playerName);
+        const player = this.getPlayerOrSpectator(playerName);
         if(!player) {
             return;
         }
@@ -241,7 +243,7 @@ class PendingGame {
     }
 
     chat(playerName: string, message: string) {
-        var player = this.getPlayerOrSpectator(playerName);
+        const player = this.getPlayerOrSpectator(playerName);
         if(!player) {
             return;
         }
@@ -252,7 +254,7 @@ class PendingGame {
     }
 
     selectDeck(playerName: string, deck: DeckData, forSolo?: boolean | null) {
-        var player: PendingParticipant | PendingAutomaton | undefined = this.getPlayerByName(playerName);
+        let player: PendingParticipant | PendingAutomaton | undefined = this.getPlayerByName(playerName);
         if(forSolo) {
             player = this.soloPlayer;
         }
@@ -273,11 +275,11 @@ class PendingGame {
 
     // interrogators
     isEmpty() {
-        return !Object.values(this.getPlayersAndSpectators()).some( player => this.hasActivePlayer(player.name));
+        return !Object.values(this.getPlayersAndSpectators()).some(player => this.hasActivePlayer(player.name));
     }
 
     isOwner(playerName: string) {
-        var player = this.players[playerName];
+        const player = this.players[playerName];
 
         if(!player || !player.owner) {
             return false;
@@ -288,7 +290,7 @@ class PendingGame {
 
     removeAndResetOwner(playerName: string) {
         if(this.isOwner(playerName)) {
-            let otherPlayer = Object.values(this.players).find( player => player.name !== playerName);
+            const otherPlayer = Object.values(this.players).find(player => player.name !== playerName);
             if(otherPlayer) {
                 this.owner = otherPlayer.user;
                 otherPlayer.owner = true;
@@ -301,7 +303,7 @@ class PendingGame {
             return true;
         }
 
-        let players = Object.values(this.players);
+        const players = Object.values(this.players);
         return !this.owner.hasUserBlocked(user) && !user.hasUserBlocked(this.owner) && players.every(player => !player.user.hasUserBlocked(user));
     }
 
@@ -311,11 +313,11 @@ class PendingGame {
 
     // Summary
     getSummary(activePlayer?: string) {
-        var playerSummaries: Record<string, PlayerSummaryDto> = {};
-        var playersInGame = Object.values(this.players).filter( player => !player.left);
+        const playerSummaries: Record<string, PlayerSummaryDto> = {};
+        const playersInGame = Object.values(this.players).filter(player => !player.left);
 
-        playersInGame.forEach( player => {
-            var deck = undefined;
+        playersInGame.forEach(player => {
+            let deck;
 
             if(activePlayer === player.name && player.deck) {
                 deck = { name: player.deck.name, selected: player.deck.selected, status: player.deck.status };
@@ -354,7 +356,7 @@ class PendingGame {
             showHand: this.showHand,
             soloPlayer: this.soloPlayer,
             started: this.started,
-            spectators: Object.values(this.spectators).map( spectator => {
+            spectators: Object.values(this.spectators).map(spectator => {
                 return {
                     id: spectator.id,
                     name: spectator.name,
@@ -369,7 +371,7 @@ class PendingGame {
     getStartGameDetails() {
         const players: Record<string, Omit<PendingParticipant, 'user'> & { user: UserDetails }> = {};
 
-        for(let playerDetails of Object.values(this.players)) {
+        for(const playerDetails of Object.values(this.players)) {
             const {name, user, ...rest} = playerDetails;
             players[name] = {
                 name,
@@ -379,7 +381,7 @@ class PendingGame {
         }
 
         const spectators: Record<string, Omit<PendingParticipant, 'user'> & { user: UserDetails }> = {};
-        for(let spectatorDetails of Object.values(this.spectators)) {
+        for(const spectatorDetails of Object.values(this.spectators)) {
             const {name, user, ...rest} = spectatorDetails;
             spectators[name] = {
                 name,

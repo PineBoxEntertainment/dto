@@ -1,6 +1,6 @@
 import { requireShootout, requireDude, requireAbility } from '../../types/cardScripts.js';
 import type Player = require('../../player.js');
-import type { ScriptContext, DudeScriptContext } from '../../types/cardScripts.js';
+
 import { isDudeCard } from '../../types/physicalCards.js';
 import ActionCard = require('../../actioncard.js');
 class CallingTheCavalry2 extends ActionCard {
@@ -24,8 +24,8 @@ class CallingTheCavalry2 extends ActionCard {
                     }));
                 };
                 const modifyHandRankEventHandler = () => {
-                    if (this.playerWithMostHorses()) {
-                        if (context.player.modifyRank(1, context)) {
+                    if(this.playerWithMostHorses()) {
+                        if(context.player.modifyRank(1, context)) {
                             this.game.addMessage('{0}\'s hand rank is increased by 1 thanks to {1} since their posse has the most horses; Current hand rank is {2}', context.player, this, context.player.getTotalRank());
                         }
                     }
@@ -56,25 +56,25 @@ class CallingTheCavalry2 extends ActionCard {
         });
     }
     getNumberOfMountsForPlayer(player: Player) {
-        let playerPosse = requireShootout(this.game).getPosseByPlayer(player);
-        if (playerPosse) {
+        const playerPosse = requireShootout(this.game).getPosseByPlayer(player);
+        if(playerPosse) {
             return playerPosse.getDudes(dude => dude.hasHorse()).length;
         }
         return 0;
     }
     playerWithMostHorses() {
         const players = this.game.getPlayers();
-        if (players.length < 2) {
+        if(players.length < 2) {
             return;
         }
-        let horseNumbers = players.map(player => {
+        const horseNumbers = players.map(player => {
             return {
                 player,
                 horses: this.getNumberOfMountsForPlayer(player)
             };
         });
-        let sorted = horseNumbers.sort((a, b) => b.horses - a.horses);
-        if (sorted[0].horses === sorted[1].horses) {
+        const sorted = horseNumbers.sort((a, b) => b.horses - a.horses);
+        if(sorted[0].horses === sorted[1].horses) {
             return;
         }
         return sorted[0].player;

@@ -1,7 +1,7 @@
 import { requireDudes } from '../../types/cardScripts.js';
 import { requireOpponent } from '../../types/cardScripts.js';
 import { isDudeCard } from '../../types/physicalCards.js';
-import { requireDude } from '../../types/cardScripts.js';
+
 import { requireCard } from '../../types/cardScripts.js';
 import ActionCard = require('../../actioncard.js');
 import PhaseNames = require('../../Constants/PhaseNames.js');
@@ -26,7 +26,7 @@ class LightingTheFuse extends ActionCard {
                 const kaboomification = () => this.game.resolveGameAction(GameActions.returnCardToHand({ card: chosenTarget }), context).thenExecute(() => {
                     this.game.addMessage('{0} uses {1} to detonate {2}', context.player, this, chosenTarget);
                 });
-                if (this.game.currentPhase === PhaseNames.Gambling) {
+                if(this.game.currentPhase === PhaseNames.Gambling) {
                     context.game.promptForYesNo(thecheater, {
                         title: `Do you want to send two dudes to disarm the bomb at ${chosenTarget.title}?`,
                         onYes: () => {
@@ -59,11 +59,10 @@ class LightingTheFuse extends ActionCard {
                         onNo: () => kaboomification(),
                         source: this
                     });
-                }
-                else { //not gambling, must be a shootout
+                } else { //not gambling, must be a shootout
                     kaboomification();
                 }
-            },
+            }
         });
     }
 }

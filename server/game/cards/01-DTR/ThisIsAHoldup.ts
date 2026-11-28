@@ -13,10 +13,10 @@ class ThisIsAHoldup extends ActionCard {
                 card.locationCard.owner !== card.controller),
             handler: context => {
                 const bootedDude = requireDude(context.costs.boot);
-                let robbedLocation = requireCard(bootedDude.locationCard);
-                let robbedPlayer = requireOpponent(context.player);
+                const robbedLocation = requireCard(bootedDude.locationCard);
+                const robbedPlayer = requireOpponent(context.player);
                 let robbedAmount = Number(robbedLocation.production);
-                if (robbedAmount > robbedPlayer.ghostrock) {
+                if(robbedAmount > robbedPlayer.ghostrock) {
                     robbedAmount = robbedPlayer.ghostrock;
                 }
                 context.player.modifyGhostRock(robbedAmount);

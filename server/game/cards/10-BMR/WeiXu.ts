@@ -15,5 +15,4 @@ class WeiXu extends DudeCard {
     }
 }
 
-
 export = WeiXu;

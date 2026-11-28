@@ -51,11 +51,11 @@ class Unprepared2 extends ActionCard {
                     multiSelect: true,
                     numCards: 2,
                     onSelect: (player, cards) => {
-                        if (!Array.isArray(cards)) {
+                        if(!Array.isArray(cards)) {
                             throw new TypeError('This selection requires a card collection');
                         }
                         const selectedCards = cards.map(requireCard);
-                        if (selectedCards && selectedCards.length > 0) {
+                        if(selectedCards && selectedCards.length > 0) {
                             player.bootCards(selectedCards, context);
                             this.applyAbilityEffect(resolvedAbility, ability => ({
                                 match: selectedCards,

@@ -12,9 +12,9 @@ class TheRDRanch extends DeedCard {
             handler: context => {
                 context.player.modifyGhostRock(2);
                 context.player.pull((pulledCard, pulledValue, pulledSuit) => {
-                    if (pulledSuit === 'Clubs') {
+                    if(pulledSuit === 'Clubs') {
                         const dudesHere = this.game.getDudesAtLocation(this.gamelocation);
-                        if (dudesHere.length) {
+                        if(dudesHere.length) {
                             context.player.discardCards(dudesHere);
                         }
                         this.game.resolveGameAction(GameActions.discardCard({ card: this }), context);

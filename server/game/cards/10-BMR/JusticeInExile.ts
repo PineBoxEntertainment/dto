@@ -16,20 +16,20 @@ class JusticeInExile extends OutfitCard {
                 onDrawHandsRevealed: () => this.controller.getOpponent().isCheatin()
             },
             handler: context => {
-const resolvedAbility = requireAbility(context);
+                const resolvedAbility = requireAbility(context);
 
                 const opponent = requireOpponent(context.player);
                 const choosingPlayer = context.player.isCheatin() ? opponent : context.player;
                 resolvedAbility.selectAnotherTarget(choosingPlayer, context, {
                     activePromptTitle: 'Choose a card to raise bounty',
-                    cardCondition: { 
-                        location: 'play area', 
+                    cardCondition: {
+                        location: 'play area',
                         condition: card => isDudeCard(card) && (card.controller === opponent)
                     },
                     cardType: 'dude',
                     gameAction: 'addBounty',
                     onSelect: (player, card) => {
-const selectedCard = requireDude(card);
+                        const selectedCard = requireDude(card);
 
                         this.game.resolveGameAction(GameActions.addBounty({ card: selectedCard }), context);
                         this.game.addMessage('{0} raises bounty on {1} due to {2}', player, selectedCard, this);
@@ -58,7 +58,7 @@ const selectedCard = requireDude(card);
                         onYes: player => {
                             context.replaceHandler(event => {
                                 this.game.resolveGameAction(GameActions.aceCard({ card: requireCard(event.card) }), context).thenExecute(() => {
-                                    this.game.addMessage('{0} uses {1} to gain 2 GR and ace {2} instead of discarding', 
+                                    this.game.addMessage('{0} uses {1} to gain 2 GR and ace {2} instead of discarding',
                                         player, this, event.card);
                                 });
                             });
@@ -69,7 +69,7 @@ const selectedCard = requireDude(card);
                     this.game.addMessage('{0} uses {1} to gain 2 GR', context.player, this);
                 }
             }
-        });        
+        });
     }
 
     jieReactCondition(event: CardScriptEvent<'onCardDiscarded' | 'onCardLeftPlay'>) {
@@ -77,10 +77,9 @@ const selectedCard = requireDude(card);
             event.card.controller !== this.owner &&
             isDudeCard(event.card) &&
             event.card.isWanted() &&
-            (event.originalGameLocation ? this.game.getDudesAtLocation(event.originalGameLocation, dude => 
+            (event.originalGameLocation ? this.game.getDudesAtLocation(event.originalGameLocation, dude =>
                 dude.controller === this.owner && dude.hasKeyword('deputy')).length : 0);
     }
 }
-
 
 export = JusticeInExile;

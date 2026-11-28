@@ -5,7 +5,7 @@ import type Game=require('../../../server/game/game.js');
 
 interface Fixture {
     player: WithSpies<Player, 'addOutfitToTown'>;
-    gameSpy: WithSpies<Game, 'addMessage'|'queueSimpleStep'|'raiseEvent'>;
+    gameSpy: WithSpies<Game, 'addMessage' | 'queueSimpleStep' | 'raiseEvent'>;
     attachmentOwner: WithSpies<Player, 'addOutfitToTown'>;
     attachment: DrawCard;
     card: DrawCard;
@@ -15,18 +15,18 @@ import DrawCard=require('../../../server/game/drawcard.js');
 
 describe('Player', function(this: Fixture) {
     beforeEach(function(this: Fixture) {
-        this.gameSpy=spiedGame(['addMessage', 'queueSimpleStep', 'raiseEvent']);
+        this.gameSpy = spiedGame(['addMessage', 'queueSimpleStep', 'raiseEvent']);
         this.gameSpy.queueSimpleStep.and.callFake((step: () => unknown) => step());
-        this.player=spyMethods(new Player('1', { username: 'Player 1', settings: {} }, true, this.gameSpy), ['addOutfitToTown']);
-        this.player.deck={};
+        this.player = spyMethods(new Player('1', { username: 'Player 1', settings: {} }, true, this.gameSpy), ['addOutfitToTown']);
+        this.player.deck = {};
         this.player.initialise();
-        this.player.phase='high noon';
-        this.attachmentOwner=spyMethods(new Player('2', { username: 'Player 2', settings: {} }, false, this.gameSpy), ['addOutfitToTown']);
+        this.player.phase = 'high noon';
+        this.attachmentOwner = spyMethods(new Player('2', { username: 'Player 2', settings: {} }, false, this.gameSpy), ['addOutfitToTown']);
         this.attachmentOwner.initialise();
-        this.attachment=new DrawCard(this.attachmentOwner, {});
+        this.attachment = new DrawCard(this.attachmentOwner, {});
         spyOn(this.attachment, 'canAttach').and.returnValue(true);
-        this.card=new DrawCard(this.player, {});
-        this.card.location='play area';
+        this.card = new DrawCard(this.player, {});
+        this.card.location = 'play area';
         this.player.cardsInPlay.push(this.card);
         this.player.attach(this.attachment, this.card, 'ability');
         expect(this.card.attachments).toContain(this.attachment);
@@ -37,7 +37,7 @@ describe('Player', function(this: Fixture) {
     describe('removeAttachment', function(this: Fixture) {
         beforeEach(function(this: Fixture) {
             spyOn(this.attachment, 'leavesPlay');
-            this.attachment.location='play area';
+            this.attachment.location = 'play area';
             this.player.removeAttachment(this.attachment);
         });
         it('should leave play', function(this: Fixture) {

@@ -23,7 +23,7 @@ class UiPrompt<Card = unknown, Player extends PromptPlayer<Card> = PromptPlayer<
     }
 
     setPrompt() {
-        for(let player of this.game.getPlayers(false)) {
+        for(const player of this.game.getPlayers(false)) {
             if(this.activeCondition(player)) {
                 player.setPrompt(this.addDefaultCommandToButtons(this.activePrompt(player)));
             } else {
@@ -41,16 +41,16 @@ class UiPrompt<Card = unknown, Player extends PromptPlayer<Card> = PromptPlayer<
     }
 
     addDefaultCommandToButtons(original: PromptData<Card> | undefined): PromptData<Card> {
-        var prompt = Object.assign({}, original);
+        const prompt = Object.assign({}, original);
         if(prompt.buttons) {
-            for(let button of prompt.buttons) {
+            for(const button of prompt.buttons) {
                 button.command = button.command || 'menuButton';
                 button.promptId = this.promptId;
             }
         }
 
         if(prompt.controls) {
-            for(let control of prompt.controls) {
+            for(const control of prompt.controls) {
                 control.promptId = this.promptId;
             }
         }
@@ -67,7 +67,7 @@ class UiPrompt<Card = unknown, Player extends PromptPlayer<Card> = PromptPlayer<
             this.handleSolo();
             this.soloCompleted = true;
         }
-        var completed = this.isComplete();
+        const completed = this.isComplete();
 
         if(completed) {
             this.clearPrompts();
@@ -80,7 +80,7 @@ class UiPrompt<Card = unknown, Player extends PromptPlayer<Card> = PromptPlayer<
     }
 
     clearPrompts() {
-        for(let player of this.game.getPlayers(false)) {
+        for(const player of this.game.getPlayers(false)) {
             player.cancelPrompt();
         }
     }
@@ -95,13 +95,13 @@ class UiPrompt<Card = unknown, Player extends PromptPlayer<Card> = PromptPlayer<
 
     canHandleSolo(): boolean | undefined {
         return !this.soloCompleted;
-    }    
+    }
 
     /**
      * Handler that will be called to handle Automaton.
      */
     handleSolo() {
-    }    
+    }
 
     /**
      * Handler that will be called once isComplete() returns true.

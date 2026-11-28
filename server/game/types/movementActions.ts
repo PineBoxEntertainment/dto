@@ -1,6 +1,6 @@
 import type { NonChoosingOpponent } from './prompts.js';
-import type { ActionCard, ActionPlayer, ActionProperties, ActionContext, ActionOptions, BountyCollector, BountyCard, CardActionProperties } from './gameActions.js';
-import type {ReducerPlayer} from './reducers.js';
+import type { ActionCard, ActionPlayer, ActionProperties, ActionContext, ActionOptions, CardActionProperties } from './gameActions.js';
+
 import type { PlayingType } from './reducers.js';
 
 export interface LeavingOpponent extends NonChoosingOpponent {modifyGhostRock(amount: number): unknown}

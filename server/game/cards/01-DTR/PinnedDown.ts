@@ -23,8 +23,8 @@ class PinnedDown extends ActionCard {
                         ability.effects.selectAsFirstCasualty(this)
                     ]
                 }));
-                let eventHandler = (event: GameEvent<'onShooterPicked'>) => {
-                    if (event.card === chosenTarget) {
+                const eventHandler = (event: GameEvent<'onShooterPicked'>) => {
+                    if(event.card === chosenTarget) {
                         this.applyAbilityEffect(resolvedAbility, ability => ({
                             match: chosenTarget,
                             effect: [

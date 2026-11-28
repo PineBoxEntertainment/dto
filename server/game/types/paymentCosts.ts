@@ -1,8 +1,8 @@
-import type {PlayingType, ReducerCard} from './reducers.js';
-import type {GhostRockPayment} from './ghostRock.js';
-import type {CardCostResolution} from './cardCosts.js';
+import type { PlayingType } from './reducers.js';
+import type { GhostRockPayment } from './ghostRock.js';
+import type { CardCostResolution } from './cardCosts.js';
 
-import type {ManagedReducer} from './core.js';
+import type { ManagedReducer } from './core.js';
 export interface PaidReducer extends ManagedReducer {
     isExpired(): boolean;
     registerEvents(): void;

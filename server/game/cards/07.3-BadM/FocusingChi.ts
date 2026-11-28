@@ -17,7 +17,7 @@ class FocusingChi extends TechniqueCard {
             },
             handler: context => {
                 const kfDude = requireDude(context.event.props.pullingDude);
-                if (kfDude.booted) {
+                if(kfDude.booted) {
                     this.game.promptForYesNo(context.player, {
                         title: `Do you want to unboot ${kfDude.title}`,
                         onYes: player => {
@@ -61,15 +61,15 @@ class FocusingChi extends TechniqueCard {
                     },
                     source: this
                 });
-            },
+            }
         });
     }
     focusingOption(player: Player, arg: string) {
-        if (arg === 'putOnTop') {
+        if(arg === 'putOnTop') {
             player.moveCardToTopOfDeck(this);
             this.game.addMessage('{0} uses {1} to put it on top of their deck', player, this);
         }
-        if (arg === 'drawCard') {
+        if(arg === 'drawCard') {
             player.drawCardsToHand(1, requireContext(this.abilityContext)).thenExecute(() => this.game.addMessage('{0} uses {1} to draw a card', player, this));
         }
         return true;

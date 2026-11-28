@@ -34,22 +34,21 @@ class ProtectionRacket extends OutfitCard {
                 }
                 if(amountGRGained) {
                     context.player.modifyGhostRock(amountGRGained);
-                    this.game.addMessage('{0} uses {1} and boots {2} to gain {3} GR', 
+                    this.game.addMessage('{0} uses {1} and boots {2} to gain {3} GR',
                         context.player, this, context.costs.boot, amountGRGained);
                 } else {
-                    this.game.addMessage('{0} uses {1} and boots {2} but does not gain any GR', 
+                    this.game.addMessage('{0} uses {1} and boots {2} but does not gain any GR',
                         context.player, this, context.costs.boot);
                 }
                 if(numOfOccupiedDeeds >= 3) {
                     requireDude(context.costs.boot).modifyControl(1);
                     this.game.resolveGameAction(GameActions.addBounty({ card: requireDude(context.costs.boot) }), context);
-                    this.game.addMessage('{0} uses {1} to add 1 permanent CP and 1 bounty to {2}', 
+                    this.game.addMessage('{0} uses {1} to add 1 permanent CP and 1 bounty to {2}',
                         context.player, this, context.costs.boot);
                 }
             }
         });
     }
 }
-
 
 export = ProtectionRacket;

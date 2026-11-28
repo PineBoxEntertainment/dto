@@ -1,9 +1,9 @@
 import type { NonChoosingOpponent } from './prompts.js';
-import type {SelectableCard} from './selectors.js';
-import type {CardSelectionProperties} from './prompts.js';
-import type {SelectionContext} from './selectors.js';
-import type {ActionPlayer} from './cardActions.js';
-import type {ReactionPlayer} from './triggeredAbilities.js';
+import type { SelectableCard } from './selectors.js';
+import type { CardSelectionProperties } from './prompts.js';
+import type { SelectionContext } from './selectors.js';
+import type { ActionPlayer } from './cardActions.js';
+import type { ReactionPlayer } from './triggeredAbilities.js';
 
 export interface SpellCard extends SelectableCard {
     title?: string;
@@ -11,7 +11,7 @@ export interface SpellCard extends SelectableCard {
     canCastSpell?(spell: SpellCard): boolean | null | undefined;
     getSkillForCard?(spell: SpellCard): string | undefined;
 }
-export interface SpellPlayer<Card extends SpellCard> {
+export interface SpellPlayer<_Card extends SpellCard> {
     cardsInPlay: import('../drawcard.js')[];
     pullForSkill: import('../player.js')['pullForSkill'];
 }

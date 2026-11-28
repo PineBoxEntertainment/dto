@@ -57,10 +57,14 @@ export interface RoundPromptGame<Card extends RoundPromptCard = RoundPromptCard,
 
 export function requireAutomaton<Card extends RoundPromptCard, Player extends RoundPromptPlayer<Card>>(
     game: RoundPromptGame<Card, Player>): Player & SoloRoundChoices<Card, Player> {
-    if(!game.automaton) { throw new TypeError('Solo round prompt requires an automaton'); }
+    if(!game.automaton) {
+        throw new TypeError('Solo round prompt requires an automaton');
+    }
     return game.automaton;
 }
 export function requireCardArray<Card>(cards: Card | Card[] | undefined): Card[] {
-    if(!Array.isArray(cards)) { throw new TypeError('Round discard selection requires an array'); }
+    if(!Array.isArray(cards)) {
+        throw new TypeError('Round discard selection requires an array');
+    }
     return cards;
 }

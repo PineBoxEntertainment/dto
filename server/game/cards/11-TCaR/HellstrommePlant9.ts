@@ -35,11 +35,11 @@ class HellstrommePlant9 extends DeedCard {
                 this.game.resolveGameAction(GameActions.unbootCard({ card: chosenTarget }), context);
                 this.context = Object.assign(context, { target: chosenTarget });
                 const abilities = [...chosenTarget.abilities.actions, ...chosenTarget.abilities.reactions];
-                if (abilities.length === 0) {
+                if(abilities.length === 0) {
                     this.game.addMessage('{0} uses {1} on {2}, but it does not have any ability to refresh', context.player, this, chosenTarget);
                     return;
                 }
-                if (abilities.length > 1) {
+                if(abilities.length > 1) {
                     const buttons = abilities.map(ability => {
                         const title = 'title' in ability && typeof ability.title === 'string' ? ability.title : undefined;
                         return { text: title, arg: title, method: 'refreshAbility' };
@@ -51,8 +51,7 @@ class HellstrommePlant9 extends DeedCard {
                         },
                         source: this
                     });
-                }
-                else {
+                } else {
                     requireContext(this.context).defaultAbility = true;
                     this.refreshAbility(context.player, 'title' in abilities[0] && typeof abilities[0].title === 'string' ? abilities[0].title : undefined);
                 }
@@ -62,13 +61,12 @@ class HellstrommePlant9 extends DeedCard {
     refreshAbility(player: Player, arg: string | undefined) {
         const selectedAbility = [...requireContext(this.context).target.abilities.actions, ...requireContext(this.context).target.abilities.reactions]
             .find(ability => 'title' in ability && ability.title === arg);
-        if (selectedAbility) {
+        if(selectedAbility) {
             selectedAbility.resetAbilityUsage();
         }
-        if (requireContext(this.context).defaultAbility) {
+        if(requireContext(this.context).defaultAbility) {
             this.game.addMessage('{0} uses {1} on {2} to refresh its ability', player, this, requireContext(this.context).target);
-        }
-        else {
+        } else {
             this.game.addMessage('{0} uses {1} on {2} to refresh "{3}" ability', player, this, requireContext(this.context).target, arg);
         }
         return true;

@@ -13,7 +13,7 @@ class Champion extends SpellCard {
             onSuccess: (context) => {
                 this.game.addMessage('{0} uses {1} to gain 1 GR', context.player, this);
                 context.player.modifyGhostRock(1);
-            },
+            }
         });
         this.spellAction({
             title: 'Shootout: Boot to make stud',
@@ -53,7 +53,7 @@ class Champion extends SpellCard {
                     until: 'onShootoutPhaseFinished',
                     condition: event => event.card.equals(requireCard(context.costs.boot))
                 }, eventHandler);
-            },
+            }
         });
     }
 }

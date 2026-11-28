@@ -34,14 +34,13 @@ class BlueLightnin extends GoodsCard {
         });
     }
     giveBonus(player: Player, arg: string) {
-        if (arg === 'hucksterBonus') {
+        if(arg === 'hucksterBonus') {
             this.applyAbilityEffect(requireAbility(requireContext(this.abilityContext)), ability => ({
                 match: requireDude(this.parent),
                 effect: ability.effects.modifySkillRating('huckster', 1)
             }));
             this.game.addMessage('{0} uses {1} and boots {2} to give {3} +1 Huckster skill rating', player, this, requireContext(this.abilityContext).costs.boot, this.parent);
-        }
-        else if (arg === 'bulletBonus') {
+        } else if(arg === 'bulletBonus') {
             this.applyAbilityEffect(requireAbility(requireContext(this.abilityContext)), ability => ({
                 match: requireDude(this.parent),
                 effect: ability.effects.modifyBullets(1)

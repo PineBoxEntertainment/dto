@@ -1,4 +1,4 @@
-import { requireOpponent, findOpponent, requireDude, requireAbility } from '../../types/cardScripts.js';
+import { findOpponent, requireDude, requireAbility } from '../../types/cardScripts.js';
 import type { ScriptContext } from '../../types/cardScripts.js';
 import type AbilityDsl = require('../../abilitydsl.js');
 import DudeCard = require('../../dudecard.js');
@@ -31,26 +31,25 @@ class KeWang extends DudeCard {
                     match: chosenTarget,
                     effect: ability.effects.modifyBullets(-1)
                 }));
-                let message = '{0} uses {1} and pays {2} GR';
-                if (bootEvent.isNull()) {
+                const message = '{0} uses {1} and pays {2} GR';
+                if(bootEvent.isNull()) {
                     this.game.addMessage(message + ' to give {3} -1 bullets', context.player, this, chosenTarget.upkeep, chosenTarget);
-                }
-                else {
+                } else {
                     this.game.addMessage(message + ' to boot {3} and give them -1 bullets', context.player, this, chosenTarget.upkeep, chosenTarget);
                 }
             }
         });
     }
     minUpkeepInPosse(context: ScriptContext) {
-        if (!this.game.shootout) {
+        if(!this.game.shootout) {
             return 0;
         }
         const oppPosse = this.game.shootout.getPosseByPlayer(findOpponent(context.player));
-        if (!oppPosse) {
+        if(!oppPosse) {
             return 0;
         }
         return oppPosse.getDudes().reduce((minUpkeep, dude) => {
-            if (Number(dude.upkeep) > minUpkeep) {
+            if(Number(dude.upkeep) > minUpkeep) {
                 return minUpkeep;
             }
             return Number(dude.upkeep);

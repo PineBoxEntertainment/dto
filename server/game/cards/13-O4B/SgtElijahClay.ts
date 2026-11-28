@@ -29,7 +29,7 @@ class SgtElijahClay extends DudeCard {
         });
     }
     oppPosseCondition() {
-        if (!this.game.shootout) {
+        if(!this.game.shootout) {
             return false;
         }
         const opp = findOpponent(this.controller);

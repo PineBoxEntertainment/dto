@@ -17,13 +17,12 @@ class BurnEmOut extends ActionCard {
                 cardType: 'outfit',
                 autoSelect: true
             },
-            message: context =>
-                {
-const chosenTarget = requireCard(context.target);
-return this.game.addMessage('{0} plays {1} marking {2}', context.player, this, chosenTarget);
-},
+            message: context => {
+                const chosenTarget = requireCard(context.target);
+                return this.game.addMessage('{0} plays {1} marking {2}', context.player, this, chosenTarget);
+            },
             handler: context => {
-                this.game.once('onLeaderPosseFormed', event => 
+                this.game.once('onLeaderPosseFormed', event =>
                     event.shootout.actOnLeaderPosse(dude => this.game.resolveGameAction(GameActions.addBounty({ card: dude }), context)));
             },
             onSuccess: (job, jobContext) => {
@@ -34,21 +33,22 @@ return this.game.addMessage('{0} plays {1} marking {2}', context.player, this, c
                     title: `Look at ${requireOpponent(context.player).name}'s hand to ace a card`,
                     numToShow: requireOpponent(context.player).hand.length,
                     onSelect: (player, cards) => {
-if(!Array.isArray(cards)) { throw new TypeError('This selection requires a card collection'); }
-const selectedCards = cards.map(requireCard);
-return player.aceCards(selectedCards, () =>
-                        context.game.addMessage('{0} uses {1} to ace {2} from {3}\'s hand', 
-                            context.player, this, selectedCards, requireOpponent(context.player)), {}, context);
-},
+                        if(!Array.isArray(cards)) {
+                            throw new TypeError('This selection requires a card collection');
+                        }
+                        const selectedCards = cards.map(requireCard);
+                        return player.aceCards(selectedCards, () =>
+                            context.game.addMessage('{0} uses {1} to ace {2} from {3}\'s hand',
+                                context.player, this, selectedCards, requireOpponent(context.player)), {}, context);
+                    },
                     onCancel: () =>
                         context.game.addMessage('{0} uses {1}, but does not ace any card', context.player, this),
-                    context,
+                    context
 
                 }), context);
             }
         });
     }
 }
-
 
 export = BurnEmOut;

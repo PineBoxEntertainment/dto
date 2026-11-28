@@ -3,10 +3,14 @@ import {registerLobbyActions, registerGameActions} from '../../server/monitoring
 
 function recorder() {
     const actions = new Map<string, SimpleAction | ParameterAction>();
-    const monitor = {action(name: string, handler: SimpleAction | ParameterAction) {actions.set(name, handler);}};
+    const monitor = {action(name: string, handler: SimpleAction | ParameterAction) {
+        actions.set(name, handler);
+    }};
     return {monitor, actions, invoke(name: string, ...args: unknown[]) {
         const action = actions.get(name);
-        if(!action) {throw new Error(`Unregistered monitoring action ${name}`);}
+        if(!action) {
+            throw new Error(`Unregistered monitoring action ${name}`);
+        }
         // PMX dispatches these heterogeneous callbacks by their recorded arity.
         Reflect.apply(action, undefined, args);
     }};
@@ -30,7 +34,9 @@ describe('Runtime monitoring actions', () => {
 
     it('replies with the original status and debug objects', () => {
         const {invoke, status, dump} = fixture(), replies: object[] = [];
-        const reply: Reply = result => {replies.push(result);};
+        const reply: Reply = result => {
+            replies.push(result);
+        };
         invoke('status', reply); invoke('debug', reply);
         expect(replies[0]).toBe(status); expect(replies[1]).toBe(dump);
     });
@@ -45,7 +51,9 @@ describe('Runtime monitoring actions', () => {
 
         it(`rejects missing or malformed ${name} node arguments without invoking the router`, () => {
             const {invoke, lobby} = fixture(), reply = jasmine.createSpy('reply');
-            for(const invalid of [undefined, null, '', {}, [], false, 1]) {invoke(name, invalid, reply);}
+            for(const invalid of [undefined, null, '', {}, [], false, 1]) {
+                invoke(name, invalid, reply);
+            }
             expect(reply.calls.count()).toBe(7); expect(reply).toHaveBeenCalledWith({error: `Need to specify node to ${name}`});
             expect(lobby.disableNode).not.toHaveBeenCalled(); expect(lobby.enableNode).not.toHaveBeenCalled();
         });

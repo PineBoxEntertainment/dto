@@ -17,27 +17,25 @@ class Disarm extends ActionCard {
             handler: context => {
                 const chosenTarget = requireDude(context.target);
                 const resolvedAbility = requireAbility(context);
-                if (chosenTarget.hasAttachment()) {
+                if(chosenTarget.hasAttachment()) {
                     resolvedAbility.selectAnotherTarget(context.player, context, {
                         activePromptTitle: 'Select attachment',
                         waitingPromptTitle: 'Waiting for opponent to select attachment',
                         cardCondition: card => card instanceof DrawCard && card.parent === chosenTarget,
                         onSelect: (player, att) => {
                             const selectedAtt = requireCard(att);
-                            if (this.game.shootout) {
-                                if (selectedAtt.isUnique()) {
+                            if(this.game.shootout) {
+                                if(selectedAtt.isUnique()) {
                                     this.game.resolveGameAction(GameActions.discardCard({ card: selectedAtt }), context).thenExecute(() => {
                                         this.game.addMessage('{0} uses {1} to discard {2}\'s attachment {3}', context.player, this, chosenTarget, selectedAtt);
                                     });
-                                }
-                                else {
+                                } else {
                                     this.game.resolveGameAction(GameActions.aceCard({ card: selectedAtt }), context).thenExecute(() => {
                                         this.game.addMessage('{0} uses {1} to ace {2}\'s attachment {3}', context.player, this, chosenTarget, selectedAtt);
                                     });
                                 }
                                 this.game.resolveGameAction(GameActions.decreaseCasualties({ player: context.player }), context);
-                            }
-                            else {
+                            } else {
                                 this.game.resolveGameAction(GameActions.bootCard({ card: selectedAtt }), context).thenExecute(() => {
                                     this.game.addMessage('{0} uses {1} to boot {2}\'s attachment {3}', context.player, this, chosenTarget, selectedAtt);
                                 });
@@ -48,12 +46,12 @@ class Disarm extends ActionCard {
                     });
                 }
                 this.game.queueSimpleStep(() => {
-                    if (this.game.shootout) {
+                    if(this.game.shootout) {
                         this.game.resolveGameAction(GameActions.decreaseCasualties({ player: context.player }), context).thenExecute(() => {
                             this.game.addMessage('{0} uses {1} to ignore all casualties this round', context.player, this);
                         });
                     }
-                    if (!context.player.isCheatin()) {
+                    if(!context.player.isCheatin()) {
                         resolvedAbility.selectAnotherTarget(context.player, context, {
                             activePromptTitle: 'Select your dude',
                             waitingPromptTitle: 'Waiting for opponent to select dude',

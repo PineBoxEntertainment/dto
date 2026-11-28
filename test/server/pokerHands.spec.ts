@@ -2,7 +2,7 @@ import HandResult = require('../../server/game/handresult');
 
 function card(value: number, suit = 'Clubs', code = 'ordinary') {
     return {value, suit, code, uuid: `${value}-${suit}-${code}`, type: code === 'ordinary' ? 'dude' : 'joker', getType() {
-        return this.type; 
+        return this.type;
     }};
 }
 function result(cards: ReturnType<typeof card>[] | null, lowest = false, solo = false) {

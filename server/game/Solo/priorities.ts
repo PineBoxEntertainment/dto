@@ -56,8 +56,8 @@ const Priorities = {
     },
     draw: function(afterShootout = false) {
         return (dude1: DudeCard, dude2: DudeCard) => {
-            let isDraw1 = afterShootout ? dude1.isDrawAfterShootout() : dude1.isDraw();
-            let isDraw2 = afterShootout ? dude2.isDrawAfterShootout() : dude2.isDraw();
+            const isDraw1 = afterShootout ? dude1.isDrawAfterShootout() : dude1.isDraw();
+            const isDraw2 = afterShootout ? dude2.isDrawAfterShootout() : dude2.isDraw();
             return booleanCondition(isDraw1, isDraw2);
         };
     },

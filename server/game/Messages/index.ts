@@ -14,7 +14,7 @@ function createEachPlayerTargetingForCardType(cardType: string): NonNullable<Abi
 }
 
 function createEachPlayerSecretTargetingForCardType(cardType: string) {
-    let result = createEachPlayerTargetingForCardType(cardType);
+    const result = createEachPlayerTargetingForCardType(cardType);
     return Object.assign(result, {
         selected: `{targetSelection.choosingPlayer} chooses ${cardType} for {source}`
     });

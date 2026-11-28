@@ -13,12 +13,12 @@ class HattieDeLorre extends DudeCard {
                 cardType: ['dude']
             },
             message: context => {
-const chosenTarget = requireDude(context.target);
-return this.game.addMessage('{0} uses {1} to reduce {2}\'s bullets by 5', context.player, this, chosenTarget);
-},
+                const chosenTarget = requireDude(context.target);
+                return this.game.addMessage('{0} uses {1} to reduce {2}\'s bullets by 5', context.player, this, chosenTarget);
+            },
             handler: context => {
-const chosenTarget = requireDude(context.target);
-const resolvedAbility = requireAbility(context);
+                const chosenTarget = requireDude(context.target);
+                const resolvedAbility = requireAbility(context);
 
                 this.applyAbilityEffect(resolvedAbility, ability => ({
                     match: chosenTarget,
@@ -30,6 +30,5 @@ const resolvedAbility = requireAbility(context);
         });
     }
 }
-
 
 export = HattieDeLorre;

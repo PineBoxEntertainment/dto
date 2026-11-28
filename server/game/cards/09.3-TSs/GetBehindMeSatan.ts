@@ -22,8 +22,8 @@ class GetBehindMeSatan extends SpellCard {
                 }), context).thenExecute(() => {
                     this.game.addMessage('{0} uses {1} to reduce casualties by {2}', context.player, this, blessedRating);
                 });
-                let opponentPosse = requireShootout(this.game).getPosseByPlayer(requireOpponent(context.player));
-                if (opponentPosse && opponentPosse.findInPosse(dude => dude.hasKeyword('abomination'))) {
+                const opponentPosse = requireShootout(this.game).getPosseByPlayer(requireOpponent(context.player));
+                if(opponentPosse && opponentPosse.findInPosse(dude => dude.hasKeyword('abomination'))) {
                     resolvedAbility.selectAnotherTarget(context.player, context, {
                         activePromptTitle: 'Select an abomination',
                         waitingPromptTitle: 'Waiting for opponent to select an abomination',
@@ -34,7 +34,7 @@ class GetBehindMeSatan extends SpellCard {
                         cardType: 'dude',
                         onSelect: (player, card) => {
                             const selectedCard = requireDude(card);
-                            let eventHandler = () => this.lastingEffect(resolvedAbility, ability => ({
+                            const eventHandler = () => this.lastingEffect(resolvedAbility, ability => ({
                                 until: {
                                     onShootoutRoundFinished: () => true
                                 },
@@ -48,7 +48,7 @@ class GetBehindMeSatan extends SpellCard {
                         }
                     });
                 }
-            },
+            }
         });
     }
 }

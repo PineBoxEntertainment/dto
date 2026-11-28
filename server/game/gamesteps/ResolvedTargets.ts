@@ -17,7 +17,7 @@ class ResolvedTargets<Choices extends object = Record<string, unknown>, Player =
     }
 
     updateTargets(): void {
-        for(let selection of this.selections) {
+        for(const selection of this.selections) {
             // Keep the legacy directly-addressable fields, but prevent a named
             // target from replacing the collection or its lifecycle methods.
             if(selection.name === 'selections' || selection.name === 'defaultTarget' || selection.name === '__proto__' ||
@@ -42,7 +42,9 @@ class ResolvedTargets<Choices extends object = Record<string, unknown>, Player =
             !Array.isArray(this.selections[0].value);
     }
 
-    hasTargets() { return this.selections.length !== 0; }
+    hasTargets() {
+        return this.selections.length !== 0;
+    }
 
     getTargets(): Choices[keyof Choices][] {
         const targetingSelections = this.selections.filter((selection): selection is SelectedTarget<Choices, Player> =>
@@ -57,7 +59,9 @@ class ResolvedTargets<Choices extends object = Record<string, unknown>, Player =
         return result;
     }
 
-    getSelections() { return this.selections.filter(selection => selection.hasValue()); }
+    getSelections() {
+        return this.selections.filter(selection => selection.hasValue());
+    }
     getSelectionsByName<Name extends TargetName<Choices>>(name: Name) {
         return this.getSelections().filter(selection => selection.name === name);
     }

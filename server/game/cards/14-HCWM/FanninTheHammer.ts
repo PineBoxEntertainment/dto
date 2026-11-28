@@ -18,7 +18,7 @@ class FanninTheHammer extends ActionCard {
                 const chosenTarget = requireDude(context.target);
                 const resolvedAbility = requireAbility(context);
                 this.game.resolveGameAction(GameActions.bootCard({ card: chosenTarget }), context).thenExecute(() => {
-                    if (Number(chosenTarget.bullets) > 0) {
+                    if(Number(chosenTarget.bullets) > 0) {
                         resolvedAbility.selectAnotherTarget(context.player, context, {
                             activePromptTitle: 'Select dudes',
                             waitingPromptTitle: 'Waiting for opponent to select dudes',
@@ -27,7 +27,7 @@ class FanninTheHammer extends ActionCard {
                             multiSelect: true,
                             numCards: Number(chosenTarget.bullets),
                             onSelect: (player, cards) => {
-                                if (!Array.isArray(cards)) {
+                                if(!Array.isArray(cards)) {
                                     throw new TypeError('This selection requires a card collection');
                                 }
                                 const selectedCards = cards.map(requireDude);
@@ -37,7 +37,7 @@ class FanninTheHammer extends ActionCard {
                                     effect: ability.effects.modifyBullets(-1)
                                 }));
                                 const zeroBulletDudes = selectedCards.filter(card => card.getPrintedStat('bullets') === 0);
-                                if (zeroBulletDudes.length > 0) {
+                                if(zeroBulletDudes.length > 0) {
                                     this.game.addMessage('{0} uses {1} to set {2} as draw', context.player, this, zeroBulletDudes);
                                     this.applyAbilityEffect(resolvedAbility, ability => ({
                                         match: zeroBulletDudes,
@@ -48,8 +48,7 @@ class FanninTheHammer extends ActionCard {
                             },
                             source: this
                         });
-                    }
-                    else {
+                    } else {
                         this.game.addMessage('{0} uses {1} and boots {2}, but it does not have any effect', context.player, this, chosenTarget);
                     }
                 });

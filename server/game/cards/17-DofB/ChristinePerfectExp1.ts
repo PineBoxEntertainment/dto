@@ -5,7 +5,7 @@ class ChristinePerfectExp1 extends DudeCard {
     setupCardAbilities(ability: typeof AbilityDsl) {
         this.persistentEffect({
             targetController: 'current',
-            // Add always-on condition if effect is state dependent so it will be 
+            // Add always-on condition if effect is state dependent so it will be
             // rechecked after every event
             condition: () => this.game.shootout && this.game.shootout.isJob() &&
                 this.isParticipating() &&

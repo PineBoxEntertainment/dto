@@ -26,7 +26,7 @@ import SelectCardPrompt = require('../../../server/game/gamesteps/selectcardprom
 
 describe('the SelectCardPrompt', function(this: Fixture) {
     function createCardSpy(properties: Partial<Card> = {}): Card {
-        let card = spiedCard(['allowGameAction', 'getType']);
+        const card = spiedCard(['allowGameAction', 'getType']);
         card.getType.and.returnValue('dude');
         card.allowGameAction.and.returnValue(true);
         Object.assign(card, properties);

@@ -6,9 +6,13 @@ class HandlerGameActionWrapper<Context extends object = object> extends GameActi
         super('handler');
         this.handler = handler;
     }
-    allow() { return true; }
+    allow() {
+        return true;
+    }
     createEvent(context: Context) {
-        return this.event('__PLACEHOLDER_EVENT__', {}, () => { this.handler(context); });
+        return this.event('__PLACEHOLDER_EVENT__', {}, () => {
+            this.handler(context);
+        });
     }
 }
 export = HandlerGameActionWrapper;

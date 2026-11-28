@@ -1,5 +1,5 @@
-import {game as gameFixture} from '../helpers/fixtures.js';
-import {spyMethods} from '../helpers/spies.js';
+import { game as gameFixture } from '../helpers/fixtures.js';
+import { spyMethods } from '../helpers/spies.js';
 
 import Automaton = require('../../server/game/Solo/automaton.js');
 import DudeCard = require('../../server/game/dudecard.js');
@@ -9,9 +9,8 @@ import type Game from '../../server/game/game.js';
 import type Player from '../../server/game/player.js';
 import DrawCard = require('../../server/game/drawcard.js');
 
-import {shootout} from '../helpers/shootout.js';
-import type {EngineCardData} from '../../server/game/types/physicalCards.js';
-import type {WithSpies} from '../helpers/spies.js';
+import type { EngineCardData } from '../../server/game/types/physicalCards.js';
+import type { WithSpies } from '../helpers/spies.js';
 import Event = require('../../server/game/event.js');
 import PlayWindow = require('../../server/game/gamesteps/playwindow.js');
 interface Fixture {
@@ -26,7 +25,9 @@ describe('Solo engine compatibility', function(this: Fixture) {
     beforeEach(function(this: Fixture) {
         this.game = spyMethods(gameFixture(), ['addMessage', 'addAlert']);
         this.steps = [];
-        this.game.queueSimpleStep = handler => { this.steps.push(handler); };
+        this.game.queueSimpleStep = handler => {
+            this.steps.push(handler);
+        };
         this.player = new Automaton(this.game, {username: 'automaton', settings: {timerSettings: {}}});
         this.player.outfit = new OutfitCard(this.player, {type_code: 'outfit'});
         this.archetype = this.player.decisionEngine;
@@ -69,7 +70,9 @@ describe('Solo engine compatibility', function(this: Fixture) {
         const discard = spyOn(this.player, 'discardCards');
         spyOn(this.player, 'drawCardsToDrawHand').and.callFake((number: number) => {
             const event = new Event('draw', {cards: number === 5 ? stud : [goodDraw, otherDraw]}).withPayload();
-            event.thenExecute = handler => { handler(event); return event; };
+            event.thenExecute = handler => {
+                handler(event); return event;
+            };
             return event;
         });
         this.player.makeDrawHand(5, 2);

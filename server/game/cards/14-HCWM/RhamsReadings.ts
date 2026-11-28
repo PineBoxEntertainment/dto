@@ -13,25 +13,22 @@ class RhamsReadings extends DeedCard {
             handler: context => {
                 const opponent = requireOpponent(context.player);
                 let topCard = opponent.drawDeck[0];
-                if (topCard.getType() === 'joker') {
-                    let jokercard = topCard;
+                if(topCard.getType() === 'joker') {
+                    const jokercard = topCard;
                     this.game.resolveGameAction(GameActions.aceCard({ card: topCard }), context).thenExecute(() => {
-                        if (opponent.drawDeck.length > 0) {
+                        if(opponent.drawDeck.length > 0) {
                             topCard = opponent.drawDeck[0];
                             this.game.addMessage('{0} uses {1} to reveal {2} which is aced and {3} is revealed as the top card of {4}\'s deck instead', context.player, this, jokercard, topCard, opponent);
-                        }
-                        else {
+                        } else {
                             this.game.addMessage('{0} uses {1} to reveal {2} which is aced but there are no more cards in {3}\'s draw deck to reveal', context.player, this, jokercard, opponent);
                         }
                     });
-                }
-                else {
+                } else {
                     const topDiscard = opponent.discardPile.length > 0 ? opponent.discardPile[0] : null;
-                    if (topDiscard && topDiscard.getType() !== 'joker' && (topCard.suit.toLowerCase() === topDiscard.suit.toLowerCase() || topCard.value === topDiscard.value)) {
+                    if(topDiscard && topDiscard.getType() !== 'joker' && (topCard.suit.toLowerCase() === topDiscard.suit.toLowerCase() || topCard.value === topDiscard.value)) {
                         context.player.modifyGhostRock(1);
                         this.game.addMessage('{0} uses {1} to reveal {2} as the top card of {3}\'s deck, and gains 1 GR', context.player, this, topCard, opponent);
-                    }
-                    else {
+                    } else {
                         this.game.addMessage('{0} uses {1} to reveal {2} as the top card of {3}\'s deck, but does not gain any GR', context.player, this, topCard, opponent);
                     }
                 }

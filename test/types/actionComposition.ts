@@ -18,7 +18,7 @@ export function checkComposition(context: Context): void {
         createEvent: properties => new Event('custom', {amount: properties.amount}).withPayload()
     }, context => ({amount: context.amount}));
     adapter.thenExecute(event => event.amount);
-    adapter.then(parent => ({handler: then => then.parentContext.amount + then.event.amount + then.source.influence}));
+    adapter.then(_parent => ({handler: then => then.parentContext.amount + then.event.amount + then.source.influence}));
     const simultaneous = new SimultaneousAction<Card, Player, Game, Context>([adapter]);
     simultaneous.then({handler: then => then.game.round});
     const handler = new Handler<Context>({handler: context => context.source.influence});

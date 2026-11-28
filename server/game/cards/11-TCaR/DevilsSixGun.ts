@@ -27,7 +27,7 @@ class DevilsSixGun extends GoodsCard {
                     },
                     handler: foundCard => {
                         const jokerCard = requireCard(foundCard);
-                        if (context.player.moveCardWithContext(jokerCard, 'draw hand', context)) {
+                        if(context.player.moveCardWithContext(jokerCard, 'draw hand', context)) {
                             this.game.promptForSelect(context.player, {
                                 activePromptTitle: 'Select a card from your draw hand to discard',
                                 cardCondition: { location: 'draw hand', controller: 'current' },
@@ -47,8 +47,7 @@ class DevilsSixGun extends GoodsCard {
                                 event.player.shuffleDrawDeck();
                                 this.game.addMessage('{0} shuffles {1} back to the draw deck thanks to {2}', event.player, jokerCard, this);
                             }, true, event => event.player === context.player);
-                        }
-                        else {
+                        } else {
                             this.game.addMessage('{0} uses {1}, but some effect prevents them from moving {2} to draw hand', context.player, this, jokerCard);
                         }
                     }

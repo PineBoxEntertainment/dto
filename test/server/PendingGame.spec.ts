@@ -56,7 +56,7 @@ describe('PendingGame', function(this: Fixture) {
 
         describe('when a joined player blocks the other user', function(this: Fixture) {
             beforeEach(function(this: Fixture) {
-                let playerUser = new User({ username: 'player', email: 'player@example.invalid' });
+                const playerUser = new User({ username: 'player', email: 'player@example.invalid' });
                 playerUser.block(this.otherUser);
                 this.game.addPlayer('1', playerUser);
             });

@@ -1,5 +1,5 @@
-import {spiedCard, card} from '../../helpers/fixtures.js';
-import {type WithSpies} from '../../helpers/spies.js';
+import { spiedCard } from '../../helpers/fixtures.js';
+import { type WithSpies } from '../../helpers/spies.js';
 import type DrawCard = require('../../../server/game/drawcard.js');
 
 interface Fixture {

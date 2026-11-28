@@ -52,7 +52,7 @@ class CominUpRoses extends ActionCard {
     }
     chooseValue(player: Player, arg: number) {
         const context = requireContext(this.resolutionContext || this.cheatinResContext);
-        let cardToChange = requireCard(requireContext(this.cardsToChange)[0]);
+        const cardToChange = requireCard(requireContext(this.cardsToChange)[0]);
         this.untilEndOfShootoutRound(context.ability, ability => ({
             match: cardToChange,
             effect: ability.effects.setValue(arg)
@@ -62,20 +62,19 @@ class CominUpRoses extends ActionCard {
     }
     chooseSuit(player: Player, arg: string) {
         const context = requireContext(this.resolutionContext || this.cheatinResContext);
-        let cardToChange = requireCard(requireContext(this.cardsToChange).shift());
+        const cardToChange = requireCard(requireContext(this.cardsToChange).shift());
         this.untilEndOfShootoutRound(context.ability, ability => ({
             match: cardToChange,
             effect: ability.effects.setSuit(arg, this.uuid)
         }), 'draw hand');
-        if (this.cheatinResContext) {
+        if(this.cheatinResContext) {
             this.game.addMessage('{0} uses {1} to change suit and value of {2} in draw hand to {3}of{4}', player, this, cardToChange, cardToChange.value, arg);
-        }
-        else {
+        } else {
             this.game.addMessage('{0} uses {1} to change suit of {2} in draw hand to {3}', player, this, cardToChange, arg);
         }
-        if (requireContext(this.cardsToChange).length === 0) {
+        if(requireContext(this.cardsToChange).length === 0) {
             player.determineHandResult('changes hand to');
-            if (this.cheatinResContext) {
+            if(this.cheatinResContext) {
                 this.applyAbilityEffect(requireAbility(this.cheatinResContext), ability => ({
                     condition: () => [5, 6, 9].some(rank => rank === requireContext(player.getHandRank()).rank) && !player.isCheatin(),
                     match: player,

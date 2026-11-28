@@ -1,8 +1,8 @@
-import {spiedGame, spiedPlayer, spiedDude} from '../../helpers/fixtures.js';
-import {type WithSpies} from '../../helpers/spies.js';
+import { spiedGame, spiedPlayer, spiedDude } from '../../helpers/fixtures.js';
+import { type WithSpies } from '../../helpers/spies.js';
 import type Game from '../../../server/game/game.js';
 import type Player from '../../../server/game/player.js';
-import type DrawCard from '../../../server/game/drawcard.js';
+
 import type DudeCard from '../../../server/game/dudecard.js';
 
 interface Fixture {
@@ -28,13 +28,13 @@ describe('DropCommand', () => {
             this.cardSpy.location = 'hand';
 
             this.executeForLocation = (targetLocation: string) => {
-                let command = new DropCommand(this.gameSpy, this.playerSpy, this.cardSpy, targetLocation, 'gamelocation');
+                const command = new DropCommand(this.gameSpy, this.playerSpy, this.cardSpy, targetLocation, 'gamelocation');
                 command.execute();
             };
         });
 
         describe('when dragging a card to play area', function(this: Fixture) {
-            for(let type of ['goods', 'dude', 'deed']) {
+            for(const type of ['goods', 'dude', 'deed']) {
                 describe(`when the card is a ${type}`, function(this: Fixture) {
                     beforeEach(function(this: Fixture) {
                         this.cardSpy.getType.and.returnValue(type);
@@ -62,7 +62,7 @@ describe('DropCommand', () => {
         });
 
         describe('when dragging a card to the dead pile', function(this: Fixture) {
-            for(let type of ['goods', 'action', 'deed']) {
+            for(const type of ['goods', 'action', 'deed']) {
                 describe(`when the card is a ${type}`, function(this: Fixture) {
                     beforeEach(function(this: Fixture) {
                         this.cardSpy.getType.and.returnValue(type);
@@ -112,7 +112,7 @@ describe('DropCommand', () => {
         });
 
         describe('when dragging a card to the discard pile', function(this: Fixture) {
-            for(let type of ['goods', 'dude', 'action', 'deed']) {
+            for(const type of ['goods', 'dude', 'action', 'deed']) {
                 describe(`when the card is a ${type}`, function(this: Fixture) {
                     beforeEach(function(this: Fixture) {
                         this.cardSpy.getType.and.returnValue(type);
@@ -148,7 +148,7 @@ describe('DropCommand', () => {
         });
 
         describe('when dragging a card to the deck', function(this: Fixture) {
-            for(let type of ['goods', 'dude', 'action', 'deed']) {
+            for(const type of ['goods', 'dude', 'action', 'deed']) {
                 describe(`when the card is a ${type}`, function(this: Fixture) {
                     beforeEach(function(this: Fixture) {
                         this.cardSpy.getType.and.returnValue(type);

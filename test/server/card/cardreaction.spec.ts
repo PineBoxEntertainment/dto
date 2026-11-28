@@ -89,7 +89,7 @@ describe('CardReaction', function(this: Fixture) {
             });
 
             it('should allow a custom function to be specified', function(this: Fixture) {
-                let foo = playerFixture(this.gameSpy, 'Chosen');
+                const foo = playerFixture(this.gameSpy, 'Chosen');
                 this.properties.player = player => player === foo;
                 this.reaction = new CardReaction<DrawCard | TownsquareCard, Player, AbilityTriggerEvent, Game, string, DrawCard>(this.gameSpy, this.cardSpy, this.properties);
                 expect(this.reaction.playerFunc(foo)).toBe(true);

@@ -23,7 +23,7 @@ class GomorraGamingCommission extends DeedCard {
                                     to: context.player,
                                     amount: 1
                                 });
-                                this.game.addMessage('{0} uses {1} to boost its production by 1, {2} pays them 1 GR to keep them from drawing a card', 
+                                this.game.addMessage('{0} uses {1} to boost its production by 1, {2} pays them 1 GR to keep them from drawing a card',
                                     context.player, this, opponent);
                             },
                             onNo: () => {
@@ -43,6 +43,5 @@ class GomorraGamingCommission extends DeedCard {
         });
     }
 }
-
 
 export = GomorraGamingCommission;

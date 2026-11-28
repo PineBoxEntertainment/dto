@@ -1,14 +1,13 @@
 import type TownsquareCard = require('./townsquarecard.js');
-import type {BountyCollector, ActionContext} from './types/gameActions.js';
+import type { BountyCollector, ActionContext } from './types/gameActions.js';
 import type BaseCard = require('./basecard.js');
 import type Player = require('./player.js');
 import type Spectator = require('./spectator.js');
 import type AnonymousSpectator = require('./anonymousspectator.js');
-import type {EngineCardData, NumericStat} from './types/physicalCards.js';
-import type {MovementOptions} from './types/movementActions.js';
-import type {AdjacencyLocation} from './types/board.js';
-import type Event = require('./event.js');
-import type {AbilityTriggerEvent} from './types/triggeredAbilities.js';
+import type { EngineCardData, NumericStat } from './types/physicalCards.js';
+import type { MovementOptions } from './types/movementActions.js';
+import type { AdjacencyLocation } from './types/board.js';
+
 type Viewer = Player | Spectator | AnonymousSpectator;
 type SkillBonus = number | ((skill: string) => NumericStat);
 type MoveLocation = AdjacencyLocation & {isTownSquare(): boolean};
@@ -50,8 +49,8 @@ class DudeCard extends DrawCard {
             return spell.parent === this;
         };
         this.persistentEffect({
-            condition: () => this.controller.outfit && 
-                    !this.belongsToGang(this.controller.getFaction()) && 
+            condition: () => this.controller.outfit &&
+                    !this.belongsToGang(this.controller.getFaction()) &&
                     !this.belongsToGang('neutral'),
             match: this,
             effect: AbilityDsl.effects.dynamicUpkeep(() => this.influence),
@@ -67,7 +66,7 @@ class DudeCard extends DrawCard {
     }
 
     get bullets() {
-        let tempBullets = super.bullets;
+        const tempBullets = super.bullets;
         if(this.maxBullets && this.maxBullets < Number(tempBullets)) {
             return this.maxBullets;
         }
@@ -94,16 +93,18 @@ class DudeCard extends DrawCard {
     }
 
     getStat(statName: string | undefined): NumericStat {
-        if(statName === undefined) { throw new TypeError('A stat name is required'); }
+        if(statName === undefined) {
+            throw new TypeError('A stat name is required');
+        }
         if(statName.startsWith('skill:')) {
             const skillName = statName.split(':')[1];
             return this.getSkillRating(skillName);
         }
         switch(statName) {
             // TODO M2 need to separate general influence and influence for controling deeds
-            case 'influence': 
+            case 'influence':
                 return this.influence;
-            case 'influence:deed': 
+            case 'influence:deed':
                 return Number(this.influence) + this.deedInfluence;
             case 'bullets':
                 return this.bullets;
@@ -113,12 +114,12 @@ class DudeCard extends DrawCard {
     }
 
     getSkills(onlyCastingSkills = false) {
-        let skills = [];
-        for(let keyword of this.keywords.getValues()) {
+        const skills = [];
+        for(const keyword of this.keywords.getValues()) {
             if(keyword === 'huckster' || keyword === 'shaman' || keyword === 'blessed' ||
                 (keyword === 'mad scientist' && !onlyCastingSkills)) {
                 skills.push(keyword);
-            }        
+            }
         }
         return skills;
     }
@@ -195,7 +196,7 @@ class DudeCard extends DrawCard {
     modifyDeedInfluence(amount: number, applying = true) {
         this.currentDeedInfluence += amount;
 
-        let params = {
+        const params = {
             card: this,
             amount: amount,
             applying: applying
@@ -204,26 +205,36 @@ class DudeCard extends DrawCard {
     }
 
     private requireSingleTarget(target: DrawCard | TownsquareCard | (DrawCard | TownsquareCard)[] | null | undefined): DrawCard | TownsquareCard {
-        if(!target || Array.isArray(target)) { throw new TypeError('This action requires one target'); }
+        if(!target || Array.isArray(target)) {
+            throw new TypeError('This action requires one target');
+        }
         return target;
     }
 
     private requireDudeTarget(target: DrawCard | TownsquareCard | (DrawCard | TownsquareCard)[] | null | undefined): DudeCard {
-        if(!(target instanceof DudeCard)) { throw new TypeError('A callout requires a dude'); }
+        if(!(target instanceof DudeCard)) {
+            throw new TypeError('A callout requires a dude');
+        }
         return target;
     }
 
     private requireTradeTargets(target: DrawCard | TownsquareCard | (DrawCard | TownsquareCard)[] | null | undefined): DrawCard[] {
-        if(!Array.isArray(target)) { throw new TypeError('Trading requires an attachment collection'); }
+        if(!Array.isArray(target)) {
+            throw new TypeError('Trading requires an attachment collection');
+        }
         return target.map(card => {
-            if(!(card instanceof DrawCard)) { throw new TypeError('Trading requires physical cards'); }
+            if(!(card instanceof DrawCard)) {
+                throw new TypeError('Trading requires physical cards');
+            }
             return card;
         });
     }
 
     private requireHome() {
         const outfit = this.controller.outfit;
-        if(!outfit) { throw new TypeError('A dude requires its controller outfit'); }
+        if(!outfit) {
+            throw new TypeError('A dude requires its controller outfit');
+        }
         return outfit;
     }
 
@@ -236,12 +247,12 @@ class DudeCard extends DrawCard {
             targetController: 'current',
             actionContext: { card: this, gameAction: 'moveDude' },
             handler: context => {
-                this.game.resolveGameAction(GameActions.moveDude({ 
-                    card: this, 
-                    targetUuid: this.requireSingleTarget(context.target).uuid, 
-                    options: { 
+                this.game.resolveGameAction(GameActions.moveDude({
+                    card: this,
+                    targetUuid: this.requireSingleTarget(context.target).uuid,
+                    options: {
                         isCardEffect: false
-                    } 
+                    }
                 }), context);
             },
             player: this.controller,
@@ -264,19 +275,19 @@ class DudeCard extends DrawCard {
             },
             targetController: 'opponent',
             handler: context => {
-                this.game.resolveGameAction(GameActions.callOut({ 
-                    caller: this, 
-                    callee: this.requireDudeTarget(context.target), 
-                    isCardEffect: false 
+                this.game.resolveGameAction(GameActions.callOut({
+                    caller: this,
+                    callee: this.requireDudeTarget(context.target),
+                    isCardEffect: false
                 }), context);
             },
             player: this.controller,
             printed: false
-        });  
+        });
         this.action({
             title: 'Trade',
             abilitySourceType: 'game',
-            condition: () => this.game.currentPhase === PhaseNames.HighNoon && 
+            condition: () => this.game.currentPhase === PhaseNames.HighNoon &&
                 this.isInControlledLocation() &&
                 this.hasAttachmentForTrading(),
             target: {
@@ -291,7 +302,7 @@ class DudeCard extends DrawCard {
             },
             player: this.controller,
             printed: false
-        });  
+        });
     }
 
     createSnapshot(): DudeCard;
@@ -323,23 +334,23 @@ class DudeCard extends DrawCard {
         if(this.isAtHome()) {
             if(options.needToBoot) {
                 this.game.resolveGameAction(GameActions.bootCard({ card: this }), context).thenExecute(() =>
-                    this.game.addMessage('{0} sends {1} home booted', this.controller, this));                
+                    this.game.addMessage('{0} sends {1} home booted', this.controller, this));
             }
         } else {
             this.game.resolveGameAction(GameActions.moveDude({ card: this, targetUuid: this.requireHome().uuid, options }), context);
         }
         if(options.fromPosse && this.game.shootout && !options.isAfterJob) {
             this.game.resolveGameAction(GameActions.removeFromPosse({ card: this }), context);
-        } 
+        }
     }
 
     moveToLocation(destinationUuid: string, options: MovementOptions = {}) {
-        let origin = this.getGameLocation();
+        const origin = this.getGameLocation();
         if(origin) {
             origin.removeDude(this);
             this.game.raiseEvent('onDudeLeftLocation', { card: this, gameLocation: origin, options });
         }
-        let destination = this.game.findLocation(destinationUuid);
+        const destination = this.game.findLocation(destinationUuid);
         if(destination && this.location !== 'out of game') {
             destination.addDude(this);
             this.game.raiseEvent('onDudeEnteredLocation', { card: this, gameLocation: destination, options });
@@ -351,7 +362,7 @@ class DudeCard extends DrawCard {
 
         expDude.shootoutStatus = this.shootoutStatus;
         expDude.booted = this.booted;
-        expDude.tokens = Object.assign({}, this.tokens); 
+        expDude.tokens = Object.assign({}, this.tokens);
         expDude.parent = this.parent;
         expDude.location = this.location;
         expDude.gameLoc = this.gameLoc;
@@ -392,10 +403,10 @@ class DudeCard extends DrawCard {
     }
 
     canTradeGoods(card: DrawCard) {
-        return card.getType() === 'goods' && 
+        return card.getType() === 'goods' &&
         this.equals(card.parent) &&
         !this.hasBeenTraded(card) &&
-        !card.cannotBeTraded();        
+        !card.cannotBeTraded();
     }
 
     callOut(card: DudeCard, canReject = true) {
@@ -410,8 +421,10 @@ class DudeCard extends DrawCard {
     }
 
     acceptCallout(player: Player, targetUuid: string) {
-        let targetDude = player.findCardInPlayByUuid(targetUuid);
-        if(!(targetDude instanceof DudeCard)) { return false; }
+        const targetDude = player.findCardInPlayByUuid(targetUuid);
+        if(!(targetDude instanceof DudeCard)) {
+            return false;
+        }
         this.acceptedCallout = true;
         this.game.addMessage('{0} uses {1} to call out {2} who accepts', this.owner, this, targetDude);
         this.game.raiseEvent('onDudeAcceptedCallOut', { caller: this, callee: targetDude });
@@ -419,15 +432,19 @@ class DudeCard extends DrawCard {
     }
 
     rejectCallout(player: Player, targetUuid: string) {
-        let targetDude = player.findCardInPlayByUuid(targetUuid);
-        if(!(targetDude instanceof DudeCard)) { return false; }
+        const targetDude = player.findCardInPlayByUuid(targetUuid);
+        if(!(targetDude instanceof DudeCard)) {
+            return false;
+        }
         this.shootoutStatus = ShootoutStatuses.None;
         targetDude.shootoutStatus = ShootoutStatuses.None;
         this.acceptedCallout = false;
         this.game.addMessage('{0} uses {1} to call out {2} who refuses', this.controller, this, targetDude);
         if(!targetDude.canRefuseWithoutGoingHomeBooted()) {
             this.game.resolveGameAction(GameActions.sendHome({ card: targetDude, options: { isCardEffect: false, reason: 'callout_reject' } })).thenExecute(event => {
-                if(event instanceof NullEvent) { return; }
+                if(event instanceof NullEvent) {
+                    return;
+                }
                 if(!('handlerReplaced' in event && event.handlerReplaced)) {
                     this.game.addMessage('{0}\'s dude {1} runs home to mama after they refused callout from {2}', targetDude.controller, targetDude, this);
                 }
@@ -445,21 +462,21 @@ class DudeCard extends DrawCard {
 
     hasWeapon() {
         return this.hasAttachment(att => att.hasKeyword('Weapon'));
-    }    
+    }
 
     checkWeaponLimit(): {limit: number; cards: DrawCard[]} | null | undefined {
-        let weapons = this.getAttachmentsByKeywords(['weapon']);
+        const weapons = this.getAttachmentsByKeywords(['weapon']);
         if(weapons && weapons.length > 1) {
             return {
                 limit: 1,
                 cards: weapons
             };
         }
-        return null;        
+        return null;
     }
 
     checkHorseLimit() {
-        let horses = this.getAttachmentsByKeywords(['horse']);
+        const horses = this.getAttachmentsByKeywords(['horse']);
         if(horses && horses.length > 1) {
             return {
                 limit: 1,
@@ -470,7 +487,7 @@ class DudeCard extends DrawCard {
     }
 
     checkAttireLimit() {
-        let attires = this.getAttachmentsByKeywords(['attire']);
+        const attires = this.getAttachmentsByKeywords(['attire']);
         if(attires && attires.length > 1) {
             return {
                 limit: 1,
@@ -486,7 +503,7 @@ class DudeCard extends DrawCard {
 
     hasAttire() {
         return this.hasAttachment(att => att.hasKeyword('Attire'));
-    }    
+    }
 
     // what can be in `moveOptions` can be found in `player.moveDude()`
     canMoveWithoutBooting(moveOptions: MovementOptions & {dude?: DudeCard; origin?: MoveLocation; destination?: MoveLocation}) {
@@ -548,7 +565,7 @@ class DudeCard extends DrawCard {
         if(options.needToBoot === null || options.needToBoot === undefined) {
             if(!origin.isAdjacent(destination.uuid)) {
                 return { canMove: true, needToBoot: true };
-            } 
+            }
             if(origin.isTownSquare()) {
                 if(destination.uuid === this.requireHome().uuid) {
                     return { canMove: true, needToBoot: true };
@@ -563,7 +580,7 @@ class DudeCard extends DrawCard {
     }
 
     needToMoveToJoinPosse() {
-        let shootout = this.game.shootout;
+        const shootout = this.game.shootout;
         if(!shootout) {
             return false;
         }
@@ -574,10 +591,10 @@ class DudeCard extends DrawCard {
         if(!this.needToMoveToJoinPosse()) {
             return { canJoin: true, needToBoot: false };
         }
-        let shootout = this.game.shootout;
+        const shootout = this.game.shootout;
         if(!shootout) {
             return { canJoin: false };
-        } 
+        }
         if(this.isAdjacent(shootout.gamelocation) && (!this.booted || allowBooted)) {
             if(this.cannotBootToJoinFromAdjacent()) {
                 return { canJoin: false };
@@ -588,13 +605,13 @@ class DudeCard extends DrawCard {
         if(shootout.isJob() && shootout.belongsToLeaderPlayer(this) && (!this.booted || allowBooted)) {
             if(this.gamelocation === shootout.leader.gamelocation) {
                 return { canJoin: true, needToBoot: true };
-            } 
+            }
             if(this.isAdjacent(shootout.leader.gamelocation)) {
                 if(this.cannotBootToJoinFromAdjacent()) {
                     return { canJoin: false };
                 }
                 return { canJoin: true, needToBoot: true };
-            }         
+            }
         }
 
         return { canJoin: false };
@@ -611,8 +628,10 @@ class DudeCard extends DrawCard {
     }
 
     moveToShootoutLocation(options: MovementOptions = {}): boolean {
-        let shootout = this.game.shootout;
-        if(!shootout) { throw new TypeError('Moving to a posse requires a shootout'); }
+        const shootout = this.game.shootout;
+        if(!shootout) {
+            throw new TypeError('Moving to a posse requires a shootout');
+        }
         if(this.gamelocation === shootout.gamelocation) {
             return true;
         }
@@ -620,15 +639,15 @@ class DudeCard extends DrawCard {
             // if this shootout is a Job, all dudes that had to be booted should already be booted.
             options.needToBoot = false;
         }
-        let updatedOptions = Object.assign({ isCardEffect: false, needToBoot: true, allowBooted: false, toPosse: true }, options);
-        let event = this.game.resolveGameAction(GameActions.moveDude({ 
-            card: this, 
+        const updatedOptions = Object.assign({ isCardEffect: false, needToBoot: true, allowBooted: false, toPosse: true }, options);
+        const event = this.game.resolveGameAction(GameActions.moveDude({
+            card: this,
             targetUuid: shootout.gamelocation,
             options: updatedOptions
         }), options.context || { game: this.game, player: this.controller });
         return !(event instanceof NullEvent);
     }
-    
+
     get bounty() {
         return this.tokens[Tokens.bounty] || 0;
     }
@@ -659,7 +678,9 @@ class DudeCard extends DrawCard {
 
     collectBounty(player?: BountyCollector) {
         this.game.raiseEvent('onBountyCollected', { card: this, collector: player }, (event: {collector?: BountyCollector; card: DudeCard}) => {
-            if(!event.collector) { throw new TypeError('Collecting bounty requires a collector'); }
+            if(!event.collector) {
+                throw new TypeError('Collecting bounty requires a collector');
+            }
             event.collector.modifyGhostRock(event.card.bounty);
             event.card.game.addMessage('{0} collects {1} GR bounty for {2}.', event.collector, event.card.bounty, event.card);
         });
@@ -680,7 +701,9 @@ class DudeCard extends DrawCard {
     isDrawAfterShootout() {
         const clonedGame = this.game.simulateEndOfShootout();
         const clonedCard = clonedGame.findCardInPlayByUuid(this.uuid);
-        if(!(clonedCard instanceof DudeCard)) { throw new TypeError('Simulated dude is absent'); }
+        if(!(clonedCard instanceof DudeCard)) {
+            throw new TypeError('Simulated dude is absent');
+        }
         return clonedCard.isDraw();
     }
 
@@ -704,8 +727,8 @@ class DudeCard extends DrawCard {
         if(!(spell instanceof SpellCard)) {
             return false;
         }
-        return !this.cannotCastSpell(spell) && 
-            this.canPerformSkillOn(spell) && 
+        return !this.cannotCastSpell(spell) &&
+            this.canPerformSkillOn(spell) &&
             this.spellFunc(spell);
     }
 
@@ -714,7 +737,7 @@ class DudeCard extends DrawCard {
             return false;
         }
         const kfRating = this.getKungFuRating(card);
-        return kfRating !== null && kfRating !== undefined;    
+        return kfRating !== null && kfRating !== undefined;
     }
 
     cannotCastSpell(spell: DrawCard) {
@@ -730,7 +753,7 @@ class DudeCard extends DrawCard {
     }
 
     leavesPlay() {
-        let currentLocation = this.getGameLocation();
+        const currentLocation = this.getGameLocation();
         if(currentLocation) {
             currentLocation.removeDude(this);
         }
@@ -746,9 +769,9 @@ class DudeCard extends DrawCard {
     }
 
     getSummary(activePlayer: Viewer) {
-        let drawCardSummary = super.getSummary(activePlayer);
+        const drawCardSummary = super.getSummary(activePlayer);
 
-        let publicSummary = {
+        const publicSummary = {
             shooter: this.shooter
         };
 
@@ -757,7 +780,7 @@ class DudeCard extends DrawCard {
         }
 
         return Object.assign(drawCardSummary, publicSummary, {});
-    }    
+    }
 }
 
 export = DudeCard;

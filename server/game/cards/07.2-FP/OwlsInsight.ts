@@ -19,7 +19,7 @@ class OwlsInsight extends SpellCard {
         });
     }
     processSpellOrGoods(context: ScriptContext) {
-        if (!this.doneSelecting) {
+        if(!this.doneSelecting) {
             this.game.promptForSelect(context.player, {
                 activePromptTitle: 'Select goods or spell to attach',
                 waitingPromptTitle: 'Waiting for opponent to select goods or spell',
@@ -43,10 +43,9 @@ class OwlsInsight extends SpellCard {
     }
     owlAction(context: ScriptContext) {
         const spellsAndGoodsNumber = context.player.hand.filter(card => ['spell', 'goods'].some(type => type === card.getType())).length;
-        if (spellsAndGoodsNumber > 0 && !this.doneSelecting) {
+        if(spellsAndGoodsNumber > 0 && !this.doneSelecting) {
             this.processSpellOrGoods(context);
-        }
-        else {
+        } else {
             context.player.redrawToHandSize();
         }
     }

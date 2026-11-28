@@ -16,7 +16,7 @@ class TelepathyHelmet extends GoodsCard {
             repeatable: true,
             handler: context => {
                 const scannee = context.player.getOpponent();
-                if (scannee.hand.length) {
+                if(scannee.hand.length) {
                     this.game.resolveGameAction(GameActions.lookAtHand({
                         player: context.player,
                         opponent: requireOpponent(context.player),
@@ -25,8 +25,7 @@ class TelepathyHelmet extends GoodsCard {
                         context
                     }), context);
                     this.game.addMessage('{0} uses {1} to look at {2}\'s play hand', context.player, this, scannee);
-                }
-                else {
+                } else {
                     this.game.addMessage('{0} uses {1}, but {2} has no cards in hand', context.player, this, scannee);
                 }
             }

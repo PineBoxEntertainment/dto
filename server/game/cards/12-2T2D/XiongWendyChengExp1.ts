@@ -32,12 +32,11 @@ class XiongWendyChengExp1 extends DudeCard {
             handler: context => {
                 const chosenTarget = requireDude(context.target);
                 this.game.resolveGameAction(GameActions.sendHome({ card: chosenTarget }), context);
-                if (chosenTarget.bounty > Number(chosenTarget.getGrit(context))) {
+                if(chosenTarget.bounty > Number(chosenTarget.getGrit(context))) {
                     this.game.resolveGameAction(GameActions.discardCard({ card: chosenTarget }), context).thenExecute(() => {
                         this.game.addMessage('{0} uses {1} to send {2} home booted and discards them', context.player, this, chosenTarget);
                     });
-                }
-                else {
+                } else {
                     this.game.addMessage('{0} uses {1} to send {2} home booted', context.player, this, chosenTarget);
                 }
             }

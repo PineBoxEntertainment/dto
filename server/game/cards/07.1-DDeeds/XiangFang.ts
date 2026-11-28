@@ -14,7 +14,7 @@ class XiangFang extends DudeCard {
                 const resolvedAbility = requireAbility(context);
                 context.player.modifyGhostRock(Number(requireCard(this.locationCard).production));
                 // Preserve the legacy function-reference check; a card-rule repair is separate.
-                if (Boolean(this.isAtHome) || (this.locationCard.getType() === 'deed' && this.locationCard.owner !== context.player)) {
+                if(Boolean(this.isAtHome) || (this.locationCard.getType() === 'deed' && this.locationCard.owner !== context.player)) {
                     this.untilEndOfPhase(resolvedAbility, ability => ({
                         match: requireCard(this.locationCard),
                         effect: ability.effects.setProduction(0)

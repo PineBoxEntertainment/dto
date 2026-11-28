@@ -87,8 +87,8 @@ export interface ServerToClientEvents {
     gamestate: (state: unknown) => void;
     cleargamestate: () => void;
 }
-export type SocketIoSocket = IoSocket<ClientToServerEvents, ServerToClientEvents, {}, {}>;
-export type SocketIoServer = IoServer<ClientToServerEvents, ServerToClientEvents, {}, {}>;
+export type SocketIoSocket = IoSocket<ClientToServerEvents, ServerToClientEvents, Record<string, never>, Record<string, never>>;
+export type SocketIoServer = IoServer<ClientToServerEvents, ServerToClientEvents, Record<string, never>, Record<string, never>>;
 export type SocketRequest = IncomingMessage & { user?: UserData };
 export type ClientEventArguments<Event extends keyof ClientToServerEvents> = Parameters<ClientToServerEvents[Event]>;
 export type ServerEventArguments = { [Event in keyof ServerToClientEvents]:

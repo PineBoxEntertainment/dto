@@ -47,7 +47,7 @@ class MasonAdler extends DudeCard {
                 }));
             },
             onSuccess: (job, context) => {
-                if (job.mark.location === 'play area') {
+                if(job.mark.location === 'play area') {
                     this.game.resolveGameAction(GameActions.aceCard({ card: requireCard(job.mark) }), context).thenExecute(() => {
                         this.game.addMessage('{0} uses {1} to ace {2}', requireContext(context).player, this, job.mark);
                     });
@@ -63,13 +63,12 @@ class MasonAdler extends DudeCard {
                 const oppCards = this.controller.getOpponent().cardsInPlay;
                 let highestGrit = 0;
                 const highestGritDudes = oppCards.reduce<DudeCard[]>((result, card) => {
-                    if (isDudeCard(card)) {
+                    if(isDudeCard(card)) {
                         const dudeGrit = Number(card.getGrit(context));
-                        if (dudeGrit > highestGrit) {
+                        if(dudeGrit > highestGrit) {
                             highestGrit = dudeGrit;
                             result = [card];
-                        }
-                        else if (dudeGrit === highestGrit) {
+                        } else if(dudeGrit === highestGrit) {
                             result.push(card);
                         }
                     }

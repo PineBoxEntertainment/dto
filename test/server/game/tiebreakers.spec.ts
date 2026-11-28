@@ -22,14 +22,14 @@ describe('Game', function(this: Fixture) {
             it('should be exact tie if both rank modifiers are negative', function(this: Fixture) {
                 this.player1.rankModifier = -1;
                 this.player2.rankModifier = -1;
-                var result = this.game.resolveTiebreaker(this.player1, this.player2);
+                const result = this.game.resolveTiebreaker(this.player1, this.player2);
                 expect(result).toEqual({ decision: 'exact tie' });
             });
 
             it('should be exact tie if both rank modifiers are positive', function(this: Fixture) {
                 this.player1.rankModifier = 1;
                 this.player2.rankModifier = 1;
-                var result = this.game.resolveTiebreaker(this.player1, this.player2);
+                const result = this.game.resolveTiebreaker(this.player1, this.player2);
                 expect(result).toEqual({ decision: 'exact tie' });
             });
         });
@@ -42,7 +42,7 @@ describe('Game', function(this: Fixture) {
                 this.player2.getHandRank.and.callFake(function(this: Fixture) {
                     return { tiebreaker: [2, 3] };
                 });
-                var result = this.game.resolveTiebreaker(this.player1, this.player2);
+                const result = this.game.resolveTiebreaker(this.player1, this.player2);
                 expect(result).toEqual({ decision: 'exact tie' });
             });
         });
@@ -55,7 +55,7 @@ describe('Game', function(this: Fixture) {
                 this.player2.getHandRank.and.callFake(function(this: Fixture) {
                     return { tiebreaker: undefined };
                 });
-                var result = this.game.resolveTiebreaker(this.player1, this.player2);
+                const result = this.game.resolveTiebreaker(this.player1, this.player2);
                 expect(result).toEqual({ decision: 'exact tie' });
             });
         });
@@ -74,7 +74,7 @@ describe('Game', function(this: Fixture) {
                         tiebreakerHighCards: [4]
                     };
                 });
-                var result = this.game.resolveTiebreaker(this.player1, this.player2);
+                const result = this.game.resolveTiebreaker(this.player1, this.player2);
                 expect(result).toEqual({ decision: 'exact tie' });
             });
         });
@@ -87,7 +87,7 @@ describe('Game', function(this: Fixture) {
                 describe('if player2\'s rank modifier is positive', function(this: Fixture) {
                     it('player2 should be the winner', function(this: Fixture) {
                         this.player2.rankModifier = 1;
-                        var result = this.game.resolveTiebreaker(this.player1, this.player2, true);
+                        const result = this.game.resolveTiebreaker(this.player1, this.player2, true);
                         expect(result).toEqual({
                             winner: this.player2,
                             loser: this.player1,
@@ -98,7 +98,7 @@ describe('Game', function(this: Fixture) {
                 describe('if player2\'s rank modifier is negative', function(this: Fixture) {
                     it('player1 should be the winner', function(this: Fixture) {
                         this.player2.rankModifier = -1;
-                        var result = this.game.resolveTiebreaker(this.player1, this.player2, true);
+                        const result = this.game.resolveTiebreaker(this.player1, this.player2, true);
                         expect(result).toEqual({
                             winner: this.player1,
                             loser: this.player2,
@@ -112,7 +112,7 @@ describe('Game', function(this: Fixture) {
                     it('player2 should be the winner', function(this: Fixture) {
                         this.player1.rankModifier = -1;
                         this.player2.rankModifier = 1;
-                        var result = this.game.resolveTiebreaker(this.player1, this.player2, true);
+                        const result = this.game.resolveTiebreaker(this.player1, this.player2, true);
                         expect(result).toEqual({
                             winner: this.player2,
                             loser: this.player1,
@@ -132,7 +132,7 @@ describe('Game', function(this: Fixture) {
                         this.player2.getHandRank.and.callFake(function(this: Fixture) {
                             return { tiebreaker: [2, 3] };
                         });
-                        var result = this.game.resolveTiebreaker(this.player1, this.player2, true);
+                        const result = this.game.resolveTiebreaker(this.player1, this.player2, true);
                         expect(result).toEqual({
                             winner: this.player2,
                             loser: this.player1,
@@ -158,7 +158,7 @@ describe('Game', function(this: Fixture) {
                                 tiebreakerHighCards: [{ value: 1 }, { value: 4 }, { value: 12 }]
                             };
                         });
-                        var result = this.game.resolveTiebreaker(this.player1, this.player2, true);
+                        const result = this.game.resolveTiebreaker(this.player1, this.player2, true);
                         expect(result).toEqual({
                             winner: this.player2,
                             loser: this.player1,
@@ -184,7 +184,7 @@ describe('Game', function(this: Fixture) {
                                 tiebreakerHighCards: [{ value: 3 }]
                             };
                         });
-                        var result = this.game.resolveTiebreaker(this.player1, this.player2, true);
+                        const result = this.game.resolveTiebreaker(this.player1, this.player2, true);
                         expect(result).toEqual({
                             winner: this.player2,
                             loser: this.player1,
@@ -203,7 +203,7 @@ describe('Game', function(this: Fixture) {
             describe('if player2\'s rank modifier is positive', function(this: Fixture) {
                 it('player1 should be the winner', function(this: Fixture) {
                     this.player2.rankModifier = 1;
-                    var result = this.game.resolveTiebreaker(this.player1, this.player2);
+                    const result = this.game.resolveTiebreaker(this.player1, this.player2);
                     expect(result).toEqual({
                         winner: this.player1,
                         loser: this.player2,
@@ -214,7 +214,7 @@ describe('Game', function(this: Fixture) {
             describe('if player2\'s rank modifier is negative', function(this: Fixture) {
                 it('player1 should be the winner', function(this: Fixture) {
                     this.player2.rankModifier = -1;
-                    var result = this.game.resolveTiebreaker(this.player1, this.player2);
+                    const result = this.game.resolveTiebreaker(this.player1, this.player2);
                     expect(result).toEqual({
                         winner: this.player2,
                         loser: this.player1,
@@ -228,7 +228,7 @@ describe('Game', function(this: Fixture) {
                 it('player1 should be the winner', function(this: Fixture) {
                     this.player1.rankModifier = -1;
                     this.player2.rankModifier = 1;
-                    var result = this.game.resolveTiebreaker(this.player1, this.player2);
+                    const result = this.game.resolveTiebreaker(this.player1, this.player2);
                     expect(result).toEqual({
                         winner: this.player1,
                         loser: this.player2,

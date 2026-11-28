@@ -41,13 +41,13 @@ class OlHoward extends DudeCard {
                         }, () => {
                             context.player.attach(this, hauntedDeed, 'ability', () => this.game.addMessage('{0} sends {1} to haunt {2}', context.player, this, hauntedDeed));
                         }), context.player, hauntedDeed);
-                    },
+                    }
                 }), context);
             }
         });
     }
     canAttach(player: Player, card: DrawCard) {
-        if (this.game.currentPhase !== 'setup') {
+        if(this.game.currentPhase !== 'setup') {
             return false;
         }
         return card.getType() === 'deed';

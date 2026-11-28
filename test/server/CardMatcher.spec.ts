@@ -77,7 +77,7 @@ describe('CardMatcher', function(this: Fixture) {
 
     describe('createAttachmentMatcher', function(this: Fixture) {
         beforeEach(function(this: Fixture) {
-            let controller = { equals: (p: unknown) => p === controller };
+            const controller = { equals: (p: unknown) => p === controller };
             this.context = { player: controller };
             this.cardSpy.controller = controller;
             this.cardSpy.getType.and.returnValue('dude');

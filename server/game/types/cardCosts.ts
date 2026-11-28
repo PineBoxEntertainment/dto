@@ -1,8 +1,7 @@
-import type { LeavingCard, LeavingPlayer } from './movementActions.js';
-import type { SelectableCard, SelectionContext, SelectorProperties, CardPredicate } from './selectors.js';
-import type { ChoosingPlayer, CardSelectionProperties, PromptSource, MenuPromptProperties } from './prompts.js';
+
+import type { SelectorProperties, CardPredicate } from './selectors.js';
+import type { PromptSource, MenuPromptProperties } from './prompts.js';
 import type { QueuedStep } from './pipeline.js';
-import type { ThenGame } from './actionComposition.js';
 
 export type PrimitiveCardCostName = 'ace' | 'boot' | 'bootLeader' | 'discardFromHand' | 'discardFromPlay' | 'discardToken' | 'lowerBounty' | 'placeInDeadPileFromHand' | 'putIntoPlay' | 'raiseBounty' | 'removeFromGame' | 'returnToHand' | 'reveal' | 'unboot';
 export type CardCostName = PrimitiveCardCostName | `self${PrimitiveCardCostName}` | `parent${PrimitiveCardCostName}` | `specific${PrimitiveCardCostName}` | 'discardFromDeck';

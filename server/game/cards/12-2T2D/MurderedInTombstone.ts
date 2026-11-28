@@ -50,11 +50,11 @@ class MurderedInTombstone extends ActionCard {
         });
     }
     checkIfCheatinResAction(card: DrawCard) {
-        if (card.getType() !== 'action') {
+        if(card.getType() !== 'action') {
             return false;
         }
         return card.abilities.actions.some(action => {
-            if (action.playType && (action.playType.includes('cheatin resolution'))) {
+            if(action.playType && (action.playType.includes('cheatin resolution'))) {
                 return true;
             }
             return false;

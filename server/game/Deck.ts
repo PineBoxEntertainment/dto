@@ -38,16 +38,18 @@ class Deck {
         }
 
         cardData.scripted = getCardScript(cardData.code) !== undefined || cardData.text === '';
-        let cardClass = getCardScript(cardData.code) || OutfitCard;
+        const cardClass = getCardScript(cardData.code) || OutfitCard;
 
         const card = this.instantiateCard(cardClass, player, cardData);
-        if(!(card instanceof OutfitCard)) { throw new TypeError('An outfit script must create an outfit card'); }
+        if(!(card instanceof OutfitCard)) {
+            throw new TypeError('An outfit script must create an outfit card');
+        }
         return card;
     }
 
     createLegendCard(player: Player): LegendCard | undefined {
         if(this.data.legend) {
-            let cardData: EngineCardData = {
+            const cardData: EngineCardData = {
                 code: this.data.legend.code,
                 type_code: 'legend',
                 gang_code: this.data.legend.gang_code,
@@ -56,12 +58,14 @@ class Deck {
                 wealth: this.data.legend.wealth,
                 production: this.data.legend.production
             };
-            
+
             cardData.scripted = getCardScript(cardData.code) !== undefined || cardData.text === '';
-            let cardClass = getCardScript(cardData.code) || LegendCard;
+            const cardClass = getCardScript(cardData.code) || LegendCard;
 
             const card = this.instantiateCard(cardClass, player, cardData);
-            if(!(card instanceof LegendCard)) { throw new TypeError('A legend script must create a legend card'); }
+            if(!(card instanceof LegendCard)) {
+                throw new TypeError('A legend script must create a legend card');
+            }
             return card;
         }
 
@@ -78,7 +82,7 @@ class Deck {
 
         this.eachRepeatedCard(this.data.drawCards || [], cardData => {
             if(this.isDrawCard(cardData)) {
-                var drawCard = this.createCardForType(DrawCard, player, cardData);
+                const drawCard = this.createCardForType(DrawCard, player, cardData);
                 drawCard.location = 'draw deck';
 
                 if(!drawCard.starting) {
@@ -86,7 +90,7 @@ class Deck {
                 } else {
                     starting++;
                     drawCards.unshift(drawCard);
-                }                
+                }
             }
         });
 
@@ -102,15 +106,15 @@ class Deck {
     }
 
     eachRepeatedCard(cards: EngineDeckCardEntry[], func: (card: EngineCardData) => void) {
-        for(let cardEntry of cards) {
+        for(const cardEntry of cards) {
             let starting = cardEntry.starting;
-            for(var i = 0; i < cardEntry.count; i++) {
+            for(let i = 0; i < cardEntry.count; i++) {
                 if(Number(starting) > 0) {
                     cardEntry.card.starting = true;
                     starting = Number(starting) - 1;
                 } else {
                     cardEntry.card.starting = false;
-                }        
+                }
                 func(cardEntry.card);
             }
         }
@@ -153,15 +157,19 @@ class Deck {
 
     createCard(player: Player, cardData: EngineCardData): DrawCard | undefined {
         if(this.isDrawCard(cardData)) {
-            var drawCard = this.createCardForType(DrawCard, player, cardData);
+            const drawCard = this.createCardForType(DrawCard, player, cardData);
             drawCard.moveTo('draw deck');
             return drawCard;
         }
     }
     private instantiateCard(cardClass: CardConstructor, player: Player, cardData: EngineCardData): DrawCard {
-        if(typeof cardClass !== 'function') { throw new TypeError('A card script requires a constructor'); }
+        if(typeof cardClass !== 'function') {
+            throw new TypeError('A card script requires a constructor');
+        }
         const card = new cardClass(player, cardData);
-        if(!(card instanceof DrawCard)) { throw new TypeError('A card script must create a physical card'); }
+        if(!(card instanceof DrawCard)) {
+            throw new TypeError('A card script must create a physical card');
+        }
         return card;
     }
 }

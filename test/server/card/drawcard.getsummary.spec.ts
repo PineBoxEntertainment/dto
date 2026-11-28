@@ -14,7 +14,7 @@ import DrawCard = require('../../../server/game/drawcard');
 
 describe('DrawCard', function(this: Fixture) {
     function createPlayerSpy(name: string) {
-        let player = spyMethods(playerFixture(), ['getCardSelectionState', 'isSpectator']);
+        const player = spyMethods(playerFixture(), ['getCardSelectionState', 'isSpectator']);
         player.name = name;
         return player;
     }
@@ -58,7 +58,7 @@ describe('DrawCard', function(this: Fixture) {
         describe('when a card is not visible', function(this: Fixture) {
             beforeEach(function(this: Fixture) {
                 this.card.bullets = 5;
-                let anotherPlayer = createPlayerSpy('player2');
+                const anotherPlayer = createPlayerSpy('player2');
                 this.gameSpy.isCardVisible.and.returnValue(false);
                 this.summary = this.card.getSummary(anotherPlayer);
             });

@@ -13,7 +13,7 @@ class CallingTheCavalry extends ActionCard {
             message: context => this.game.addMessage('{0} uses {1} to give both players +1 hand rank for each Horse in their posse', context.player, this),
             handler: context => {
                 const resolvedAbility = requireAbility(context);
-                let eventHandler = () => {
+                const eventHandler = () => {
                     this.lastingEffect(resolvedAbility, ability => ({
                         until: {
                             onPlayWindowClosed: event => event.playWindow.name === 'shootout resolution',
@@ -31,7 +31,7 @@ class CallingTheCavalry extends ActionCard {
                 const modifyHandRankEventHandler = () => {
                     this.game.getPlayers().forEach(player => {
                         const numOfMounts = this.getNumberOfMountsForPlayer(player);
-                        if (numOfMounts > 0 && player.modifyRank(numOfMounts, context)) {
+                        if(numOfMounts > 0 && player.modifyRank(numOfMounts, context)) {
                             this.game.addMessage('{0}\'s hand rank is increased by {1} thanks to {2}; Current hand rank is {3}', player, this, player.getTotalRank());
                         }
                     });
@@ -57,8 +57,8 @@ class CallingTheCavalry extends ActionCard {
         });
     }
     getNumberOfMountsForPlayer(player: Player) {
-        let playerPosse = requireShootout(this.game).getPosseByPlayer(player);
-        if (playerPosse) {
+        const playerPosse = requireShootout(this.game).getPosseByPlayer(player);
+        if(playerPosse) {
             return playerPosse.getDudes(dude => dude.hasHorse()).length;
         }
         return 0;

@@ -33,11 +33,11 @@ class Forget extends SpellCard {
                 const chosenTarget = requireDude(context.target);
                 this.context = Object.assign(context, { target: chosenTarget });
                 const abilities = [...chosenTarget.abilities.actions, ...chosenTarget.abilities.reactions].filter(ability => ability.printed);
-                if (abilities.length === 0) {
+                if(abilities.length === 0) {
                     this.game.addMessage('{0} uses {1} on {2}, but they do not have any printed ability to forget', context.player, this, chosenTarget);
                     return;
                 }
-                if (abilities.length > 1) {
+                if(abilities.length > 1) {
                     const buttons = abilities.map(ability => {
                         return { text: this.abilityTitle(ability), arg: this.abilityTitle(ability), method: 'blankAbility' };
                     });
@@ -48,12 +48,11 @@ class Forget extends SpellCard {
                         },
                         source: this
                     });
-                }
-                else {
+                } else {
                     requireContext(this.context).defaultAbility = true;
                     this.blankAbility(context.player, this.abilityTitle(abilities[0]));
                 }
-            },
+            }
         });
     }
     blankAbility(player: Player, arg: string | undefined) {
@@ -62,10 +61,9 @@ class Forget extends SpellCard {
             match: context.target,
             effect: ability.effects.cannotTriggerCardAbilities(ability => this.abilityTitle(ability) === arg)
         }));
-        if (context.defaultAbility) {
+        if(context.defaultAbility) {
             this.game.addMessage('{0} uses {1} on {2} to forget their ability', player, this, context.target);
-        }
-        else {
+        } else {
             this.game.addMessage('{0} uses {1} on {2} to forget "{3}" ability', player, this, context.target, arg);
         }
         return true;

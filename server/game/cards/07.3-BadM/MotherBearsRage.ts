@@ -22,8 +22,8 @@ class MotherBearsRage extends SpellCard {
             difficulty: 5,
             onSuccess: (context) => {
                 const chosenTarget = requireDude(context.target);
-                let naturespirit = context.player.placeToken('09042', chosenTarget.gamelocation);
-                if (chosenTarget.canBeCalledOut()) {
+                const naturespirit = context.player.placeToken('09042', chosenTarget.gamelocation);
+                if(chosenTarget.canBeCalledOut()) {
                     this.game.resolveGameAction(GameActions.callOut({
                         caller: naturespirit,
                         callee: chosenTarget,
@@ -31,15 +31,14 @@ class MotherBearsRage extends SpellCard {
                         canReject: true
                     }), context);
                     this.game.addMessage('{0} uses {1} to summon a Nature Spirit to call out {2}.', context.player, this, chosenTarget);
-                }
-                else {
-                    if (!(naturespirit instanceof NatureSpirit)) {
+                } else {
+                    if(!(naturespirit instanceof NatureSpirit)) {
                         throw new TypeError('Expected a Nature Spirit token');
                     }
                     naturespirit.removeFromGame();
                     this.game.addMessage('{0} Uses {1} to summon a Nature Spirit to call out {2}, but they cannot be called out', context.player, this, chosenTarget);
                 }
-            },
+            }
         });
     }
 }

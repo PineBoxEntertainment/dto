@@ -16,10 +16,14 @@ class AbilityAdapter<Card extends SelectableCard = SelectableCard,
         this.propertyFactory = propertyFactory;
         this.thenExecuteHandlers = [];
     }
-    allow(context: Context) { return this.action.allow(this.resolveProperties(context)); }
+    allow(context: Context) {
+        return this.action.allow(this.resolveProperties(context));
+    }
     createEvent(context: Context) {
         const event = this.action.createEvent(this.resolveProperties(context));
-        for(const handler of this.thenExecuteHandlers) { event.thenExecute(handler); }
+        for(const handler of this.thenExecuteHandlers) {
+            event.thenExecute(handler);
+        }
         return event;
     }
     resolveProperties(context: Context) {

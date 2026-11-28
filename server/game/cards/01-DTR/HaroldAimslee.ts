@@ -18,7 +18,7 @@ class HaroldAimslee extends DudeCard {
             message: context => this.game.addMessage('{0} uses {1} to discard {2} and get {3} to hand from discard pile', context.player, this, context.costs.discardFromHand, context.target),
             handler: context => {
                 const chosenTarget = requireCard(context.target);
-                if (!context.player.moveCardWithContext(chosenTarget, 'hand', context)) {
+                if(!context.player.moveCardWithContext(chosenTarget, 'hand', context)) {
                     this.game.addMessage('{0} cannot move {1} because some effect prevents them from doing so', context.player, chosenTarget);
                 }
             }

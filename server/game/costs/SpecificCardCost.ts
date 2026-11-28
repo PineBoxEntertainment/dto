@@ -12,14 +12,14 @@ class SpecificCardCost<Context extends CardCostContext = CardCostContext> {
     }
 
     canPay(context: Context) {
-        let card = this.cardFunc(context);
+        const card = this.cardFunc(context);
         return this.action.isEligible(card, context);
     }
 
     resolve(context: Context): CardCostResolution<CostCard>;
     resolve(context: Context, result: CardCostResolution): CardCostResolution;
     resolve(context: Context, result: CardCostResolution = { resolved: false }) {
-        let card = this.cardFunc(context);
+        const card = this.cardFunc(context);
         context.addCost(this.name, card);
 
         result.resolved = true;

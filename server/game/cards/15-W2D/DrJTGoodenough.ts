@@ -88,7 +88,7 @@ class DrJTGoodenough extends DudeCard {
     }
     isNotAlreadySelected(card: DrawCard, context: {selectedCards?: EngineCardTarget[]}) {
         const selectedCards = context.selectedCards ?? [];
-        if (selectedCards.length === 0) {
+        if(selectedCards.length === 0) {
             return true;
         }
         return !selectedCards.some(selectedCard => selectedCard instanceof DrawCard && card.code === selectedCard.code);

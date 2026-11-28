@@ -24,10 +24,18 @@ class JsonCardSource {
         return { cards, packs: packs(JSON.parse(fs.readFileSync(path.join(directory, 'dtr-packs.json'), 'utf8')) as unknown) };
     }
 
-    getCards() { return this.cards; }
-    getPtCards() { return this.cards.filter(card => this.packs.some(pack => pack.code === card.pack_code && pack.isPt)); }
-    getPacks() { return this.packs; }
-    getPtPacks() { return this.packs.filter(pack => pack.isPt); }
+    getCards() {
+        return this.cards;
+    }
+    getPtCards() {
+        return this.cards.filter(card => this.packs.some(pack => pack.code === card.pack_code && pack.isPt));
+    }
+    getPacks() {
+        return this.packs;
+    }
+    getPtPacks() {
+        return this.packs.filter(pack => pack.isPt);
+    }
 }
 
 export = JsonCardSource;

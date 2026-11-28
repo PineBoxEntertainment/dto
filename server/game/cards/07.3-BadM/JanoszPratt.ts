@@ -31,7 +31,7 @@ class JanoszPratt extends DudeCard {
                     effect: ability.effects.canBeInventedWithoutBooting()
                 }));
                 this.game.once('onRoundEnded', () => {
-                    if (chosenTarget.location === 'play area') {
+                    if(chosenTarget.location === 'play area') {
                         this.game.resolveGameAction(GameActions.discardCard({ card: chosenTarget }), context).thenExecute(() => {
                             this.game.addMessage('{0} discards {1} at the end of a turn because it was invented by {2}', context.player, chosenTarget, this);
                         });

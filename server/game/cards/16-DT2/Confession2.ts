@@ -1,6 +1,6 @@
-import { requireDude, requireContext } from '../../types/cardScripts.js';
-import type Player = require('../../player.js');
-import type { ScriptContext, DudeScriptContext } from '../../types/cardScripts.js';
+import { requireDude } from '../../types/cardScripts.js';
+
+import type { ScriptContext } from '../../types/cardScripts.js';
 import { isDudeCard } from '../../types/physicalCards.js';
 import type AbilityDsl = require('../../abilitydsl.js');
 import GameActions = require('../../GameActions/index.js');
@@ -27,15 +27,14 @@ class Confession2 extends SpellCard {
             },
             onSuccess: (context) => {
                 const chosenTarget = requireDude(context.target);
-                if (chosenTarget.gamelocation !== this.gamelocation) {
+                if(chosenTarget.gamelocation !== this.gamelocation) {
                     this.game.resolveGameAction(GameActions.bootCard({ card: requireDude(this.parent) }), context).thenExecute(() => {
                         this.applyConfessionEffect(context, true);
                     });
-                }
-                else {
+                } else {
                     this.applyConfessionEffect(context, false);
                 }
-            },
+            }
         });
         this.spellAction({
             title: 'Noon: Transfer Bounty to Stash',
@@ -61,14 +60,14 @@ class Confession2 extends SpellCard {
                     context.player.modifyGhostRock(1);
                     this.game.addMessage('{0} uses {1} to take 1 bounty from {2} and add it to their stash', context.player, this, chosenTarget);
                 });
-            },
+            }
         });
     }
     applyConfessionEffect(context: ScriptContext, requireBoot: boolean) {
         this.game.resolveGameAction(GameActions.addBounty({
             card: requireDude(context.target), amount: 1
         })).thenExecute(() => {
-            if (requireBoot) {
+            if(requireBoot) {
                 this.game.addMessage('{0} uses {1} and boots {2} to add 1 bounty to {3}', context.player, this, this.parent, context.target);
             }
             this.game.addMessage('{0} uses {1} to add 1 bounty to {2}', context.player, this, context.target);

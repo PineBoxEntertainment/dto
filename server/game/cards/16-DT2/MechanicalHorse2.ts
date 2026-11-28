@@ -1,6 +1,6 @@
-import { requireDude, requireContext, requireBoardCard, requireAbility } from '../../types/cardScripts.js';
-import type Player = require('../../player.js');
-import type { ScriptContext, DudeScriptContext } from '../../types/cardScripts.js';
+import { requireDude, requireBoardCard, requireAbility } from '../../types/cardScripts.js';
+
+import type { ScriptContext } from '../../types/cardScripts.js';
 import type AbilityDsl = require('../../abilitydsl.js');
 import GameActions = require('../../GameActions');
 import GoodsCard = require('../../goodscard');
@@ -18,10 +18,10 @@ class MechanicalHorse2 extends GoodsCard {
                     location: 'play area',
                     controller: 'any',
                     condition: (card, context) => {
-                        if (card.gamelocation === this.gamelocation) {
+                        if(card.gamelocation === this.gamelocation) {
                             return false;
                         }
-                        if (this.getGRForContext(context) === 1) {
+                        if(this.getGRForContext(context) === 1) {
                             return card.isAdjacent(requireDude(this.parent).gamelocation);
                         }
                         return true;

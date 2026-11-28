@@ -12,15 +12,15 @@ class DaveSlimGorman extends DudeCard {
             when: {
                 onPullSuccess: event => event.source &&
                     event.pullingDude === this &&
-                    event.source.getType() === 'spell' && 
+                    event.source.getType() === 'spell' &&
                     event.source.isHex() &&
                     event.context && event.context.ability?.playTypePlayed?.() === 'shootout'
             },
-            message: context => 
-                this.game.addMessage('{0} uses {1} and discards {2} to make all dudes in the shootout draws for the round', 
+            message: context =>
+                this.game.addMessage('{0} uses {1} and discards {2} to make all dudes in the shootout draws for the round',
                     context.player, this, context.event.source),
             handler: context => {
-const resolvedAbility = requireAbility(context);
+                const resolvedAbility = requireAbility(context);
 
                 this.game.resolveGameAction(GameActions.discardCard({ card: requireCard(context.event.source) }), context).thenExecute(() => {
                     this.untilEndOfShootoutRound(resolvedAbility, ability => ({
@@ -32,6 +32,5 @@ const resolvedAbility = requireAbility(context);
         });
     }
 }
-
 
 export = DaveSlimGorman;

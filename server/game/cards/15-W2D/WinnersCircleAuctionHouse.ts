@@ -11,11 +11,11 @@ class WinnersCircleAuctionHouse extends DeedCard {
     }
     dudeCheck() {
         const gameLocation = this.getGameLocation();
-        if (!gameLocation) {
+        if(!gameLocation) {
             return 0;
         }
         return this.game.getPlayers().reduce((aggregate, player) => {
-            if (gameLocation.getDudes().find(dude => dude.controller.equals(player))) {
+            if(gameLocation.getDudes().find(dude => dude.controller.equals(player))) {
                 return aggregate + 1;
             }
             return aggregate;

@@ -14,7 +14,7 @@ class AnyNumberCost<Context extends XCostContext = XCostContext> {
     }
 
     resolve(context: Context, result: CardCostResolution = { resolved: false }) {
-        let max = this.maxFunc(context);
+        const max = this.maxFunc(context);
 
         context.game.queueStep(new XValuePrompt(1, max, context));
         this.innerCost.resolve(context, result);

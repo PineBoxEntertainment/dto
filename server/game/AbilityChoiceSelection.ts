@@ -18,8 +18,12 @@ implements TargetSelection<Choice, Player, Name> {
         this.name = options.name;
     }
 
-    hasNoChoices() { return this.eligibleChoices.length === 0; }
-    isEligible(choice: Choice) { return this.eligibleChoices.includes(choice); }
+    hasNoChoices() {
+        return this.eligibleChoices.length === 0;
+    }
+    isEligible(choice: Choice) {
+        return this.eligibleChoices.includes(choice);
+    }
 
     hasValue(): this is this & { value: Choice | Choice[] } {
         if(Array.isArray(this.value)) {

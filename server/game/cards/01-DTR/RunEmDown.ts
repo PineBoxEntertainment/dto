@@ -1,6 +1,6 @@
 import { isDudeCard } from '../../types/physicalCards.js';
 import { requireDude } from '../../types/cardScripts.js';
-import { requireCard, requireBoardCard, requireAbility } from '../../types/cardScripts.js';
+import { requireBoardCard, requireAbility } from '../../types/cardScripts.js';
 import ActionCard = require('../../actioncard.js');
 import GameActions = require('../../GameActions/index.js');
 class RunEmDown extends ActionCard {
@@ -28,7 +28,7 @@ class RunEmDown extends ActionCard {
                     cardCondition: card => isDudeCard(card) && (card.controller === context.player && card.gamelocation === chosenTarget.uuid && card.hasHorse()),
                     cardType: 'dude',
                     onSelect: (player, cards) => {
-                        if (!Array.isArray(cards)) {
+                        if(!Array.isArray(cards)) {
                             throw new TypeError('This selection requires a card collection');
                         }
                         const selectedCards = cards.map(requireDude);
@@ -40,7 +40,7 @@ class RunEmDown extends ActionCard {
                             gameAction: ['moveDude'],
                             onSelect: (player, runnedSelection) => {
                                 const runnedDude = requireDude(runnedSelection);
-                                let action = GameActions.simultaneously(selectedCards.map(card => GameActions.moveDude({
+                                const action = GameActions.simultaneously(selectedCards.map(card => GameActions.moveDude({
                                     card: card,
                                     targetUuid: runnedDude.gamelocation
                                 })));

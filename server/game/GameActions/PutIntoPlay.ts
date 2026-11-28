@@ -1,7 +1,6 @@
 import type { PutIntoPlayOptions } from '../types/movementActions.js';
 import type { PutIntoPlayProperties } from '../types/movementActions.js';
 
-
 import PlayingTypes = require('../Constants/PlayingTypes.js');
 import GameAction = require('./GameAction.js');
 

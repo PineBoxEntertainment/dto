@@ -26,7 +26,7 @@ class FeatheredFriend extends GoodsCard {
         });
     }
     handleFeatheredAbility(context: ScriptContext) {
-        if (context.player.getOpponent().hand.length) {
+        if(context.player.getOpponent().hand.length) {
             this.game.resolveGameAction(GameActions.lookAtHand({
                 player: context.player,
                 opponent: requireOpponent(context.player),
@@ -35,8 +35,7 @@ class FeatheredFriend extends GoodsCard {
                 context
             }), context);
             this.game.addMessage('{0} uses {1} to look at random card in {2}\'s hand', context.player, this, context.player.getOpponent());
-        }
-        else {
+        } else {
             this.game.addMessage('{0} uses {1}, but there is no card in {2}\'s hand to look at', context.player, this, context.player.getOpponent());
         }
     }

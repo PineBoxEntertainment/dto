@@ -24,8 +24,12 @@ function fixture() {
         stack: original.abilityContextStack, windowName: 'high noon',
         prompt: undefined as {player: Player; properties: RedirectProperties} | undefined,
         redirectEvent: undefined as {name: string; params: RedirectPayload} | undefined,
-        runHandler: (): void => { throw new Error('No action queued'); },
-        complete: (): void => { throw new Error('No completion queued'); }
+        runHandler: (): void => {
+            throw new Error('No action queued');
+        },
+        complete: (): void => {
+            throw new Error('No completion queued');
+        }
     });
     const player = spyMethods(playerFixture(game), ['isAllowed']); player.isAllowed.and.returnValue(true);
     const source = cardFixture(player, {title: 'Test card'});
@@ -33,15 +37,23 @@ function fixture() {
     game.currentPlayWindow = new PlayWindow<DrawCard, Player, Game>(game, 'high noon', 'Act');
     game.getCurrentPlayWindowName = () => game.windowName;
     const context = actionContext(game, player, source); context.resolutionStage = 'effect';
-    game.promptForSelect.and.callFake((player: Player, properties: RedirectProperties) => { game.prompt = {player, properties}; });
+    game.promptForSelect.and.callFake((player: Player, properties: RedirectProperties) => {
+        game.prompt = {player, properties};
+    });
     game.raiseEvent.and.callFake((name: string, params: RedirectPayload, handler: (event: RedirectPayload) => unknown) => {
         game.redirectEvent = {name, params}; handler(new Event(name, params).withPayload());
     });
     game.resolveGameAction.and.callFake((action: AbilityGameAction<Context>, context: Context) => {
         const event = action.createEvent(context);
-        game.runHandler = () => { event.executeHandler(); };
+        game.runHandler = () => {
+            event.executeHandler();
+        };
         const pending = new Event('completion', {});
-        pending.thenExecute = handler => { game.complete = () => { handler(pending); }; return pending; };
+        pending.thenExecute = handler => {
+            game.complete = () => {
+                handler(pending);
+            }; return pending;
+        };
         return pending;
     });
     return {game, context, player, source};

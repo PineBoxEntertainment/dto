@@ -24,7 +24,7 @@ class Tusk extends GoodsCard {
         player: Player;
         ability: NonNullable<Parameters<GoodsCard['lastingEffect']>[0]> & Pick<EventAbility, 'isCardAbility'>;
     }) {
-        if (!targetResEvent.ability.isCardAbility() || targetResEvent.player !== this.controller.getOpponent() ||
+        if(!targetResEvent.ability.isCardAbility() || targetResEvent.player !== this.controller.getOpponent() ||
             this.isFullBlank() || this.isTraitBlank()) {
             return;
         }

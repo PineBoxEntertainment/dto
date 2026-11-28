@@ -25,7 +25,7 @@ class ChooseYesNoPrompt<Card = unknown, Player extends ChoosingPlayer<Card> = Ch
     activeCondition(player: Player) {
         if(this.player === this.game.automaton) {
             return player === this.player.getOpponent();
-        }        
+        }
         return this.player === player;
     }
 
@@ -37,21 +37,21 @@ class ChooseYesNoPrompt<Card = unknown, Player extends ChoosingPlayer<Card> = Ch
                 { arg: 'no', text: 'No' }
             ],
             promptTitle: this.source ? this.source.title : this.promptTitle,
-            promptInfo: this.promptInfo || 
+            promptInfo: this.promptInfo ||
                 (this.player === this.game.automaton ? { type: 'info', message: this.player.name } : undefined)
         };
-    }    
+    }
 
     onMenuCommand(player: Player, arg: unknown) {
         if(this.player === this.game.automaton) {
             player = this.player;
-        }        
+        }
         if(arg === 'yes') {
             this.onYes(player);
         }
         if(arg === 'no') {
             this.onNo(player);
-        }        
+        }
         this.complete();
         return true;
     }

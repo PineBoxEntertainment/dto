@@ -15,8 +15,8 @@ class XemosTurban extends GoodsCard {
             ],
             repeatable: true,
             handler: context => {
-                if (requirePull(context).pulledSuit !== 'Clubs') {
-                    if (context.player.getSpendableGhostRock() >= 1) {
+                if(requirePull(context).pulledSuit !== 'Clubs') {
+                    if(context.player.getSpendableGhostRock() >= 1) {
                         context.game.promptForYesNo(context.player, {
                             title: 'Do you want to pay to use ' + this.title + ' ?',
                             onYes: player => {
@@ -29,7 +29,7 @@ class XemosTurban extends GoodsCard {
                                         numCards: 1,
                                         cardCondition: card => card.location === 'hand' && card.controller === this.controller,
                                         onSelect: (p, cards) => {
-                                            if (!Array.isArray(cards)) {
+                                            if(!Array.isArray(cards)) {
                                                 throw new TypeError('This selection requires a card collection');
                                             }
                                             const selectedCards = cards.map(requireCard);
@@ -45,12 +45,10 @@ class XemosTurban extends GoodsCard {
                             },
                             onNo: player => this.game.addMessage('{0} uses {1} but does not pay 1 GR, thus it has no effect', player, this)
                         });
-                    }
-                    else {
+                    } else {
                         this.game.addMessage('{0} uses {1} but does not have 1 GR to pay, thus it has no effect', context.player, this);
                     }
-                }
-                else {
+                } else {
                     this.game.addMessage('{0} uses {1}, but the experiment fails', context.player, this);
                 }
             }

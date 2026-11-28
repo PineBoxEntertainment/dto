@@ -43,12 +43,18 @@ function fixture() {
 
 describe('lobby', () => {
     let current: ReturnType<typeof fixture>;
-    beforeEach(() => { current = fixture(); });
-    afterEach(() => { current.lobby.close(); current.router.close(); });
+    beforeEach(() => {
+        current = fixture();
+    });
+    afterEach(() => {
+        current.lobby.close(); current.router.close();
+    });
 
     describe('onNewGame', () => {
         describe('when called once', () => {
-            beforeEach(async () => { await current.lobby.onNewGame(current.client, {name: 'Test game', eventId: 'none'}); });
+            beforeEach(async () => {
+                await current.lobby.onNewGame(current.client, {name: 'Test game', eventId: 'none'});
+            });
             it('should create a new game with the player in it', () => {
                 const games = Object.values(current.lobby.games);
                 expect(games.length).toBe(1);
@@ -60,7 +66,9 @@ describe('lobby', () => {
                 await current.lobby.onNewGame(current.client, {name: 'Test game', eventId: 'none'});
                 await current.lobby.onNewGame(current.client, {name: 'Test game', eventId: 'none'});
             });
-            it('should only create 1 game', () => { expect(Object.values(current.lobby.games).length).toBe(1); });
+            it('should only create 1 game', () => {
+                expect(Object.values(current.lobby.games).length).toBe(1);
+            });
         });
     });
 });

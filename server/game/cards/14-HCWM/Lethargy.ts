@@ -28,8 +28,8 @@ class Lethargy extends SpellCard {
                 const resolvedAbility = requireAbility(context);
                 this.game.addMessage('{0} uses {1} to prevent {2}\'s unboot at Nightfall unless their controller pays 1 GR', context.player, this, chosenTarget);
                 this.game.once('onNightfallUnbooting', () => {
-                    if (chosenTarget.booted && chosenTarget.controller !== context.player) {
-                        if (chosenTarget.controller.getSpendableGhostRock() > 0) {
+                    if(chosenTarget.booted && chosenTarget.controller !== context.player) {
+                        if(chosenTarget.controller.getSpendableGhostRock() > 0) {
                             this.game.promptForYesNo(chosenTarget.controller, {
                                 title: `Do you want to pay 1 GR to have ${chosenTarget.title} unbooted?`,
                                 onYes: player => {
@@ -44,8 +44,7 @@ class Lethargy extends SpellCard {
                                     this.game.addMessage('{0} does not want to pay 1 GR to remove {1}, therefore {2} does not unboot at Nightfall', player, this, chosenTarget);
                                 }
                             });
-                        }
-                        else {
+                        } else {
                             this.untilEndOfRound(resolvedAbility, ability => ({
                                 match: chosenTarget,
                                 effect: ability.effects.doesNotUnbootAtNightfall()
@@ -54,7 +53,7 @@ class Lethargy extends SpellCard {
                         }
                     }
                 });
-            },
+            }
         });
     }
 }

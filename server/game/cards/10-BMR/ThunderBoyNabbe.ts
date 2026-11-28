@@ -18,13 +18,13 @@ class ThunderBoyNabbe extends DudeCard {
                 return oppPosse.getDudes().some(dude => dude.isWanted());
             },
             ifFailMessage: context =>
-                this.game.addMessage('{0} uses {1} but there is no opposing wanted dude', 
+                this.game.addMessage('{0} uses {1} but there is no opposing wanted dude',
                     context.player, this),
-            message: context => 
-                this.game.addMessage('{0} uses {1} to get {2} bullets and becomes a stud', 
+            message: context =>
+                this.game.addMessage('{0} uses {1} to get {2} bullets and becomes a stud',
                     context.player, this, this.influence),
             handler: context => {
-const resolvedAbility = requireAbility(context);
+                const resolvedAbility = requireAbility(context);
 
                 this.applyAbilityEffect(resolvedAbility, ability => ({
                     match: this,
@@ -37,6 +37,5 @@ const resolvedAbility = requireAbility(context);
         });
     }
 }
-
 
 export = ThunderBoyNabbe;

@@ -1,4 +1,4 @@
-import { requireDude, requireContext } from '../../types/cardScripts.js';
+import { requireDude } from '../../types/cardScripts.js';
 import { isDudeCard } from '../../types/physicalCards.js';
 import type AbilityDsl = require('../../abilitydsl.js');
 import GoodsCard = require('../../goodscard.js');
@@ -23,7 +23,7 @@ class TheGamblersGun extends GoodsCard {
                 this.parent.equals(this.game.shootout.getPosseByPlayer(context.player)?.shooter),
             ifFailMessage: context => this.game.addMessage('{0} uses {1}, but it has no effect because {2} is not the shooter', context.player, this, this.parent),
             handler: context => {
-                if (context.player.modifyRank(2, context)) {
+                if(context.player.modifyRank(2, context)) {
                     this.game.addMessage('{0} uses {1}\'s {2} to increase their hand rank by 2; Current hand rank is {3}', context.player, this.parent, this, context.player.getTotalRank());
                 }
             }

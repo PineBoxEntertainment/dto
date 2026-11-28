@@ -11,9 +11,9 @@ class Randall2 extends DudeCard {
         });
     }
     numberOfLocations() {
-        let locations: string[] = [];
+        const locations: string[] = [];
         return this.controller.cardsInPlay.reduce((memo, card) => {
-            if (isDudeCard(card) && !card.locationCard.isOutOfTown() && !locations.includes(card.gamelocation)) {
+            if(isDudeCard(card) && !card.locationCard.isOutOfTown() && !locations.includes(card.gamelocation)) {
                 locations.push(card.gamelocation);
                 return memo + 1;
             }

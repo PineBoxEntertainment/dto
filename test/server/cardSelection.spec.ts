@@ -28,13 +28,27 @@ class Card implements SelectableCard {
     blocked = new Set<string>();
     checks: (ActionNames | ActionCombination)[] = [];
     constructor(public controller = player('Alice')) {}
-    getType() { return this.type; }
-    hasKeyword(keyword: string) { return this.keywords.includes(keyword); }
-    isUnique() { return true; }
-    isInLeaderPosse() { return false; }
-    isInOpposingPosse() { return true; }
-    isParticipating() { return this.participating; }
-    isWanted() { return this.wanted; }
+    getType() {
+        return this.type;
+    }
+    hasKeyword(keyword: string) {
+        return this.keywords.includes(keyword);
+    }
+    isUnique() {
+        return true;
+    }
+    isInLeaderPosse() {
+        return false;
+    }
+    isInOpposingPosse() {
+        return true;
+    }
+    isParticipating() {
+        return this.participating;
+    }
+    isWanted() {
+        return this.wanted;
+    }
     allowGameAction(action: ActionNames | ActionCombination, _context: unknown) {
         this.checks.push(action);
         return typeof action !== 'string' || !this.blocked.has(action);
@@ -62,7 +76,9 @@ describe('Typed card matching and selection', () => {
         expect(Matcher.anyValue([], () => true)).toBe(false);
         expect(Matcher.allValues([], () => false)).toBe(true);
         let called = false;
-        expect(Matcher.allValues(undefined, () => { called = true; return false; })).toBe(true);
+        expect(Matcher.allValues(undefined, () => {
+            called = true; return false;
+        })).toBe(true);
         expect(called).toBe(false);
     });
 

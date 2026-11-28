@@ -13,10 +13,9 @@ class GabrielPrior extends DudeCard {
             handler: context => {
                 const saveEventHandler = context.event.handler;
                 context.replaceHandler(event => {
-                    if (event.value) {
+                    if(event.value) {
                         event.value += this.getSkillBonus();
-                    }
-                    else {
+                    } else {
                         event.value = this.getSkillBonus();
                     }
                     saveEventHandler(event);

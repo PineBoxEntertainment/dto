@@ -34,14 +34,14 @@ class PlayerInteractionWrapper {
     }
 
     formatPrompt() {
-        let prompt = this.currentPrompt();
+        const prompt = this.currentPrompt();
 
         if(!prompt) {
             return 'no prompt active';
         }
 
-        let buttons = prompt.buttons.map(button => {
-            let text = button.disabled ? button.text + ' (Disabled)' : button.text;
+        const buttons = prompt.buttons.map(button => {
+            const text = button.disabled ? button.text + ' (Disabled)' : button.text;
             return `[${text}]`;
         });
 
@@ -53,15 +53,15 @@ class PlayerInteractionWrapper {
     }
 
     filterCardsByName(name: string, location = 'any') {
-        let matchFunc = matchCardByNameAndPack(name);
-        let cards = this.game.allCards.filter(card => 
-            card.controller.equals(this.player) && 
-            matchFunc(card.cardData) && 
+        const matchFunc = matchCardByNameAndPack(name);
+        const cards = this.game.allCards.filter(card =>
+            card.controller.equals(this.player) &&
+            matchFunc(card.cardData) &&
             (location === 'any' || card.location === location)
         );
 
         if(cards.length === 0) {
-            var locationString = location === 'any' ? 'any location' : location;
+            const locationString = location === 'any' ? 'any location' : location;
             throw new Error(`Could not find any matching card "${name}" for ${this.player.name} in ${locationString}`);
         }
 
@@ -72,7 +72,7 @@ class PlayerInteractionWrapper {
         for(let i = 0; i < num; i++) {
             if(this.player.drawDeck.length > 0) {
                 this.dragCard(this.player.drawDeck[0], 'hand');
-            }  
+            }
         }
     }
 
@@ -81,7 +81,7 @@ class PlayerInteractionWrapper {
     }
 
     filterCards(condition: (card: DrawCard) => boolean) {
-        let cards = this.game.allCards.filter(card => card.controller.equals(this.player) && condition(card));
+        const cards = this.game.allCards.filter(card => card.controller.equals(this.player) && condition(card));
 
         if(cards.length === 0) {
             throw new Error(`Could not find any matching cards for ${this.player.name}`);
@@ -91,12 +91,12 @@ class PlayerInteractionWrapper {
     }
 
     hasPromptButton(buttonText: string) {
-        let buttons = this.player.currentPrompt().buttons;
+        const buttons = this.player.currentPrompt().buttons;
         return buttons.find(button => button.text === buttonText);
     }
 
     hasPrompt(title: string) {
-        var currentPrompt = this.player.currentPrompt();
+        const currentPrompt = this.player.currentPrompt();
         return !!currentPrompt && currentPrompt.menuTitle.toLowerCase() === title.toLowerCase();
     }
 
@@ -106,8 +106,8 @@ class PlayerInteractionWrapper {
     }
 
     nameTrait(trait: string) {
-        let currentPrompt = this.player.currentPrompt();
-        let traitControl = currentPrompt.controls.find(control => control.type === 'trait-name');
+        const currentPrompt = this.player.currentPrompt();
+        const traitControl = currentPrompt.controls.find(control => control.type === 'trait-name');
 
         if(!traitControl) {
             throw new Error(`Couldn't name a trait for ${this.player.name}. Current prompt is:\n${this.formatPrompt()}`);
@@ -119,8 +119,8 @@ class PlayerInteractionWrapper {
     }
 
     clickPrompt(text: string) {
-        let currentPrompt = this.player.currentPrompt();
-        let promptButton = currentPrompt.buttons.find(button => String(button.text).toLowerCase() === text.toLowerCase());
+        const currentPrompt = this.player.currentPrompt();
+        const promptButton = currentPrompt.buttons.find(button => String(button.text).toLowerCase() === text.toLowerCase());
 
         if(!promptButton) {
             throw new Error(`Couldn't click on "${text}" for ${this.player.name}. Current prompt is:\n${this.formatPrompt()}`);
@@ -150,7 +150,7 @@ class PlayerInteractionWrapper {
             card = this.findCardByName(card);
         }
 
-        var items = (card.getMenu(this.player) || []).filter(item => item.text === menuText);
+        const items = (card.getMenu(this.player) || []).filter(item => item.text === menuText);
 
         if(items.length === 0) {
             throw new Error(`Card ${card.title} does not have a menu item "${menuText}"`);
@@ -166,7 +166,7 @@ class PlayerInteractionWrapper {
             throw new Error(`Couldn't trigger ability for ${this.name}. Not in an ability window. Current prompt is:\n${this.formatPrompt()}`);
         }
 
-        let selectableCards = this.player.getSelectableCards();
+        const selectableCards = this.player.getSelectableCards();
         let card;
         let cardTitle;
 
@@ -190,7 +190,7 @@ class PlayerInteractionWrapper {
             this.clickCard(card);
         }
     }
-    
+
     startPosse() {
         this.player.hand.forEach(card => {
             this.dragCard(card, 'play area', this.player.requireOutfit().uuid);
@@ -218,7 +218,7 @@ class PlayerInteractionWrapper {
 
     // TODO M2 keep this, probably change later for hands discard
     discardToReserve() {
-        let needsDiscard = this.player.hand.length - this.player.handSize;
+        const needsDiscard = this.player.hand.length - this.player.handSize;
         for(let i = 0; i < needsDiscard; ++i) {
             this.clickCard(this.player.hand[i]);
         }
@@ -253,8 +253,8 @@ class PlayerInteractionWrapper {
     }
 
     checkUnserializableGameState() {
-        let state = this.game.getState(this.player.name);
-        let results = detectBinary(state);
+        const state = this.game.getState(this.player.name);
+        const results = detectBinary(state);
 
         if(results.length !== 0) {
             throw new Error('Unable to serialize game state back to client:\n' + JSON.stringify(results));

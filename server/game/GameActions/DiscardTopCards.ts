@@ -13,7 +13,7 @@ class DiscardTopCards extends GameAction<ActionProperties & {player: SearchPlaye
     }
 
     createEvent({ player, amount }: ActionProperties & {player: SearchPlayer; amount: number}) {
-        let params: {amount: number; player: SearchPlayer; topCards: SearchCard[]} = {
+        const params: {amount: number; player: SearchPlayer; topCards: SearchCard[]} = {
             amount,
             player,
             topCards: []
@@ -22,7 +22,7 @@ class DiscardTopCards extends GameAction<ActionProperties & {player: SearchPlaye
             event.topCards = event.player.drawDeckAction(event.amount, card => {
                 event.thenAttachEvent(
                     DiscardCard.createEvent({ card })
-                );                
+                );
             });
         });
     }

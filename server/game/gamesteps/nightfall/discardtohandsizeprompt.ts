@@ -12,8 +12,10 @@ class DiscardToHandSizePrompt<Card extends RoundPromptCard = RoundPromptCard, Pl
 
     continue() {
         while(this.players.length) {
-            let currentPlayer = this.players.shift();
-            if(!currentPlayer) { throw new TypeError("Discard queue lost its current player"); }
+            const currentPlayer = this.players.shift();
+            if(!currentPlayer) {
+                throw new TypeError('Discard queue lost its current player');
+            }
             if(currentPlayer.isOverHandsizeLimit()) {
                 if(this.game.isSolo() && currentPlayer === requireAutomaton<Card, Player>(this.game)) {
                     this.handleSolo();
@@ -27,8 +29,8 @@ class DiscardToHandSizePrompt<Card extends RoundPromptCard = RoundPromptCard, Pl
     }
 
     promptPlayerToDiscard(currentPlayer: Player) {
-        let overHandsize = currentPlayer.hand.length - currentPlayer.handSize;
-        let cardOrCards = overHandsize === 1 ? 'card' : 'cards';
+        const overHandsize = currentPlayer.hand.length - currentPlayer.handSize;
+        const cardOrCards = overHandsize === 1 ? 'card' : 'cards';
         this.game.promptForSelect(currentPlayer, {
             mode: 'exactly',
             numCards: overHandsize,

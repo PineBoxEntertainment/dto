@@ -1,5 +1,5 @@
-import type {CardScriptEvent} from './types/gameEvents.js';
-import type {HandlerReplacingEvent, ReactionContext, ReactionTitleProperties} from './types/triggeredAbilities.js';
+import type { CardScriptEvent } from './types/gameEvents.js';
+import type { HandlerReplacingEvent, ReactionContext, ReactionTitleProperties } from './types/triggeredAbilities.js';
 import type Player = require('./player.js');
 import type Game = require('./game.js');
 import type DrawCard = require('./drawcard.js');
@@ -8,18 +8,18 @@ import type LocationCard = require('./locationcard.js');
 import type TownsquareCard = require('./townsquarecard.js');
 import type Spectator = require('./spectator.js');
 import type AnonymousSpectator = require('./anonymousspectator.js');
-import Locations = require('./gamelocation.js');
+
 import type ShoppinCardAction = require('./PlayActions/ShoppinCardAction.js');
 import type TriggeredAbility = require('./triggeredability.js');
-import type {EngineCardData} from './types/physicalCards.js';
-import type {CardMatchProperties, ActionNames, ActionCombination} from './types/selectors.js';
-import type {CardActionProperties} from './types/cardActions.js';
-import type {JobProperties} from './types/jobs.js';
-import type {SpellProperties} from './types/spells.js';
-import type {AbilityTriggerEvent, ReactionProperties} from './types/triggeredAbilities.js';
-import type {EffectProperties, EffectTarget, EffectLocation, EffectPhase, ManagedEffect} from './types/effects.js';
-import type {AbilityPlayType} from './types/resolution.js';
-import type {PromptButton} from './types/prompts.js';
+import type { EngineCardData } from './types/physicalCards.js';
+import type { CardMatchProperties, ActionNames, ActionCombination } from './types/selectors.js';
+import type { CardActionProperties } from './types/cardActions.js';
+import type { JobProperties } from './types/jobs.js';
+import type { SpellProperties } from './types/spells.js';
+import type { AbilityTriggerEvent, ReactionProperties } from './types/triggeredAbilities.js';
+import type { EffectProperties, EffectTarget, EffectLocation, EffectPhase, ManagedEffect } from './types/effects.js';
+import type { AbilityPlayType } from './types/resolution.js';
+import type { PromptButton } from './types/prompts.js';
 type CardTarget = DrawCard | TownsquareCard;
 type PhysicalSource = DrawCard;
 type Action = CardAction<CardTarget, Player, Game, string, PhysicalSource>;
@@ -37,8 +37,9 @@ type RegisteredMethods<Context> = (MethodName<Context> | Record<string, MethodNa
 interface Restriction {isMatch(action: unknown, context: unknown, controller: Player): unknown}
 type CardMenuButton = PromptButton<CardTarget> & {triggeringPlayer?: 'any' | 'owner' | 'controller'; menuIcon?: string | null};
 type Viewer = Player | Spectator | AnonymousSpectator;
-function isPlayer(viewer: Viewer): viewer is Player { return !viewer.isSpectator(); }
-
+function isPlayer(viewer: Viewer): viewer is Player {
+    return !viewer.isSpectator();
+}
 
 import AbilityDsl = require('./abilitydsl');
 import CardAction = require('./cardaction');
@@ -58,7 +59,6 @@ import SpellBeforeReaction = require('./spellbeforereaction');
 import CardTraitBeforeReaction = require('./cardtraitbeforereaction');
 import TechniqueAction = require('./techniqueaction');
 import SpellJobAction = require('./spelljobaction');
-
 
 class BaseCard extends CardState {
     eventsForRegistration: (string | Record<string, string>)[];
@@ -91,7 +91,7 @@ class BaseCard extends CardState {
     }
 
     get locationCard(): DrawCard | TownsquareCard | NullCard {
-        let location = this.getGameLocation();
+        const location = this.getGameLocation();
         if(!location) {
             return new NullCard();
         }
@@ -101,7 +101,9 @@ class BaseCard extends CardState {
     getSundownInfluence() {
         const clonedGame = this.game.simulateSundown();
         const clonedCard = clonedGame.findCardInPlayByUuid(this.uuid);
-        if(!clonedCard) { throw new TypeError('Sundown simulation lost its source card'); }
+        if(!clonedCard) {
+            throw new TypeError('Sundown simulation lost its source card');
+        }
         return clonedCard.influence;
     }
 
@@ -123,7 +125,7 @@ class BaseCard extends CardState {
      */
     action(this: PhysicalSource, properties: ActionProperties) {
         properties.printed = properties.printed || properties.printed === false ? properties.printed : true;
-        var action = new CardAction(this.game, this, properties);
+        const action = new CardAction(this.game, this, properties);
         this.abilities.actions.push(action);
     }
 
@@ -134,7 +136,7 @@ class BaseCard extends CardState {
      */
     job(this: PhysicalSource, properties: JobProperties<CardTarget, Player, Game, string, PhysicalSource>) {
         properties.printed = properties.printed || properties.printed === false ? properties.printed : true;
-        var job = new JobAction(this.game, this, properties);
+        const job = new JobAction(this.game, this, properties);
         this.abilities.actions.push(job);
     }
 
@@ -146,7 +148,7 @@ class BaseCard extends CardState {
     spellAction(this: PhysicalSource, properties: ActionProperties & SpellProperties<Parameters<Action['executeHandler']>[0]>) {
         properties.printed = properties.printed || properties.printed === false ? properties.printed : true;
         properties.triggeringPlayer = properties.triggeringPlayer || (this.hasKeyword('totem') ? 'any' : undefined);
-        var spell = new SpellAction(this.game, this, properties);
+        const spell = new SpellAction(this.game, this, properties);
         this.abilities.actions.push(spell);
     }
 
@@ -159,7 +161,7 @@ class BaseCard extends CardState {
     spellJobAction(this: PhysicalSource, properties: SpellJobAction.Properties<CardTarget, Player, Game, string, PhysicalSource>) {
         properties.printed = properties.printed || properties.printed === false ? properties.printed : true;
         properties.triggeringPlayer = properties.triggeringPlayer || (this.hasKeyword('totem') ? 'any' : undefined);
-        var spell = new SpellJobAction(this.game, this, properties);
+        const spell = new SpellJobAction(this.game, this, properties);
         this.abilities.actions.push(spell);
     }
 
@@ -170,7 +172,7 @@ class BaseCard extends CardState {
      */
     techniqueAction(this: PhysicalSource, properties: ConstructorParameters<typeof TechniqueAction>[2]) {
         properties.printed = properties.printed || properties.printed === false ? properties.printed : true;
-        var technique = new TechniqueAction(this.game, this, properties);
+        const technique = new TechniqueAction(this.game, this, properties);
         this.abilities.actions.push(technique);
     }
 
@@ -183,7 +185,7 @@ class BaseCard extends CardState {
         // Event-name dispatch preserves each definition's payload; only heterogeneous storage erases its schema.
         const properties = definition as unknown as ReactProperties & {triggerBefore?: boolean};
         properties.printed = properties.printed || properties.printed === false ? properties.printed : true;
-        var reaction;
+        let reaction;
         if(properties.triggerBefore) {
             reaction = new CardBeforeReaction(this.game, this, properties);
         } else {
@@ -200,7 +202,7 @@ class BaseCard extends CardState {
     spellReaction<Event extends AbilityTriggerEvent & Partial<HandlerReplacingEvent<Event>> = CardScriptEvent>(this: PhysicalSource, definition: TypedReactProperties<NoInfer<Event>> & SpellProperties<TypedReactContext<NoInfer<Event>>> & {triggerBefore?: boolean}) {
         const properties = definition as unknown as ReactProperties & SpellProperties<Parameters<Reaction['executeHandler']>[0]> & {triggerBefore?: boolean};
         properties.printed = properties.printed || properties.printed === false ? properties.printed : true;
-        var reaction;
+        let reaction;
         if(properties.triggerBefore) {
             reaction = new SpellBeforeReaction(this.game, this, properties);
         } else {
@@ -216,7 +218,7 @@ class BaseCard extends CardState {
      */
     traitReaction<Event extends AbilityTriggerEvent & Partial<HandlerReplacingEvent<Event>> = CardScriptEvent>(this: PhysicalSource, definition: TypedReactProperties<NoInfer<Event>> & {triggerBefore?: boolean}) {
         const properties = definition as unknown as ReactProperties & {triggerBefore?: boolean};
-        var reaction;
+        let reaction;
         if(properties.triggerBefore) {
             reaction = new CardTraitBeforeReaction(this.game, this, properties);
         } else {
@@ -241,7 +243,7 @@ class BaseCard extends CardState {
         const allowedLocations = ['legend', 'any', 'play area'];
         const defaultLocationForType = this.getType() === 'legend' ? 'legend' : undefined;
 
-        let location: EffectLocation = properties.location || defaultLocationForType || 'play area';
+        const location: EffectLocation = properties.location || defaultLocationForType || 'play area';
 
         if(!allowedLocations.includes(location)) {
             throw new Error(`'${location}' is not a supported effect location.`);
@@ -269,7 +271,9 @@ class BaseCard extends CardState {
 
     hasReactionFor(event: AbilityTriggerEvent, abilityType: string) {
         return this.abilities.reactions.some(reaction => {
-            if(reaction.eventType !== abilityType) { return false; }
+            if(reaction.eventType !== abilityType) {
+                return false;
+            }
             const listener = reaction.requireWhen()[event.name];
             return listener && Reflect.apply(listener, undefined, [event]);
         });
@@ -289,7 +293,7 @@ class BaseCard extends CardState {
         if(this.game.shootout) {
             this.untilEndOfShootoutPhase(ability, propertyFactory, causedByPlayType);
         } else {
-            var properties = propertyFactory(AbilityDsl);
+            const properties = propertyFactory(AbilityDsl);
             if(ability.playTypePlayed() === 'noon') {
                 this.game.addEffect(this, Object.assign({
                     duration: 'untilEndOfRound' as const,
@@ -314,7 +318,7 @@ class BaseCard extends CardState {
      * shootout round.
      */
     untilEndOfShootoutRound<Target extends EffectTarget>(ability: Ability | null | undefined, propertyFactory: EffectFactory<Target>, targetLocation: EffectLocation = 'play area', causedByPlayType?: AbilityPlayType) {
-        var properties = propertyFactory(AbilityDsl);
+        const properties = propertyFactory(AbilityDsl);
         this.game.addEffect(this, Object.assign({
             duration: 'untilEndOfShootoutRound' as const,
             location: 'any' as const,
@@ -329,7 +333,7 @@ class BaseCard extends CardState {
      * shootout phase.
      */
     untilEndOfShootoutPhase<Target extends EffectTarget>(ability: Ability | null | undefined, propertyFactory: EffectFactory<Target>, causedByPlayType?: AbilityPlayType) {
-        var properties = propertyFactory(AbilityDsl);
+        const properties = propertyFactory(AbilityDsl);
         this.game.addEffect(this, Object.assign({
             duration: 'untilEndOfShootoutPhase' as const,
             location: 'any' as const,
@@ -342,7 +346,7 @@ class BaseCard extends CardState {
      * Applies an immediate effect which lasts until the end of the phase.
      */
     untilEndOfPhase<Target extends EffectTarget>(ability: Ability | null | undefined, propertyFactory: EffectFactory<Target>, phaseName: EffectPhase | '' = '', causedByPlayType?: AbilityPlayType) {
-        var properties = propertyFactory(AbilityDsl);
+        const properties = propertyFactory(AbilityDsl);
         this.game.addEffect(this, Object.assign({
             duration: 'untilEndOfPhase' as const,
             location: 'any' as const,
@@ -357,7 +361,7 @@ class BaseCard extends CardState {
      * game rules this duration is outside of the phase.
      */
     atEndOfPhase<Target extends EffectTarget>(ability: Ability | null | undefined, propertyFactory: EffectFactory<Target>, phaseName: EffectPhase | '' = '', causedByPlayType?: AbilityPlayType) {
-        var properties = propertyFactory(AbilityDsl);
+        const properties = propertyFactory(AbilityDsl);
         this.game.addEffect(this, Object.assign({
             duration: 'atEndOfPhase' as const,
             location: 'any' as const,
@@ -371,7 +375,7 @@ class BaseCard extends CardState {
      * Applies an immediate effect which lasts until the end of the round.
      */
     untilEndOfRound<Target extends EffectTarget>(ability: Ability | null | undefined, propertyFactory: EffectFactory<Target>, causedByPlayType?: AbilityPlayType) {
-        var properties = propertyFactory(AbilityDsl);
+        const properties = propertyFactory(AbilityDsl);
         this.game.addEffect(this, Object.assign({
             duration: 'untilEndOfRound' as const,
             location: 'any' as const,
@@ -385,7 +389,7 @@ class BaseCard extends CardState {
      * `until` property for the effect has occurred.
      */
     lastingEffect<Target extends EffectTarget>(ability: Ability | null | undefined, propertyFactory: EffectFactory<Target>, causedByPlayType?: AbilityPlayType, targetLocation: EffectLocation = 'play area') {
-        let properties = propertyFactory(AbilityDsl);
+        const properties = propertyFactory(AbilityDsl);
         this.game.addEffect(this, Object.assign({
             duration: 'custom' as const,
             location: 'any' as const,
@@ -403,7 +407,7 @@ class BaseCard extends CardState {
     }
 
     doAction(player: Player, arg: number) {
-        var action = this.abilities.actions[arg];
+        const action = this.abilities.actions[arg];
 
         if(!action) {
             return true;
@@ -471,7 +475,7 @@ class BaseCard extends CardState {
     }
 
     applyAnyLocationPersistentEffects() {
-        for(let effect of this.abilities.persistentEffects) {
+        for(const effect of this.abilities.persistentEffects) {
             if(effect.location === 'any') {
                 this.game.addEffect(this, effect);
             }
@@ -483,7 +487,7 @@ class BaseCard extends CardState {
     }
 
     applyPersistentEffects() {
-        for(let effect of this.getPersistentEffects()) {
+        for(const effect of this.getPersistentEffects()) {
             this.game.addEffect(this, effect);
         }
     }
@@ -510,7 +514,7 @@ class BaseCard extends CardState {
         }
 
         let menu: CardMenuButton[] = [];
-        let menuActionItems = this.getActionMenuItems(player);
+        const menuActionItems = this.getActionMenuItems(player);
 
         if(this.location === 'play area' && player.equals(this.controller)) {
             menu = [{ method: 'toggleUnBoot', text: 'Boot / Unboot' }];
@@ -519,7 +523,7 @@ class BaseCard extends CardState {
             menuItem.action.allowPlayer(player) && !menuItem.action.isClickToActivate() && menuItem.action.allowMenu()).length === 0) {
             return;
         }
-        let menuCardActionItems = menuActionItems.filter(menuItem => menuItem.action.abilitySourceType === 'card');
+        const menuCardActionItems = menuActionItems.filter(menuItem => menuItem.action.abilitySourceType === 'card');
         if(menuCardActionItems.length > 0) {
             let menuIcon: string | null | undefined = 'cog';
             const disabled = menuCardActionItems.every(menuItem => menuItem.item.disabled);
@@ -538,7 +542,7 @@ class BaseCard extends CardState {
                 menuIcon: menuIcon
             });
         }
-        let menuOtherActionItems = menuActionItems.filter(menuItem => menuItem.action.abilitySourceType !== 'card');
+        const menuOtherActionItems = menuActionItems.filter(menuItem => menuItem.action.abilitySourceType !== 'card');
         if(menuOtherActionItems.length > 0) {
             menu = menu.concat(menuOtherActionItems.map(menuItem => menuItem.item));
         }
@@ -569,13 +573,13 @@ class BaseCard extends CardState {
         }
 
         this.booted = !this.booted;
-        let bootStatus = this.booted ? 'boots' : 'unboots';
+        const bootStatus = this.booted ? 'boots' : 'unboots';
 
         this.game.addAlert('danger', '{0} {1} {2}', player, bootStatus, this);
     }
 
     useAbility(player: Player, options: Action['options'] = {}) {
-        let menuActionItems = this.getActionMenuItems(player, options).filter(menuItem => menuItem.action.abilitySourceType === 'card');
+        const menuActionItems = this.getActionMenuItems(player, options).filter(menuItem => menuItem.action.abilitySourceType === 'card');
         if(menuActionItems.length === 0) {
             return;
         }
@@ -585,7 +589,7 @@ class BaseCard extends CardState {
             }
             return;
         }
-        let buttons: PromptButton<CardTarget>[] = [...menuActionItems.map(menuItem => menuItem.item), { text: 'Cancel', method: 'cancelAbilityMenu' }];
+        const buttons: PromptButton<CardTarget>[] = [...menuActionItems.map(menuItem => menuItem.item), { text: 'Cancel', method: 'cancelAbilityMenu' }];
         this.game.promptWithMenu(player, this, {
             activePrompt: {
                 menuTitle: 'Choose ability to execute',
@@ -646,13 +650,11 @@ class BaseCard extends CardState {
     }
 
     isLeader(): boolean | null | undefined {
-        const card: BaseCard = this;
-        return this.game.shootout && this.game.shootout.leader === card;
+        return this.game.shootout && this.game.shootout.leader === (this as BaseCard);
     }
 
     isMark(): boolean | null | undefined {
-        const card: BaseCard = this;
-        return this.game.shootout && this.game.shootout.mark === card;
+        return this.game.shootout && this.game.shootout.mark === (this as BaseCard);
     }
 
     setCardType(cardType: string | undefined) {
@@ -660,11 +662,11 @@ class BaseCard extends CardState {
     }
 
     setBlank(type: string) {
-        let before = this.isAnyBlank();
-        let beforeTrait = this.isTraitBlank();
+        const before = this.isAnyBlank();
+        const beforeTrait = this.isTraitBlank();
         this.blanks.add(type);
-        let after = this.isAnyBlank();
-        let afterTrait = this.isTraitBlank();
+        const after = this.isAnyBlank();
+        const afterTrait = this.isTraitBlank();
 
         if((!before && after) || (!beforeTrait && afterTrait)) {
             this.game.raiseEvent('onCardBlankToggled', { card: this, isBlank: after || afterTrait, blankType: type });
@@ -681,10 +683,14 @@ class BaseCard extends CardState {
             }
         }
         if(currentAbilityContext) {
-            if(typeof currentAbilityContext !== 'object' && typeof currentAbilityContext !== 'function') { throw new TypeError('A restriction requires an object context'); }
-            if(!Reflect.get(currentAbilityContext, 'card')) { Reflect.set(currentAbilityContext, 'card', this); }
+            if(typeof currentAbilityContext !== 'object' && typeof currentAbilityContext !== 'function') {
+                throw new TypeError('A restriction requires an object context');
+            }
+            if(!Reflect.get(currentAbilityContext, 'card')) {
+                Reflect.set(currentAbilityContext, 'card', this);
+            }
         }
-        let callback = (restriction: Restriction) => restriction.isMatch(actionType, currentAbilityContext, this.controller);
+        const callback = (restriction: Restriction) => restriction.isMatch(actionType, currentAbilityContext, this.controller);
         if(this.game.shootout && this.game.shootout.abilityRestrictions.some(callback)) {
             return false;
         }
@@ -710,11 +716,11 @@ class BaseCard extends CardState {
     }
 
     clearBlank(type: string) {
-        let before = this.isAnyBlank();
-        let beforeTrait = this.isTraitBlank();
+        const before = this.isAnyBlank();
+        const beforeTrait = this.isTraitBlank();
         this.blanks.remove(type);
-        let after = this.isAnyBlank();
-        let afterTrait = this.isTraitBlank();
+        const after = this.isAnyBlank();
+        const afterTrait = this.isTraitBlank();
 
         if((before && !after) || (beforeTrait && !afterTrait)) {
             this.game.raiseEvent('onCardBlankToggled', { card: this, isBlank: after || afterTrait, blankType: type });
@@ -722,7 +728,7 @@ class BaseCard extends CardState {
     }
 
     hasText(text: string) {
-        let cardText = this.requirePrintedText().toLowerCase();
+        const cardText = this.requirePrintedText().toLowerCase();
         return cardText.includes(text.toLowerCase());
     }
 
@@ -741,7 +747,7 @@ class BaseCard extends CardState {
         if(this.location !== 'play area') {
             return false;
         }
-        let gameLocationObject = this.getGameLocation();
+        const gameLocationObject = this.getGameLocation();
         return gameLocationObject && gameLocationObject.isAdjacent(locationUuid);
     }
 
@@ -796,7 +802,7 @@ class BaseCard extends CardState {
     }
 
     onClick(player: Player) {
-        var action = this.abilities.actions.find(action => action.isClickToActivate());
+        const action = this.abilities.actions.find(action => action.isClickToActivate());
         if(action) {
             return action.execute(player) || action.deactivate(player);
         }
@@ -824,8 +830,10 @@ class BaseCard extends CardState {
             return 0;
         }
         if(this.getType() === 'dude') {
-            if(!this.isHarrowed) { throw new TypeError('A dude requires harrowed status'); }
-            let harrowCasualty = this.isHarrowed() ? 1 : 0;
+            if(!this.isHarrowed) {
+                throw new TypeError('A dude requires harrowed status');
+            }
+            const harrowCasualty = this.isHarrowed() ? 1 : 0;
             if(type === 'ace' || type === 'any') {
                 return 2 + harrowCasualty;
             }
@@ -852,7 +860,7 @@ class BaseCard extends CardState {
     }
 
     getSummary(this: DrawCard, activePlayer: Viewer) {
-        let selectionState = activePlayer.getCardSelectionState(this);
+        const selectionState = activePlayer.getCardSelectionState(this);
         if(!this.game.isCardVisible(this, activePlayer)) {
             const facedownSummary = {
                 facedown: true,
@@ -871,7 +879,7 @@ class BaseCard extends CardState {
         const effects = this.game.effectEngine.getAppliedEffectsOnTarget(this)
             .filter(effect => effect.effect.title).map(effect => effect.getSummary());
 
-        let state = {
+        const state = {
             printedStats: {
                 bullets: this.cardData.bullets,
                 shooter: this.cardData.shooter,
@@ -910,11 +918,15 @@ class BaseCard extends CardState {
         return Object.assign(state, selectionState);
     }
     private requirePrintedText(): string {
-        if(this.cardData.text === undefined) { throw new TypeError('Printed text is missing'); }
+        if(this.cardData.text === undefined) {
+            throw new TypeError('Printed text is missing');
+        }
         return this.cardData.text;
     }
     private requireLegacyTraits() {
-        if(!this.losesAspects || !this.traits) { throw new TypeError('Legacy trait properties are missing'); }
+        if(!this.losesAspects || !this.traits) {
+            throw new TypeError('Legacy trait properties are missing');
+        }
         return {losesAspects: this.losesAspects, traits: this.traits};
     }
 }

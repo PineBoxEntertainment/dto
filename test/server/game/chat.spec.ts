@@ -1,5 +1,5 @@
-import {game as gameFixture, player, spiedPlayer} from '../../helpers/fixtures.js';
-import {spyMethods, type WithSpies} from '../../helpers/spies.js';
+import { game as gameFixture, spiedPlayer } from '../../helpers/fixtures.js';
+import { spyMethods, type WithSpies } from '../../helpers/spies.js';
 
 import type Player = require('../../../server/game/player.js');
 import type ChatCommands = require('../../../server/game/chatcommands.js');
@@ -24,7 +24,6 @@ describe('Game', function(this: Fixture) {
         this.chatCommands = spyMethods(this.game.chatCommands, ['executeCommand']);
         this.gameChat = spyMethods(this.game.gameChat, ['addChatMessage']);
         this.chatCommands.executeCommand.and.returnValue(false);
-
     });
 
     describe('chat()', function(this: Fixture) {

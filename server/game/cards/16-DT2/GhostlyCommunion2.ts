@@ -1,4 +1,4 @@
-import { requireDude, requireContext, requireBoardCard, requireAbility } from '../../types/cardScripts.js';
+import { requireDude, requireBoardCard, requireAbility } from '../../types/cardScripts.js';
 import type AbilityDsl = require('../../abilitydsl.js');
 import GameActions = require('../../GameActions/index.js');
 import SpellCard = require('../../spellcard.js');
@@ -28,7 +28,7 @@ class GhostlyCommunion2 extends SpellCard {
                     card: requireDude(this.parent),
                     targetUuid: chosenTarget.gamelocation
                 }));
-            },
+            }
         });
         this.spellAction({
             title: 'Shootout: Join Posse',
@@ -50,7 +50,7 @@ class GhostlyCommunion2 extends SpellCard {
                     ]
                 }));
                 this.game.addMessage('{0} uses {1} to move {2} and have them join the posse and make them a stud', context.player, this, this.parent);
-            },
+            }
         });
     }
 }

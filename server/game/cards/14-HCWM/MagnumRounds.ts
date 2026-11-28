@@ -13,7 +13,7 @@ class MagnumRounds extends GoodsCard {
                     match: requireDude(this.parent),
                     effect: ability.effects.modifyBullets(1)
                 }));
-                if (!context.player.isCheatin()) {
+                if(!context.player.isCheatin()) {
                     this.applyAbilityEffect(resolvedAbility, ability => ({
                         match: this.game.getPlayers(),
                         effect: [
@@ -24,8 +24,7 @@ class MagnumRounds extends GoodsCard {
                     }));
                     this.game.addMessage('{0} uses {1} to give {2} +1 bullets, hand ranks and casualties cannot be modified ' +
                         'this shootout by other than Traits and Cheatin\' Resolutions', context.player, this, this.parent);
-                }
-                else {
+                } else {
                     this.game.addMessage('{0} uses {1} to give {2} +1 bullets', context.player, this, this.parent);
                 }
                 this.game.resolveGameAction(GameActions.discardCard({ card: this }), context);

@@ -21,11 +21,11 @@ class JamesGhetty extends DudeCard {
     }
     isShootoutAbility(spendParams: Partial<GhostRockSpend>) {
         const context = spendParams.context;
-        if (typeof context !== 'object' || context === null || !('ability' in context)) {
+        if(typeof context !== 'object' || context === null || !('ability' in context)) {
             return false;
         }
         const ability = context.ability;
-        if (typeof ability !== 'object' || ability === null || !('playTypePlayed' in ability) || typeof ability.playTypePlayed !== 'function') {
+        if(typeof ability !== 'object' || ability === null || !('playTypePlayed' in ability) || typeof ability.playTypePlayed !== 'function') {
             return false;
         }
         return ability.playTypePlayed(context) === 'shootout';

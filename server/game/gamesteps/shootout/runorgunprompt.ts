@@ -11,7 +11,9 @@ class RunOrGunPrompt extends PlayerOrderPrompt<DrawCard, Player, Game> {
     shootout: CasualtyShootout;
     constructor(game: Game, playerNameOrder: string[] = []) {
         super(game, playerNameOrder);
-        if(!game.shootout) { throw new TypeError('Fleeing requires a shootout'); }
+        if(!game.shootout) {
+            throw new TypeError('Fleeing requires a shootout');
+        }
         this.shootout = game.shootout;
     }
 
@@ -20,11 +22,15 @@ class RunOrGunPrompt extends PlayerOrderPrompt<DrawCard, Player, Game> {
             return true;
         }
         const player = this.currentPlayer;
-        if(!player) { throw new TypeError('Fleeing requires an active player'); }
+        if(!player) {
+            throw new TypeError('Fleeing requires an active player');
+        }
         const context = { game: this.game, player };
         const options = { isCardEffect: false, reason: 'fleeing' };
         const currentPlayerPosse = this.shootout.getPosseByPlayer(player);
-        if(!currentPlayerPosse) { throw new TypeError('Fleeing requires the player’s posse'); }
+        if(!currentPlayerPosse) {
+            throw new TypeError('Fleeing requires the player’s posse');
+        }
         if(currentPlayerPosse.isEmpty() || player.dudesCannotFlee() ||
             currentPlayerPosse.getDudes().every(dude => (dude.cannotFlee() || !dude.allowGameAction('sendHome', context, options)))) {
             this.completePlayer();
@@ -83,7 +89,9 @@ class RunOrGunPrompt extends PlayerOrderPrompt<DrawCard, Player, Game> {
 
     handleSolo(context: FleeContext = this.requireContext(), options: MovementOptions = {}) {
         const automaton = this.game.automaton;
-        if(!automaton) { throw new TypeError('Solo fleeing requires an automaton'); }
+        if(!automaton) {
+            throw new TypeError('Solo fleeing requires an automaton');
+        }
         const dudesThatCanFlee = automaton.cardsInPlay.filter((card: DrawCard): card is DudeCard =>
             card instanceof DudeCard && !!this.canFleeFromShootout(card, context, options));
         const fleeingDudes: unknown = automaton.getDudesToFlee(dudesThatCanFlee);
@@ -92,7 +100,9 @@ class RunOrGunPrompt extends PlayerOrderPrompt<DrawCard, Player, Game> {
 
     private requireContext(): FleeContext {
         const player = this.currentPlayer;
-        if(!player) { throw new TypeError('Fleeing requires an active player'); }
+        if(!player) {
+            throw new TypeError('Fleeing requires an active player');
+        }
         return {game: this.game, player};
     }
 
@@ -106,7 +116,9 @@ class RunOrGunPrompt extends PlayerOrderPrompt<DrawCard, Player, Game> {
 }
 
 function requireDudes(cards: unknown): DudeCard[] {
-    if(!Array.isArray(cards) || !cards.every((card): card is DudeCard => card instanceof DudeCard)) { throw new TypeError('Fleeing requires a dude collection'); }
+    if(!Array.isArray(cards) || !cards.every((card): card is DudeCard => card instanceof DudeCard)) {
+        throw new TypeError('Fleeing requires a dude collection');
+    }
     return cards;
 }
 export = RunOrGunPrompt;

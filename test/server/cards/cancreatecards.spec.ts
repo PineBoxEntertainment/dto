@@ -26,8 +26,10 @@ describe('All Cards', function(this: Fixture) {
         };
     });
 
-    for(let cardClass of Object.values(cards)) {
-        if(!cardClass) { throw new Error('Missing registered constructor'); }
+    for(const cardClass of Object.values(cards)) {
+        if(!cardClass) {
+            throw new Error('Missing registered constructor');
+        }
         it('should be able to create \'' + cardClass.name + '\' and set it up', function(this: Fixture) {
             // No explicit assertion - if this throws an exception it will fail
             // and give us a better stacktrace than the expect().not.toThrow()

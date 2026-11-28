@@ -28,7 +28,7 @@ class LewEsquilin extends DudeCard {
                     },
                     handler: (card, searchContext) => {
                         context.player.discardFromHand(1, discarded => {
-                            if (context.player.moveCardWithContext(requireCard(card), 'hand', searchContext, true)) {
+                            if(context.player.moveCardWithContext(requireCard(card), 'hand', searchContext, true)) {
                                 this.game.addMessage('{0} uses {1} and discard {2} from hand to put {3} in their hand', context.player, this, discarded, card);
                             }
                         }, {}, searchContext);

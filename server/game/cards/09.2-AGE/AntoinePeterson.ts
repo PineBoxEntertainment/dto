@@ -27,19 +27,18 @@ class AntoinePeterson extends DudeCard {
                 const chosenTarget = context.target ? requireCard(context.target) : undefined;
                 const resolvedAbility = requireAbility(context);
                 let foundJob: DrawCard | null | undefined = chosenTarget;
-                if (!chosenTarget || !context.player.moveCardWithContext(chosenTarget, 'hand', context)) {
+                if(!chosenTarget || !context.player.moveCardWithContext(chosenTarget, 'hand', context)) {
                     foundJob = null;
                 }
                 context.player.discardFromHand(1, discarded => {
-                    if (foundJob) {
+                    if(foundJob) {
                         this.game.addMessage('{0} uses {1} to get {2} from discard pile and discards {3}', context.player, this, foundJob, discarded);
-                    }
-                    else {
+                    } else {
                         this.game.addMessage('{0} uses {1} to discards {2}', context.player, this, discarded);
                     }
                 }, {}, context);
                 const bootedDudesAtHome = this.game.getDudesAtLocation(context.player.getOutfitCard().uuid, dude => dude.booted);
-                if (bootedDudesAtHome.length) {
+                if(bootedDudesAtHome.length) {
                     resolvedAbility.selectAnotherTarget(context.player, context, {
                         activePromptTitle: 'Choose a dude to unboot',
                         cardCondition: card => isDudeCard(card) && (bootedDudesAtHome.includes(card)),
@@ -58,11 +57,11 @@ class AntoinePeterson extends DudeCard {
         });
     }
     checkIfJobAction(card: unknown) {
-        if (!(card instanceof DrawCard) || card.getType() !== 'action') {
+        if(!(card instanceof DrawCard) || card.getType() !== 'action') {
             return false;
         }
         return card.abilities.actions.some(action => {
-            if (action instanceof JobAction) {
+            if(action instanceof JobAction) {
                 return true;
             }
             return false;

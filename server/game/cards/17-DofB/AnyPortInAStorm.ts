@@ -27,14 +27,14 @@ class AnyPortInAStorm extends ActionCard {
                         onSelect: (player, location) => {
                             const selectedLocation = requireCard(location);
                             player.moveDude(requireDude(event.card), selectedLocation.uuid, event.options);
-                            if (event.options.isAfterJob || event.options.reason === 'fleeing') {
-                                if (!event.thenAttachEvent) {
+                            if(event.options.isAfterJob || event.options.reason === 'fleeing') {
+                                if(!event.thenAttachEvent) {
                                     throw new TypeError('This reaction requires an attachable event');
                                 }
                                 event.thenAttachEvent(RemoveFromPosse.createEvent({ card: requireDude(event.card), context: event.options.context }));
                             }
                             let didUnboot = false;
-                            if (player.getSpendableGhostRock() > 0) {
+                            if(player.getSpendableGhostRock() > 0) {
                                 context.game.promptForYesNo(player, {
                                     title: `Do you want to pay 1 GR to unboot ${event.card.title} ?`,
                                     onYes: () => {

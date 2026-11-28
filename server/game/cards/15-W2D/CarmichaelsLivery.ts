@@ -14,7 +14,7 @@ class CarmichaelsLivery extends DeedCard {
     }
     horseCheck() {
         const gameLocation = this.getGameLocation();
-        if (!gameLocation) {
+        if(!gameLocation) {
             return false;
         }
         return gameLocation.getDudes().find(dude => dude.hasHorse());

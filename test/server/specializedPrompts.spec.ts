@@ -105,7 +105,9 @@ describe('Specialized prompts', function() {
         prompt.continue();
         const selection = testGame.promptForSelect.calls.mostRecent().args[1] as CardSelectionProperties<PlayTarget, Player, DeckSearchContext<PlayTarget>>;
         const condition = selection.cardCondition;
-        if(typeof condition !== 'function') { throw new Error('Expected search predicate'); }
+        if(typeof condition !== 'function') {
+            throw new Error('Expected search predicate');
+        }
         expect(Object.keys(selection.context)).toEqual(['selectedCards']);
         expect(selection.mode).toBe('upTo');
         expect(selection.numCards).toBe(2);

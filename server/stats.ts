@@ -13,16 +13,26 @@ export function calculateStats(games: StatsGame[]) {
     const outfits = new Map<string, Stat>();
     function getStat(stats: Map<string, Stat>, name: string) {
         let stat = stats.get(name);
-        if(!stat) { stat = { name, wins: 0, losses: 0 }; stats.set(name, stat); }
+        if(!stat) {
+            stat = { name, wins: 0, losses: 0 }; stats.set(name, stat);
+        }
         return stat;
     }
     for(const game of games) {
-        if(game.players.length !== 2) { rejected.singlePlayer++; continue; }
-        if(!game.winner) { rejected.noWinner++; continue; }
+        if(game.players.length !== 2) {
+            rejected.singlePlayer++; continue;
+        }
+        if(!game.winner) {
+            rejected.noWinner++; continue;
+        }
         for(const player of game.players) {
             const outfit = typeof player.outfit === 'string' ? player.outfit : player.outfit.title;
             for(const stat of [getStat(players, player.name), getStat(outfits, outfit)]) {
-                if(player.name === game.winner) { stat.wins++; } else { stat.losses++; }
+                if(player.name === game.winner) {
+                    stat.wins++;
+                } else {
+                    stat.losses++;
+                }
             }
         }
     }
@@ -35,8 +45,12 @@ export function calculateStats(games: StatsGame[]) {
     };
 }
 export async function main(args = process.argv.slice(2)) {
-    if(args.length < 2) { throw new Error('Must provide start and end date'); }
-    if(!config.dbPath) { throw new Error('Missing dbPath configuration'); }
+    if(args.length < 2) {
+        throw new Error('Must provide start and end date');
+    }
+    if(!config.dbPath) {
+        throw new Error('Missing dbPath configuration');
+    }
     const db = monk(config.dbPath);
     try {
         console.info('Running stats between', args[0], 'and', args[1]);
@@ -50,8 +64,12 @@ export async function main(args = process.argv.slice(2)) {
         console.info('### outfit win rates\n\noutfit | Number of wins | Number of losses | Win Rate\n----|-------------|------------------|--------');
         stats.outfitWinRates.forEach(stat => console.info(stat.name, ' | ', stat.wins, ' | ', stat.losses, ' | ', stat.winRate + '%'));
         console.info(stats.rejected);
-    } finally { await db.close(); }
+    } finally {
+        await db.close();
+    }
 }
 if(require.main === module) {
-    main().catch((error: unknown) => { console.error(error); process.exitCode = 1; });
+    main().catch((error: unknown) => {
+        console.error(error); process.exitCode = 1;
+    });
 }

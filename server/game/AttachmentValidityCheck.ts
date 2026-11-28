@@ -13,14 +13,14 @@ class AttachmentValidityCheck {
     }
 
     enforceValidity() {
-        let invalidAttachments = this.filterInvalidAttachments();
-        let needsDiscard = invalidAttachments.filter(attachment => !this.beingDiscarded.includes(attachment));
+        const invalidAttachments = this.filterInvalidAttachments();
+        const needsDiscard = invalidAttachments.filter(attachment => !this.beingDiscarded.includes(attachment));
 
         if(needsDiscard.length > 0) {
             this.beingDiscarded = this.beingDiscarded.concat(needsDiscard);
 
             this.game.queueSimpleStep(() => {
-                for(let [owner, cards] of this.groupAttachmentsByOwner(needsDiscard)) {
+                for(const [owner, cards] of this.groupAttachmentsByOwner(needsDiscard)) {
                     owner.discardCards(cards, (discarded: DrawCard | DrawCard[]) => {
                         this.game.addMessage('{0} is forced to discard {1} due to being invalidly attached', owner, discarded);
                     });
@@ -33,8 +33,10 @@ class AttachmentValidityCheck {
 
         this.game.queueSimpleStep(() => {
             const allParents: DrawCard[] = this.game.filterCardsInPlay((card: DrawCard) => card instanceof DudeCard && card.hasAttachment() && !card.facedown);
-            for(let parent of allParents) {
-                if(!(parent instanceof DudeCard)) { continue; }
+            for(const parent of allParents) {
+                if(!(parent instanceof DudeCard)) {
+                    continue;
+                }
                 const weaponLimit = parent.checkWeaponLimit();
                 if(weaponLimit) {
                     this.discardByType(parent.controller, 'weapon', weaponLimit);
@@ -47,7 +49,7 @@ class AttachmentValidityCheck {
                 if(attireLimit) {
                     this.discardByType(parent.controller, 'attire', attireLimit);
                 }
-                for(let attLimit of parent.attachmentLimits) {
+                for(const attLimit of parent.attachmentLimits) {
                     const limitedAttachments = parent.getAttachmentsByKeywords([attLimit.keyword]);
                     if(limitedAttachments.length > attLimit.limit) {
                         this.discardByType(parent.controller, attLimit.keyword, { limit: attLimit.limit, cards: limitedAttachments });
@@ -65,7 +67,9 @@ class AttachmentValidityCheck {
             multiSelect: true,
             numCards: limitObject.cards.length - limitObject.limit,
             onSelect: (player: Player, cards: DrawCard | TownsquareCard | (DrawCard | TownsquareCard)[] | undefined) => {
-                if(!Array.isArray(cards) || !cards.every((card): card is DrawCard => limitObject.cards.some(attachment => attachment === card))) { throw new TypeError('Discarding over-limit attachments requires physical attachments'); }
+                if(!Array.isArray(cards) || !cards.every((card): card is DrawCard => limitObject.cards.some(attachment => attachment === card))) {
+                    throw new TypeError('Discarding over-limit attachments requires physical attachments');
+                }
                 player.discardCards(cards, () =>
                     this.game.addMessage('{0} discards over the limit {1}(s): {2}', player, attType, cards)
                 );
@@ -87,7 +91,7 @@ class AttachmentValidityCheck {
 
     groupAttachmentsByOwner(cards: DrawCard[]) {
         return cards.reduce((map, card) => {
-            let cardsForOwner = map.get(card.owner) || [];
+            const cardsForOwner = map.get(card.owner) || [];
             map.set(card.owner, cardsForOwner.concat([card]));
             return map;
         }, new Map<Player, DrawCard[]>());

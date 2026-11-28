@@ -24,7 +24,7 @@ class HowlingHowellMelton extends DudeCard {
                 const chosenTarget = requireDude(context.target);
                 const resolvedAbility = requireAbility(context);
                 let canReject = false;
-                if (chosenTarget.controller.getSpendableGhostRock() > 0) {
+                if(chosenTarget.controller.getSpendableGhostRock() > 0) {
                     this.game.promptForYesNo(chosenTarget.controller, {
                         title: 'Do you want to pay 1 GR to be able to refuse call out?',
                         onYes: player => {
@@ -40,7 +40,7 @@ class HowlingHowellMelton extends DudeCard {
                         this.game.addMessage('{0} uses {1} to call out {2} {3}', context.player, this, chosenTarget, rejectText);
                         let dudeAced = false;
                         const dudeAceEventHandler = (event: import('../../types/gameEvents.js').CardScriptEvent<'onCardAced'>) => {
-                            if (isDudeCard(event.card) && event.fromPosse) {
+                            if(isDudeCard(event.card) && event.fromPosse) {
                                 dudeAced = true;
                             }
                         };
@@ -72,7 +72,7 @@ class HowlingHowellMelton extends DudeCard {
                         this.game.once('onShootoutRoundFinished', () => {
                             this.game.removeListener('onCardAced', dudeAceEventHandler);
                             this.game.removeListener('onShootoutCasualtiesStepStarted', casualtyEventHandler);
-                            if (!dudeAced && requireShootout(this.game).winner) {
+                            if(!dudeAced && requireShootout(this.game).winner) {
                                 this.game.addMessage('{0} gets 2 GR because he is winner of {1}\'s shootout and no dudes were aced', requireShootout(this.game).winner, this);
                                 requireShootout(this.game).winner?.modifyGhostRock(2);
                             }

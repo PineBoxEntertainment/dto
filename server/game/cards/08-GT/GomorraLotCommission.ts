@@ -20,7 +20,7 @@ class GomorraLotCommission extends DeedCard {
                 const resolvedAbility = requireAbility(context);
                 context.player.modifyGhostRock(1);
                 const listedPlaces = this.game.filterCardsInPlay(card => card.getType() === 'deed' && card.title === requireCard(context.costs.discardFromHand).title);
-                if (listedPlaces.length > 0) {
+                if(listedPlaces.length > 0) {
                     resolvedAbility.selectAnotherTarget(context.player, context, {
                         activePromptTitle: 'Select a dude to move',
                         waitingPromptTitle: 'Waiting for opponent to select dude',

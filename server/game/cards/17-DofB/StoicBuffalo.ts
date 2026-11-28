@@ -10,7 +10,7 @@ class StoicBuffalo extends SpellCard {
             difficulty: 9,
             onSuccess: (context) => {
                 const eventHandler = (event: import('../../types/gameEvents.js').CardScriptEvent<'onPassAction'>) => {
-                    if (event.playWindow.name === 'shootout plays' && context.player.equals(event.player)) {
+                    if(event.playWindow.name === 'shootout plays' && context.player.equals(event.player)) {
                         context.player.drawCardsToHand(1, context).thenExecute(() => this.game.addMessage('{0} draws a card thanks to {1}', context.player, this));
                     }
                 };
@@ -19,7 +19,7 @@ class StoicBuffalo extends SpellCard {
                     this.game.removeListener('onPassAction', eventHandler);
                 });
                 this.game.addMessage('{0} uses {1} to draw a card each time they pass this shootout round', context.player, this);
-            },
+            }
         });
     }
 }

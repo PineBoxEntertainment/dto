@@ -15,17 +15,17 @@ class ThisllHurtInTheMornin extends ActionCard {
             },
             message: context => this.game.addMessage('{0} uses {1} to discard {2} from {3}\'s draw hand and replaces it/them from {3}\'s draw deck', context.player, this, context.target, requireOpponent(context.player)),
             handler: context => {
-                if (!Array.isArray(context.target)) {
+                if(!Array.isArray(context.target)) {
                     throw new TypeError('Expected draw-hand selections');
                 }
                 const chosenTarget = context.target.map(requireCard);
                 context.player.discardCards(chosenTarget, (discardedCards) => {
                     const opponent = requireOpponent(context.player);
                     opponent.drawDeckAction(discardedCards.length, card => opponent.moveCardWithContext(card, 'draw hand', context));
-                    if (!context.player.isCheatin()) {
+                    if(!context.player.isCheatin()) {
                         discardedCards.forEach(card => {
                             this.game.queueSimpleStep(() => {
-                                if (opponent.getSpendableGhostRock() > 0) {
+                                if(opponent.getSpendableGhostRock() > 0) {
                                     context.game.promptForYesNo(opponent, {
                                         title: `Do you want to pay 1 GR for ${card.title} ?`,
                                         onYes: () => {
@@ -41,8 +41,7 @@ class ThisllHurtInTheMornin extends ActionCard {
                                             this.game.addMessage('{0} does not pay 1 GR for the {1} which is aced as result of {2}', opponent, card, this);
                                         }
                                     });
-                                }
-                                else {
+                                } else {
                                     this.game.resolveGameAction(GameActions.aceCard({ card }), context);
                                     this.game.addMessage('{0} does not have 1 GR to pay for the {1} which is aced as result of {2}', opponent, card, this);
                                 }

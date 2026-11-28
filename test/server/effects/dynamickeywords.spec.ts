@@ -20,9 +20,9 @@ describe('Effects.dynamicKeywords', function(this: Fixture) {
         game.applyGameAction.and.callFake((_action: unknown, card: DrawCard, callback: (card: DrawCard) => unknown) => callback(card));
         this.calculateMethod = jasmine.createSpy('calculateMethod');
 
-        this.card1 = spiedCard(["addKeyword","removeKeyword"]);
+        this.card1 = spiedCard(['addKeyword', 'removeKeyword']);
         this.card1.uuid = '1111';
-        this.card2 = spiedCard(["addKeyword","removeKeyword"]);
+        this.card2 = spiedCard(['addKeyword', 'removeKeyword']);
         this.card2.uuid = '2222';
 
         this.effect = Effects.dynamicKeywords(this.calculateMethod);

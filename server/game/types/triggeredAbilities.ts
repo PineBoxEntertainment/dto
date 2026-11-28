@@ -1,9 +1,9 @@
 import type CorePlayer = require('../player.js');
 import type DrawCard = require('../drawcard.js');
-import type {PaymentCard, PaymentPlayer, PaymentGame} from './paymentCosts.js';
+import type { PaymentGame } from './paymentCosts.js';
 import type { NonChoosingOpponent } from './prompts.js';
-import type { SelectableCard, MatchingController } from './selectors.js';
-import type { ChoosingPlayer } from './prompts.js';
+import type { SelectableCard } from './selectors.js';
+
 import type { AbilityDefinitionGame, AbilityDefinitionProperties } from './abilityDefinitions.js';
 import type TriggeredAbilityContext = require('../TriggeredAbilityContext.js');
 import type TriggeredAbility = require('../triggeredability.js');
@@ -15,9 +15,9 @@ export interface AbilityTriggerEvent {name: string; cancelled: boolean; cancel()
 export interface HandlerReplacingEvent<Event> {replaceHandler(handler: (event: Event) => unknown): void}
 export type TriggerEventAtName<Event extends AbilityTriggerEvent, Name extends Event['name']> = Event extends unknown ? Name extends Event['name'] ? Event & {name: Name} : never : never;
 export type TriggerConditions<Event extends AbilityTriggerEvent> = {[Name in Event['name']]?: (event: TriggerEventAtName<Event, Name>) => unknown};
-export interface ReactionCard<Player = unknown> extends DrawCard {}
+export interface ReactionCard<_Player = unknown> extends DrawCard {}
 export interface TraitReactionCard<Player = unknown> extends ReactionCard<Player> {isTraitBlank(): boolean}
-export type ReactionPlayer<Card> = CorePlayer;
+export type ReactionPlayer<_Card> = CorePlayer;
 export interface TriggerGame<Card extends SelectableCard, Player, Event extends AbilityTriggerEvent> extends AbilityDefinitionGame<Card, Player>, PaymentGame {
     on(name: string, handler: (event: Event) => unknown): unknown;
     removeListener(name: string, handler: (event: Event) => unknown): unknown;

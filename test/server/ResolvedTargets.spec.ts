@@ -10,7 +10,7 @@ describe('ResolvedTargets', function(this: Fixture) {
     describe('getTargets()', function(this: Fixture) {
         describe('when the targeting type is "select"', function(this: Fixture) {
             beforeEach(function(this: Fixture) {
-                let choice = new AbilityChoiceSelection({
+                const choice = new AbilityChoiceSelection({
                     name: 'target',
                     choosingPlayer: 'PLAYER',
                     eligibleChoices: ['a', 'b'],

@@ -20,7 +20,7 @@ class SpeaksWithBuffalo extends DudeCard {
             },
             handler: context => {
                 const resolvedAbility = requireAbility(context);
-                let eventHandler = () => {
+                const eventHandler = () => {
                     this.lastingEffect(resolvedAbility, ability => ({
                         until: {
                             onShootoutPhaseFinished: () => true
@@ -53,7 +53,7 @@ class SpeaksWithBuffalo extends DudeCard {
                         mode: 'exactly',
                         cardCondition: card => card.location === 'hand' && card.controller === this.controller,
                         onSelect: (p, cards) => {
-                            if (!Array.isArray(cards)) {
+                            if(!Array.isArray(cards)) {
                                 throw new TypeError('This selection requires a card collection');
                             }
                             const selectedCards = cards.map(requireCard);

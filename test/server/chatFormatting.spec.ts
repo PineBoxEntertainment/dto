@@ -22,7 +22,9 @@ describe('Chat fragments and spectator state', function() {
         const chat = new GameChat();
         chat.addMessage('Object: {0}', object);
         const message = chat.messages[0].message;
-        if(!Array.isArray(message)) { throw new Error('Expected chat fragments'); }
+        if(!Array.isArray(message)) {
+            throw new Error('Expected chat fragments');
+        }
         expect(message[1]).toBe(object);
         expect(new Formatter(chat).format()).toMatch(/Object: custom text$/);
     });

@@ -38,7 +38,7 @@ class Remedy extends SpellCard {
                     ]
                 }));
                 this.game.addMessage('{0} uses {1} to remove all bullet modifiers except attached weapons from {2}', context.player, this, chosenTarget);
-            },
+            }
         });
     }
 }

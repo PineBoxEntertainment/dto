@@ -10,7 +10,7 @@ class NullCard {
             equals: () => false
         };
     }
-    
+
     get controller(): NullController {
         return {
             id: 'game',
@@ -104,7 +104,7 @@ class NullCard {
 
     isInShootoutLocation(..._args: unknown[]) {
         return false;
-    }    
+    }
 
     allowGameAction(..._args: unknown[]) {
         return true;
@@ -125,7 +125,7 @@ class NullCard {
     isWanted(..._args: unknown[]) {
         return false;
     }
-    
+
     hasAttachmentWithKeywords(..._args: unknown[]) {
         return false;
     }
@@ -144,11 +144,11 @@ class NullCard {
 
     hasAttire(..._args: unknown[]) {
         return false;
-    }    
+    }
 
     hasSidekick(..._args: unknown[]) {
         return false;
-    }    
+    }
 
     canBeCalledOut(..._args: unknown[]) {
         return false;
@@ -204,7 +204,7 @@ class NullCard {
 
     belongsToGang(..._args: unknown[]) {
         return false;
-    }    
+    }
 
     equals(..._args: unknown[]): boolean | null | undefined {
         return false;

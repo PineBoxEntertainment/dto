@@ -1,6 +1,5 @@
 import type { MovementCard, CallOutProperties } from '../types/movementActions.js';
 
-
 import type {EventPayloads} from '../types/events.js';
 import type Event = require('../event.js');
 import GameAction = require('./GameAction.js');

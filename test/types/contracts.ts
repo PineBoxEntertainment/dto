@@ -74,9 +74,9 @@ export function verifyTransportContracts(socket: Socket, router: GameRouter, wor
 
 export function verifyHttpContracts(req: HttpRequest, res: HttpResponse): void {
     // @ts-expect-error Incoming bodies must be validated before accessing fields.
-    req.body.username;
+    void req.body.username;
     // @ts-expect-error Authentication must be checked before using the principal.
-    req.user.username;
+    void req.user.username;
     // @ts-expect-error Known responses do not allow misspelled fields.
     res.send({ succes: true });
     // @ts-expect-error Token responses contain strings.
@@ -88,7 +88,7 @@ export function verifyHttpContracts(req: HttpRequest, res: HttpResponse): void {
     wrapAuthenticated(async (authenticated, response) => {
         const name: string = authenticated.user.username;
         // @ts-expect-error Authenticated principals exclude passwords.
-        authenticated.user.password;
+        void authenticated.user.password;
         response.send({ success: true, username: name });
     });
     const binary: Promise<Buffer> = httpRequest('https://example.com/avatar', { encoding: null });
@@ -138,9 +138,9 @@ export function verifyContracts(): void {
     // @ts-expect-error Missing config values remain possible.
     const requiredSecret: string = config.getValue('secret');
     // @ts-expect-error Wire details do not expose passwords.
-    user.getWireSafeDetails().password;
+    void user.getWireSafeDetails().password;
     // @ts-expect-error Public details do not expose refresh tokens.
-    user.getDetails().tokens;
+    void user.getDetails().tokens;
     // @ts-expect-error Card numeric properties reject unparsed strings.
     card.cost = '2';
     // @ts-expect-error Phase names are derived from the runtime constants.

@@ -44,8 +44,8 @@ class BaseCardSelector<Card extends SelectableCard = SelectableCard, Context ext
         this.optional = !!properties.optional;
 
         if(this.isSpecialTarget()) {
-            this.cardCondition = CardMatcher.createMatcher({ 
-                location: 'play area', 
+            this.cardCondition = CardMatcher.createMatcher({
+                location: 'play area',
                 controller: properties.cardCondition.controller || 'any',
                 condition: this.buildSpecialTargetCondition(properties)
             });
@@ -111,9 +111,9 @@ class BaseCardSelector<Card extends SelectableCard = SelectableCard, Context ext
             if(partial && action.and) {
                 action.and = Array.isArray(action.and) ? action.and : [action.and];
                 partial = action.and.every(gameAction => this.checkGameAction(card, context, gameAction));
-            }            
+            }
             return partial;
-        }        
+        }
         if(!Array.isArray(action)) {
             return card.allowGameAction(action, context);
         }
@@ -149,7 +149,7 @@ class BaseCardSelector<Card extends SelectableCard = SelectableCard, Context ext
      * @returns {boolean}
      */
     hasEnoughTargets(context: NonNullable<Context> & SelectionContext<Card>): boolean {
-        if(this.cardType.some(cardType => TownsquareTargets.includes(cardType)) && 
+        if(this.cardType.some(cardType => TownsquareTargets.includes(cardType)) &&
             this.canTarget(context.game.townsquare.locationCard as Card, context)) {
             return true;
         }

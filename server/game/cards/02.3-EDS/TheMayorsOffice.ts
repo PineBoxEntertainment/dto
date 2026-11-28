@@ -52,7 +52,7 @@ class TheMayorsOffice extends DeedCard {
     }
     applyInfluenceEffects(player: Player, amount: number) {
         let text = 'raise';
-        if (amount < 0) {
+        if(amount < 0) {
             text = 'lower';
         }
         this.applyAbilityEffect(requireContext(requireContext(this.abilityContext).ability), ability => ({

@@ -29,20 +29,24 @@ class ShieldOfFaith extends SpellCard {
                 }), context).thenExecute(() => {
                     this.game.addMessage('{0} uses {1} to reduce their casualties this round by 1', context.player, this);
                 });
-            },
+            }
         });
     }
     abilityProtectCondition(context: unknown) {
-        if (!context || typeof context !== 'object') {
+        if(!context || typeof context !== 'object') {
             return false;
         }
         const candidate = Reflect.get(context, 'card');
-        if (!isDudeCard(candidate)) {
+        if(!isDudeCard(candidate)) {
             return false;
         }
         const player = Reflect.get(context, 'player'), isCasualty = Reflect.get(context, 'isCasualty'), shootout: unknown = Reflect.get(context, 'shootout');
-        if(!isCasualty && player !== candidate.controller) { return true; }
-        if(shootout == null) { return shootout; }
+        if(!isCasualty && player !== candidate.controller) {
+            return true;
+        }
+        if(shootout == null) {
+            return shootout;
+        }
         return typeof shootout === 'object' && Reflect.get(shootout, 'loser') !== candidate.controller;
     }
 }

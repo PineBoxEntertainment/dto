@@ -63,11 +63,15 @@ class JobAction<Card extends JobCandidate<Player> = JobCard<unknown>,
     }
 
     executeHandler(context: CardActionContext<Card, Player, Game, Name, Source>) {
-        if(!context.ability) { throw new TypeError('A job context requires an ability'); }
-        let jobCard = this.card;
+        if(!context.ability) {
+            throw new TypeError('A job context requires an ability');
+        }
+        const jobCard = this.card;
         if(jobCard.getType() === 'dude' || (jobCard.parent && jobCard.parent.getType() === 'dude')) {
-            let leader = jobCard.getType() === 'dude' ? jobCard : jobCard.parent;
-            if(!leader) { throw new TypeError('A job requires a leader'); }
+            const leader = jobCard.getType() === 'dude' ? jobCard : jobCard.parent;
+            if(!leader) {
+                throw new TypeError('A job requires a leader');
+            }
             this.startJob(leader, context.target, context);
         } else if(context.costs && context.costs.bootLeader) {
             this.startJob(context.costs.bootLeader, context.target, context);
@@ -80,7 +84,9 @@ class JobAction<Card extends JobCandidate<Player> = JobCard<unknown>,
                     this.canCardLeadJob(card, context.player) &&
                     this.leaderCondition(card),
                 onSelect: (player, card) => {
-                    if(!card || Array.isArray(card)) { throw new TypeError('A job requires one selected leader'); }
+                    if(!card || Array.isArray(card)) {
+                        throw new TypeError('A job requires one selected leader');
+                    }
                     this.startJob(card, context.target, context);
                     return true;
                 }
@@ -89,7 +95,9 @@ class JobAction<Card extends JobCandidate<Player> = JobCard<unknown>,
     }
 
     private canCardLeadJob(card: Card, player: Player): boolean {
-        if(!card.canLeadJob) { throw new TypeError('A job leader must be able to lead a job'); }
+        if(!card.canLeadJob) {
+            throw new TypeError('A job leader must be able to lead a job');
+        }
         return card.canLeadJob(player);
     }
 
@@ -107,19 +115,19 @@ class JobAction<Card extends JobCandidate<Player> = JobCard<unknown>,
                 return;
             }
             if(isSuccessful) {
-                this.game.raiseEvent('onJobSuccessful', { 
-                    job, 
-                    ability: this, 
-                    context: this.context 
+                this.game.raiseEvent('onJobSuccessful', {
+                    job,
+                    ability: this,
+                    context: this.context
                 }, event => {
                     this.game.addMessage('{0} job marking {1} was successful', event.ability.card, event.job.mark);
                     event.ability.onSuccess(event.job, event.context);
                 });
             } else {
-                this.game.raiseEvent('onJobFailed', { 
-                    job, 
-                    ability: this, 
-                    context: this.context 
+                this.game.raiseEvent('onJobFailed', {
+                    job,
+                    ability: this,
+                    context: this.context
                 }, event => {
                     this.game.addMessage('{0} job marking {1} has failed', event.ability.card, event.job.mark);
                     event.ability.onFail(event.job, event.context);

@@ -1,8 +1,8 @@
-import {player as playerFixture, spiedGame} from '../../helpers/fixtures.js';
-import {spyMethods, type WithSpies} from '../../helpers/spies.js';
+import { player as playerFixture, spiedGame } from '../../helpers/fixtures.js';
+import { spyMethods, type WithSpies } from '../../helpers/spies.js';
 import type Player from '../../../server/game/player.js';
 import type Game from '../../../server/game/game.js';
-import type {EngineCardData} from '../../../server/game/types/physicalCards.js';
+import type { EngineCardData } from '../../../server/game/types/physicalCards.js';
 import DrawCard = require('../../../server/game/drawcard.js');
 import CardAction = require('../../../server/game/cardaction.js');
 import type TownsquareCard from '../../../server/game/townsquarecard.js';
@@ -17,9 +17,9 @@ interface Fixture {
     actionSpy2: WithSpies<Action, 'execute'>;
     summary: ReturnType<DrawCard['getSummary']>;
     restrictionSpy1: {isMatch: jasmine.Spy
-}; restrictionSpy2: {isMatch: jasmine.Spy};
+    }; restrictionSpy2: {isMatch: jasmine.Spy};
 }
-import BaseCard = require('../../../server/game/basecard.js');
+
 import KeywordsProperty = require('../../../server/game/PropertyTypes/KeywordsProperty.js');
 
 describe('BaseCard', function(this: Fixture) {

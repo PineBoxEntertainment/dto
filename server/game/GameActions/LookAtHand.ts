@@ -14,7 +14,7 @@ class LookAtHand extends GameAction<HandInspectionProperties> {
     }
 
     createEvent({ player, opponent, title, numToShow, numToSelect, condition, onSelect, onCancel, context }: HandInspectionProperties) {
-        let params = {
+        const params = {
             title: title || `Look at ${opponent.name}'s hand`,
             numToShow: numToShow || opponent.hand.length,
             numToSelect: numToSelect || 1,
@@ -28,7 +28,7 @@ class LookAtHand extends GameAction<HandInspectionProperties> {
         let workHand = opponent.hand;
         const cardsToLook: SearchCard[] = [];
         while(cardsToLook.length < params.numToShow && workHand.length > 0) {
-            let selectedCard = workHand[MathHelper.randomInt(workHand.length)];
+            const selectedCard = workHand[MathHelper.randomInt(workHand.length)];
             workHand = workHand.filter(card => card !== selectedCard);
             cardsToLook.push(selectedCard);
         }
@@ -40,8 +40,8 @@ class LookAtHand extends GameAction<HandInspectionProperties> {
                 source: context.source,
                 multiSelect: true,
                 numCards: params.numToSelect,
-                cardCondition: card => card.location === 'hand' && 
-                    card.controller.equals(event.opponent) && 
+                cardCondition: card => card.location === 'hand' &&
+                    card.controller.equals(event.opponent) &&
                     context.game.isCardVisible(card, event.player) &&
                     params.condition(card),
                 onSelect: (player, cards) => {

@@ -11,7 +11,7 @@ class GreatSageMatchingHeaven extends TechniqueCard {
             combo: () =>
                 requireShootout(this.game).getPosseStat(this.controller, 'influence') >= requireShootout(this.game).getPosseStat(requireOpponent(this.controller), 'influence'),
             onSuccess: (context) => {
-const resolvedAbility = requireAbility(context);
+                const resolvedAbility = requireAbility(context);
 
                 this.applyAbilityEffect(resolvedAbility, ability => ({
                     match: context.kfDude,
@@ -21,10 +21,9 @@ const resolvedAbility = requireAbility(context);
                     ]
                 }));
                 this.game.addMessage('{0} uses {1} to give {2} +1 influence and Harrowed keyword', context.player, this, context.kfDude);
-            },
-            });
+            }
+        });
     }
 }
-
 
 export = GreatSageMatchingHeaven;

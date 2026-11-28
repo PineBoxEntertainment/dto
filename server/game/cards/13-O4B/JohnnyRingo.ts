@@ -35,11 +35,11 @@ class JohnnyRingo extends DudeCard {
         });
     }
     johnnyRingoCondition() {
-        if (!this.game.shootout) {
+        if(!this.game.shootout) {
             return false;
         }
         const johnnyPosse = this.game.shootout.getPosseByPlayer(this.controller);
-        if (!johnnyPosse) {
+        if(!johnnyPosse) {
             return false;
         }
         return this.isWanted() && this.isParticipating() && johnnyPosse.getDudes().length === 1;

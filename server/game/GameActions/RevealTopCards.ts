@@ -24,11 +24,11 @@ class RevealTopCards extends GameAction<RevealActionProperties> {
         const topCards = player.drawDeck.slice(0, amount);
         const revealFunc = (card: VisibilityCard) => topCards.some(candidate => candidate === card);
         const revealEvent = this.event('onCardsRevealed', { player, topCards, context }, event => {
-            event.context.game.addMessage('{0} uses {1} to reveal top 5 cards of their deck: {2}', 
+            event.context.game.addMessage('{0} uses {1} to reveal top 5 cards of their deck: {2}',
                 event.player, event.context.source, event.topCards);
             const possibleCards = event.topCards.filter(card => normalized.selectCondition(card));
             if(possibleCards.length > 0) {
-                event.context.game.cardVisibility.addRule(revealFunc);            
+                event.context.game.cardVisibility.addRule(revealFunc);
                 context.game.promptForSelect(event.player, {
                     activePromptTitle: normalized.activePromptTitle,
                     source: context.source,
@@ -56,7 +56,7 @@ class RevealTopCards extends GameAction<RevealActionProperties> {
     }
 
     defaultProperties(properties: RevealProperties | undefined) {
-        let defaultProperties = {
+        const defaultProperties = {
             activePromptTitle: 'Revealed cards',
             additionalButtons: [],
             selectCondition: () => true,

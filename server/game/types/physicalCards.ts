@@ -19,7 +19,9 @@ export interface EngineDeckData {
 }
 
 export function isDudeCard(card: unknown): card is import('../dudecard.js') {
-    if(!card || typeof card !== 'object') { return false; }
+    if(!card || typeof card !== 'object') {
+        return false;
+    }
     const getType = Reflect.get(card, 'getType');
     return typeof getType === 'function' && Reflect.apply(getType, card, []) === 'dude';
 }

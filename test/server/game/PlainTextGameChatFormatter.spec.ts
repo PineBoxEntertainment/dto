@@ -1,6 +1,4 @@
-import {player} from '../../helpers/fixtures.js';
-
-import type Player = require('../../../server/game/player.js');
+import { player } from '../../helpers/fixtures.js';
 
 interface Fixture {
     chat: GameChat;
@@ -39,13 +37,13 @@ describe('PlainTextGameChatFormatter', function(this: Fixture) {
         });
 
         it('works for embedded cards', function(this: Fixture) {
-            let card = new BaseCard(player(), { title: 'The Gunslinger comes to town' });
+            const card = new BaseCard(player(), { title: 'The Gunslinger comes to town' });
             this.chat.addMessage('Player 1 plays {0} from their hand', card);
             expect(this.formatter.format()).toMatch(/Player 1 plays The Gunslinger comes to town from their hand$/);
         });
 
         it('works for embedded players', function(this: Fixture) {
-            let player = new Spectator('1', { username: 'Player 1' });
+            const player = new Spectator('1', { username: 'Player 1' });
             this.chat.addMessage('{0} plays The Gunslinger comes to town from their hand', player);
             expect(this.formatter.format()).toMatch(/Player 1 plays The Gunslinger comes to town from their hand$/);
         });

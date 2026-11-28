@@ -34,11 +34,10 @@ class MorganRegulators2 extends OutfitCard {
                     card: chosenTarget,
                     targetUuid: this.game.townsquare.uuid
                 }), context);
-                if (chosenTarget.hasHorse() && chosenTarget.booted) {
+                if(chosenTarget.hasHorse() && chosenTarget.booted) {
                     this.game.resolveGameAction(GameActions.unbootCard({ card: chosenTarget }), context);
                     this.game.addMessage('{0} uses {1} to move {2} to Town Square and unboots them', context.player, this, chosenTarget);
-                }
-                else {
+                } else {
                     this.game.addMessage('{0} uses {1} to move {2} to Town Square', context.player, this, chosenTarget);
                 }
             }

@@ -47,7 +47,7 @@ class AbilityMessage<Context extends AbilityMessageContext = AbilityMessageConte
         let result = format;
         let index = 0;
 
-        for(let arg of args) {
+        for(const arg of args) {
             result = result.replace(new RegExp(`\\{${arg.name}\\}`, 'g'), `{${index}}`);
             ++index;
         }
@@ -56,9 +56,9 @@ class AbilityMessage<Context extends AbilityMessageContext = AbilityMessageConte
     }
 
     validateNamedArgs(format: string, args: AbilityMessageArg<Context>[]): void {
-        let definedArgNames = args.map(arg => arg.name);
-        let usedArgNames = this.getUsedArgNames(format);
-        let undefinedArgNames = usedArgNames.filter(argName => !definedArgNames.includes(argName));
+        const definedArgNames = args.map(arg => arg.name);
+        const usedArgNames = this.getUsedArgNames(format);
+        const undefinedArgNames = usedArgNames.filter(argName => !definedArgNames.includes(argName));
 
         if(undefinedArgNames.length !== 0) {
             throw new Error(`Undefined argument names for ability message: ${ undefinedArgNames.join(', ') }`);
@@ -66,8 +66,8 @@ class AbilityMessage<Context extends AbilityMessageContext = AbilityMessageConte
     }
 
     getUsedArgNames(format: string): string[] {
-        let result = [];
-        let namedArgRegex = /{(\w+)}/g;
+        const result = [];
+        const namedArgRegex = /{(\w+)}/g;
         let match;
 
         while((match = namedArgRegex.exec(format)) !== null) {
@@ -101,11 +101,11 @@ class AbilityMessage<Context extends AbilityMessageContext = AbilityMessageConte
     }
 
     getTargetSelectionArgs(format: string): AbilityMessageArg<Context>[] {
-        let args: AbilityMessageArg<Context>[] = [];
-        let regex = /{targetSelection\.(\w+)}/g;
+        const args: AbilityMessageArg<Context>[] = [];
+        const regex = /{targetSelection\.(\w+)}/g;
         let match;
         while((match = regex.exec(format)) !== null) {
-            let property = match[1];
+            const property = match[1];
             args.push({
                 name: `targetSelection.${property}`,
                 getValue: context => context.currentTargetSelection && Reflect.get(context.currentTargetSelection, property)
@@ -116,7 +116,7 @@ class AbilityMessage<Context extends AbilityMessageContext = AbilityMessageConte
     }
 
     output(outputter: AbilityMessageOutputter, context: Context): void {
-        let args = this.generateArgValues(context);
+        const args = this.generateArgValues(context);
 
         if(this.type === 'message') {
             outputter.addMessage(this.format, ...args);

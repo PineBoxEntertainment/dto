@@ -12,7 +12,7 @@ class ElectrostaticPumpGun extends GoodsCard {
                 activePromptTitle: 'Choose an opposing dude',
                 cardCondition: {
                     location: 'play area',
-                    controller: 'opponent',
+                    controller: 'opponent'
                     // The misspelled participting property was ignored by the legacy matcher.
                 },
                 cardType: ['dude']
@@ -26,7 +26,7 @@ class ElectrostaticPumpGun extends GoodsCard {
                     effect: ability.effects.modifyBullets(-1)
                 }));
                 context.player.pull((pulledCard, pulledValue, pulledSuit) => {
-                    if ('clubs' !== pulledSuit.toLowerCase() && chosenTarget.bullets === 0) {
+                    if('clubs' !== pulledSuit.toLowerCase() && chosenTarget.bullets === 0) {
                         this.applyAbilityEffect(resolvedAbility, ability => ({
                             match: chosenTarget,
                             effect: ability.effects.setAsDraw()

@@ -29,14 +29,13 @@ class LayOnHands extends SpellCard {
                     const saveEventHandler = context.event.handler;
                     context.replaceHandler(event => {
                         const sendHomeEvent = this.game.resolveGameAction(GameActions.sendHome({ card: requireDude(context.event.card) }), context);
-                        if (!sendHomeEvent.isNull()) {
+                        if(!sendHomeEvent.isNull()) {
                             this.untilEndOfRound(resolvedAbility, ability => ({
                                 match: requireDude(context.event.card),
                                 effect: ability.effects.doesNotUnbootAtNightfall()
                             }));
                             this.game.addMessage('{0} uses {1} to save {2} and send them home booted instead', context.player, this, context.event.card);
-                        }
-                        else {
+                        } else {
                             this.game.addMessage('{0} uses {1}, but {2} could not be saved because some effect prevented them from being sent home booted instead', context.player, this, context.event.card);
                             Reflect.apply(saveEventHandler, undefined, [event]);
                         }

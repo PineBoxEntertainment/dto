@@ -1,6 +1,6 @@
-import { requireContext, requireAbility, requireDude } from '../../types/cardScripts.js';
+import { requireContext, requireDude } from '../../types/cardScripts.js';
 import type Player = require('../../player.js');
-import type { ScriptContext, DudeScriptContext } from '../../types/cardScripts.js';
+import type { DudeScriptContext } from '../../types/cardScripts.js';
 import DudeCard = require('../../dudecard.js');
 import GameActions = require('../../GameActions');
 class LauraBanks extends DudeCard {
@@ -44,10 +44,9 @@ class LauraBanks extends DudeCard {
         });
     }
     changeBountyLaura(player: Player, arg: string) {
-        if (arg === 'increase') {
+        if(arg === 'increase') {
             this.game.resolveGameAction(GameActions.addBounty({ card: requireContext(this.abilityContext).target }), requireContext(this.abilityContext));
-        }
-        else {
+        } else {
             this.game.resolveGameAction(GameActions.removeBounty({ card: requireContext(this.abilityContext).target }), requireContext(this.abilityContext));
         }
         this.game.addMessage('{0} uses {1} to {2} {3}\'s bounty by 1', player, this, arg, requireContext(this.abilityContext).target);

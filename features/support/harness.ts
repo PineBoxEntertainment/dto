@@ -51,7 +51,9 @@ BeforeAll(async () => {
     http = new Server(true, db).init({db});
     await new Promise<void>((resolve, reject) => {
         http.once('error', reject);
-        http.listen(0, '127.0.0.1', () => { http.off('error', reject); resolve(); });
+        http.listen(0, '127.0.0.1', () => {
+            http.off('error', reject); resolve();
+        });
     });
     origin = `http://127.0.0.1:${(http.address() as AddressInfo).port}`;
 });
@@ -64,14 +66,24 @@ Before(async () => {
 
 AfterAll(async () => {
     try {
-        if(http?.listening) { await new Promise<void>((resolve, reject) => http.close(error => error ? reject(error) : resolve())); }
+        if(http?.listening) {
+            await new Promise<void>((resolve, reject) => http.close(error => error ? reject(error) : resolve()));
+        }
     } finally {
         sendgrid.send = originalSend;
         replaceRequest(originalRequest);
-        if(db) { await db.close(); }
+        if(db) {
+            await db.close();
+        }
     }
 });
 
-export function getUsers() { assert.ok(users); return users; }
-export function getOrigin() { assert.ok(origin); return origin; }
-export function getEmailCount() { return emailCount; }
+export function getUsers() {
+    assert.ok(users); return users;
+}
+export function getOrigin() {
+    assert.ok(origin); return origin;
+}
+export function getEmailCount() {
+    return emailCount;
+}

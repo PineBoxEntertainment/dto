@@ -13,8 +13,8 @@ class MagicalDistraction extends ActionCard {
                 card.parent.isParticipating()),
             handler: context => {
                 context.player.pull((pulledCard, pulledValue) => {
-                    let currentRank = context.player.getTotalRank();
-                    if (context.player.modifyRank(Number(pulledValue) - currentRank, context)) {
+                    const currentRank = context.player.getTotalRank();
+                    if(context.player.modifyRank(Number(pulledValue) - currentRank, context)) {
                         this.game.addMessage('{0} uses {1} to set their draw hand rank to {2}', context.player, this, context.player.getTotalRank());
                     }
                 }, true, { context });

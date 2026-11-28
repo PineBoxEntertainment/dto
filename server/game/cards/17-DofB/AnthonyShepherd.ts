@@ -5,7 +5,7 @@ class AnthonyShepherd extends DudeCard {
     setupCardAbilities(ability: typeof AbilityDsl) {
         this.persistentEffect({
             targetController: 'current',
-            // Add always-on condition if effect is state dependent so it will be 
+            // Add always-on condition if effect is state dependent so it will be
             // rechecked after every event
             condition: () => this.controller.ghostrock === 0,
             match: this,

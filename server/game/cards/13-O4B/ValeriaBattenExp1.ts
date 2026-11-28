@@ -1,4 +1,4 @@
-import { incomingPlayType, requireCard, requireDude, requireAbility } from '../../types/cardScripts.js';
+import { incomingPlayType, requireDude, requireAbility } from '../../types/cardScripts.js';
 import { isDudeCard } from '../../types/physicalCards.js';
 import type AbilityDsl = require('../../abilitydsl.js');
 import DudeCard = require('../../dudecard.js');

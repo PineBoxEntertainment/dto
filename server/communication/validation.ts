@@ -125,7 +125,9 @@ export const savedGame = v.object<SavedGameDto>({
 });
 
 export function isRouterMessage(value: unknown): value is RouterToNodeMessage {
-    if(!v.isRecord(value)) { return false; }
+    if(!v.isRecord(value)) {
+        return false;
+    }
     switch(value.command) {
         case 'PING': return missing(value.arg);
         case 'STARTGAME': return startGame(value.arg);
@@ -138,7 +140,9 @@ export function isRouterMessage(value: unknown): value is RouterToNodeMessage {
     }
 }
 export function isWorkerMessage(value: unknown): value is NodeToRouterMessage {
-    if(!v.isRecord(value)) { return false; }
+    if(!v.isRecord(value)) {
+        return false;
+    }
     switch(value.command) {
         case 'HELLO': return v.object({ maxGames: optNumber, version: v.string, address: v.string, port: numberOrString, protocol, games: v.array(gameSummary) })(value.arg);
         case 'PONG': return missing(value.arg);
@@ -151,9 +155,13 @@ export function isWorkerMessage(value: unknown): value is NodeToRouterMessage {
 function parse<T>(frames: readonly Buffer[], guard: Guard<T>): T {
     // Dealer messages contain a delimiter and payload; ROUTER additionally
     // supplies identity. Validate framing before parsing untrusted JSON.
-    if(frames.length !== 2 || !frames[1]) { throw new Error('Invalid ZeroMQ frame count'); }
+    if(frames.length !== 2 || !frames[1]) {
+        throw new Error('Invalid ZeroMQ frame count');
+    }
     const value: unknown = JSON.parse(frames[1].toString());
-    if(!guard(value)) { throw new Error('Invalid ZeroMQ command or payload'); }
+    if(!guard(value)) {
+        throw new Error('Invalid ZeroMQ command or payload');
+    }
     return value;
 }
 export const parseRouterMessage = (frames: readonly Buffer[]): RouterToNodeMessage => parse(frames, isRouterMessage);
@@ -178,9 +186,13 @@ const gameGuards: { [Command in keyof GameCommandPayloads]: Guard<GameCommandPay
     togglePauseTimer: tuple([]), changeStat: tuple([v.string, v.number, optSlotBoolean])
 };
 export const gameCommandArguments: Guard<GameCommandArguments> = (value): value is GameCommandArguments => {
-    if(!Array.isArray(value) || !v.string(value[0])) { return false; }
+    if(!Array.isArray(value) || !v.string(value[0])) {
+        return false;
+    }
     const command = value[0];
-    if(!Object.hasOwn(gameGuards, command)) { return false; }
+    if(!Object.hasOwn(gameGuards, command)) {
+        return false;
+    }
     // Key membership was checked above. Correlation is retained by the tuple union.
     return gameGuards[command as keyof GameCommandPayloads](value.slice(1));
 };
@@ -189,7 +201,7 @@ const clientGuards: { [Event in keyof ClientToServerEvents]: Guard<ClientEventAr
     watchgame: tuple([v.string, optSlotString]), leavegame: tuple([]), startgame: tuple([v.string]), chat: tuple([v.string]),
     selectdeck: tuple([v.string, v.string, optSlotBoolean]), connectfailed: tuple([]), removegame: tuple([v.string]),
     clearsessions: tuple([v.string]), getnodestatus: tuple([]), togglenode: tuple([v.string]), restartnode: tuple([v.string]),
-    motd: tuple([v.optional(v.nullable(v.object({ message: optString, motdType: optString, user: missing, time: missing }))) ]),
+    motd: tuple([v.optional(v.nullable(v.object({ message: optString, motdType: optString, user: missing, time: missing })))]),
     game: gameCommandArguments
 };
 export function validateClientArguments<Event extends keyof ClientToServerEvents>(event: Event, args: unknown[]): args is ClientEventArguments<Event> {

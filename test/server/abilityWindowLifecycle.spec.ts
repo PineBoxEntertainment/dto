@@ -18,7 +18,9 @@ describe('Ability window migration compatibility', function(this: Fixture) {
     beforeEach(function(this: Fixture) {
         this.game = spiedGame(['emit', 'resolveAbility', 'promptForSelect', 'promptWithMenu', 'openReactionBeforeWindowForAttachedEvents', 'getPlayersInFirstPlayerOrder', 'getFirstPlayer']);
         this.players = ['first', 'second', 'third'].map(name => spyMethods(playerFixture(this.game, name), ['isTimerEnabled', 'disableTimerForRound']));
-        for(const player of this.players) { this.game.playersAndSpectators[player.name] = player; }
+        for(const player of this.players) {
+            this.game.playersAndSpectators[player.name] = player;
+        }
         this.game.getPlayersInFirstPlayerOrder.and.callFake(() => this.players);
         this.game.getFirstPlayer.and.callFake(() => this.players[0]);
         this.event = new Event('custom', {});

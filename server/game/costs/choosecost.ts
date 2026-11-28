@@ -15,8 +15,8 @@ class ChooseCost<Context extends CostChoiceContext = CostChoiceContext> {
     }
 
     resolve(context: Context, result: CardCostResolution = { resolved: false }) {
-        let payableCosts = this.choices.filter(choice => choice.cost.canPay(context));
-        let payableCostsSize = payableCosts.length;
+        const payableCosts = this.choices.filter(choice => choice.cost.canPay(context));
+        const payableCostsSize = payableCosts.length;
 
         if(payableCostsSize === 0) {
             result.value = false;
@@ -47,7 +47,9 @@ class ChooseCost<Context extends CostChoiceContext = CostChoiceContext> {
 
     chooseCost(_player: unknown, choiceText: string) {
         const choice = this.choices.find(choice => choice.text === choiceText);
-        if(!choice || !this.context || !this.result) { throw new TypeError('Cost choice is not initialized or is unknown'); }
+        if(!choice || !this.context || !this.result) {
+            throw new TypeError('Cost choice is not initialized or is unknown');
+        }
         this.chosenCost = choice.cost;
         this.resolveCost(this.chosenCost, this.context, this.result);
         return true;
@@ -64,7 +66,9 @@ class ChooseCost<Context extends CostChoiceContext = CostChoiceContext> {
     }
 
     pay(context: Context) {
-        if(!this.chosenCost) { throw new TypeError('No cost has been chosen'); }
+        if(!this.chosenCost) {
+            throw new TypeError('No cost has been chosen');
+        }
         this.chosenCost.pay(context);
     }
 }

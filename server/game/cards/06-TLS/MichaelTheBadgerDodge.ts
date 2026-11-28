@@ -43,7 +43,7 @@ class MichaelTheBadgerDodge extends DudeCard {
                 this.game.resolveGameAction(GameActions.bootCard({ card: chosenTarget }), context).thenExecute(() => {
                     const opposingUnbootedDudes = this.unbootedDudeCount(requireOpponent(context.player));
                     const unbootedDudes = this.unbootedDudeCount(context.player);
-                    if (opposingUnbootedDudes > unbootedDudes) {
+                    if(opposingUnbootedDudes > unbootedDudes) {
                         this.applyAbilityEffect(resolvedAbility, ability => ({
                             match: this,
                             effect: [
@@ -53,10 +53,9 @@ class MichaelTheBadgerDodge extends DudeCard {
                         this.game.addMessage('{0} uses {1} who\'s bullets are lowered because there are more opposing unbooted dudes', context.player, this);
                     }
                     context.player.pull((pulledCard, pulledValue, pulledSuit) => {
-                        if (pulledSuit === 'Clubs') {
+                        if(pulledSuit === 'Clubs') {
                             this.game.addMessage('{0} uses {1} but fails to lower the bullets of {2}', context.player, this, chosenTarget);
-                        }
-                        else {
+                        } else {
                             chosenTarget.applyAbilityEffect(resolvedAbility, ability => ({
                                 match: chosenTarget,
                                 effect: [

@@ -44,8 +44,12 @@ describe('Engine DSL milestone exit pilots', () => {
         const {game, card} = fixture();
         let handled: DrawCard | undefined;
         let emitted: DrawCard | undefined;
-        game.on('onCardBooted', event => { emitted = event.card; });
-        const event = game.raiseEvent('onCardBooted', {card}, event => { handled = event.card; });
+        game.on('onCardBooted', event => {
+            emitted = event.card;
+        });
+        const event = game.raiseEvent('onCardBooted', {card}, event => {
+            handled = event.card;
+        });
         event.emitTo(game);
         event.executeHandler();
         expect(handled).toBe(card);
@@ -55,7 +59,9 @@ describe('Engine DSL milestone exit pilots', () => {
     it('retains listener identity when removing a typed callback', () => {
         const {game, card} = fixture();
         let count = 0;
-        const listener = (_event: GameEvent<'onCardBooted'>) => { count++; };
+        const listener = (_event: GameEvent<'onCardBooted'>) => {
+            count++;
+        };
         game.on('onCardBooted', listener);
         game.removeListener('onCardBooted', listener);
         Event.create('onCardBooted', {card}).emitTo(game);
@@ -81,7 +87,9 @@ describe('Engine DSL milestone exit pilots', () => {
     it('keeps spending queries distinct from actual payments', () => {
         const {player, card} = fixture();
         let query: Partial<GhostRockSpend> | undefined;
-        player.addGhostRockSource(new GhostRockSource(card, params => { query = params; return true; }));
+        player.addGhostRockSource(new GhostRockSource(card, params => {
+            query = params; return true;
+        }));
         player.getSpendableGhostRock();
         expect(query).toEqual({activePlayer: player, playingType: 'ability'});
     });

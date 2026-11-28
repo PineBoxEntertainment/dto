@@ -16,7 +16,7 @@ class MoveGhostRock extends GameAction<TransferProperties> {
     }
 
     createEvent({ from, to, amount = 1 }: TransferProperties) {
-        let appliedGR = Math.min(from.ghostrock, amount);
+        const appliedGR = Math.min(from.ghostrock, amount);
         return this.event('onCardGhostRockMoved', { source: from, target: to, ghostrock: appliedGR }, event => {
             event.source.modifyGhostRock(-appliedGR);
             event.target.modifyGhostRock(appliedGR);

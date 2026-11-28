@@ -28,10 +28,9 @@ class ThunderBoyNabbeExp1 extends DudeCard {
                     match: chosenTarget,
                     effect: ability.effects.setAsDraw()
                 }));
-                if (this.equals(requireDude(context.costs.boot))) {
+                if(this.equals(requireDude(context.costs.boot))) {
                     this.game.addMessage('{0} uses {1} and boots himself to make {2} a draw', context.player, this, chosenTarget);
-                }
-                else {
+                } else {
                     this.game.addMessage('{0} uses {1} and boots {2} to make {3} a draw', context.player, this, context.costs.boot, chosenTarget);
                 }
             }

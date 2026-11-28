@@ -80,12 +80,16 @@ class TechniqueAction extends CardAction<TechniqueTarget, Player, Game, string, 
         super.executeHandler(context);
         context.player.pullForKungFu(context.difficulty, {
             successHandler: (context: TechniqueContext) => {
-                if(!hasPull(context)) { throw new TypeError('A technique result requires its pull information'); }
+                if(!hasPull(context)) {
+                    throw new TypeError('A technique result requires its pull information');
+                }
                 context.pull.isSuccessful = true;
                 this.onSuccess(context);
             },
             failHandler: (context: TechniqueContext) => {
-                if(!hasPull(context)) { throw new TypeError('A technique result requires its pull information'); }
+                if(!hasPull(context)) {
+                    throw new TypeError('A technique result requires its pull information');
+                }
                 context.pull.isSuccessful = false;
                 this.onFail(context);
             },
@@ -99,7 +103,7 @@ class TechniqueAction extends CardAction<TechniqueTarget, Player, Game, string, 
     }
 
     applyCostOnKfDude(context: TechniqueContext) {
-        if(!!(context.costs && context.costs.bootKfDude)) {
+        if(context.costs && context.costs.bootKfDude) {
             this.game.resolveGameAction(GameActions.bootCard({ card: requireKfDude(context) }));
         }
     }
@@ -123,7 +127,7 @@ class TechniqueAction extends CardAction<TechniqueTarget, Player, Game, string, 
             context.kfDude = this.options.kfDude;
             this.applyCostOnKfDude(context);
         } else {
-            let possibleKFDudes = this.game.getAvailableKfDudes(context, !!(context.costs && context.costs.bootKfDude));
+            const possibleKFDudes = this.game.getAvailableKfDudes(context, !!(context.costs && context.costs.bootKfDude));
             if(possibleKFDudes.length === 1) {
                 context.kfDude = possibleKFDudes[0];
                 this.applyCostOnKfDude(context);
@@ -139,7 +143,9 @@ class TechniqueAction extends CardAction<TechniqueTarget, Player, Game, string, 
                         return true;
                     },
                     onCancel: () => {
-                        if(!context.ability) { throw new TypeError('Cancelling a technique requires its ability'); }
+                        if(!context.ability) {
+                            throw new TypeError('Cancelling a technique requires its ability');
+                        }
                         context.ability.cancelled = true;
                     },
                     source: this.card
@@ -206,19 +212,29 @@ class TechniqueAction extends CardAction<TechniqueTarget, Player, Game, string, 
     }
 }
 
-function hasPerformer(context: TechniqueContext): context is PerformedTechniqueContext {return !!context.kfDude;}
-function hasPull(context: TechniqueContext): context is TechniquePullContext {return !!context.pull && hasPerformer(context);}
+function hasPerformer(context: TechniqueContext): context is PerformedTechniqueContext {
+    return !!context.kfDude;
+}
+function hasPull(context: TechniqueContext): context is TechniquePullContext {
+    return !!context.pull && hasPerformer(context);
+}
 function requireKfDude(context: TechniqueContext): DudeCard {
-    if(!context.kfDude) { throw new TypeError('A technique requires its Kung Fu dude'); }
+    if(!context.kfDude) {
+        throw new TypeError('A technique requires its Kung Fu dude');
+    }
     return context.kfDude;
 }
 function requireSelectedCard(card: TechniqueTarget | TechniqueTarget[] | undefined): DrawCard {
-    if(!card || Array.isArray(card) || !('abilities' in card)) { throw new TypeError('A technique requires one physical card'); }
+    if(!card || Array.isArray(card) || !('abilities' in card)) {
+        throw new TypeError('A technique requires one physical card');
+    }
     return card;
 }
 function requireSelectedDude(card: DrawCard, candidates: DudeCard[]): DudeCard {
     const dude = candidates.find(candidate => candidate === card);
-    if(!dude) { throw new TypeError('A technique requires an available Kung Fu dude'); }
+    if(!dude) {
+        throw new TypeError('A technique requires an available Kung Fu dude');
+    }
     return dude;
 }
 function isTechnique(card: TechniqueTarget): card is DrawCard & {isSameTao(card: DrawCard): boolean} {

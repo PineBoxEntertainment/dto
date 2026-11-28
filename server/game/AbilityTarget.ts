@@ -25,10 +25,10 @@ class AbilityTarget<Card extends SelectableCard = SelectableCard, Player extends
     activePromptTitle: string | undefined;
     cardType: SelectorCardType | SelectorCardType[];
     static create<Card extends SelectableCard = SelectableCard, Player extends Omit<ChoosingPlayer<Card>, 'getOpponent'> & { getOpponent(): Player | NonChoosingOpponent } = ChoosingPlayer<Card>, Context extends TargetContext<Card, Player> = TargetContext<Card, Player>, Name extends string = string>(name: Name, properties: TargetProperties<Card, Player, Context>): AbilityTarget<Card, Player, Context, Name> {
-        let {message, messages, ...rest} = properties;
-        let defaultMessages = (properties.choosingPlayer === 'each' || properties.choosingPlayer === 'eachOpponent') ? Messages.eachPlayerTargeting : null;
+        const {message, messages, ...rest} = properties;
+        const defaultMessages = (properties.choosingPlayer === 'each' || properties.choosingPlayer === 'eachOpponent') ? Messages.eachPlayerTargeting : null;
 
-        let abilityMessages = new AbilityTargetMessages<Context>({
+        const abilityMessages = new AbilityTargetMessages<Context>({
             message,
             messages: messages || defaultMessages
         });
@@ -61,9 +61,9 @@ class AbilityTarget<Card extends SelectableCard = SelectableCard, Player extends
     }
 
     resolve(context: Context) {
-        let results = this.getChoosingPlayers(context).map(choosingPlayer => {
+        const results = this.getChoosingPlayers(context).map(choosingPlayer => {
             context.choosingPlayer = choosingPlayer;
-            let eligibleCards = this.selector.getEligibleTargets(context);
+            const eligibleCards = this.selector.getEligibleTargets(context);
             return new AbilityChoiceSelection<Card, Player, Name>({
                 choosingPlayer: choosingPlayer,
                 eligibleChoices: eligibleCards,
@@ -72,7 +72,7 @@ class AbilityTarget<Card extends SelectableCard = SelectableCard, Player extends
             });
         });
 
-        for(let result of results) {
+        for(const result of results) {
             context.game.queueSimpleStep(() => {
                 this.resolveAction(result, context);
             });
@@ -119,7 +119,9 @@ class AbilityTarget<Card extends SelectableCard = SelectableCard, Player extends
     private getChoosingOpponent(context: Context): Player {
         const opponent = context.player.getOpponent();
         const choosingOpponent = context.game.getPlayers().find(player => player === opponent);
-        if(!choosingOpponent) { throw new TypeError('An opponent target requires a participating player'); }
+        if(!choosingOpponent) {
+            throw new TypeError('An opponent target requires a participating player');
+        }
         return choosingOpponent;
     }
 
@@ -138,12 +140,13 @@ class AbilityTarget<Card extends SelectableCard = SelectableCard, Player extends
                     result.resolve(this.townSquare(context));
                     this.messages.outputSelected(context.game, context);
                     return;
-                case 'currentHome':
+                case 'currentHome': {
                     const outfit = context.choosingPlayer.getOutfitCard();
                     // A special home target retains the outfit identity supplied by its player.
                     result.resolve(outfit as Card);
                     this.messages.outputSelected(context.game, context);
                     return;
+                }
                 case 'location':
                     break;
                 default:
@@ -153,7 +156,7 @@ class AbilityTarget<Card extends SelectableCard = SelectableCard, Player extends
             }
         }
 
-        let unableToSelect = !this.selector.hasEnoughTargets(context) || this.selector.optional && result.hasNoChoices();
+        const unableToSelect = !this.selector.hasEnoughTargets(context) || this.selector.optional && result.hasNoChoices();
         if(this.ifAble && unableToSelect) {
             this.messages.outputUnable(context.game, context);
             result.reject();
@@ -167,7 +170,7 @@ class AbilityTarget<Card extends SelectableCard = SelectableCard, Player extends
         }
 
         const { cardCondition: _condition, choosingPlayer: _chooser, messages: _messages, ...otherProperties } = this.properties;
-        let promptProperties: TargetSelectPrompt<Card, Player, Context> = {
+        const promptProperties: TargetSelectPrompt<Card, Player, Context> = {
             activePromptTitle: this.activePromptTitle,
             context: context,
             source: context.source,

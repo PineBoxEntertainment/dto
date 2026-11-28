@@ -41,7 +41,7 @@ class IvorHawleyExp1 extends DudeCard {
     }
     getNumOfAboms() {
         return this.game.allCards.reduce((num, card) => {
-            if (['play area', 'dead pile'].some(location => location === card.location) && card.hasKeyword('abomination')) {
+            if(['play area', 'dead pile'].some(location => location === card.location) && card.hasKeyword('abomination')) {
                 return num + 1;
             }
             return num;

@@ -27,8 +27,16 @@ import ReferenceConditionalSetProperty = require('./PropertyTypes/ReferenceCondi
 
 const LocationsWithEventHandling = ['play area', 'legend'];
 
+// Some subclasses provide this method; callers check its presence. An optional
+// interface method preserves that contract without installing a base property
+// or changing the subclass prototype method into an instance field.
+// eslint-disable-next-line @typescript-eslint/no-unsafe-declaration-merging -- Optional subclass capability, never assumed initialized.
 interface DrawCard {wasTraded?(): boolean}
-function isActingPlayer(player: Viewer): player is Player { return !player.isSpectator(); }
+
+function isActingPlayer(player: Viewer): player is Player {
+    return !player.isSpectator();
+}
+// eslint-disable-next-line @typescript-eslint/no-unsafe-declaration-merging -- See the optional subclass capability above.
 class DrawCard extends BaseCard {
     declare selected?: boolean;
     attachments: DrawCard[];
@@ -71,9 +79,9 @@ class DrawCard extends BaseCard {
 
         if(cardData.starting) {
             this.starting = true;
-        }       
+        }
         this.attachmentLimits = []; // other than base ones for weapon, horse and attire
-        
+
         this.actionPlacementLocation = 'discard pile';
         this.options = new ReferenceConditionalSetProperty();
     }
@@ -90,7 +98,7 @@ class DrawCard extends BaseCard {
     }
 
     get gamelocation() {
-        let tempLocation = super.gamelocation;
+        const tempLocation = super.gamelocation;
 
         if(this.getType() === 'goods' || this.getType() === 'spell' || this.getType() === 'action') {
             return this.parent ? this.parent.gamelocation : '';
@@ -136,7 +144,7 @@ class DrawCard extends BaseCard {
             return new NullCard();
         }
         return super.locationCard;
-    }    
+    }
 
     modifyControl(amount: number, applying = true, fromEffect = false) {
         this.currentControl += amount;
@@ -144,7 +152,7 @@ class DrawCard extends BaseCard {
             this.permanentControl += amount;
         }
 
-        let params = {
+        const params = {
             card: this,
             amount: amount,
             applying: applying
@@ -158,7 +166,7 @@ class DrawCard extends BaseCard {
             this.permanentUpkeep += amount;
         }
 
-        let params = {
+        const params = {
             card: this,
             amount: amount,
             applying: applying
@@ -169,7 +177,7 @@ class DrawCard extends BaseCard {
     removeAllControl() {
         this.currentControl -= this.permanentControl;
         this.permanentControl = 0;
-        this.game.effectEngine.getAllEffectsOnCard(this, effect => 
+        this.game.effectEngine.getAllEffectsOnCard(this, effect =>
             effect.gameAction === 'increaseControl' || effect.gameAction === 'decreaseControl').forEach(effect => effect.cancel());
         this.control = 0;
     }
@@ -195,7 +203,7 @@ class DrawCard extends BaseCard {
         if(!menu) {
             menu = [];
         }
-        let discardItem = { method: 'discard', text: 'Discard' };
+        const discardItem = { method: 'discard', text: 'Discard' };
 
         switch(this.location) {
             case 'draw hand':
@@ -208,7 +216,7 @@ class DrawCard extends BaseCard {
                     menu = menu.concat({ method: 'playCard', text: 'Shoppin\' play', arg: 'shoppin' });
                 }
                 if(this.abilities.playActions.length > 0) {
-                    let isEnabled = this.abilities.playActions.some(playAction => playAction.meetsRequirements(playAction.createContext(this.requireActingPlayer(player))));
+                    const isEnabled = this.abilities.playActions.some(playAction => playAction.meetsRequirements(playAction.createContext(this.requireActingPlayer(player))));
                     menu = menu.concat({ method: 'playCard', text: 'Play action', arg: 'play', disabled: !isEnabled });
                 }
                 return menu.concat(discardItem);
@@ -218,7 +226,9 @@ class DrawCard extends BaseCard {
     }
 
     private requireActingPlayer(player: Viewer): Player {
-        if(!isActingPlayer(player)) { throw new TypeError('A play action requires a player'); }
+        if(!isActingPlayer(player)) {
+            throw new TypeError('A play action requires a player');
+        }
         return player;
     }
 
@@ -245,10 +255,10 @@ class DrawCard extends BaseCard {
     getMinCost() {
         return this.minCost;
     }
-    
+
     moveTo(targetLocation: CardLocation, raiseEvents = true, parent?: DrawCard | null) {
-        let originalLocation = this.location;
-        let originalParent = this.parent;
+        const originalLocation = this.location;
+        const originalParent = this.parent;
 
         if(originalParent && originalParent !== parent) {
             originalParent.removeAttachment(this);
@@ -270,14 +280,14 @@ class DrawCard extends BaseCard {
             this.events.unregisterAll();
         }
 
-        for(let action of this.abilities.actions) {
+        for(const action of this.abilities.actions) {
             if(action.isEventListeningLocation(targetLocation) && !action.isEventListeningLocation(originalLocation)) {
                 action.registerEvents();
             } else if(action.isEventListeningLocation(originalLocation) && !action.isEventListeningLocation(targetLocation)) {
                 action.unregisterEvents();
             }
         }
-        for(let reaction of this.abilities.reactions) {
+        for(const reaction of this.abilities.reactions) {
             if(reaction.isEventListeningLocation(targetLocation) && !reaction.isEventListeningLocation(originalLocation)) {
                 reaction.registerEvents();
             } else if(reaction.isEventListeningLocation(originalLocation) && !reaction.isEventListeningLocation(targetLocation)) {
@@ -336,7 +346,9 @@ class DrawCard extends BaseCard {
     }
 
     private requireParent(): DrawCard {
-        if(!this.parent) { throw new TypeError('An attachment requires a parent'); }
+        if(!this.parent) {
+            throw new TypeError('An attachment requires a parent');
+        }
         return this.parent;
     }
 
@@ -373,8 +385,8 @@ class DrawCard extends BaseCard {
         if(this.isImprovement() && playingType === PlayingTypes.ValidityCheck) {
             return true;
         }
-        
-        let context = { player: player };
+
+        const context = { player: player };
 
         return !this.attachmentRestrictions || (this.isTotem() && card.canAttachTotems(this)) ||
             this.attachmentRestrictions.some(restriction => restriction(card, context));
@@ -388,7 +400,7 @@ class DrawCard extends BaseCard {
         if(this.attachments.length === 0) {
             return false;
         }
-        let attsFitCondition = this.attachments.filter(attachment => condition(attachment));
+        const attsFitCondition = this.attachments.filter(attachment => condition(attachment));
         if(attsFitCondition.length === 0) {
             return false;
         }
@@ -396,10 +408,10 @@ class DrawCard extends BaseCard {
             return true;
         }
 
-        let tradingAttachments = attsFitCondition.filter(attachment => attachment.getType() === 'goods' && !this.hasBeenTraded(attachment) && !attachment.cannotBeTraded());
+        const tradingAttachments = attsFitCondition.filter(attachment => attachment.getType() === 'goods' && !this.hasBeenTraded(attachment) && !attachment.cannotBeTraded());
         return tradingAttachments.length > 0;
     }
-    
+
     getAttachmentsByKeywords(keywords: string | string[]) {
         if(!this.attachments) {
             return [];
@@ -409,7 +421,7 @@ class DrawCard extends BaseCard {
             searchKeywords = [keywords];
         }
         return this.attachments.filter(attachment => {
-            for(let keyword of searchKeywords) {
+            for(const keyword of searchKeywords) {
                 if(!attachment.hasKeyword(keyword)) {
                     return false;
                 }
@@ -423,7 +435,9 @@ class DrawCard extends BaseCard {
     }
 
     protected hasBeenTraded(attachment: DrawCard): boolean {
-        if(!attachment.wasTraded) { throw new TypeError('Trading goods require trade status'); }
+        if(!attachment.wasTraded) {
+            throw new TypeError('Trading goods require trade status');
+        }
         return attachment.wasTraded();
     }
 
@@ -447,7 +461,7 @@ class DrawCard extends BaseCard {
 
     removeAttachmentLimit(limitToRemove: AttachmentLimit) {
         this.attachmentLimits = this.attachmentLimits.filter(attLimit => attLimit.keyword !== limitToRemove.keyword);
-    }    
+    }
 
     getPlayActions(type?: string): ReturnType<BaseCard['getPlayActions']> {
         if(type === 'shoppin') {
@@ -463,7 +477,7 @@ class DrawCard extends BaseCard {
         if(!checkAttached) {
             return false;
         }
-        return this.attachments.some(att => att.abilities.actions.some(action => 
+        return this.attachments.some(att => att.abilities.actions.some(action =>
             action.playType.includes('shootout') || action.playType.includes('resolution')));
     }
 
@@ -500,7 +514,7 @@ class DrawCard extends BaseCard {
      * `any` (default) - Check if the card is at deed of any type.\
      * `in-town` - check if the card is at in-town deed.\
      * `out-town` - check if the card is at out of town deed.\
-     * @return {Boolean} - returns true if card is at specified type of deed, 
+     * @return {Boolean} - returns true if card is at specified type of deed,
      * false otherwise.
      */
     isAtDeed(deedType = 'any') {
@@ -517,8 +531,8 @@ class DrawCard extends BaseCard {
         if(deedType === 'out-town') {
             return thisLocationCard.isOutOfTown();
         }
-        return true;     
-    }  
+        return true;
+    }
 
     isGadget() {
         return this.hasKeyword('Gadget');
@@ -550,7 +564,7 @@ class DrawCard extends BaseCard {
 
     isNotPlanted() {
         return this.options.contains('isNotPlanted', this);
-    }    
+    }
 
     calloutCannotBeRefused(opponentDude: DudeCard) {
         return this.options.contains('calloutCannotBeRefused', opponentDude);
@@ -583,10 +597,10 @@ class DrawCard extends BaseCard {
     cannotJoinPosse(posse: unknown) {
         return this.options.contains('cannotJoinPosse', posse);
     }
-    
+
     cannotMakeCallout(targetDude: DudeCard) {
         return this.options.contains('cannotMakeCallout', targetDude);
-    }    
+    }
 
     cannotAttachCards(attachment: DrawCard) {
         return this.options.contains('cannotAttachCards', attachment);
@@ -603,7 +617,7 @@ class DrawCard extends BaseCard {
     canBeInventedWithoutBooting() {
         return this.options.contains('canBeInventedWithoutBooting');
     }
-    
+
     canAttachTotems(totem: DrawCard) {
         return this.options.contains('canAttachTotems', totem);
     }
@@ -629,9 +643,9 @@ class DrawCard extends BaseCard {
     }
 
     getSummary(activePlayer: Viewer): ReturnType<BaseCard['getSummary']> & {attached: boolean; attachments: ReturnType<DrawCard['getSummary']>[]; booted: boolean; control: number; shootoutStatus: typeof ShootoutStatuses[keyof typeof ShootoutStatuses]} {
-        let baseSummary = super.getSummary(activePlayer);
+        const baseSummary = super.getSummary(activePlayer);
 
-        let publicSummary = {
+        const publicSummary = {
             attached: !!this.parent,
             attachments: this.attachments.map(attachment => {
                 return attachment.getSummary(activePlayer);

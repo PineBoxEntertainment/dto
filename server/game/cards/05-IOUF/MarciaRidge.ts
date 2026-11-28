@@ -1,4 +1,4 @@
-import type Player = require('../../player.js');
+
 import type AbilityDsl = require('../../abilitydsl.js');
 import DudeCard = require('../../dudecard.js');
 class MarciaRidge extends DudeCard {
@@ -12,9 +12,9 @@ class MarciaRidge extends DudeCard {
         });
     }
     isPlayerControllingTownSquare() {
-        let opponent = this.game.getPlayers().find(player => player === this.controller.getOpponent());
-        let playerTSDudes = this.game.townsquare.getDudes().filter(dude => dude && dude.controller.equals(this.controller));
-        let opponentTSDudes = this.game.townsquare.getDudes().filter(dude => dude && dude.controller.equals(opponent));
+        const opponent = this.game.getPlayers().find(player => player === this.controller.getOpponent());
+        const playerTSDudes = this.game.townsquare.getDudes().filter(dude => dude && dude.controller.equals(this.controller));
+        const opponentTSDudes = this.game.townsquare.getDudes().filter(dude => dude && dude.controller.equals(opponent));
         return playerTSDudes.reduce((memo, dude) => memo + Number(dude.influence), 0) > opponentTSDudes.reduce((memo, dude) => memo + Number(dude.influence), 0);
     }
 }

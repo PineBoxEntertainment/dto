@@ -85,9 +85,13 @@ class ContinuousPlayerOrderPrompt<Card extends PlayWindowCard = PlayWindowCard,
             return false;
         }
 
-        if(!method) { return false; }
+        if(!method) {
+            return false;
+        }
         const handler: unknown = Reflect.get(this, method);
-        if(typeof handler !== 'function') { throw new TypeError('A player-order button requires a handler'); }
+        if(typeof handler !== 'function') {
+            throw new TypeError('A player-order button requires a handler');
+        }
         if(Reflect.apply(handler, this, [player, arg, method])) {
             this.complete();
         }

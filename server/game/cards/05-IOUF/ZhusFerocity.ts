@@ -2,7 +2,7 @@ import TechniqueCard = require('../../techniquecard.js');
 import DudeCard = require('../../dudecard.js');
 
 class ZhusFerocity extends TechniqueCard {
-    static code = "09037";
+    static code = '09037';
     declare comboTarget?: DudeCard;
     setupCardAbilities() {
         this.techniqueAction({
@@ -20,7 +20,9 @@ class ZhusFerocity extends TechniqueCard {
                 return Number(context.kfDude.bullets) > Number(this.comboTarget.bullets);
             },
             onSuccess: context => {
-                if(!(context.target instanceof DudeCard) || !context.ability) { return; }
+                if(!(context.target instanceof DudeCard) || !context.ability) {
+                    return;
+                }
                 const target = context.target;
                 this.comboTarget = target;
                 this.applyAbilityEffect(context.ability, ability => ({
@@ -31,13 +33,12 @@ class ZhusFerocity extends TechniqueCard {
                     match: target,
                     effect: ability.effects.modifyBullets(-1)
                 }));
-                this.game.addMessage('{0} uses {1} to give {2} -1 bullet and {3} +1 bullet', 
+                this.game.addMessage('{0} uses {1} to give {2} -1 bullet and {3} +1 bullet',
                     context.player, this, context.target, context.kfDude);
                 return true;
             }
         });
     }
 }
-
 
 export = ZhusFerocity;

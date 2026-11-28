@@ -22,7 +22,7 @@ class JadeKingStance extends TechniqueCard {
                     ]
                 }));
                 this.game.addMessage('{0} uses {1} to give {2} +2 bullets, +2 kung fu and they cannot move', context.player, this, context.kfDude);
-            },
+            }
         });
     }
 }

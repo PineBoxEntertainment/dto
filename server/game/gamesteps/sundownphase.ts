@@ -14,9 +14,9 @@ class SundownPhase<Card extends PhaseCard = PhaseCard, Player extends PhasePlaye
     }
 
     checkWinCondition() {
-        let potentialWinner: Player[] = [];
+        const potentialWinner: Player[] = [];
         this.game.getPlayers().forEach(player => {
-            let opponents = this.game.getPlayers().filter(activePlayer => activePlayer !== player);
+            const opponents = this.game.getPlayers().filter(activePlayer => activePlayer !== player);
             if(opponents.length > 0 && opponents.every(opponent => opponent.getTotalInfluence() < player.getTotalControl())) {
                 potentialWinner.push(player);
             }

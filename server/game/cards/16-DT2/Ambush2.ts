@@ -17,7 +17,7 @@ class Ambush2 extends ActionCard {
             },
             handler: (context) => {
                 const chosenTarget = requireDude(context.target);
-                if (!chosenTarget.isWanted()) {
+                if(!chosenTarget.isWanted()) {
                     this.game.once('onLeaderPosseFormed', event => event.shootout.actOnLeaderPosse(dude => this.game.resolveGameAction(GameActions.addBounty({ card: dude }), context)));
                     this.game.addMessage('{0}\'s posse all receive 1 bounty since {1} is not wanted', context.player, chosenTarget);
                 }
@@ -28,7 +28,7 @@ class Ambush2 extends ActionCard {
             },
             onSuccess: (job, optionalContext) => {
                 const context = requireContext(optionalContext);
-                if (job.mark.location === 'play area') {
+                if(job.mark.location === 'play area') {
                     this.game.resolveGameAction(GameActions.aceCard({ card: requireCard(job.mark) }), context).thenExecute(() => {
                         this.game.addMessage('{0} successfuly ambushed and aced {1}', context.player, job.mark);
                     });

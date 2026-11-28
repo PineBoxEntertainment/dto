@@ -51,10 +51,10 @@ class JohnnyBrocklehurst extends DudeCard {
     }
     applyInfEffect(player: Player, amount: number) {
         let text = '+1';
-        if (amount < 0) {
+        if(amount < 0) {
             text = '-1';
         }
-        let eventHandler = (event: import('../../types/gameEvents.js').GameEvent<'onAbilityResolutionStarted'>) => {
+        const eventHandler = (event: import('../../types/gameEvents.js').GameEvent<'onAbilityResolutionStarted'>) => {
             this.lastingEffect(requireAbility(requireContext(this.abilityContext)), ability => ({
                 until: {
                     onAbilityResolutionFinished: resolvedEvent => event.ability === resolvedEvent.ability

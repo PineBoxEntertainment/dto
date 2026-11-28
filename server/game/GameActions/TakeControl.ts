@@ -1,6 +1,5 @@
 import type { ControlProperties } from '../types/movementActions.js';
 
-
 import GameAction = require('./GameAction.js');
 
 class TakeControl extends GameAction<ControlProperties> {

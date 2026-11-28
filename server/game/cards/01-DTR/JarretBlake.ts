@@ -13,7 +13,7 @@ class JarretBlake extends DudeCard {
                 cardType: ['dude'],
                 gameAction: card => {
                     const actions = ['removeFromPosse'];
-                    if (card.gamelocation !== this.gamelocation) {
+                    if(card.gamelocation !== this.gamelocation) {
                         actions.push('moveDude');
                     }
                     return actions;

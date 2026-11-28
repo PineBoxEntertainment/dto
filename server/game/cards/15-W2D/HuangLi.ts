@@ -15,7 +15,7 @@ class HuangLi extends DudeCard {
             handler: context => {
                 const resolvedAbility = requireAbility(context);
                 context.player.redrawFromHand(1, discarded => this.game.addMessage('{0} uses {1} to discard {2} and draw a card', context.player, this, discarded), { source: this }, context);
-                if (requireDude(context.costs.boot).hasKeyword('blessed')) {
+                if(requireDude(context.costs.boot).hasKeyword('blessed')) {
                     resolvedAbility.selectAnotherTarget(context.player, context, {
                         activePromptTitle: 'Choose a dude to unboot',
                         cardCondition: {
@@ -37,14 +37,14 @@ class HuangLi extends DudeCard {
                         context
                     });
                 }
-                if (requireDude(context.costs.boot).hasKeyword('abomination')) {
+                if(requireDude(context.costs.boot).hasKeyword('abomination')) {
                     this.applyAbilityEffect(resolvedAbility, ability => ({
                         match: this,
                         effect: ability.effects.modifyBullets(2)
                     }));
                     this.game.addMessage('{0} uses {1} to give him +2 bullets', context.player, this);
                 }
-                if (requireDude(context.costs.boot).hasKeyword('kung fu')) {
+                if(requireDude(context.costs.boot).hasKeyword('kung fu')) {
                     resolvedAbility.selectAnotherTarget(context.player, context, {
                         activePromptTitle: 'Choose a dude to boot',
                         cardCondition: {

@@ -1,4 +1,4 @@
-import type {TimerSettings} from '../../types/user.js';
+import type { TimerSettings } from '../../types/user.js';
 
 export type TimeLimitStart = 'whenSetupFinished' | 'whenFirstLowballRevealed';
 export interface TimeLimitGame {
@@ -15,7 +15,7 @@ export interface ReactableEvent {
     context?: {player: unknown};
     ability?: {playTypePlayed(): string | null | undefined};
 }
-export interface ReactionTimerPlayer<Event> {
+export interface ReactionTimerPlayer<_Event> {
     noTimer?: boolean;
     hand: unknown[];
     timerSettings: TimerSettings;

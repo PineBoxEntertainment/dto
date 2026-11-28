@@ -48,7 +48,7 @@ class TheUnionCasinoPrompt extends PlayerOrderPrompt<DrawCard, Player, Game> {
         return super.activeCondition(player) && !this.betsPlaced[player.name];
     }
     activePrompt(player: Player) {
-        let betText = player === this.player ? 'Bet ' : 'Counter bet ';
+        const betText = player === this.player ? 'Bet ' : 'Counter bet ';
         return {
             promptTitle: this.casinoCard.title,
             menuTitle: 'Place a ' + betText.toLowerCase(),
@@ -60,30 +60,28 @@ class TheUnionCasinoPrompt extends PlayerOrderPrompt<DrawCard, Player, Game> {
         };
     }
     onMenuCommand(player: Player, arg: unknown) {
-        if (arg === 'bet') {
+        if(arg === 'bet') {
             this.betsPlaced[player.name] = true;
             player.spendGhostRock(this.bets[player.name]);
-            if (player === this.player) {
+            if(player === this.player) {
                 this.game.addMessage('{0} uses {1} and chooses {2} to bet {3} GR', player, this.casinoCard, this.context.target, this.bets[player.name]);
-            }
-            else if (this.bets[this.player.name] - 4 >= this.bets[player.name]) {
+            } else if(this.bets[this.player.name] - 4 >= this.bets[player.name]) {
                 this.context.target.modifyControl(1);
                 this.game.addMessage('{0} does a counter bet of {1} GR. {2} paid at least 4 GR more thus {2} gets 1 CP', player, this.casinoCard, this.context.target, this.bets[player.name]);
-            }
-            else {
+            } else {
                 this.game.addMessage('{0} uses {1} and chooses {2} to bet {3} GR. {2} did not pay at least 4 GR more thus betting fails', player, this.casinoCard, this.context.target, this.bets[player.name]);
             }
             this.completePlayer();
             return true;
         }
-        if (arg === 'moreGR') {
-            if (this.bets[player.name] < player.getSpendableGhostRock({ activePlayer: player, context: this.context })) {
+        if(arg === 'moreGR') {
+            if(this.bets[player.name] < player.getSpendableGhostRock({ activePlayer: player, context: this.context })) {
                 this.bets[player.name] += 1;
             }
             return false;
         }
-        if (arg === 'lessGR') {
-            if (this.bets[player.name] > 0) {
+        if(arg === 'lessGR') {
+            if(this.bets[player.name] > 0) {
                 this.bets[player.name] -= 1;
             }
             return false;

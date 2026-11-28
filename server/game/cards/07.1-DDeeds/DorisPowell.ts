@@ -17,7 +17,7 @@ class DorisPowell extends DudeCard {
             },
             handler: context => {
                 const resolvedAbility = requireAbility(context);
-                if (this.control < 3) {
+                if(this.control < 3) {
                     this.untilEndOfRound(resolvedAbility, ability => ({
                         match: this,
                         effect: ability.effects.modifyControl(1)

@@ -13,7 +13,7 @@ class JaelsGuile extends GoodsCard {
             playType: ['cheatin resolution'],
             cost: ability.costs.bootSelf(),
             handler: context => {
-                if (!this.game.shootout) {
+                if(!this.game.shootout) {
                     this.game.addMessage('{0} uses {1} but it does not have any effect because this is not shootout', context.player, this);
                     return;
                 }
@@ -25,8 +25,8 @@ class JaelsGuile extends GoodsCard {
                         this.useJaelsGuile(requireOpponent(player), context, 'second');
                     });
                 };
-                if (context.player.isCheatin()) {
-                    if (requireDude(this.parent).booted) {
+                if(context.player.isCheatin()) {
+                    if(requireDude(this.parent).booted) {
                         this.game.addMessage('{0} uses {1} but it does not have any effect because they are cheatin\' and {2} is booted', context.player, this, this.parent);
                         return;
                     }
@@ -34,8 +34,7 @@ class JaelsGuile extends GoodsCard {
                         this.game.addMessage('{0} uses {1} and boots {2} to have {3} choose dudes to be booted or discarded', context.player, this, this.parent, requireOpponent(context.player));
                         jaelsGuileFunc(context.player, context);
                     });
-                }
-                else {
+                } else {
                     this.game.addMessage('{0} uses {1} to have {2} choose dudes to be booted or discarded', context.player, this, requireOpponent(context.player));
                     jaelsGuileFunc(context.player, context);
                 }
@@ -45,7 +44,7 @@ class JaelsGuile extends GoodsCard {
     useJaelsGuile(player: Player, context: ScriptContext, order: string) {
         const dudesInPosse = requireContext(requireShootout(this.game).getPosseByPlayer(player)).getDudes();
         const wantedDudes = dudesInPosse.filter(dude => dude.isWanted());
-        let dudesForSelection = wantedDudes.length > 0 ? wantedDudes : dudesInPosse;
+        const dudesForSelection = wantedDudes.length > 0 ? wantedDudes : dudesInPosse;
         requireAbility(context).selectAnotherTarget(player, context, {
             activePromptTitle: `Select ${order} dude to boot or discard`,
             waitingPromptTitle: 'Waiting for opponent to select dude',
@@ -53,11 +52,10 @@ class JaelsGuile extends GoodsCard {
             cardType: 'dude',
             onSelect: (player, card) => {
                 const selectedCard = requireDude(card);
-                if (selectedCard.booted) {
+                if(selectedCard.booted) {
                     this.game.resolveGameAction(GameActions.discardCard({ card: selectedCard }), context);
                     this.game.addMessage('{0} discards {1} as a result of {2}', player, selectedCard, this);
-                }
-                else {
+                } else {
                     this.game.resolveGameAction(GameActions.bootCard({ card: selectedCard }), context);
                     this.game.addMessage('{0} boots {1} as a result of {2}', player, selectedCard, this);
                 }

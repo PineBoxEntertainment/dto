@@ -22,7 +22,7 @@ class MonkeyGoesToTheMountain extends TechniqueCard {
             actionContext: { gameAction: ['moveDude', 'removeFromPosse'] },
             onSuccess: (context) => {
                 const chosenTarget = requireDude(context.target);
-                if (!context.kfDude.booted) {
+                if(!context.kfDude.booted) {
                     this.game.promptForLocation(context.player, {
                         activePromptTitle: 'Select location',
                         waitingPromptTitle: 'Waiting for opponent to select location',
@@ -33,7 +33,7 @@ class MonkeyGoesToTheMountain extends TechniqueCard {
                         },
                         onSelect: (player, location) => {
                             const selectedLocation = requireBoardCard(location);
-                            let actionMove = GameActions.simultaneously([
+                            const actionMove = GameActions.simultaneously([
                                 GameActions.moveDude({
                                     card: context.kfDude,
                                     targetUuid: selectedLocation.uuid
@@ -50,8 +50,7 @@ class MonkeyGoesToTheMountain extends TechniqueCard {
                         },
                         source: this
                     });
-                }
-                else {
+                } else {
                     this.game.addMessage('{0} uses {1}, but {2} is booted thus the technique does not have any effect', context.player, this, context.kfDude);
                 }
             }

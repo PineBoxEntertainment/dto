@@ -34,23 +34,29 @@ class AbilityResolver<Card extends ResolverCard<Card> = ResolverCard,
             new SimpleStep(game, () => this.createSnapshot()),
             new SimpleStep(game, () => this.updatePlayTypeCause()),
             new SimpleStep(game, () => this.game.pushAbilityContext(this.context)),
-            new SimpleStep(game, () => { this.context.resolutionStage = 'target'; }),
+            new SimpleStep(game, () => {
+                this.context.resolutionStage = 'target';
+            }),
             new SimpleStep(game, () => this.checkifCondition()),
             new SimpleStep(game, () => this.choosePlayer()),
             new SimpleStep(game, () => this.waitForChoosePlayerResolution()),
             new SimpleStep(game, () => this.raiseOnAbilityTargetsResolutionEvent()),
             new SimpleStep(game, () => this.resolveTargets()),
             new SimpleStep(game, () => this.waitForTargetResolution()),
-            new SimpleStep(game, () => { this.context.resolutionStage = 'cost'; }),
+            new SimpleStep(game, () => {
+                this.context.resolutionStage = 'cost';
+            }),
             new SimpleStep(game, () => this.resolveCosts()),
             new SimpleStep(game, () => this.waitForCostResolution()),
             new SimpleStep(game, () => this.payCosts()),
-            new SimpleStep(game, () => { this.context.resolutionStage = 'effect'; }),     
+            new SimpleStep(game, () => {
+                this.context.resolutionStage = 'effect';
+            }),
             new SimpleStep(game, () => this.markActionAsTaken()),
             new SimpleStep(game, () => this.executeHandler()),
             new SimpleStep(game, () => this.postResolveAbilityUpdates()),
             new SimpleStep(game, () => this.raiseOnAbilityResolvedEvent()),
-            new SimpleStep(game, () => this.game.raiseEvent('onAbilityResolutionFinished', { ability: this.ability, context: this.context })),        
+            new SimpleStep(game, () => this.game.raiseEvent('onAbilityResolutionFinished', { ability: this.ability, context: this.context })),
             new SimpleStep(game, () => this.cleanupAfterAbilityResolved()),
             new SimpleStep(game, () => this.game.attachmentValidityCheck.enforceValidity()),
             new SimpleStep(game, () => this.game.checkWinCondition())
@@ -58,9 +64,9 @@ class AbilityResolver<Card extends ResolverCard<Card> = ResolverCard,
     }
 
     raiseOnAbilityResolutionStartedEvent() {
-        this.game.raiseEvent('onAbilityResolutionStarted', { 
-            ability: this.ability, 
-            context: this.context 
+        this.game.raiseEvent('onAbilityResolutionStarted', {
+            ability: this.ability,
+            context: this.context
         }, event => {
             this.cancelled = !!event.ability.cancelled;
             this.cancelReason = event.ability.cancelReason;
@@ -94,7 +100,7 @@ class AbilityResolver<Card extends ResolverCard<Card> = ResolverCard,
         } catch(e) {
             this.game.reportError(e);
 
-            let currentAbilityContext = this.game.currentAbilityContext;
+            const currentAbilityContext = this.game.currentAbilityContext;
             if(currentAbilityContext === this.context) {
                 this.game.popAbilityContext();
             }
@@ -115,7 +121,7 @@ class AbilityResolver<Card extends ResolverCard<Card> = ResolverCard,
     }
 
     markActionAsTaken() {
-        if((this.cancelled && this.cancelReason !== 'ifCondition' && this.cancelReason !== 'abilityCancel') || 
+        if((this.cancelled && this.cancelReason !== 'ifCondition' && this.cancelReason !== 'abilityCancel') ||
             this.ability.options.doNotMarkActionAsTaken) {
             return;
         }
@@ -138,7 +144,9 @@ class AbilityResolver<Card extends ResolverCard<Card> = ResolverCard,
         }
 
         const results = this.canPayResults;
-        if(!results) { throw new TypeError('Cost resolution must start before waiting for its results'); }
+        if(!results) {
+            throw new TypeError('Cost resolution must start before waiting for its results');
+        }
         this.cancelled = this.cancelled || results.some(result => result.resolved && !result.value);
 
         if(!results.every(result => result.resolved)) {
@@ -188,7 +196,7 @@ class AbilityResolver<Card extends ResolverCard<Card> = ResolverCard,
         if(this.ability.ifCondition && !this.ability.ifCondition(this.context)) {
             this.cancelled = true;
             this.cancelReason = 'ifCondition';
-            let formattedCancelMessage = AbilityMessage.create(this.ability.ifFailMessage || '{player} uses {source} but fails to meet requirements');
+            const formattedCancelMessage = AbilityMessage.create(this.ability.ifFailMessage || '{player} uses {source} but fails to meet requirements');
             formattedCancelMessage.output(this.game, this.context);
             this.ability.usage.increment();
         }
@@ -217,8 +225,10 @@ class AbilityResolver<Card extends ResolverCard<Card> = ResolverCard,
         }
 
         const results = this.targetResults;
-        if(!results) { throw new TypeError('Target resolution must start before waiting for its results'); }
-        let cancelledTargeting = results.some(result => result.cancelled);
+        if(!results) {
+            throw new TypeError('Target resolution must start before waiting for its results');
+        }
+        const cancelledTargeting = results.some(result => result.cancelled);
         if(cancelledTargeting) {
             this.cancelled = true;
             if(this.ability.abilitySourceType !== 'game') {
@@ -252,9 +262,9 @@ class AbilityResolver<Card extends ResolverCard<Card> = ResolverCard,
         // Check to make sure the ability is actually a card ability. For
         // instance, shoppin does not count as initiating a card ability.
         if(this.ability.isCardAbility()) {
-            let targets = this.context.targets.getTargets();
+            const targets = this.context.targets.getTargets();
             this.game.raiseEvent('onCardAbilityInitiated', { player: this.context.player, source: this.context.source, ability: this.ability, targets: targets }, () => {
-                if(this.ability.playTypePlayed() === 'cheatin resolution') {           
+                if(this.ability.playTypePlayed() === 'cheatin resolution') {
                     this.context.player.incrementCheatinResPlayed();
                 }
                 this.ability.executeHandler(this.context);
@@ -283,7 +293,9 @@ class AbilityResolver<Card extends ResolverCard<Card> = ResolverCard,
         // ability instead.
         if(this.ability.isPlayableActionAbility()) {
             const source = this.context.source;
-            if(!source) { throw new TypeError('A playable action ability requires a source card'); }
+            if(!source) {
+                throw new TypeError('A playable action ability requires a source card');
+            }
             if(source.location === 'being played') {
                 if(source.isTaoTechnique && source.isTaoTechnique() && !this.ability.cancelled) {
                     if(!this.context.pull || !this.context.ability?.resetKfOptions) {
@@ -297,18 +309,20 @@ class AbilityResolver<Card extends ResolverCard<Card> = ResolverCard,
                 source.resetAbilities();
             }
 
-            let event = new Event<ResolutionEvents<Card, Player, Context, Ability, Choices>['onCardPlayed']>('onCardPlayed', { 
-                player: this.context.player, 
-                card: source, 
+            const event = new Event<ResolutionEvents<Card, Player, Context, Ability, Choices>['onCardPlayed']>('onCardPlayed', {
+                player: this.context.player,
+                card: source,
                 originalLocation: this.context.originalLocation,
-                ability: this.ability 
+                ability: this.ability
             });
 
             this.game.resolveEvent(event);
         }
         if(this.context.pull && !this.context.pull.doNotHandlePulledCard) {
             const pulledCard = this.context.pull.pulledCard;
-            if(!pulledCard) { throw new TypeError('A completed pull requires its pulled card'); }
+            if(!pulledCard) {
+                throw new TypeError('A completed pull requires its pulled card');
+            }
             pulledCard.owner.handlePulledCard(pulledCard);
         }
         if(this.ability.isCardAbility()) {

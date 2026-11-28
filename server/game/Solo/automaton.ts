@@ -1,13 +1,13 @@
 import type Game = require('../game.js');
 import DrawCard = require('../drawcard.js');
 import DudeCard = require('../dudecard.js');
-import type {UserDetails} from '../../types/user.js';
-import type {EngineDeckData, NumericStat} from '../types/physicalCards.js';
-import type {PokerCard} from '../types/poker.js';
-import type {PlayWindowState} from '../types/playWindows.js';
-import type {PossePromptShootout} from '../types/possePrompts.js';
-import type {CasualtySummary} from '../types/casualties.js';
-import type {SoloTargetContext, SoloDiscardOptions} from '../types/solo.js';
+
+import type { EngineDeckData, NumericStat } from '../types/physicalCards.js';
+import type { PokerCard } from '../types/poker.js';
+import type { PlayWindowState } from '../types/playWindows.js';
+import type { PossePromptShootout } from '../types/possePrompts.js';
+import type { CasualtySummary } from '../types/casualties.js';
+import type { SoloTargetContext, SoloDiscardOptions } from '../types/solo.js';
 
 import uuid = require('uuid');
 
@@ -41,7 +41,7 @@ class Automaton extends Player {
     }
 
     discardFromHand(number = 1, callback: (cards: DrawCard[]) => unknown = () => true, options: SoloDiscardOptions = {}, context?: object) {
-        let updatedOptions = Object.assign({ discardExactly: false }, options);
+        const updatedOptions = Object.assign({ discardExactly: false }, options);
         const cardsToDiscard = this.getCardsToDiscard(number, updatedOptions);
         if(updatedOptions.discardExactly && cardsToDiscard.length !== number) {
             return;
@@ -58,7 +58,9 @@ class Automaton extends Player {
 
     finalizeDrawHand(handResult: HandResult | null) {
         if(this.drawHand.length > 5) {
-            if(!handResult || !handResult.getHandRank().cards) { throw new TypeError('A Solo draw hand requires ranked cards'); }
+            if(!handResult || !handResult.getHandRank().cards) {
+                throw new TypeError('A Solo draw hand requires ranked cards');
+            }
             const rankedCards = handResult.getHandRank().cards;
             const cardsToDiscard = this.drawHand.filter(drawCard =>
                 !rankedCards?.map(card => card?.uuid).includes(drawCard.uuid));
@@ -71,12 +73,12 @@ class Automaton extends Player {
         this.drawCardsToDrawHand(studBonus).thenExecute((event: unknown) => {
             const studCards = requireDrawnCards(event);
             if(drawBonus) {
-                let event = this.drawCardsToDrawHand(drawBonus);
+                const event = this.drawCardsToDrawHand(drawBonus);
                 if(!event.isNull?.()) {
                     event.thenExecute((event: unknown) => {
                         const drawCards = requireDrawnCards(event);
                         this.game.addAlert('warn', '{0} draws additional cards to draw hand: {1}', this, drawCards);
-                        let bestHandResult = drawCards.reduce<HandResult | null>((bestHandResult, drawCard) => {
+                        const bestHandResult = drawCards.reduce<HandResult | null>((bestHandResult, drawCard) => {
                             const handResult = new HandResult(requirePokerCards(studCards.concat([drawCard])), false, true);
                             if(!bestHandResult || Number(bestHandResult.getHandRank().rank) < Number(handResult.getHandRank().rank)) {
                                 return handResult;
@@ -107,7 +109,9 @@ class Automaton extends Player {
             this.shuffleDiscardToDrawDeck();
         }
         const pulledCard = this.drawDeck[0];
-        if(!pulledCard) { throw new TypeError('An Automaton pull requires a card'); }
+        if(!pulledCard) {
+            throw new TypeError('An Automaton pull requires a card');
+        }
         if(pulledCard.getType() === 'joker') {
             this.game.addAlert('info', '{0} makes an Automaton pull: {1}', this, pulledCard);
         } else {
@@ -118,9 +122,11 @@ class Automaton extends Player {
     }
 
     isInCheckAfterMove(dude: DudeCard, destinationUuid: string) {
-        let clonedGame = this.game.clone();
+        const clonedGame = this.game.clone();
         const clonedDude = clonedGame.findCardInPlayByUuid(dude.uuid);
-        if(!(clonedDude instanceof DudeCard)) { throw new TypeError('Simulated dude is absent from the cloned game'); }
+        if(!(clonedDude instanceof DudeCard)) {
+            throw new TypeError('Simulated dude is absent from the cloned game');
+        }
         clonedDude.moveToLocation(destinationUuid);
         this.game.simulateSundown(clonedGame);
         return clonedDude.controller.isInCheck();
@@ -142,7 +148,7 @@ class Automaton extends Player {
             return {};
         }
         let chosenLeader: DudeCard | undefined;
-        let chosenMark = orderedMarks.find(mark => {
+        const chosenMark = orderedMarks.find(mark => {
             const orderedLeaders = this.getOrderedLeaders(card => leaderCond(card) && card.gamelocation === mark.gamelocation, mark);
             if(orderedLeaders.length) {
                 chosenLeader = orderedLeaders[0];
@@ -150,7 +156,9 @@ class Automaton extends Player {
             }
             return false;
         });
-        if(chosenLeader && chosenMark) { return {leader: chosenLeader, mark: requireDude(chosenMark)}; }
+        if(chosenLeader && chosenMark) {
+            return {leader: chosenLeader, mark: requireDude(chosenMark)};
+        }
         return {leader: undefined, mark: undefined};
     }
 
@@ -174,14 +182,18 @@ class Automaton extends Player {
 
     handlePlayWindow(playWindow: PlayWindowState<Player>) {
         this.makeAutomatonPull(playWindow);
-        this.game.queueSimpleStep(() => { playWindow.markActionAsTaken(this); });
+        this.game.queueSimpleStep(() => {
+            playWindow.markActionAsTaken(this);
+        });
     }
 
     orderByTargetPriority<Card extends DrawCard>(targets: Card[], gameAction: string, context?: SoloTargetContext) {
         const orderFunc = this.decisionEngine.targetPriorities(gameAction, targets, context);
         if(orderFunc) {
             const ordered = orderFunc();
-            if(!hasSameTargets(ordered, targets)) { throw new TypeError('Solo ordering must retain target identities'); }
+            if(!hasSameTargets(ordered, targets)) {
+                throw new TypeError('Solo ordering must retain target identities');
+            }
             return ordered;
         }
         return targets;
@@ -262,7 +274,9 @@ class Automaton extends Player {
 }
 
 function requireDude(card: DrawCard): DudeCard {
-    if(!(card instanceof DudeCard)) { throw new TypeError('A Solo callout requires a dude'); }
+    if(!(card instanceof DudeCard)) {
+        throw new TypeError('A Solo callout requires a dude');
+    }
     return card;
 }
 function hasSameTargets<Card extends DrawCard>(ordered: DrawCard[], original: Card[]): ordered is Card[] {
@@ -270,12 +284,16 @@ function hasSameTargets<Card extends DrawCard>(ordered: DrawCard[], original: Ca
 }
 function requireDrawnCards(event: unknown): DrawCard[] {
     const cards: unknown = event && typeof event === 'object' ? Reflect.get(event, 'cards') : undefined;
-    if(!Array.isArray(cards) || !cards.every((card): card is DrawCard => card instanceof DrawCard)) { throw new TypeError('A Solo draw event requires physical cards'); }
+    if(!Array.isArray(cards) || !cards.every((card): card is DrawCard => card instanceof DrawCard)) {
+        throw new TypeError('A Solo draw event requires physical cards');
+    }
     return cards;
 }
 function requirePokerCards(cards: DrawCard[]): (DrawCard & PokerCard)[] {
     if(!cards.every((card): card is DrawCard & PokerCard => typeof card.value === 'number' && typeof card.code === 'string' &&
-        (card.suit === undefined || typeof card.suit === 'string') && typeof card.getType() === 'string')) { throw new TypeError('Poker evaluation requires card values and codes'); }
+        (card.suit === undefined || typeof card.suit === 'string') && typeof card.getType() === 'string')) {
+        throw new TypeError('Poker evaluation requires card values and codes');
+    }
     return cards;
 }
 export = Automaton;

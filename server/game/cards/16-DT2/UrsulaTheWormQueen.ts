@@ -34,7 +34,7 @@ class UrsulaTheWormQueen extends DudeCard {
                 const originalParent = chosenTarget.parent;
                 context.player.attach(chosenTarget, this, 'ability', () => {
                     this.game.addMessage('{0} uses {1} to reattach {2} from {3} to Ursula', context.player, this, chosenTarget, originalParent);
-                    if (chosenTarget.booted) {
+                    if(chosenTarget.booted) {
                         context.player.discardFromHand(1, discarded => {
                             this.game.resolveGameAction(GameActions.unbootCard({ card: chosenTarget }), context).thenExecute(() => {
                                 chosenTarget.resetAbilities();
@@ -48,7 +48,7 @@ class UrsulaTheWormQueen extends DudeCard {
     }
     getNumOfHucksters() {
         return this.controller.cardsInPlay.reduce((num, card) => {
-            if (isDudeCard(card) && card.hasKeyword('huckster')) {
+            if(isDudeCard(card) && card.hasKeyword('huckster')) {
                 return num + 1;
             }
             return num;

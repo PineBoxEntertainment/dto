@@ -32,7 +32,7 @@ class FuntimeFreddy extends DudeCard {
                         format: '{player} aces {source} to search their draw deck, but does not select any Hex'
                     },
                     handler: hexChoices => {
-                        if (!Array.isArray(hexChoices)) {
+                        if(!Array.isArray(hexChoices)) {
                             throw new TypeError('Expected two hex choices');
                         }
                         const selectedHexes = hexChoices;
@@ -88,7 +88,7 @@ class FuntimeFreddy extends DudeCard {
         selectedCards?: unknown[];
     }) {
         const selectedCards = requireContext(context.selectedCards).map(requireCard);
-        if (selectedCards.length === 0) {
+        if(selectedCards.length === 0) {
             return true;
         }
         return !selectedCards.some(selectedCard => card.code === selectedCard.code);

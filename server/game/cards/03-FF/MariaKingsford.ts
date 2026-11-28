@@ -7,7 +7,7 @@ class MariaKingsford extends DudeCard {
             condition: () => this.game.shootout,
             match: this,
             effect: ability.effects.addSkillKfBonus(skillName => {
-                if (skillName === 'huckster') {
+                if(skillName === 'huckster') {
                     return this.bounty || 0;
                 }
             }, this)

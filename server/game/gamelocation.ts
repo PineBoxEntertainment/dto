@@ -54,23 +54,25 @@ class GameLocation<Dude extends BoardDude = BoardDude, Game extends BoardGame<Du
             // TODO M2 Harry Highbinder can control townsquare, needs to be implemented
             return;
         }
-        let playersStats = new Map<string | undefined, number>();
+        const playersStats = new Map<string | undefined, number>();
         let playerWithMost: Card['owner'] | Dude['controller'] = this.locationCard.owner;
         let currentController: Card['owner'] | Dude['controller'] = this.locationCard.owner;
-        let defaultDeterminator = this.locationCard.controlDeterminator;
+        const defaultDeterminator = this.locationCard.controlDeterminator;
         playersStats.set(this.locationCard.owner.name, 0);
-        if(!this.locationCard.controllingPlayer) { throw new TypeError('A controlled location requires a controlling player'); }
+        if(!this.locationCard.controllingPlayer) {
+            throw new TypeError('A controlled location requires a controlling player');
+        }
         playersStats.set(this.locationCard.controllingPlayer.name, 0);
         this.occupants.forEach(dudeUuid => {
-            let dude = this.findOccupant(dudeUuid);
+            const dude = this.findOccupant(dudeUuid);
             if(dude) {
                 let determinator = defaultDeterminator;
                 if(dude.controlDeterminator !== 'influence:deed') {
                     determinator = dude.controlDeterminator;
                 }
-                let amount = Number(dude.getStat(determinator));
+                const amount = Number(dude.getStat(determinator));
                 if(amount > 0) {
-                    let currentAmount = playersStats.get(dude.controller.name) || 0;
+                    const currentAmount = playersStats.get(dude.controller.name) || 0;
                     playersStats.set(dude.controller.name, currentAmount + amount);
                     if(dude.controller.name === playerWithMost.name) {
                         currentController = dude.controller;
@@ -88,18 +90,20 @@ class GameLocation<Dude extends BoardDude = BoardDude, Game extends BoardGame<Du
 
     private findOccupant(uuid: string): Dude | undefined {
         const card = this.game.findCardInPlayByUuid(uuid);
-        if(!card || !('getStat' in card) || typeof card.getStat !== 'function') { return; }
+        if(!card || !('getStat' in card) || typeof card.getStat !== 'function') {
+            return;
+        }
         // Occupant UUIDs are registered by addDude, which accepts this location's Dude subtype.
         return card as Dude;
     }
 
     getDudes(condition: (card: Dude) => boolean = () => true) {
-        return this.occupants.map(dudeUuid => 
+        return this.occupants.map(dudeUuid =>
             this.findOccupant(dudeUuid)).filter((dude): dude is Dude => !!dude && condition(dude));
     }
 
     isAdjacent(uuid: string) {
-        let adjacency = this.adjacencyMap.get(uuid);
+        const adjacency = this.adjacencyMap.get(uuid);
         if(!adjacency) {
             return false;
         }
@@ -144,7 +148,7 @@ class GameLocation<Dude extends BoardDude = BoardDude, Game extends BoardGame<Du
     }
 
     attach(uuid: string, source: unknown, type: string) {
-        let adjacency = this.adjacencyMap.get(uuid) || [];
+        const adjacency = this.adjacencyMap.get(uuid) || [];
         adjacency.unshift({ source: source, type: type });
         this.adjacencyMap.set(uuid, adjacency);
     }
@@ -196,7 +200,7 @@ class TownSquare<Dude extends BoardDude = BoardDude, Game extends BoardGame<Dude
     }
 
     north() {
-        for(var [key, value] of this.adjacencyMap.entries()) {
+        for(const [key, value] of this.adjacencyMap.entries()) {
             if(typeof value === 'string' && value === 'north') {
                 return key;
             }
@@ -204,7 +208,7 @@ class TownSquare<Dude extends BoardDude = BoardDude, Game extends BoardGame<Dude
     }
 
     south() {
-        for(var [key, value] of this.adjacencyMap.entries()) {
+        for(const [key, value] of this.adjacencyMap.entries()) {
             if(typeof value === 'string' && value === 'south') {
                 return key;
             }
@@ -215,6 +219,9 @@ class TownSquare<Dude extends BoardDude = BoardDude, Game extends BoardGame<Dude
 type LocationInstance<Dude extends BoardDude, Game extends BoardGame<Dude>, Card extends BoardCard> = GameLocation<Dude, Game, Card>;
 type SquareInstance<Dude extends BoardDude, Game extends BoardGame<Dude>> = TownSquare<Dude, Game>;
 const Constructors = {GameLocation, TownSquare};
+// This namespace preserves the direct CommonJS object with constructor values
+// and their generic instance types under the same property names.
+// eslint-disable-next-line @typescript-eslint/no-namespace -- CommonJS value/type export contract.
 namespace Locations {
     export const GameLocation = Constructors.GameLocation;
     export type GameLocation<Dude extends BoardDude = BoardDude, Game extends BoardGame<Dude> = BoardGame<Dude>, Card extends BoardCard = BoardCard> = LocationInstance<Dude, Game, Card>;

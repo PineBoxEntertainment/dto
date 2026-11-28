@@ -20,15 +20,15 @@ class MischievousCoyote extends SpellCard {
                     match: context.player,
                     effect: ability.effects.switchBulletBonuses()
                 }));
-            },
+            }
         });
     }
     hasOneDrawAndStud() {
-        if (!this.game.shootout) {
+        if(!this.game.shootout) {
             return false;
         }
         const posse = this.game.shootout.getPosseByPlayer(this.controller);
-        if (!posse) {
+        if(!posse) {
             return false;
         }
         const drawDudes = posse.getDudes(dude => dude.isDraw() && !dude.isToken());

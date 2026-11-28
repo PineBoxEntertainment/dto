@@ -17,7 +17,7 @@ class HellsCominWithMe extends ActionCard {
                 const chosenTarget = requireDude(context.target);
                 this.game.resolveGameAction(GameActions.joinPosse({ card: chosenTarget })).thenExecute(() => {
                     this.game.addMessage('{0} uses {1} to join {2} to posse', context.player, this, chosenTarget);
-                    if (chosenTarget.hasAttachmentWithKeywords(['sidekick'])) {
+                    if(chosenTarget.hasAttachmentWithKeywords(['sidekick'])) {
                         this.game.makePlayOutOfOrder(context.player, this, {
                             title: `Make shootout play with a card attached to ${chosenTarget.title}`
                         });

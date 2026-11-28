@@ -29,14 +29,14 @@ class BigNoseKate extends DudeCard {
                     effect: ability.effects.modifyBullets(1)
                 }));
                 let msg = '{0} uses {1} and discards {2} to give {3} +1 bullets';
-                if (this.checkIfJobOrShootoutAction(requireCard(context.costs.discardFromHand))) {
+                if(this.checkIfJobOrShootoutAction(requireCard(context.costs.discardFromHand))) {
                     this.applyAbilityEffect(resolvedAbility, ability => ({
                         match: chosenTarget,
                         effect: ability.effects.modifyInfluence(1)
                     }));
                     msg += ' and +1 influence';
                 }
-                if (!chosenTarget.isWanted()) {
+                if(!chosenTarget.isWanted()) {
                     this.game.promptForYesNo(context.player, {
                         title: 'Do you want to add a bounty to ' + chosenTarget.title + '?',
                         onYes: () => {
@@ -53,14 +53,14 @@ class BigNoseKate extends DudeCard {
         });
     }
     checkIfJobOrShootoutAction(card: DrawCard) {
-        if (card.getType() !== 'action') {
+        if(card.getType() !== 'action') {
             return false;
         }
         return card.abilities.actions.some(action => {
-            if (action instanceof JobAction) {
+            if(action instanceof JobAction) {
                 return true;
             }
-            if (action.playType && (action.playType.includes('shootout') || action.playType.includes('shootout:join'))) {
+            if(action.playType && (action.playType.includes('shootout') || action.playType.includes('shootout:join'))) {
                 return true;
             }
             return false;

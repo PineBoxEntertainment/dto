@@ -21,10 +21,10 @@ class GamePipeline<Player = unknown, Card = unknown, MenuArg = unknown> {
     }
 
     getCurrentStep(): PipelineStep<Player, Card, MenuArg> | undefined {
-        var step = this.pipeline[0];
+        const step = this.pipeline[0];
 
         if(typeof (step) === 'function') {
-            var createdStep = step();
+            const createdStep = step();
             this.pipeline[0] = createdStep;
             return createdStep;
         }
@@ -36,7 +36,7 @@ class GamePipeline<Player = unknown, Card = unknown, MenuArg = unknown> {
         if(this.pipeline.length === 0) {
             this.pipeline.unshift(step);
         } else {
-            var currentStep = this.getCurrentStep();
+            const currentStep = this.getCurrentStep();
             if(currentStep?.queueStep) {
                 currentStep.queueStep(step);
             } else {
@@ -56,7 +56,7 @@ class GamePipeline<Player = unknown, Card = unknown, MenuArg = unknown> {
             return;
         }
 
-        var step = this.getCurrentStep();
+        const step = this.getCurrentStep();
 
         if(step?.cancelStep && step.isComplete) {
             step.cancelStep();
@@ -70,14 +70,14 @@ class GamePipeline<Player = unknown, Card = unknown, MenuArg = unknown> {
 
     clearSelectedCards(player: Player): void {
         if(this.pipeline.length > 0) {
-            var step = this.getCurrentStep();
+            const step = this.getCurrentStep();
             step?.clearSelectedCards(player);
-        }   
+        }
     }
 
     handleCardClicked(player: Player, card: Card): boolean {
         if(this.pipeline.length > 0) {
-            var step = this.getCurrentStep();
+            const step = this.getCurrentStep();
             if(step && step.onCardClicked(player, card) !== false) {
                 return true;
             }
@@ -88,7 +88,7 @@ class GamePipeline<Player = unknown, Card = unknown, MenuArg = unknown> {
 
     handleMenuCommand(player: Player, arg: MenuArg, method?: PromptMethod, promptId?: PromptId): boolean {
         if(this.pipeline.length > 0) {
-            var step = this.getCurrentStep();
+            const step = this.getCurrentStep();
 
             if(!step || !step.isCorrectPrompt(promptId)) {
                 return false;
@@ -109,7 +109,7 @@ class GamePipeline<Player = unknown, Card = unknown, MenuArg = unknown> {
         }
 
         while(this.pipeline.length > 0) {
-            var currentStep = this.getCurrentStep();
+            const currentStep = this.getCurrentStep();
 
             // Explicitly check for a return of false - if no return values is
             // defined then just continue to the next step.
@@ -134,13 +134,13 @@ class GamePipeline<Player = unknown, Card = unknown, MenuArg = unknown> {
     }
 
     getDebugInfoForStep(step: QueuedStep<Player, Card, MenuArg>): StepDebugInfo {
-        let name = step.constructor.name;
+        const name = step.constructor.name;
         if(typeof step === 'function') {
             return step.toString();
         }
 
         if(step.pipeline) {
-            let result: { [name: string]: PipelineDebugInfo } = {};
+            const result: { [name: string]: PipelineDebugInfo } = {};
             result[name] = step.pipeline.getDebugInfo();
             return result;
         }

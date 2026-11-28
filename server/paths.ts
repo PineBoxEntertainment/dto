@@ -3,7 +3,9 @@ import path = require('node:path');
 
 function isApplicationRoot(directory: string): boolean {
     const manifest = path.join(directory, 'package.json');
-    if(!fs.existsSync(manifest)) { return false; }
+    if(!fs.existsSync(manifest)) {
+        return false;
+    }
     const contents: unknown = JSON.parse(fs.readFileSync(manifest, 'utf8'));
     return typeof contents === 'object' && contents !== null && 'name' in contents && contents.name === 'townsquare';
 }

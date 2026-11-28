@@ -76,10 +76,9 @@ abstract class CardState extends NullCard {
         this.startingSize = 1;
         this.startingCondition = () => true;
         this.maxBullets = null;
-        this.minBullets = 0;        
+        this.minBullets = 0;
 
         this.tokens = {};
-
     }
 
     get value() {
@@ -142,7 +141,7 @@ abstract class CardState extends NullCard {
             case 12:
                 return 'Q';
             case 13:
-                return 'K';  
+                return 'K';
             default:
                 return this.value;
         }
@@ -226,7 +225,7 @@ abstract class CardState extends NullCard {
         this.influence = Number(this.currentInfluence) - this.permanentInfluence;
         this.permanentInfluence = 0;
         this.production = Number(this.currentProduction) - this.permanentProduction;
-        this.permanentProduction = 0;        
+        this.permanentProduction = 0;
     }
 
     addKeyword(keyword: string) {
@@ -284,7 +283,7 @@ abstract class CardState extends NullCard {
             this.permanentValue += amount;
         }
 
-        let params = {
+        const params = {
             card: this,
             amount: amount,
             applying: applying
@@ -298,7 +297,7 @@ abstract class CardState extends NullCard {
             this.permanentBullets += amount;
         }
 
-        let params = {
+        const params = {
             card: this,
             amount: amount,
             applying: applying,
@@ -313,7 +312,7 @@ abstract class CardState extends NullCard {
             this.permanentInfluence += amount;
         }
 
-        let params = {
+        const params = {
             card: this,
             amount: amount,
             applying: applying
@@ -327,7 +326,7 @@ abstract class CardState extends NullCard {
             this.permanentProduction += amount;
         }
 
-        let params = {
+        const params = {
             card: this,
             amount: amount,
             applying: applying
@@ -336,9 +335,9 @@ abstract class CardState extends NullCard {
     }
 
     modifySkillRating(skillName: string, amount: number, applying = true) {
-        this.keywords.modifySkillRating(skillName, amount); 
+        this.keywords.modifySkillRating(skillName, amount);
 
-        let params = {
+        const params = {
             card: this,
             amount: amount,
             type: skillName,

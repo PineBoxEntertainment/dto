@@ -1,9 +1,9 @@
 import type { CardData } from '../../server/types/cards.js';
 const CardUtil = {
     matchCardByNameAndPack(labelOrName: string) {
-        var title = labelOrName;
-        var pack: string | undefined;
-        var match = labelOrName.match(/^(.*)\s\((.*)\)$/);
+        let title = labelOrName;
+        let pack: string | undefined;
+        const match = labelOrName.match(/^(.*)\s\((.*)\)$/);
         if(match) {
             title = match[1];
             pack = match[2];

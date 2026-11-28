@@ -1,4 +1,4 @@
-import { requireOpponent, requireCard, requireDude, requireAbility } from '../../types/cardScripts.js';
+import { requireOpponent, requireDude, requireAbility } from '../../types/cardScripts.js';
 import DudeCard = require('../../dudecard.js');
 class Taiyari extends DudeCard {
     static code = '20008';
@@ -19,7 +19,7 @@ class Taiyari extends DudeCard {
                 const chosenTarget = requireDude(context.target);
                 const resolvedAbility = requireAbility(context);
                 const amountToPay = chosenTarget.bullets || 1;
-                if (context.player.getSpendableGhostRock() >= amountToPay) {
+                if(context.player.getSpendableGhostRock() >= amountToPay) {
                     this.game.transferGhostRock({
                         from: context.player,
                         to: requireOpponent(context.player),
@@ -33,8 +33,7 @@ class Taiyari extends DudeCard {
                         ]
                     }));
                     this.game.addMessage('{0} uses {1} and pays {2} GR to make {3} a stud', context.player, this, amountToPay, chosenTarget);
-                }
-                else {
+                } else {
                     this.game.addMessage('{0} uses {1} but does not have {2} GR to pay for {3}\'s bullet rating', context.player, this, amountToPay, chosenTarget);
                 }
             }

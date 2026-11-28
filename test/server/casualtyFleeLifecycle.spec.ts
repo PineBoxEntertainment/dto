@@ -1,23 +1,14 @@
 import type Game from '../../server/game/game.js';
 import type Player from '../../server/game/player.js';
-import type DrawCard from '../../server/game/drawcard.js';
-import type {QueuedStep} from '../../server/game/types/pipeline.js';
 
-import type {ShootoutJob} from '../../server/game/types/shootouts.js';
-import type {StandardPlayContext} from '../../server/game/types/standardPlay.js';
-import {game as gameFixture, player as playerFixture} from '../helpers/fixtures.js';
-import {spyMethods, spyObject, type WithSpies} from '../helpers/spies.js';
+import { game as gameFixture, player as playerFixture } from '../helpers/fixtures.js';
+import { spyMethods, type WithSpies } from '../helpers/spies.js';
 
-import {shootout as shootoutFixture} from '../helpers/shootout.js';
+import { shootout as shootoutFixture } from '../helpers/shootout.js';
 
 import OutfitCard = require('../../server/game/outfitcard.js');
 import Shootout = require('../../server/game/gamesteps/shootout.js');
 
-function job(card: DrawCard, context?: StandardPlayContext) {
-    return {...spyObject('job', ['unpayCosts', 'setResult', 'reset']), card, context,
-        posseCondition: () => true} satisfies ShootoutJob;
-}
-function runStep(step: QueuedStep) { return (typeof step === 'function' ? step() : step).continue(); }
 interface Fixture {
     game: WithSpies<Game, 'raiseEvent' | 'promptForSelect' | 'addAlert' | 'addMessage'>;
     player: Player;

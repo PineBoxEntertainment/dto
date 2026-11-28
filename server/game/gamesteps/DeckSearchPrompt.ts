@@ -66,10 +66,10 @@ class DeckSearchPrompt<Card extends SelectableCard = SelectableCard, Player exte
     }
 
     continue() {
-        let context: DeckSearchContext<Card> = { selectedCards: [] };
-        let validCards = this.searchCards(context);
-        let revealFunc = this.revealDrawDeckCards.bind(this);
-        let modeProps: {mode?: 'upTo'; numCards?: number} = this.properties.numToSelect ? { mode: 'upTo', numCards: this.properties.numToSelect } : {};
+        const context: DeckSearchContext<Card> = { selectedCards: [] };
+        const validCards = this.searchCards(context);
+        const revealFunc = this.revealDrawDeckCards.bind(this);
+        const modeProps: {mode?: 'upTo'; numCards?: number} = this.properties.numToSelect ? { mode: 'upTo', numCards: this.properties.numToSelect } : {};
 
         this.game.cardVisibility.addRule(revealFunc);
         const prompt: CardSelectionProperties<Card, Player, DeckSearchContext<Card>> = Object.assign(modeProps, {
@@ -100,7 +100,7 @@ class DeckSearchPrompt<Card extends SelectableCard = SelectableCard, Player exte
         }
 
         if(this.properties.numCards) {
-            let cards = this.choosingPlayer.searchDrawDeck(this.properties.numCards);
+            const cards = this.choosingPlayer.searchDrawDeck(this.properties.numCards);
             return cards.includes(card);
         }
 

@@ -48,7 +48,7 @@ class OpenWound extends DeedCard {
                         return true;
                     }
                 });
-            },
+            }
         });
     }
 }

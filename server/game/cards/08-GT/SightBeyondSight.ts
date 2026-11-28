@@ -19,7 +19,7 @@ class SightBeyondSight extends SpellCard {
                     numToShow: 2,
                     condition: card => !card.isUnique(),
                     onSelect: (player, cards) => {
-                        if (!Array.isArray(cards)) {
+                        if(!Array.isArray(cards)) {
                             throw new TypeError('This selection requires a card collection');
                         }
                         const selectedCards = cards.map(requireCard);

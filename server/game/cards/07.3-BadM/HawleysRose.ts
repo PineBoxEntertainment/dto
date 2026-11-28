@@ -18,10 +18,10 @@ class HawleysRose extends GoodsCard {
     }
     areOpposingDudesAtDeed() {
         const gameLocation = this.getGameLocation();
-        if (!gameLocation) {
+        if(!gameLocation) {
             return false;
         }
-        if (gameLocation.locationCard.getType() !== 'deed') {
+        if(gameLocation.locationCard.getType() !== 'deed') {
             return false;
         }
         return gameLocation.getDudes().find(dude => !dude.controller.equals(this.controller));

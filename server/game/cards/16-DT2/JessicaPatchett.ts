@@ -32,7 +32,7 @@ class JessicaPatchett extends DudeCard {
             },
             onSuccess: (job, optionalContext) => {
                 const context = requireContext(optionalContext);
-                if (job.mark.location === 'play area') {
+                if(job.mark.location === 'play area') {
                     this.game.resolveGameAction(GameActions.aceCard({ card: requireCard(job.mark) }), context).thenExecute(() => {
                         this.game.addMessage('{0} uses {1} to ace {2}', context.player, this, context.target);
                     });
@@ -42,7 +42,7 @@ class JessicaPatchett extends DudeCard {
     }
     getNumOfWantedDudes() {
         return this.controller.cardsInPlay.reduce((num, card) => {
-            if (isDudeCard(card) && card.isWanted()) {
+            if(isDudeCard(card) && card.isWanted()) {
                 return num + 1;
             }
             return num;
@@ -52,12 +52,11 @@ class JessicaPatchett extends DudeCard {
         const oppCards = this.controller.getOpponent().cardsInPlay;
         let highestBullets = 0;
         const highestBulletsDudes = oppCards.reduce((result, card) => {
-            if (isDudeCard(card)) {
-                if (Number(card.bullets) > highestBullets) {
+            if(isDudeCard(card)) {
+                if(Number(card.bullets) > highestBullets) {
                     highestBullets = Number(card.bullets);
                     result = [card];
-                }
-                else if (card.bullets === highestBullets) {
+                } else if(card.bullets === highestBullets) {
                     result.push(card);
                 }
             }

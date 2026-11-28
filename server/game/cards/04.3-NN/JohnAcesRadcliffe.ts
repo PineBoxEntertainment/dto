@@ -18,10 +18,10 @@ class JohnAcesRadcliffe extends DudeCard {
             },
             handler: context => {
                 const resolvedAbility = requireAbility(context);
-                if (this.game.getNumberOfPlayers() <= 1) {
+                if(this.game.getNumberOfPlayers() <= 1) {
                     return;
                 }
-                if (context.player.hand.length > context.player.getOpponent().hand.length) {
+                if(context.player.hand.length > context.player.getOpponent().hand.length) {
                     this.lastingEffect(resolvedAbility, ability => ({
                         until: {
                             onShootoutPhaseFinished: () => true
@@ -30,8 +30,7 @@ class JohnAcesRadcliffe extends DudeCard {
                         match: card => card === this,
                         effect: ability.effects.setAsStud()
                     }));
-                }
-                else {
+                } else {
                     this.lastingEffect(resolvedAbility, ability => ({
                         until: {
                             onShootoutPhaseFinished: () => true

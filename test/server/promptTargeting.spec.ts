@@ -20,15 +20,33 @@ class Card implements SelectableCard, PromptCard {
     attachments: Card[] = [];
     game = {};
     constructor(public uuid: string, public controller: Player) {}
-    getType() { return this.type; }
-    getShortSummary() { return { uuid: this.uuid, title: this.title }; }
-    hasKeyword(_keyword: string) { return false; }
-    isUnique() { return true; }
-    isInLeaderPosse() { return false; }
-    isInOpposingPosse() { return false; }
-    isParticipating() { return false; }
-    isWanted() { return false; }
-    allowGameAction(_action: ActionNames | ActionCombination, _context: unknown) { return true; }
+    getType() {
+        return this.type;
+    }
+    getShortSummary() {
+        return { uuid: this.uuid, title: this.title };
+    }
+    hasKeyword(_keyword: string) {
+        return false;
+    }
+    isUnique() {
+        return true;
+    }
+    isInLeaderPosse() {
+        return false;
+    }
+    isInOpposingPosse() {
+        return false;
+    }
+    isParticipating() {
+        return false;
+    }
+    isWanted() {
+        return false;
+    }
+    allowGameAction(_action: ActionNames | ActionCombination, _context: unknown) {
+        return true;
+    }
 }
 class Player implements ChoosingPlayer<Card> {
     prompts: PromptData<Card>[] = [];
@@ -36,13 +54,27 @@ class Player implements ChoosingPlayer<Card> {
     cheatin = false;
     opponent: Player = this;
     outfit = new Card('outfit', this);
-    constructor(public name: string) { this.outfit.type = 'outfit'; }
-    setPrompt(prompt: PromptData<Card>) { this.prompts.push(prompt); }
-    cancelPrompt() { this.cancelledPrompts++; }
-    getOpponent(): Player { return this.opponent; }
-    getOutfitCard() { return this.outfit; }
-    isCheatin() { return this.cheatin; }
-    equals(other: unknown) { return other === this; }
+    constructor(public name: string) {
+        this.outfit.type = 'outfit';
+    }
+    setPrompt(prompt: PromptData<Card>) {
+        this.prompts.push(prompt);
+    }
+    cancelPrompt() {
+        this.cancelledPrompts++;
+    }
+    getOpponent(): Player {
+        return this.opponent;
+    }
+    getOutfitCard() {
+        return this.outfit;
+    }
+    isCheatin() {
+        return this.cheatin;
+    }
+    equals(other: unknown) {
+        return other === this;
+    }
 }
 interface CapturedSelection {
     player: Player;
@@ -73,22 +105,46 @@ class Game implements TargetingGame<Card, Player> {
         this.bob.opponent = this.alice;
         this.townsquare.locationCard.type = 'townsquare';
     }
-    isSolo() { return this.solo; }
-    getPlayers(includeAutomaton = true) { return this.players.filter(player => includeAutomaton || player !== this.automaton); }
-    getPlayersInFirstPlayerOrder() { return [...this.players]; }
-    getOpponentsInFirstPlayerOrder(player: Player) { return this.players.filter(other => other !== player); }
-    getPlayerByName(name: string) { this.lookups.push(name); return this.players.find(player => player.name === name); }
-    queueStep(step: QueuedStep<Player, Card, unknown>) { this.queued.push(step); }
-    queueSimpleStep(handler: () => unknown) { this.simple.push(handler); }
-    promptWithMenu(player: Player, context: object, properties: MenuPromptProperties<Card>) { this.menus.push({ player, context, properties }); }
+    isSolo() {
+        return this.solo;
+    }
+    getPlayers(includeAutomaton = true) {
+        return this.players.filter(player => includeAutomaton || player !== this.automaton);
+    }
+    getPlayersInFirstPlayerOrder() {
+        return [...this.players];
+    }
+    getOpponentsInFirstPlayerOrder(player: Player) {
+        return this.players.filter(other => other !== player);
+    }
+    getPlayerByName(name: string) {
+        this.lookups.push(name); return this.players.find(player => player.name === name);
+    }
+    queueStep(step: QueuedStep<Player, Card, unknown>) {
+        this.queued.push(step);
+    }
+    queueSimpleStep(handler: () => unknown) {
+        this.simple.push(handler);
+    }
+    promptWithMenu(player: Player, context: object, properties: MenuPromptProperties<Card>) {
+        this.menus.push({ player, context, properties });
+    }
     promptForSelect<Context extends SelectionContext<Card>>(player: Player, properties: TargetSelectPrompt<Card, Player, Context>) {
         this.selections.push({ player, chooser: 'choosingPlayer' in properties.context ? properties.context.choosingPlayer : undefined,
             context: properties.context, buttons: properties.additionalButtons, onSelect: properties.onSelect,
             onCancel: properties.onCancel, onMenuCommand: properties.onMenuCommand });
     }
-    addMessage(format: string, ...args: unknown[]) { this.messages.push([format, ...args]); }
-    addAlert(type: string, format: string, ...args: unknown[]) { this.messages.push([type, format, ...args]); }
-    drain() { while(this.simple.length) { this.simple.shift()!(); } }
+    addMessage(format: string, ...args: unknown[]) {
+        this.messages.push([format, ...args]);
+    }
+    addAlert(type: string, format: string, ...args: unknown[]) {
+        this.messages.push([type, format, ...args]);
+    }
+    drain() {
+        while(this.simple.length) {
+            this.simple.shift()!();
+        }
+    }
 }
 interface Context extends TargetContext<Card, Player> { game: Game; source: Card; round: number }
 function fixture() {
@@ -120,7 +176,9 @@ describe('typed prompts and ability targeting', () => {
         game.automaton = game.bob;
         class SoloPrompt extends UiPrompt<Card, Player, Game> {
             handled = 0;
-            handleSolo() { this.handled++; }
+            handleSolo() {
+                this.handled++;
+            }
         }
         const prompt = new SoloPrompt(game);
         expect(prompt.continue()).toBe(false);
@@ -137,7 +195,9 @@ describe('typed prompts and ability targeting', () => {
         const { game } = fixture();
         const done = new Set<Player>();
         class Everyone extends AllPlayerPrompt<Card, Player, Game> {
-            completionCondition(player: Player) { return done.has(player); }
+            completionCondition(player: Player) {
+                return done.has(player);
+            }
         }
         const prompt = new Everyone(game);
         done.add(game.alice);
@@ -164,7 +224,9 @@ describe('typed prompts and ability targeting', () => {
     it('routes mapped card arguments only through the matching menu button and keeps method binding', () => {
         const { game } = fixture();
         const calls: unknown[][] = [];
-        const receiver = { count: 0, select(player: Player, card: unknown, method: string) { this.count++; calls.push([player, card, method]); return true; } };
+        const receiver = { count: 0, select(player: Player, card: unknown, method: string) {
+            this.count++; calls.push([player, card, method]); return true;
+        } };
         const prompt = new MenuPrompt(game, game.alice, receiver, { activePrompt: { buttons: [{ method: 'select', card: game.allCards[0], mapCard: true }] } });
         expect(prompt.onMenuCommand(game.bob, 'alice', 'select')).toBe(false);
         expect(prompt.onMenuCommand(game.alice, 'bob', 'select')).toBe(false);
@@ -176,7 +238,9 @@ describe('typed prompts and ability targeting', () => {
 
     it('rejects a menu method replaced by a non-function without completing the prompt', () => {
         const { game } = fixture();
-        const receiver = { select() { return true; } };
+        const receiver = { select() {
+            return true;
+        } };
         const prompt = new MenuPrompt(game, game.alice, receiver, { activePrompt: { buttons: [{ method: 'select' }] } });
         Reflect.set(receiver, 'select', true);
         expect(prompt.onMenuCommand(game.alice, 'arg', 'select')).toBe(false);
@@ -188,7 +252,9 @@ describe('typed prompts and ability targeting', () => {
         game.solo = true;
         game.automaton = game.bob;
         let selected: Player | undefined;
-        const receiver = { select(player: Player) { selected = player; return true; } };
+        const receiver = { select(player: Player) {
+            selected = player; return true;
+        } };
         const prompt = new MenuPrompt(game, game.bob, receiver, { activePrompt: { buttons: [{ method: 'select' }] }, source: game.allCards[0] });
         expect(prompt.activeCondition(game.alice)).toBe(true);
         expect(prompt.activePrompt().promptInfo).toEqual({ type: 'info', message: 'Bob' });
@@ -213,7 +279,9 @@ describe('typed prompts and ability targeting', () => {
         const selected: Player[] = [];
         let cancelled = 0;
         new ChoosePlayerPrompt<Card, Player, Game>(game, game.alice, { condition: player => player === game.bob, onSelect: player => selected.push(player) }).continue();
-        new ChoosePlayerPrompt<Card, Player, Game>(game, game.alice, { condition: () => false, onSelect: player => selected.push(player), onCancel: () => { cancelled++; } }).continue();
+        new ChoosePlayerPrompt<Card, Player, Game>(game, game.alice, { condition: () => false, onSelect: player => selected.push(player), onCancel: () => {
+            cancelled++;
+        } }).continue();
         expect(selected).toEqual([game.bob]);
         expect(cancelled).toBe(1);
         expect(game.menus).toEqual([]);
@@ -226,7 +294,9 @@ describe('typed prompts and ability targeting', () => {
         const prompt = new ChoosePlayerPrompt<Card, Player, Game>(game, game.alice, { enabled: () => enabled, onSelect: player => selected.push(player) });
         prompt.continue();
         const button = game.menus[0].properties.activePrompt.buttons![0];
-        if(typeof button.disabled !== 'function') { throw new Error('Expected a live button predicate'); }
+        if(typeof button.disabled !== 'function') {
+            throw new Error('Expected a live button predicate');
+        }
         expect(button.disabled()).toBe(true);
         enabled = true;
         expect(button.disabled()).toBe(false);
@@ -242,7 +312,9 @@ describe('typed prompts and ability targeting', () => {
         expect(context.choosingPlayer).toBe(game.alice);
         const result = definition.resolve(context);
         const step = game.queued[0];
-        if(typeof step === 'function') { throw new Error('Expected an instantiated player prompt'); }
+        if(typeof step === 'function') {
+            throw new Error('Expected an instantiated player prompt');
+        }
         step.continue();
         expect(result.value).toBe(game.bob);
         expect(context.opponent).toBe(game.bob);
@@ -254,13 +326,17 @@ describe('typed prompts and ability targeting', () => {
         const definition = AbilityChoosePlayerDefinition.create<Card, Player, Context>({ choosePlayer: true })!;
         const result = definition.resolve(context);
         const step = game.queued[0];
-        if(!(step instanceof ChoosePlayerPrompt)) { throw new Error('Expected a player prompt'); }
+        if(!(step instanceof ChoosePlayerPrompt)) {
+            throw new Error('Expected a player prompt');
+        }
         step.selectPlayer(game.alice, 'Bob');
         expect(result.value).toBe(game.bob);
         expect(context.chosenPlayer).toBe(game.bob);
         const other = definition.resolve(context);
         const secondStep = game.queued[1];
-        if(!(secondStep instanceof ChoosePlayerPrompt)) { throw new Error('Expected a player prompt'); }
+        if(!(secondStep instanceof ChoosePlayerPrompt)) {
+            throw new Error('Expected a player prompt');
+        }
         secondStep.cancel();
         expect(other.cancelled).toBe(true);
         expect(other.resolved).toBe(true);
@@ -345,7 +421,11 @@ describe('typed prompts and ability targeting', () => {
         const { game, context } = fixture();
         const messages: string[] = [];
         const target = AbilityTarget.create<Card, Player, Context>('target', {
-            multiSelect: true, messages: { noneSelected: () => { messages.push('none'); }, selected: () => { messages.push('selected'); } }
+            multiSelect: true, messages: { noneSelected: () => {
+                messages.push('none');
+            }, selected: () => {
+                messages.push('selected');
+            } }
         });
         const result = target.resolve(context)[0];
         game.drain();

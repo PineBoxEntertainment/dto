@@ -10,10 +10,9 @@ class SiegeOfTheOrphanage extends ActionCard {
             message: context => {
                 const shootoutLoc = this.game.getShootoutLocationCard();
                 const locationOwner = this.game.getPlayers().find(player => player === shootoutLoc.owner);
-                if (!locationOwner) {
+                if(!locationOwner) {
                     this.game.addMessage('{0} uses {1}, but there is no owner of the {2} thus it has no effect', context.player, this, shootoutLoc);
-                }
-                else {
+                } else {
                     this.game.addMessage('{0} uses {1} to make all {2}\'s dudes at {3} studs. Those dudes cannot flee the shootout ' +
                         'and {2} suffers one less casualty each round', context.player, this, shootoutLoc.owner, shootoutLoc);
                 }
@@ -22,7 +21,7 @@ class SiegeOfTheOrphanage extends ActionCard {
                 const resolvedAbility = requireAbility(context);
                 const shootoutLoc = this.game.getShootoutLocationCard();
                 const locationOwner = this.game.getPlayers().find(player => player === shootoutLoc.owner);
-                if (!locationOwner) {
+                if(!locationOwner) {
                     return;
                 }
                 this.applyAbilityEffect(resolvedAbility, ability => ({

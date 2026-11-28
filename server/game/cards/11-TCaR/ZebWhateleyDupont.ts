@@ -20,11 +20,11 @@ class ZebWhateleyDupont extends DudeCard {
         });
     }
     opposingHighGritDude(context: unknown) {
-        if (!this.game.shootout) {
+        if(!this.game.shootout) {
             return false;
         }
         const opposingPosse = requireShootout(this.game).getPosseByPlayer(findOpponent(this.controller));
-        if (!opposingPosse) {
+        if(!opposingPosse) {
             return false;
         }
         return opposingPosse.getDudes(dude => Number(dude.getGrit(context)) >= 11).length;

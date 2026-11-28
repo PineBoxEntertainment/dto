@@ -44,16 +44,15 @@ class Raven extends LegendCard {
                 const eventHandler = () => {
                     const eligibleDudes = this.game.getDudesAtLocation(chosenTarget.uuid).filter(dude => dude.permanentBullets <= 0);
                     const givePermBullets = (card: DudeCard) => {
-                        if (card.permanentBullets <= 0 && !this.permanentBulletGiven) {
+                        if(card.permanentBullets <= 0 && !this.permanentBulletGiven) {
                             this.game.addMessage('{0} gives +1 permanent bullets to {1} thanks to {2}', context.player, card, this);
                             card.modifyBullets(1);
                             this.permanentBulletGiven = true;
                         }
                     };
-                    if (eligibleDudes.length === 1) {
+                    if(eligibleDudes.length === 1) {
                         givePermBullets(eligibleDudes[0]);
-                    }
-                    else if (eligibleDudes.length > 1) {
+                    } else if(eligibleDudes.length > 1) {
                         this.game.promptForSelect(context.player, {
                             activePromptTitle: 'Select a dude to get permanent bullet',
                             waitingPromptTitle: 'Waiting for opponent to select dude',
@@ -76,7 +75,7 @@ class Raven extends LegendCard {
                     this.permanentBulletGiven = false;
                 });
                 this.game.once('onSundownAfterVictoryCheck', () => {
-                    if (chosenTarget.controller.equals(context.player) && !chosenTarget.owner.equals(context.player)) {
+                    if(chosenTarget.controller.equals(context.player) && !chosenTarget.owner.equals(context.player)) {
                         eventHandler();
                     }
                 });
@@ -90,11 +89,10 @@ class Raven extends LegendCard {
         const inTownDeeds = allLocations.map(loc => loc.locationCard).filter(card => card.getType() === 'deed' && !card.isOutOfTown());
         const occupation: Record<string, number> = {};
         inTownDeeds.forEach(deed => {
-            if (!deed.controller.equals(deed.owner)) {
-                if (occupation[deed.controller.name]) {
+            if(!deed.controller.equals(deed.owner)) {
+                if(occupation[deed.controller.name]) {
                     occupation[deed.controller.name] += 1;
-                }
-                else {
+                } else {
                     occupation[deed.controller.name] = 1;
                 }
             }

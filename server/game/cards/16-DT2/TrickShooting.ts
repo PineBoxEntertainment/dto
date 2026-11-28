@@ -20,7 +20,7 @@ class TrickShooting extends ActionCard {
                     effect: ability.effects.modifyBullets(1)
                 }));
                 context.player.pull((pulledCard, pulledValue, pulledSuit) => {
-                    if (['hearts', 'diams'].includes(pulledSuit.toLowerCase())) {
+                    if(['hearts', 'diams'].includes(pulledSuit.toLowerCase())) {
                         this.game.resolveGameAction(GameActions.search({
                             title: 'Select 1 card to put to hand',
                             topCards: Number(chosenTarget.bullets),
@@ -43,16 +43,14 @@ class TrickShooting extends ActionCard {
                                 }
                             },
                             handler: (card) => {
-                                if (!context.player.moveCardWithContext(requireCard(card), 'hand', context)) {
+                                if(!context.player.moveCardWithContext(requireCard(card), 'hand', context)) {
                                     this.game.addMessage('{0} cannot move a card because some effect prevents them from doing so', context.player);
-                                }
-                                else {
+                                } else {
                                     this.game.addMessage('{0} uses {1} to put a card into their hand', context.player, this);
                                 }
                             }
                         }), context);
-                    }
-                    else {
+                    } else {
                         this.game.addMessage('{0} uses {1} and gives {2} +1 bullets but it fails because pulled card was not Hearts or Diams', context.player, this, chosenTarget);
                     }
                 }, true, { context });

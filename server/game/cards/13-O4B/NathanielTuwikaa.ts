@@ -26,7 +26,7 @@ class NathanielTuwikaa extends DudeCard {
             handler: context => {
                 const chosenTarget = requireDude(context.target);
                 const resolvedAbility = requireAbility(context);
-                let eventHandler = () => {
+                const eventHandler = () => {
                     this.lastingEffect(resolvedAbility, ability => ({
                         until: {
                             onShootoutPhaseFinished: () => true

@@ -27,7 +27,7 @@ class CochiseCountyCourthouse extends DeedCard {
                     cardType: 'dude',
                     onSelect: (player, dude) => {
                         const selectedDude = requireDude(dude);
-                        if (selectedDude.attachments.length > 0) {
+                        if(selectedDude.attachments.length > 0) {
                             player.bootCards(selectedDude.attachments, context).thenExecute(() => {
                                 this.game.addMessage('{0} uses {1} to boot attachments on {2}', player, this, selectedDude);
                             });

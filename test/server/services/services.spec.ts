@@ -68,18 +68,18 @@ describe('Typed database services', () => {
     });
 
     it('normalizes legacy string permission flags on database reads without modifying stored records', async () => {
-        const record: StoredUserData = {_id:new ObjectId(),username:'Player',email:'player@example.com',
-            permissions:{isAdmin:'true',canManageGames:'false',isSupporter:true,isContributor:false}};
+        const record: StoredUserData = {_id:new ObjectId(), username:'Player', email:'player@example.com',
+            permissions:{isAdmin:'true', canManageGames:'false', isSupporter:true, isContributor:false}};
         const update = jasmine.createSpy('update');
-        const service = userService({find:()=>Promise.resolve([record]),update});
-        for(const user of [await service.getUserByUsername('Player'),await service.getUserByEmail(record.email),await service.getUserById(record._id!)]) {
+        const service = userService({find:() => Promise.resolve([record]), update});
+        for(const user of [await service.getUserByUsername('Player'), await service.getUserByEmail(record.email), await service.getUserById(record._id!)]) {
             expect(user?.isAdmin).toBe(true); expect(user?.permissions.canManageGames).toBe(false);
             expect(user?.isSupporter).toBe(true); expect(user?.isContributor).toBe(false);
             expect(user?.permissions.canManageNodes).toBeUndefined();
             expect(user?.getWireSafeDetails().permissions.isAdmin).toBe(true);
         }
-        expect((await service.getRefreshTokenById('Player',new ObjectId()))?.permissions?.isAdmin).toBe(true);
-        expect((await service.getPossiblyLinkedAccounts({username:'Player',tokens:[tokenFor('Player',new Date())]}))?.[0].permissions?.canManageGames).toBe(false);
+        expect((await service.getRefreshTokenById('Player', new ObjectId()))?.permissions?.isAdmin).toBe(true);
+        expect((await service.getPossiblyLinkedAccounts({username:'Player', tokens:[tokenFor('Player', new Date())]}))?.[0].permissions?.canManageGames).toBe(false);
         expect(record.permissions?.isAdmin).toBe('true'); expect(record.permissions?.canManageGames).toBe('false');
         expect(update).not.toHaveBeenCalled();
     });
@@ -102,7 +102,9 @@ describe('Typed database services', () => {
 
     it('waits for the user lookup before clearing sessions', async () => {
         let completeLookup!: (users: UserData[]) => void;
-        const lookup = new Promise<UserData[]>(resolve => { completeLookup = resolve; });
+        const lookup = new Promise<UserData[]>(resolve => {
+            completeLookup = resolve;
+        });
         const update = jasmine.createSpy('update').and.returnValue(Promise.resolve({ n: 1 }));
         const service = userService({ find: () => lookup, update });
         const result = service.clearUserSessions('Player');
@@ -257,7 +259,9 @@ describe('Typed database services', () => {
 
     it('emits messageDeleted only after deletion succeeds', async () => {
         let completeDeletion!: () => void;
-        const deletion = new Promise<void>(resolve => { completeDeletion = resolve; });
+        const deletion = new Promise<void>(resolve => {
+            completeDeletion = resolve;
+        });
         const service = new MessageService(database({ messages: { remove: () => deletion } }));
         const listener = jasmine.createSpy('messageDeleted');
         service.on('messageDeleted', listener);

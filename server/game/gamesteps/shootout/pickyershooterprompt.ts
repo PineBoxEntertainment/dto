@@ -10,23 +10,31 @@ class PickYerShooterPrompt extends PlayerOrderPrompt<DrawCard, Player, Game> {
     shootout: PossePromptShootout;
     constructor(game: Game, playerNameOrder: string[] = []) {
         super(game, playerNameOrder);
-        if(!game.shootout) { throw new TypeError('Picking a shooter requires a shootout'); }
+        if(!game.shootout) {
+            throw new TypeError('Picking a shooter requires a shootout');
+        }
         this.shootout = game.shootout;
     }
 
     continue() {
         if(!this.isComplete()) {
             const currentPlayer = this.currentPlayer;
-            if(!currentPlayer) { throw new TypeError('Picking a shooter requires an active player'); }
+            if(!currentPlayer) {
+                throw new TypeError('Picking a shooter requires an active player');
+            }
             this.game.raiseEvent('onShooterToBePicked', { player: currentPlayer });
             const availableDudes = currentPlayer.cardsInPlay.filter((card: DrawCard): card is DudeCard =>
                 card instanceof DudeCard && card.getType() === 'dude' &&
                 !!this.shootout.isInShootout(card) &&
                 !card.cannotBePickedAsShooter());
             if(currentPlayer.equals(this.game.automaton)) {
-                if(!this.game.automaton) { throw new TypeError('A Solo shooter choice requires an automaton'); }
+                if(!this.game.automaton) {
+                    throw new TypeError('A Solo shooter choice requires an automaton');
+                }
                 const shooter: unknown = this.game.automaton.pickShooter(availableDudes);
-                if(!(shooter instanceof DudeCard)) { throw new TypeError('A Solo shooter selection requires one dude'); }
+                if(!(shooter instanceof DudeCard)) {
+                    throw new TypeError('A Solo shooter selection requires one dude');
+                }
                 this.pickShooter(this.game.automaton, shooter);
             } else {
                 this.game.promptForSelect(currentPlayer, {
@@ -34,7 +42,9 @@ class PickYerShooterPrompt extends PlayerOrderPrompt<DrawCard, Player, Game> {
                     autoSelect: true,
                     cardCondition: (card: DrawCard | TownsquareCard) => availableDudes.some(dude => dude === card),
                     onSelect: (player: Player, card: DrawCard | TownsquareCard | (DrawCard | TownsquareCard)[] | undefined) => {
-                        if(!(card instanceof DudeCard)) { throw new TypeError('A shooter selection requires one dude'); }
+                        if(!(card instanceof DudeCard)) {
+                            throw new TypeError('A shooter selection requires one dude');
+                        }
                         this.pickShooter(player, card);
                         return true;
                     }

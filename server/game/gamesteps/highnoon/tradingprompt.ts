@@ -4,16 +4,22 @@ import type DrawCard = require('../../drawcard.js');
 import type TownsquareCard = require('../../townsquarecard.js');
 type Target = DrawCard | TownsquareCard;
 type TradingDude = DrawCard & {canTradeGoods(card: DrawCard): boolean; hasAttachmentForTrading(): boolean};
-function isPhysical(card: Target): card is DrawCard {return 'attachments' in card;}
+function isPhysical(card: Target): card is DrawCard {
+    return 'attachments' in card;
+}
 function isTradingDude(card: Target | null | undefined): card is TradingDude {
     return !!card && isPhysical(card) && card.getType() === 'dude' && typeof Reflect.get(card, 'canTradeGoods') === 'function' && typeof Reflect.get(card, 'hasAttachmentForTrading') === 'function';
 }
 function requireTradingDude(card: Target | Target[] | null | undefined) {
-    if(Array.isArray(card) || !isTradingDude(card)) { throw new TypeError('Trading requires a dude capable of trading goods'); }
+    if(Array.isArray(card) || !isTradingDude(card)) {
+        throw new TypeError('Trading requires a dude capable of trading goods');
+    }
     return card;
 }
 function requireAttachments(cards: Target | Target[] | undefined) {
-    if(!Array.isArray(cards) || !cards.every(isPhysical)) { throw new TypeError('Trading requires a physical attachment collection'); }
+    if(!Array.isArray(cards) || !cards.every(isPhysical)) {
+        throw new TypeError('Trading requires a physical attachment collection');
+    }
     return cards;
 }
 import PlayingTypes = require('../../Constants/PlayingTypes.js');
@@ -72,7 +78,7 @@ class TradingPrompt extends UiPrompt<DrawCard, Player, Game> {
                 card !== this.fromDudeCard,
             onSelect: (_player: Player, selected: Target | Target[] | undefined) => {
                 const toDudeCard = requireTradingDude(selected);
-                let targetPlayer = toDudeCard.controller;
+                const targetPlayer = toDudeCard.controller;
                 if(toDudeCard.hasAttachmentForTrading()) {
                     this.game.promptForSelect(targetPlayer, {
                         promptTitle: 'Tradin\' action',

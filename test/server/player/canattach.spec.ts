@@ -8,23 +8,23 @@ interface Fixture {
     player: WithSpies<Player, 'addOutfitToTown'>;
     gameSpy: WithSpies<Game, 'raiseEvent'>;
     cardSpy: WithSpies<DrawCard, 'getGameLocation'>;
-    attachmentSpy: WithSpies<DrawCard, 'canAttach'|'getType'|'isImprovement'>;
+    attachmentSpy: WithSpies<DrawCard, 'canAttach' | 'getType' | 'isImprovement'>;
     location: jasmine.Spy;
 }
 import Player=require('../../../server/game/player.js');
 
 describe('Player', function(this: Fixture) {
     beforeEach(function(this: Fixture) {
-        this.gameSpy=spiedGame(['raiseEvent']);
-        this.player=spyMethods(new Player('1', { username: 'Player 1', settings: {} }, true, this.gameSpy), ['addOutfitToTown']);
+        this.gameSpy = spiedGame(['raiseEvent']);
+        this.player = spyMethods(new Player('1', { username: 'Player 1', settings: {} }, true, this.gameSpy), ['addOutfitToTown']);
         this.player.initialise();
 
-        this.cardSpy=spiedCard(['getGameLocation']);
-        this.location=spyOnProperty(this.cardSpy, 'locationCard', 'get');
-        this.cardSpy.location='play area';
-        this.attachmentSpy=spiedCard(['canAttach', 'getType', 'isImprovement']);
+        this.cardSpy = spiedCard(['getGameLocation']);
+        this.location = spyOnProperty(this.cardSpy, 'locationCard', 'get');
+        this.cardSpy.location = 'play area';
+        this.attachmentSpy = spiedCard(['canAttach', 'getType', 'isImprovement']);
         this.attachmentSpy.canAttach.and.returnValue(true);
-        this.attachmentSpy.controller=this.player;
+        this.attachmentSpy.controller = this.player;
     });
 
     describe('canAttach()', function(this: Fixture) {
@@ -36,7 +36,7 @@ describe('Player', function(this: Fixture) {
 
         describe('when the card is not in play area', function(this: Fixture) {
             beforeEach(function(this: Fixture) {
-                this.cardSpy.location='hand';
+                this.cardSpy.location = 'hand';
             });
 
             it('should return false', function(this: Fixture) {
@@ -57,7 +57,7 @@ describe('Player', function(this: Fixture) {
             });
 
             it('should return false if parent booted', function(this: Fixture) {
-                this.cardSpy.booted=true;
+                this.cardSpy.booted = true;
                 expect(this.player.canAttach(this.attachmentSpy, this.cardSpy, 'shoppin')).toBe(false);
             });
 

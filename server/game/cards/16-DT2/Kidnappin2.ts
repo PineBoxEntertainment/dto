@@ -21,7 +21,7 @@ class Kidnappin2 extends ActionCard {
             },
             handler: context => {
                 const eventHandler = (event: import('../../types/gameEvents.js').CardScriptEvent<'onDudeJoinedPosse'>) => {
-                    if (this.game.shootout && requireShootout(this.game).belongsToLeaderPlayer(event.card)) {
+                    if(this.game.shootout && requireShootout(this.game).belongsToLeaderPlayer(event.card)) {
                         this.game.resolveGameAction(GameActions.addBounty({ card: event.card }), context);
                     }
                 };
@@ -32,7 +32,7 @@ class Kidnappin2 extends ActionCard {
             },
             onSuccess: (job, optionalContext) => {
                 const context = requireContext(optionalContext);
-                if (this.game.discardFromPlay([requireCard(job.mark)], () => true, { isCardEffect: true }, context)) {
+                if(this.game.discardFromPlay([requireCard(job.mark)], () => true, { isCardEffect: true }, context)) {
                     this.game.addMessage('{0} discards {1} as a result of the {2}', context.player, job.mark, this);
                 }
             }

@@ -1,6 +1,6 @@
 import { requireContext, requireAbility, requireDude } from '../../types/cardScripts.js';
 import type Player = require('../../player.js');
-import type { ScriptContext, DudeScriptContext } from '../../types/cardScripts.js';
+import type { DudeScriptContext } from '../../types/cardScripts.js';
 import ActionCard = require('../../actioncard');
 class SunInYerEyes2 extends ActionCard {
     static code = '24221';
@@ -25,7 +25,7 @@ class SunInYerEyes2 extends ActionCard {
                     { text: 'Give -2 bullets', method: 'applySunInYerEyes', arg: 'minusBullets' },
                     { text: 'Set to Draw', method: 'applySunInYerEyes', arg: 'setAsDraw' }
                 ];
-                if (context.player.getSpendableGhostRock() >= 1) {
+                if(context.player.getSpendableGhostRock() >= 1) {
                     buttons.push({ text: 'Both effects', method: 'applySunInYerEyes', arg: 'both' });
                 }
                 this.game.promptWithMenu(context.player, this, {
@@ -39,7 +39,7 @@ class SunInYerEyes2 extends ActionCard {
         });
     }
     applySunInYerEyes(player: Player, arg: string) {
-        switch (arg) {
+        switch(arg) {
             case 'minusBullets':
                 this.applyAbilityEffect(requireAbility(requireContext(this.abilityContext)), ability => ({
                     match: requireContext(this.abilityContext).target,

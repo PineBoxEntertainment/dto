@@ -22,14 +22,13 @@ class TestOfWills extends ActionCard {
                 const chosenTarget = requireCard(context.target);
                 const resolvedAbility = requireAbility(context);
                 this.game.resolveGameAction(GameActions.bootCard({ card: chosenTarget }), context).thenExecute(() => {
-                    if (['goods', 'spell'].some(type => type === chosenTarget.getType())) {
+                    if(['goods', 'spell'].some(type => type === chosenTarget.getType())) {
                         this.applyAbilityEffect(resolvedAbility, ability => ({
                             match: chosenTarget,
                             effect: ability.effects.blankExcludingKeywords
                         }));
                         this.game.addMessage('{0} uses {1} to boot {2} and it loses all abilities, traits, and bonuses', context.player, this, chosenTarget);
-                    }
-                    else {
+                    } else {
                         this.game.addMessage('{0} uses {1} to boot {2}', context.player, this, chosenTarget);
                     }
                 });

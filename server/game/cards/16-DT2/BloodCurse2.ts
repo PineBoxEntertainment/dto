@@ -30,7 +30,7 @@ class BloodCurse2 extends SpellCard {
                     ]
                 }));
                 this.game.addMessage('{0} uses {1} to curse {2} who gets -1 influence and -1 bullets', context.player, this, chosenTarget);
-            },
+            }
         });
     }
 }

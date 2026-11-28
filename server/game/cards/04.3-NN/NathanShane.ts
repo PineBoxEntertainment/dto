@@ -18,7 +18,7 @@ class NathanShane extends DudeCard {
                     numToShow: Number(this.bullets),
                     condition: card => card.getType() === 'action',
                     onSelect: (player, cards) => {
-                        if (!Array.isArray(cards)) {
+                        if(!Array.isArray(cards)) {
                             throw new TypeError('This selection requires a card collection');
                         }
                         const selectedCards = cards.map(requireCard);

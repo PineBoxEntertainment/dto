@@ -26,18 +26,18 @@ class WagnerMemorialRanch extends DeedCard {
             handler: context => {
                 const eventHandler = (event: CardScriptEvent<'onPullSuccess'>) => {
                     let unbootText = '';
-                    if (requireDude(event.pullingDude).booted) {
+                    if(requireDude(event.pullingDude).booted) {
                         this.game.resolveGameAction(GameActions.unbootCard({
                             card: requireDude(event.pullingDude)
                         }), context);
                         unbootText = 'unboots {1}';
                     }
-                    if (requireCard(event.source).hasOneOfKeywords(['horse', 'improvement'])) {
+                    if(requireCard(event.source).hasOneOfKeywords(['horse', 'improvement'])) {
                         this.modifyProduction(1);
                         unbootText += unbootText ? ' and ' : '';
                         unbootText += 'gives +1 production to {2}';
                     }
-                    if (unbootText) {
+                    if(unbootText) {
                         this.game.addMessage('{0} ' + unbootText, context.player, event.pullingDude, this);
                     }
                 };

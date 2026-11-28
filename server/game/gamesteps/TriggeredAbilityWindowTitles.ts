@@ -29,8 +29,10 @@ const AbilityWindowTitles = {
         return AbilityWindowTitles.getTitleRuntime(abilityType, event);
     },
     getTitleRuntime(abilityType: string, event: {name?: string} | undefined) {
-        if(!event) { throw new TypeError('An ability window title requires a primary event'); }
-        let abilityWord = AbilityTypeToWord[abilityType] || abilityType;
+        if(!event) {
+            throw new TypeError('An ability window title requires a primary event');
+        }
+        const abilityWord = AbilityTypeToWord[abilityType] || abilityType;
         const titleFunc: unknown = event.name ? Reflect.get(EventToTitleFunc, event.name) : undefined;
 
         if(event.name === 'onSetupFinished' && abilityType === 'reaction') {

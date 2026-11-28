@@ -27,7 +27,7 @@ class BeholdWhiteBull extends TechniqueCard {
                     },
                     source: this
                 });
-            },
+            }
         });
     }
 }

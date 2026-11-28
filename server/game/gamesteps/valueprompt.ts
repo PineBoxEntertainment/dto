@@ -25,7 +25,7 @@ class ValuePrompt<Player extends ValueChoosingPlayer<Player>, Method extends str
     activeCondition(player: Player) {
         if(this.player === this.game.automaton) {
             return player === this.player.getOpponent() && !this.valueIsSet;
-        }        
+        }
         return player === this.player && !this.valueIsSet;
     }
 
@@ -34,7 +34,7 @@ class ValuePrompt<Player extends ValueChoosingPlayer<Player>, Method extends str
         if(this.player === this.game.automaton) {
             player = this.player;
             promptInfo = { type: 'info', message: this.game.automaton.name };
-        }        
+        }
         return {
             menuTitle: this.title,
             buttons: this.getButtons(player),
@@ -86,11 +86,11 @@ class ValuePrompt<Player extends ValueChoosingPlayer<Player>, Method extends str
     onMenuCommand(player: Player, arg: unknown) {
         if(this.player === this.game.automaton) {
             player = this.player;
-        }        
+        }
         if(player !== this.player) {
             return false;
         }
-        
+
         switch(arg) {
             case 'returnValue':
                 this.valueIsSet = true;
@@ -123,7 +123,7 @@ class ValuePrompt<Player extends ValueChoosingPlayer<Player>, Method extends str
             case 12:
                 return 'Q';
             case 13:
-                return 'K';  
+                return 'K';
             default:
                 return this.currentValue;
         }

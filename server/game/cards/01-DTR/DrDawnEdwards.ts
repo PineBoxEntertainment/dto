@@ -10,12 +10,12 @@ class DrDawnEdwards extends DudeCard {
             },
             location: 'discard pile',
             handler: context => {
-                if (context.event.name !== 'onCardDiscarded') {
+                if(context.event.name !== 'onCardDiscarded') {
                     return;
                 }
                 const discardedEvent = context.event;
                 // Eve Henry's code is 01054
-                if (!this.controller.cardsInPlay.find(card => card.code === '01054')) {
+                if(!this.controller.cardsInPlay.find(card => card.code === '01054')) {
                     this.game.promptForYesNo(this.controller, {
                         title: 'Do you want to search your deck for Eve Henry?',
                         onYes: player => {

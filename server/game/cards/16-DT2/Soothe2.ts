@@ -26,7 +26,7 @@ class Soothe2 extends SpellCard {
                         this.game.addMessage('{0} uses {1} to boot {2} and unboot {3}', context.player, this, this.parent, chosenTarget);
                     });
                 });
-            },
+            }
         });
     }
 }

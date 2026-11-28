@@ -6,32 +6,32 @@ class ReferenceCountedSetProperty {
     }
 
     add(value: string) {
-        let lowerCaseValue = value.toLowerCase();
-        let currentCount = this.referenceCounts.get(lowerCaseValue) || 0;
+        const lowerCaseValue = value.toLowerCase();
+        const currentCount = this.referenceCounts.get(lowerCaseValue) || 0;
         this.referenceCounts.set(lowerCaseValue, currentCount + 1);
     }
 
     remove(value: string) {
-        let lowerCaseValue = value.toLowerCase();
-        let currentCount = this.referenceCounts.get(lowerCaseValue) || 0;
+        const lowerCaseValue = value.toLowerCase();
+        const currentCount = this.referenceCounts.get(lowerCaseValue) || 0;
         this.referenceCounts.set(lowerCaseValue, currentCount - 1);
     }
 
     contains(value: string) {
-        let lowerCaseValue = value.toLowerCase();
-        let currentCount = this.referenceCounts.get(lowerCaseValue) || 0;
+        const lowerCaseValue = value.toLowerCase();
+        const currentCount = this.referenceCounts.get(lowerCaseValue) || 0;
         return currentCount > 0;
     }
 
     getValue(value: string) {
-        let lowerCaseValue = value.toLowerCase();
+        const lowerCaseValue = value.toLowerCase();
         return this.referenceCounts.get(lowerCaseValue) || 0;
     }
 
     getValues() {
-        let values: string[] = [];
+        const values: string[] = [];
 
-        for(let [value, count] of this.referenceCounts) {
+        for(const [value, count] of this.referenceCounts) {
             if(count > 0) {
                 values.push(value);
             }
@@ -47,7 +47,7 @@ class ReferenceCountedSetProperty {
     size() {
         let size = 0;
 
-        for(let count of this.referenceCounts.values()) {
+        for(const count of this.referenceCounts.values()) {
             if(count > 0) {
                 size += 1;
             }
@@ -57,7 +57,7 @@ class ReferenceCountedSetProperty {
     }
 
     clone() {
-        let clonedSet = new ReferenceCountedSetProperty();
+        const clonedSet = new ReferenceCountedSetProperty();
         clonedSet.referenceCounts = new Map(this.referenceCounts);
         return clonedSet;
     }

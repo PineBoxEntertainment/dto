@@ -34,7 +34,9 @@ class SelfCost<Context extends CardCostContext = CardCostContext> {
     }
 
     unpay(context: Context) {
-        if(!this.unpayAction) { throw new TypeError('Self cost has no unpay action'); }
+        if(!this.unpayAction) {
+            throw new TypeError('Self cost has no unpay action');
+        }
         this.unpayAction.pay([context.source], context);
     }
 }

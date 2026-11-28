@@ -175,7 +175,7 @@ class BaseAbility<Card extends SelectableCard = SelectableCard,
      * The return value of the callback function.
      */
     executeWithTemporaryContext<Result>(context: Context, stage: ResolutionStage, callback: () => Result): Result {
-        let originalResolutionStage = context.resolutionStage;
+        const originalResolutionStage = context.resolutionStage;
 
         try {
             context.game.pushAbilityContext(context);
@@ -212,7 +212,7 @@ class BaseAbility<Card extends SelectableCard = SelectableCard,
      * Pays all costs for the ability simultaneously.
      */
     payCosts(context: Context, onlyExpendAction = false) {
-        for(let cost of this.cost) {
+        for(const cost of this.cost) {
             if(!this.options.skipCost || !this.options.skipCost(cost) &&
                 (!onlyExpendAction || cost.name === 'expendAction')) {
                 cost.pay(context);
@@ -228,8 +228,12 @@ class BaseAbility<Card extends SelectableCard = SelectableCard,
      */
     canUnpayCosts(context: Context) {
         return this.cost.every(cost => {
-            if(!cost.unpay) { return false; }
-            if(!cost.canUnpay) { throw new TypeError('A reversible ability cost requires canUnpay'); }
+            if(!cost.unpay) {
+                return false;
+            }
+            if(!cost.canUnpay) {
+                throw new TypeError('A reversible ability cost requires canUnpay');
+            }
             return cost.canUnpay(context);
         });
     }
@@ -238,8 +242,10 @@ class BaseAbility<Card extends SelectableCard = SelectableCard,
      * Unpays each cost associated with the ability.
      */
     unpayCosts(context: Context) {
-        for(let cost of this.cost) {
-            if(!cost.unpay) { throw new TypeError('An ability cost must support unpay before it can be reversed'); }
+        for(const cost of this.cost) {
+            if(!cost.unpay) {
+                throw new TypeError('An ability cost must support unpay before it can be reversed');
+            }
             cost.unpay(context);
         }
     }
@@ -260,7 +266,9 @@ class BaseAbility<Card extends SelectableCard = SelectableCard,
             return true;
         }
 
-        if(!this.choosePlayerDefinition) { throw new TypeError('A player choice requires its definition'); }
+        if(!this.choosePlayerDefinition) {
+            throw new TypeError('A player choice requires its definition');
+        }
         return this.choosePlayerDefinition.canResolve(context);
     }
 
@@ -272,7 +280,9 @@ class BaseAbility<Card extends SelectableCard = SelectableCard,
             return;
         }
 
-        if(!this.choosePlayerDefinition) { throw new TypeError('A player choice requires its definition'); }
+        if(!this.choosePlayerDefinition) {
+            throw new TypeError('A player choice requires its definition');
+        }
         return this.choosePlayerDefinition.resolve(context);
     }
 
@@ -385,7 +395,9 @@ class BaseAbility<Card extends SelectableCard = SelectableCard,
     }
 
     requireGameAction(): AbilityGameAction<Context> {
-        if(!this.gameAction) { throw new TypeError('Ability resolution requires a game action or handler'); }
+        if(!this.gameAction) {
+            throw new TypeError('Ability resolution requires a game action or handler');
+        }
         return this.gameAction;
     }
 

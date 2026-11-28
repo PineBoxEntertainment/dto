@@ -18,7 +18,7 @@ class MakeTheSmartChoice extends ActionCard {
                 const shootout = requireShootout(this.game);
                 // "Reduce a dude's bullets by their influence."
                 const influence = chosenTarget.influence;
-                if (influence) {
+                if(influence) {
                     this.applyAbilityEffect(resolvedAbility, ability => ({
                         match: chosenTarget,
                         effect: ability.effects.modifyBullets(-1 * influence)

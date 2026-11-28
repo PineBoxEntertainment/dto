@@ -6,7 +6,7 @@ class SmithFamilyFarm extends DeedCard {
     setupCardAbilities(ability: typeof AbilityDsl) {
         this.persistentEffect({
             targetController: 'any',
-            // Add always-on condition if effect is state dependent so it will be 
+            // Add always-on condition if effect is state dependent so it will be
             // rechecked after every event
             condition: () => this.game.findCardsInLocation(this.uuid, card => isDudeCard(card) && !card.booted).length,
             match: this,

@@ -13,11 +13,11 @@ class RattlerYoungUn extends DudeCard {
             title: 'Shootout: Rattler Young \'Un',
             playType: ['shootout'],
             ifCondition: () => {
-                if (!this.game.shootout) {
+                if(!this.game.shootout) {
                     return false;
                 }
                 const ruckusOppPosse = this.game.shootout.getPosseByPlayer(findOpponent(this.controller));
-                if (!ruckusOppPosse) {
+                if(!ruckusOppPosse) {
                     return false;
                 }
                 return this.isParticipating() && ruckusOppPosse.getDudes().length === 1;

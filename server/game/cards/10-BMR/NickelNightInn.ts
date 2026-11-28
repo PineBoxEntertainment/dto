@@ -23,18 +23,17 @@ class NickelNightInn extends DeedCard {
                 gameAction: 'boot'
             },
             message: context => {
-const chosenTarget = requireDude(context.target);
+                const chosenTarget = requireDude(context.target);
 
                 this.game.addMessage('{0} uses {1} to boot {2}', context.player, this, chosenTarget);
             },
             handler: context => {
-const chosenTarget = requireDude(context.target);
+                const chosenTarget = requireDude(context.target);
 
                 this.game.resolveGameAction(GameActions.bootCard({ card: chosenTarget }), context);
             }
         });
     }
 }
-
 
 export = NickelNightInn;

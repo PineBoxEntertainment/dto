@@ -21,7 +21,7 @@ class ShermanMortgage extends DeedCard {
                 ability.effects.increaseCost({
                     playingTypes: 'shoppin',
                     amount: () => this.getIncreaseCostAmount(),
-                    match: card => card.getType() === 'deed'               
+                    match: card => card.getType() === 'deed'
                 })
             ]
         });
@@ -35,6 +35,5 @@ class ShermanMortgage extends DeedCard {
         return Math.floor(numOfDeeds / 4);
     }
 }
-
 
 export = ShermanMortgage;

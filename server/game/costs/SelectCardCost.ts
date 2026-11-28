@@ -19,11 +19,11 @@ class SelectCardCost<Context extends CardCostContext = CardCostContext> {
     }
 
     createSelector(action: CardCostAction<Context>, properties: CardCostPromptProperties<Context>) {
-        let condition = (card: CostCard, context: Context) => {
+        const condition = (card: CostCard, context: Context) => {
             return card.controller.equals(context.player) && !!action.isEligible(card, context) && properties.cardCondition(card, context);
         };
 
-        let fullProperties = Object.assign({ }, properties, { cardCondition: condition });
+        const fullProperties = Object.assign({ }, properties, { cardCondition: condition });
 
         return CardSelector.for<CostCard, Context>(fullProperties);
     }
@@ -57,7 +57,7 @@ class SelectCardCost<Context extends CardCostContext = CardCostContext> {
     }
 
     pay(context: Context) {
-        let selected = getPaidCostCards(context, this.action.name);
+        const selected = getPaidCostCards(context, this.action.name);
         this.selectedAsArray = Array.isArray(selected) ? selected : [selected];
         this.action.pay(this.selectedAsArray, context);
     }

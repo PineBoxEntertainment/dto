@@ -27,12 +27,12 @@ class HostileTakeover extends ActionCard {
                         onYes: player => {
                             this.game.resolveGameAction(GameActions.aceCard({ card: this }), context)
                                 .thenExecute(() => {
-                                if (costDude.locationCard) {
-                                    requireCard(costDude.locationCard).modifyControl(1);
-                                }
-                                costDude.modifyInfluence(1);
-                                this.game.addMessage('{0} aces {1} to give 1 CP to {2} and 1 permanent influence to {3}', player, this, costDude.locationCard, costDude);
-                            });
+                                    if(costDude.locationCard) {
+                                        requireCard(costDude.locationCard).modifyControl(1);
+                                    }
+                                    costDude.modifyInfluence(1);
+                                    this.game.addMessage('{0} aces {1} to give 1 CP to {2} and 1 permanent influence to {3}', player, this, costDude.locationCard, costDude);
+                                });
                         },
                         source: this
                     });

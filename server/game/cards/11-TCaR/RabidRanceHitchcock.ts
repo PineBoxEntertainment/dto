@@ -24,7 +24,7 @@ class RabidRanceHitchcock extends DudeCard {
         });
     }
     determineProductionBonus() {
-        if (this.locationCard.getType() !== 'deed') {
+        if(this.locationCard.getType() !== 'deed') {
             return 0;
         }
         return Number(requireCard(this.locationCard).production) < 3 ? Number(requireCard(this.locationCard).production) : 3;

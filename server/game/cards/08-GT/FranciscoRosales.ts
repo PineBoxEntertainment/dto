@@ -1,4 +1,4 @@
-import { requireContext, requireCard, requireAbility } from '../../types/cardScripts.js';
+import { requireContext, requireCard } from '../../types/cardScripts.js';
 import type AbilityDsl = require('../../abilitydsl.js');
 import DudeCard = require('../../dudecard.js');
 import GameActions = require('../../GameActions/index.js');

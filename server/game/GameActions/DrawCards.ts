@@ -32,7 +32,7 @@ class DrawCards extends GameAction<DrawProperties> {
         };
 
         return this.event('onCardsDrawn', eventProps, event => {
-            event.cards = event.player.drawDeckAction(event.amount, card => 
+            event.cards = event.player.drawDeckAction(event.amount, card =>
                 player.placeCardInPile({ card, location: event.target }));
         });
     }

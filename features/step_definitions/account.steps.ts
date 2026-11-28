@@ -23,8 +23,12 @@ async function fetchUser(username: unknown) {
     assert.ok(user, 'Expected the scenario account to exist');
     return user;
 }
-function result(world: World) { assert.ok(world.result); return world.result; }
-function currentUser(world: World) { assert.ok(world.currentUser); return world.currentUser; }
+function result(world: World) {
+    assert.ok(world.result); return world.result;
+}
+function currentUser(world: World) {
+    assert.ok(world.currentUser); return world.currentUser;
+}
 
 Given('I setup an API request', function(this: World) {
     this.requestBody = {enableGravatar: false};
@@ -36,19 +40,27 @@ When('I submit the API request to the {string} endpoint', async function(this: W
 When('I set the {string} to {string}', function(this: World, field: string, value: string) {
     this.requestBody[field] = value;
 });
-When('I set valid account details', function(this: World) { validDetails(this.requestBody); });
+When('I set valid account details', function(this: World) {
+    validDetails(this.requestBody);
+});
 
 async function existingUser(world: World, needsActivation: boolean) {
     validDetails(world.requestBody);
     const registration = await postToEndpoint('account/register', world.requestBody);
     assert.equal(registration.success, true);
     const user = await fetchUser(world.requestBody.username);
-    if(!needsActivation) { await getUsers().update({username: user.username}, {$set: {activationToken: undefined}}); }
+    if(!needsActivation) {
+        await getUsers().update({username: user.username}, {$set: {activationToken: undefined}});
+    }
     world.requestBody = {token: world.requestBody.token, id: String(user._id)};
     world.currentUser = user;
 }
-When('I set the id to an existing user not expecting validation', async function(this: World) { await existingUser(this, false); });
-When('I set the id to an existing user', async function(this: World) { await existingUser(this, true); });
+When('I set the id to an existing user not expecting validation', async function(this: World) {
+    await existingUser(this, false);
+});
+When('I set the id to an existing user', async function(this: World) {
+    await existingUser(this, true);
+});
 When('I set the token to expired', async function(this: World) {
     const user = currentUser(this);
     await getUsers().update({username: user.username}, {$set: {activationTokenExpiry: moment().subtract(1, 'day').format('YYYYMMDD-HH:mm:ss')}});

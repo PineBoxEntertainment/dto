@@ -1,4 +1,4 @@
-import {dude, numeric} from '../../helpers/assertions.js';
+import { numeric } from '../../helpers/assertions.js';
 import type { IntegrationContext } from '../../helpers/integrationhelper.js';
 import type DrawCard = require('../../../server/game/drawcard.js');
 
@@ -50,7 +50,7 @@ describe('Doomtown lasting effects on a group of dudes', function (this: Fixture
         });
     });
 });
-const { Tokens } = require('../../../server/game/Constants');
+
 xdescribe('effects', function (this: Fixture) {
     describe('lasting effects', function (this: Fixture) {
         describe('when the lasting effect targets a game position', function (this: Fixture) {

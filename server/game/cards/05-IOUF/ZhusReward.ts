@@ -16,20 +16,19 @@ class ZhusReward extends TechniqueCard {
                 const opponentPosse = requireShootout(this.game).getPosseByPlayer(opponent);
                 const expelledDudes: DudeCard[] = [];
                 requireContext(opponentPosse).actOnPosse(dude => {
-                    if (Number(dude.value) < Number(context.kfDude.bullets)) {
+                    if(Number(dude.value) < Number(context.kfDude.bullets)) {
                         const event = this.game.resolveGameAction(GameActions.sendHome({ card: dude }), context);
-                        if (!event.isNull()) {
+                        if(!event.isNull()) {
                             expelledDudes.push(dude);
                         }
                     }
                 });
-                if (expelledDudes) {
+                if(expelledDudes) {
                     this.game.addMessage('{0} uses {1} to send home booted dude(s) {2}', context.player, this, expelledDudes);
-                }
-                else {
+                } else {
                     this.game.addMessage('{0} uses {1} but does not send home booted any dudes', context.player, this);
                 }
-            },
+            }
         });
     }
 }

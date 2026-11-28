@@ -30,7 +30,7 @@ class MarielLewis extends DudeCard {
         });
     }
     getPosseInfluence(player: Player) {
-        let playerPosseDudes = requireContext(requireShootout(this.game).getPosseByPlayer(player)).getDudes();
+        const playerPosseDudes = requireContext(requireShootout(this.game).getPosseByPlayer(player)).getDudes();
         return playerPosseDudes.reduce((memo, dude) => memo + Number(dude.influence), 0);
     }
 }

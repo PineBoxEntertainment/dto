@@ -14,16 +14,21 @@ class ThenAbilityAction<Card extends SelectableCard = SelectableCard,
         this.preThenAction = preThenAction;
         this.abilityPropertiesFactory = typeof factory === 'function' ? factory : () => factory;
     }
-    allow(context: Context) { return this.preThenAction.allow(context); }
+    allow(context: Context) {
+        return this.preThenAction.allow(context);
+    }
     createEvent(context: Context) {
         const event = this.preThenAction.createEvent(context);
         event.thenExecute(resolvedEvent => {
-            if(!resolvedEvent.resolved) { return; }
+            if(!resolvedEvent.resolved) {
+                return;
+            }
             const properties = this.abilityPropertiesFactory(context);
             const ability = new ThenClauseAbility<Card, Player, Game, Context, Event, Name>(properties);
             const thenContext = ability.createContext(context, resolvedEvent);
             if(ability.canResolve(thenContext)) { // The generic Then DSL retains its context and source types; the engine stores resolvers together.
-                Reflect.apply(thenContext.game.resolveAbility, thenContext.game, [ability, thenContext]); }
+                Reflect.apply(thenContext.game.resolveAbility, thenContext.game, [ability, thenContext]);
+            }
         });
         return event;
     }

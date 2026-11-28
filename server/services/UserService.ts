@@ -176,11 +176,11 @@ class UserService extends EventEmitter<{ onBlocklistChanged: [Pick<UserData, 'us
     }
 
     addRefreshToken(username: string, token: string | undefined, ip: string | undefined) {
-        let expiration = moment().add(1, 'months');
-        let hmac = this.createRefreshHmac();
+        const expiration = moment().add(1, 'months');
+        const hmac = this.createRefreshHmac();
 
-        let newId = new ObjectId();
-        let encodedToken = hmac.update(`REFRESH ${username} ${newId}`).digest('hex');
+        const newId = new ObjectId();
+        const encodedToken = hmac.update(`REFRESH ${username} ${newId}`).digest('hex');
 
         return this.users.update({ username: username }, {
             '$push': {
@@ -206,14 +206,14 @@ class UserService extends EventEmitter<{ onBlocklistChanged: [Pick<UserData, 'us
     }
 
     verifyRefreshToken(username: string, refreshToken: RefreshToken): boolean {
-        let hmac = this.createRefreshHmac();
-        let encodedToken = hmac.update(`REFRESH ${username} ${refreshToken._id}`).digest('hex');
+        const hmac = this.createRefreshHmac();
+        const encodedToken = hmac.update(`REFRESH ${username} ${refreshToken._id}`).digest('hex');
 
         if(encodedToken !== refreshToken.token) {
             return false;
         }
 
-        let now = moment();
+        const now = moment();
         // Preserve the old numeric comparison, including legacy string coercion.
         if(Number(refreshToken.exp instanceof Date ? refreshToken.exp.valueOf() : refreshToken.exp) < now.valueOf()) {
             return false;
@@ -258,7 +258,7 @@ class UserService extends EventEmitter<{ onBlocklistChanged: [Pick<UserData, 'us
             return [];
         }
 
-        let ips = [...new Set(user.tokens.map(token => token.ip).filter(ip => ip))];
+        const ips = [...new Set(user.tokens.map(token => token.ip).filter(ip => ip))];
 
         return this.users.find({ 'tokens.ip': { '$in': ips } }).then(users => users.map(record => this.fromStoredUser(record))).catch((err: unknown) => {
             logger.error('Error finding related ips', err, user.username);

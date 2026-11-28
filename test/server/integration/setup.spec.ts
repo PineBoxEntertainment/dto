@@ -1,7 +1,7 @@
-import {dude, numeric} from '../../helpers/assertions.js';
-import type {IntegrationContext} from '../../helpers/integrationhelper.js';
+import { numeric } from '../../helpers/assertions.js';
+import type { IntegrationContext } from '../../helpers/integrationhelper.js';
 
-interface Fixture extends IntegrationContext {  }
+interface Fixture extends IntegrationContext { }
 describe('Doomtown setup phase', function(this: Fixture) {
     integration(function(this: Fixture) {
         beforeEach(function(this: Fixture) {

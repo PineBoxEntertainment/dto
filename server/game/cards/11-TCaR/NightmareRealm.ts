@@ -20,14 +20,14 @@ class NightmareRealm extends SpellCard {
             onSuccess: (context) => {
                 const chosenTarget = context.target == null ? context.target : requireDude(context.target);
                 const resolvedAbility = requireAbility(context);
-                if (chosenTarget) {
+                if(chosenTarget) {
                     this.untilEndOfShootoutRound(resolvedAbility, ability => ({
                         match: chosenTarget,
                         effect: ability.effects.cannotLeaveShootout()
                     }));
                     this.game.addMessage('{0} uses {1} to prevent {2} from leaving this round and give them -1 bullets and -1 value each round', context.player, this, chosenTarget);
-                    let eventHandler = (event: GameEvent<'onShooterToBePicked'>) => {
-                        if (this.game.shootout && event.player === requireShootout(this.game).leaderPlayer) {
+                    const eventHandler = (event: GameEvent<'onShooterToBePicked'>) => {
+                        if(this.game.shootout && event.player === requireShootout(this.game).leaderPlayer) {
                             this.applyAbilityEffect(resolvedAbility, ability => ({
                                 match: chosenTarget,
                                 effect: [
@@ -58,7 +58,7 @@ class NightmareRealm extends SpellCard {
                     },
                     source: this
                 });
-            },
+            }
         });
     }
 }

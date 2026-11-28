@@ -29,9 +29,9 @@ class RabbitTakesRevenge extends TechniqueCard {
                         ability.effects.cannotLeaveShootout()
                     ]
                 }));
-                if (Number(context.comboNumber) > 0) {
+                if(Number(context.comboNumber) > 0) {
                     this.game.addMessage('{0} uses {1} as combo to boot all attachments on {2} and they must be selected as first casualty', context.player, this, chosenTarget);
-                    if (chosenTarget.attachments.length > 0) {
+                    if(chosenTarget.attachments.length > 0) {
                         context.player.bootCards(chosenTarget.attachments, context);
                     }
                     this.untilEndOfShootoutRound(resolvedAbility, ability => ({
@@ -39,7 +39,7 @@ class RabbitTakesRevenge extends TechniqueCard {
                         effect: ability.effects.selectAsFirstCasualty()
                     }));
                 }
-            },
+            }
         });
     }
 }

@@ -45,7 +45,7 @@ class Phantasm extends SpellCard {
                         return true;
                     }
                 });
-            },
+            }
         });
         this.spellAction({
             title: 'Noon: Phantasm: Move Booted Dude',
@@ -84,7 +84,7 @@ class Phantasm extends SpellCard {
                         return true;
                     }
                 });
-            },
+            }
         });
     }
 }

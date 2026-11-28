@@ -18,7 +18,7 @@ class TownsquareCard<Dude extends BoardDude = BoardDude, Game extends BoardGame<
         this.location = 'play area';
         this.gamelocation = 'townsquare';
     }
-    
+
     getType() {
         return 'townsquare';
     }
@@ -51,7 +51,7 @@ class TownsquareCard<Dude extends BoardDude = BoardDude, Game extends BoardGame<
         return true;
     }
 
-    adjacentLocations() { 
+    adjacentLocations() {
         return this.game.filterCardsInPlay(card => card.isLocationCard() && this.isAdjacent(card.uuid))
             .map(card => card.getGameLocation());
     }

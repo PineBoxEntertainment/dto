@@ -31,7 +31,7 @@ class DeadwoodDick extends DudeCard {
             handler: context => {
                 const chosenTarget = requireDudes(context.target);
                 const movedDudes: DudeCard[] = [];
-                let action = GameActions.simultaneously(chosenTarget.map(card => GameActions.sendHome({
+                const action = GameActions.simultaneously(chosenTarget.map(card => GameActions.sendHome({
                     card,
                     options: { needToBoot: context.player.isCheatin() }
                 }).thenExecute(() => movedDudes.push(card))));

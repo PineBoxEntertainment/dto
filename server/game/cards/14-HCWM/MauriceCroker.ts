@@ -7,7 +7,7 @@ class MauriceCroker extends DudeCard {
             title: 'Shootout: Maurice Croker',
             playType: ['shootout'],
             ifCondition: () => {
-                if (!this.game.shootout) {
+                if(!this.game.shootout) {
                     return false;
                 }
                 const myPosse = this.game.shootout.getPosseByPlayer(this.controller);

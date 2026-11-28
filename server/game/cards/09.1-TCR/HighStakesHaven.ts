@@ -8,13 +8,13 @@ class HighStakesHaven extends DeedCard {
             },
             handler: () => {
                 let choicemask = 0;
-                if (this.controller.getSpendableGhostRock() >= 1) {
+                if(this.controller.getSpendableGhostRock() >= 1) {
                     choicemask = choicemask | 1;
                 }
-                if (this.controller.hand.length) {
+                if(this.controller.hand.length) {
                     choicemask = choicemask | 2;
                 }
-                switch (choicemask) {
+                switch(choicemask) {
                     case 0: //has no GR and no cards
                         this.game.addMessage('{0} avoids {1}\'s punishment due to abject poverty', this.controller, this);
                         break;

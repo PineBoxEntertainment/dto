@@ -25,7 +25,7 @@ class TwilightIsUponUs extends ActionCard {
             handler: context => {
                 const chosenTarget = context.target == null ? context.target : requireDude(context.target);
                 const resolvedAbility = requireAbility(context);
-                if (chosenTarget) {
+                if(chosenTarget) {
                     this.game.resolveGameAction(GameActions.joinPosse({ card: chosenTarget }), context).thenExecute(() => {
                         this.game.addMessage('{0} uses {1} to join {2} to posse', context.player, this, chosenTarget);
                     });
@@ -39,11 +39,11 @@ class TwilightIsUponUs extends ActionCard {
         });
     }
     isSkilledDudeInPosse(player: Player) {
-        if (!this.game.shootout) {
+        if(!this.game.shootout) {
             return false;
         }
         const playerPosse = this.game.shootout.getPosseByPlayer(player);
-        if (!playerPosse) {
+        if(!playerPosse) {
             return false;
         }
         return !!playerPosse.findInPosse(dude => dude.isSkilled());

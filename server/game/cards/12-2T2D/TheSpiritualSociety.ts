@@ -52,10 +52,9 @@ class TheSpiritualSociety extends OutfitCard {
         let myInfluence = 0;
         let oppInfluence = 0;
         this.game.townsquare.getDudes().forEach(dude => {
-            if (this.owner.equals(dude.controller)) {
+            if(this.owner.equals(dude.controller)) {
                 myInfluence += Number(dude.influence);
-            }
-            else {
+            } else {
                 oppInfluence += Number(dude.influence);
             }
         });

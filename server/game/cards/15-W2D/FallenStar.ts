@@ -60,20 +60,19 @@ class FallenStar extends ActionCard {
                 const savedEventHandler = context.event.handler;
                 context.replaceHandler(event => {
                     this.game.resolveGameAction(GameActions.bootCard({ card: redirect }), context);
-                    if (event.targets) {
+                    if(event.targets) {
                         const selection = event.targets.selections.find(selection => selection.value === original);
-                        if (!selection?.resolve) {
+                        if(!selection?.resolve) {
                             throw new TypeError('Fallen Star requires a resolved target selection');
                         }
                         selection.resolve(redirect);
                         savedEventHandler(event);
                     }
-                    if (event.cards) {
-                        if (Array.isArray(event.cards)) {
+                    if(event.cards) {
+                        if(Array.isArray(event.cards)) {
                             const index = event.cards.indexOf(original);
                             event.cards[index] = redirect;
-                        }
-                        else {
+                        } else {
                             event.cards = redirect;
                         }
                         requireContext(event.properties).onSelect(context.player, event.cards);
@@ -83,10 +82,10 @@ class FallenStar extends ActionCard {
         });
     }
     isEligibleTarget(card: EngineCardTarget, context: FallenContext): boolean {
-        if (card.controller !== this.controller || !isDudeCard(card)) {
+        if(card.controller !== this.controller || !isDudeCard(card)) {
             return false;
         }
-        if (context.event.cards) {
+        if(context.event.cards) {
             const properties = requireContext(context.event.properties);
             const selector = properties.selector || CardSelector.for<EngineCardTarget, FallenContext>(properties);
             return !this.someMatchesCondition(context.event.cards, eventCard => eventCard.equals(card)) && Boolean(selector.canTarget(card, context));

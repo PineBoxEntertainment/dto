@@ -12,8 +12,8 @@ class LegendCard extends DrawCard {
     }
 
     canAttach(player: Player, targetCard: DrawCardType) {
-        return targetCard.getType() === 'outfit' && 
-            this.owner.equals(player) && 
+        return targetCard.getType() === 'outfit' &&
+            this.owner.equals(player) &&
             !targetCard.attachments.some((attachment: DrawCardType) => attachment.getType() === 'legend');
     }
 }

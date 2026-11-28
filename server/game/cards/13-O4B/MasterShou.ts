@@ -1,4 +1,4 @@
-import { requireContext, requireCard, requireDude } from '../../types/cardScripts.js';
+import { requireContext, requireCard } from '../../types/cardScripts.js';
 import type AbilityDsl = require('../../abilitydsl.js');
 import DudeCard = require('../../dudecard.js');
 class MasterShou extends DudeCard {
@@ -14,15 +14,14 @@ class MasterShou extends DudeCard {
                 card.isNearby(this.gamelocation)),
             message: context => {
                 const deedOwner = requireCard(requireCard(context.costs.boot).locationCard).owner;
-                if (requireCard(context.costs.boot).locationCard.owner === this.controller) {
+                if(requireCard(context.costs.boot).locationCard.owner === this.controller) {
                     this.game.addMessage('{0} uses {1} and boots {2}, but they are the deed owners', context.player, this, requireCard(context.costs.boot));
-                }
-                else {
+                } else {
                     this.game.addMessage('{0} uses {1} and boots {2} to make {3} pay them 1 GR', context.player, this, requireCard(context.costs.boot), deedOwner);
                 }
             },
             handler: context => {
-                if (requireCard(context.costs.boot).locationCard.owner !== this.controller) {
+                if(requireCard(context.costs.boot).locationCard.owner !== this.controller) {
                     this.game.transferGhostRock({
                         from: requireContext(this.game.getPlayers().find(player => player === requireCard(context.costs.boot).locationCard.owner)),
                         to: this.controller,

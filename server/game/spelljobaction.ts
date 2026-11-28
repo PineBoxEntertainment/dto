@@ -25,10 +25,16 @@ class SpellJobAction<Card extends JobCandidate<Player> & SpellCard = JobCard<unk
         }));
     }
     meetsRequirements(context: CardActionContext<Card, Player, Game, Name, Source>) {
-        if(super.meetsRequirements(context)) { return this.spell.canBeCasted(context.player); }
+        if(super.meetsRequirements(context)) {
+            return this.spell.canBeCasted(context.player);
+        }
         return false;
     }
-    executeHandler(context: CardActionContext<Card, Player, Game, Name, Source>) { this.spell.executeSpell(context); }
+    executeHandler(context: CardActionContext<Card, Player, Game, Name, Source>) {
+        this.spell.executeSpell(context);
+    }
 }
-namespace SpellJobAction { export type Properties<Card extends JobCandidate<Player> & SpellCard, Player extends SelfActionPlayer<Card, Player> & SpellPlayer<Card>, Game extends JobGame<Card, Player>, Name extends string, Source extends Card & JobCard<Player>> = SpellJobProperties<Card, Player, Game, Name, Source>; }
+declare namespace SpellJobAction {
+    export type Properties<Card extends JobCandidate<Player> & SpellCard, Player extends SelfActionPlayer<Card, Player> & SpellPlayer<Card>, Game extends JobGame<Card, Player>, Name extends string, Source extends Card & JobCard<Player>> = SpellJobProperties<Card, Player, Game, Name, Source>;
+}
 export = SpellJobAction;

@@ -25,7 +25,7 @@ class ArnoldStewart extends DudeCard {
                     context.player.removeCardFromPile(card);
                 });
                 context.player.discardCards(cards, discardedCards => {
-                    if (!this.booted && discardedCards.find(card => card.hasKeyword('out of town'))) {
+                    if(!this.booted && discardedCards.find(card => card.hasKeyword('out of town'))) {
                         context.game.promptForYesNo(context.player, {
                             title: 'Do you want to boot ' + this.title + ' to put one Out of Town deed to your hand?',
                             onYes: () => {
@@ -37,10 +37,9 @@ class ArnoldStewart extends DudeCard {
                                         cardType: 'deed',
                                         onSelect: (player, card) => {
                                             const selectedCard = requireCard(card);
-                                            if (player.moveCardWithContext(selectedCard, 'hand', context)) {
+                                            if(player.moveCardWithContext(selectedCard, 'hand', context)) {
                                                 this.game.addMessage('{0} uses {1} to boot him and {2}, to discard 5 cards from deck and puts {3} in their hand', player, this, chosenTarget, selectedCard);
-                                            }
-                                            else {
+                                            } else {
                                                 this.game.addMessage('{0} uses {1}, but some effect prevents them from moving {2} to their hand', player, this, selectedCard);
                                             }
                                             return true;
@@ -54,8 +53,7 @@ class ArnoldStewart extends DudeCard {
                             },
                             source: this
                         });
-                    }
-                    else {
+                    } else {
                         this.game.addMessage('{0} uses {1} and boots {2} to discard 5 cards from deck, but does not put any Out of Town deed into their hand', context.player, this, chosenTarget);
                     }
                 }, {}, context);

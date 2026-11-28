@@ -35,7 +35,7 @@ class MorganLash extends DudeCard {
             reduce((maxBounty, dude) => dude.bounty > maxBounty ? dude.bounty : maxBounty, 0);
     }
     isShooterMostWanted() {
-        if (!this.game.shootout || !requireShootout(this.game).opposingPosse) {
+        if(!this.game.shootout || !requireShootout(this.game).opposingPosse) {
             return false;
         }
         const myPosse = requireShootout(this.game).getPosseByPlayer(this.controller);

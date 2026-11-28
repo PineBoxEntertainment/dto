@@ -34,7 +34,7 @@ class Spectator<User extends {username: string; role?: UserRole} = UserDetails> 
     isAutomaton() {
         return false;
     }
-    
+
     equals(spectator: {id?: string | number} | null | undefined) {
         return spectator && this.id === spectator.id;
     }

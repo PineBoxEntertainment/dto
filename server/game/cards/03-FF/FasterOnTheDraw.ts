@@ -20,7 +20,7 @@ class FasterOnTheDraw extends ActionCard {
                     effect: ability.effects.modifyBullets(1)
                 }));
                 let deputyBonus = '';
-                if (chosenTarget.hasKeyword('deputy')) {
+                if(chosenTarget.hasKeyword('deputy')) {
                     deputyBonus = ', makes them a stud';
                     this.applyAbilityEffect(resolvedAbility, ability => ({
                         match: chosenTarget,

@@ -12,33 +12,35 @@ class GatewayToBeyond extends OutfitCard {
             playType: ['noon'],
             cost: ability.costs.bootSelf(),
             handler: context => {
-const resolvedAbility = requireAbility(context);
+                const resolvedAbility = requireAbility(context);
 
-                const controlledHolyGrounds = context.player.cardsInPlay.reduce((total, card) => 
+                const controlledHolyGrounds = context.player.cardsInPlay.reduce((total, card) =>
                     card.hasKeyword('holy ground') ? total + 1 : total, 0);
                 resolvedAbility.selectAnotherTarget(context.player, context, {
                     activePromptTitle: `Choose up to ${controlledHolyGrounds} spirits`,
-                    cardCondition: { 
-                        location: 'play area', 
-                        controller: 'current', 
-                        keyword: 'spirit' 
+                    cardCondition: {
+                        location: 'play area',
+                        controller: 'current',
+                        keyword: 'spirit'
                     },
                     cardType: ['spell'],
                     gameAction: 'unboot',
                     multiSelect: true,
                     numCards: controlledHolyGrounds,
                     onSelect: (player, spirits) => {
-if(!Array.isArray(spirits)) { throw new TypeError('This selection requires a card collection'); }
-const selectedSpirits = spirits.map(requireCard);
+                        if(!Array.isArray(spirits)) {
+                            throw new TypeError('This selection requires a card collection');
+                        }
+                        const selectedSpirits = spirits.map(requireCard);
 
-                        let action = GameActions.simultaneously(
+                        const action = GameActions.simultaneously(
                             selectedSpirits.map(spirit => GameActions.unbootCard({ card: spirit }))
                         );
                         this.game.resolveGameAction(action, context).thenExecute(() => {
-                            selectedSpirits.forEach(spirit => spirit.resetAbilities());                            
-                            this.game.addMessage('{0} uses {1} to unboot {2} and their abilities can be used again this turn', 
+                            selectedSpirits.forEach(spirit => spirit.resetAbilities());
+                            this.game.addMessage('{0} uses {1} to unboot {2} and their abilities can be used again this turn',
                                 player, this, selectedSpirits);
-                        });                        
+                        });
                         return true;
                     },
                     source: this,
@@ -48,6 +50,5 @@ const selectedSpirits = spirits.map(requireCard);
         });
     }
 }
-
 
 export = GatewayToBeyond;

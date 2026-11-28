@@ -18,7 +18,7 @@ describe('ArrayHelpers', function () {
 
     describe('flatMap', function() {
         it('maps the values then flattens the resulting array', function() {
-            let data = [
+            const data = [
                 { value: 1 },
                 { value: [2, 3] },
                 { value: [[4], [5, 6]] }

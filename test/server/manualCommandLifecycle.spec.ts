@@ -32,6 +32,7 @@ describe('Manual command compatibility', function(this: Fixture) {
         const args = ['/draw', '2'];
         let receiver: ChatCommands | undefined;
         this.commands.commands['/draw'] = function(this: ChatCommands & {playerForTest?: Player}, player, received) {
+            // eslint-disable-next-line @typescript-eslint/no-this-alias -- Assert the dynamic receiver supplied by dispatch.
             receiver = this;
             expect(player).toBe(defined(this.playerForTest));
             expect(received).toBe(args);

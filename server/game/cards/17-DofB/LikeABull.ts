@@ -1,10 +1,10 @@
-import { requireOpponent, requireCard, requireAbility, requireShootout } from '../../types/cardScripts.js';
+import { requireOpponent, requireCard, requireAbility } from '../../types/cardScripts.js';
 import type Player = require('../../player.js');
-import type { ScriptContext, DudeScriptContext, ScriptReactionContext } from '../../types/cardScripts.js';
+
 import ActionCard = require('../../actioncard.js');
 import PhaseNames = require('../../Constants/PhaseNames.js');
 import GameActions = require('../../GameActions/index.js');
-import NullCard = require('../../nullcard.js');
+
 class LikeABull extends ActionCard {
     static code = '25049';
     setupCardAbilities() {
@@ -12,7 +12,7 @@ class LikeABull extends ActionCard {
             title: 'Cheatin\': Like a Bull...',
             playType: ['cheatin resolution'],
             handler: context => {
-                if (context.player.getSpendableGhostRock() > 0 || context.player.hand.length > 0) {
+                if(context.player.getSpendableGhostRock() > 0 || context.player.hand.length > 0) {
                     this.game.promptWithMenu(requireOpponent(context.player), this, {
                         activePrompt: {
                             menuTitle: 'Choose one',
@@ -24,11 +24,10 @@ class LikeABull extends ActionCard {
                         },
                         source: this
                     });
-                }
-                else {
+                } else {
                     this.game.addMessage('{0} uses {1}, but {2} is completely broke and cannot pay nor discard a card', context.player, this, context.player.getOpponent());
                 }
-                if (this.game.shootout) {
+                if(this.game.shootout) {
                     this.game.resolveGameAction(GameActions.decreaseCasualties({ player: context.player, amount: 1 }), context).thenExecute(() => {
                         this.game.addMessage('{0} uses {1} to decrease their casualties by 1', context.player, this);
                     });

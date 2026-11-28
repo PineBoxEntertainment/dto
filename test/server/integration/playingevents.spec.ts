@@ -1,4 +1,4 @@
-import {defined} from '../../helpers/assertions.js';
+import { defined } from '../../helpers/assertions.js';
 import type { IntegrationContext } from '../../helpers/integrationhelper.js';
 import type DrawCard = require('../../../server/game/drawcard.js');
 import type Game = require('../../../server/game/game.js');
@@ -24,7 +24,7 @@ describe('playing actions', function (this: Fixture) {
             this.action = this.reserves.abilities.actions[0];
             this.originalGhostRock = this.player1Object.ghostrock;
             this.window = defined(this.game.currentPlayWindow);
-            if (this.window.currentPlayer === this.player2Object) {
+            if(this.window.currentPlayer === this.player2Object) {
                 this.player2.clickPrompt('Pass');
             }
             expect(this.window.currentPlayer).toBe(this.player1Object);
@@ -47,12 +47,12 @@ describe('playing actions', function (this: Fixture) {
                 this.cancellations = 0;
                 // Isolate resolver cancellation from a second card's costs.
                 this.game.beforeEventHandlers.onAbilityResolutionStarted = [{
-                        condition: event => 'ability' in event && event.ability === this.action,
-                        handler: event => {
-                            this.cancellations += 1;
-                            this.action.cancel(true);
-                        }, useOnce: true
-                    }];
+                    condition: event => 'ability' in event && event.ability === this.action,
+                    handler: _event => {
+                        this.cancellations += 1;
+                        this.action.cancel(true);
+                    }, useOnce: true
+                }];
                 this.player1.clickMenu(this.reserves, 'Use ability');
             });
             it('should not prompt to cancel the action again', function (this: Fixture) {

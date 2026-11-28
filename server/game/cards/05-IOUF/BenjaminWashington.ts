@@ -23,7 +23,7 @@ class BenjaminWashington extends DudeCard {
                         numCards: discarded.length,
                         cardType: 'dude',
                         onSelect: (player, dudes) => {
-                            if (!Array.isArray(dudes)) {
+                            if(!Array.isArray(dudes)) {
                                 throw new TypeError('This selection requires a card collection');
                             }
                             const selectedDudes = dudes.map(requireDude);

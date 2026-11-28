@@ -3,11 +3,11 @@ import type Automaton = require('../automaton.js');
 import DrawCard = require('../../drawcard.js');
 import DudeCard = require('../../dudecard.js');
 import type Player = require('../../player.js');
-import type {ManagedEffect} from '../../types/effects.js';
-import type {PlayWindowState} from '../../types/playWindows.js';
-import type {PossePromptShootout} from '../../types/possePrompts.js';
-import type {CasualtySummary} from '../../types/casualties.js';
-import type {Priority, PriorityController, JoinInfo, SoloConditionTables, SoloTargetContext, SoloMove, CasualtyResolution} from '../../types/solo.js';
+import type { ManagedEffect } from '../../types/effects.js';
+import type { PlayWindowState } from '../../types/playWindows.js';
+import type { PossePromptShootout } from '../../types/possePrompts.js';
+import type { CasualtySummary } from '../../types/casualties.js';
+import type { Priority, PriorityController, JoinInfo, SoloConditionTables, SoloTargetContext, SoloMove, CasualtyResolution } from '../../types/solo.js';
 type SoloSuit = 'Hearts' | 'Spades' | 'Diams' | 'Clubs';
 type Destination = {uuid: string};
 interface MoveDecision {dudeToMove: DudeCard; destination: Destination | null | undefined}
@@ -22,7 +22,6 @@ import SoloPriorities = require('../priorities.js');
 const {Priorities, booleanCondition} = SoloPriorities;
 import BaseArchetype = require('./BaseArchetype');
 
-/* eslint-disable no-unused-vars */
 class GunfighterArchetype extends BaseArchetype {
     conditionTables: ConditionTables;
     shootoutStarted: boolean;
@@ -147,11 +146,11 @@ class GunfighterArchetype extends BaseArchetype {
         }
         switch(suit) {
             case 'Hearts': {
-                let possibleDudes = unbootedDudes.filter(dude => !dude.isAtHome() && !isAtOppDeed(dude));
-                let possibleDeeds = this.game.findCardsInPlay(card =>
+                const possibleDudes = unbootedDudes.filter(dude => !dude.isAtHome() && !isAtOppDeed(dude));
+                const possibleDeeds = this.game.findCardsInPlay(card =>
                     card.getType() === 'deed' && card.owner !== this.player);
                 if(possibleDudes.length && possibleDeeds.length) {
-                    let orderedDudes = BaseArchetype.sortByPriority(possibleDudes, [
+                    const orderedDudes = BaseArchetype.sortByPriority(possibleDudes, [
                         Priorities.hasInfluence(true),
                         Priorities.stud(),
                         Priorities.highestBullets()
@@ -168,9 +167,9 @@ class GunfighterArchetype extends BaseArchetype {
                 }
             } break;
             case 'Spades': {
-                let possibleDudes = unbootedDudes.filter(dude => !isAtOppDeed(dude));
+                const possibleDudes = unbootedDudes.filter(dude => !isAtOppDeed(dude));
                 if(possibleDudes.length) {
-                    let orderedDudes = BaseArchetype.sortByPriority(possibleDudes, [
+                    const orderedDudes = BaseArchetype.sortByPriority(possibleDudes, [
                         Priorities.isAtHome(),
                         Priorities.isInOpponentHome(),
                         Priorities.stud(),
@@ -203,7 +202,7 @@ class GunfighterArchetype extends BaseArchetype {
                     }
                     if('control' in dudeLocation.card && dudeLocation.card.control && dudeLocation.card.controller === this.player) {
                         dudeLocation.removeDude(dude);
-                        let newController = dudeLocation.determineController();
+                        const newController = dudeLocation.determineController();
                         dudeLocation.addDude(dude);
                         if(newController !== this.player) {
                             return false;
@@ -212,14 +211,14 @@ class GunfighterArchetype extends BaseArchetype {
                     return true;
                 });
                 if(orderedDudes.length) {
-                    let possibleDeeds = this.game.findCardsInPlay(card =>
+                    const possibleDeeds = this.game.findCardsInPlay(card =>
                         card.getType() === 'deed' && card.owner === this.player);
                     // TODO M2 solo - this should be ordered based on priority where the second is:
                     //                Deeds with an ability affecting dudes at that deed (needs to be implemented)
-                    let orderedDestinations = BaseArchetype.sortByPriority(possibleDeeds, [
+                    const orderedDestinations = BaseArchetype.sortByPriority(possibleDeeds, [
                         Priorities.notControlledBy(this.player)
                     ]);
-                    let possibleMoves = BaseArchetype.getMovesWithoutBoot(orderedDudes, orderedDestinations);
+                    const possibleMoves = BaseArchetype.getMovesWithoutBoot(orderedDudes, orderedDestinations);
                     if(possibleMoves.length) {
                         let moveInfo: SoloMove | number[] | undefined = [0];
                         if(!this.player.isInCheck()) {
@@ -233,7 +232,7 @@ class GunfighterArchetype extends BaseArchetype {
                 }
             } break;
             case 'Clubs': {
-                let calloutParticipants = this.player.chooseCalloutParticipants(() => true, this.getCalleeCondition());
+                const calloutParticipants = this.player.chooseCalloutParticipants(() => true, this.getCalleeCondition());
                 if(calloutParticipants.leader) {
                     this.game.resolveGameAction(GameActions.callOut({
                         caller: calloutParticipants.leader,
@@ -241,23 +240,25 @@ class GunfighterArchetype extends BaseArchetype {
                         isCardEffect: false
                     }), { game: this.game, player: this.player });
                 } else {
-                    let orderedCallers = BaseArchetype.sortByPriority(unbootedDudes, [
+                    const orderedCallers = BaseArchetype.sortByPriority(unbootedDudes, [
                         Priorities.stud(),
                         Priorities.highestBullets()
                     ]);
-                    let possibleCallees = this.player.getOpponent().cardsInPlay.filter(this.getCalleeCondition());
-                    let orderedCallees = BaseArchetype.sortByPriority(possibleCallees, [
+                    const possibleCallees = this.player.getOpponent().cardsInPlay.filter(this.getCalleeCondition());
+                    const orderedCallees = BaseArchetype.sortByPriority(possibleCallees, [
                         Priorities.highestControl(),
                         Priorities.highestInfluence(),
                         Priorities.mostAttachments(),
                         Priorities.highestCost()
                     ]);
                     dudeToMove = orderedCallers.find(caller => {
-                        let foundCallee = orderedCallees.find(callee => {
+                        const foundCallee = orderedCallees.find(callee => {
                             const origin = caller.getGameLocation();
                             const destination = callee.getGameLocation();
-                            if(!origin || !destination) { return false; }
-                            let reqForMove = caller.requirementsToMove(origin, destination, { isCardEffect: false });
+                            if(!origin || !destination) {
+                                return false;
+                            }
+                            const reqForMove = caller.requirementsToMove(origin, destination, { isCardEffect: false });
                             return !reqForMove.needToBoot;
                         });
                         if(foundCallee) {
@@ -275,7 +276,7 @@ class GunfighterArchetype extends BaseArchetype {
     }
 
     automatonPlayCard(suit: SoloSuit) {
-        let possibleCards = this.player.hand.filter(card => card.suit === suit);
+        const possibleCards = this.player.hand.filter(card => card.suit === suit);
         if(!possibleCards.length) {
             return false;
         }
@@ -313,7 +314,7 @@ class GunfighterArchetype extends BaseArchetype {
             if(suit !== 'Clubs') {
                 let minCount = 999;
                 playActions = playActions.reduce<PlayDecision[]>((result, playAction) => {
-                    let count = this.player.cardsInPlay.filter(card =>
+                    const count = this.player.cardsInPlay.filter(card =>
                         card.value === playAction.card.value && card.suit === playAction.card.suit).length;
                     if(count < minCount) {
                         minCount = count;
@@ -339,11 +340,11 @@ class GunfighterArchetype extends BaseArchetype {
             { type: 'outfit' },
             { type: 'legend' }
         ];
-        let startIndex = processList.findIndex(e => e.suit === suit);
+        const startIndex = processList.findIndex(e => e.suit === suit);
         let index = startIndex + 1;
         let possibleCards: DrawCard[] = [];
         while(index !== startIndex) {
-            let currentElement = processList[index];
+            const currentElement = processList[index];
             possibleCards = this.player.cardsInPlay.filter(card =>
                 (card.suit === currentElement.suit || card.getType() === currentElement.type) &&
                 card.hasEnabledCardAbility(this.player));
@@ -386,7 +387,7 @@ class GunfighterArchetype extends BaseArchetype {
     upkeepDiscardCards(cardsWithUpkeep: DrawCard[]) {
         const orderedCards = BaseArchetype.sortByPriority(cardsWithUpkeep, [Priorities.highestCombinedCost()]);
         let currentGR = this.player.ghostrock;
-        let cardsToDiscard: DrawCard[] = [];
+        const cardsToDiscard: DrawCard[] = [];
         orderedCards.forEach(card => {
             if(currentGR >= Number(card.upkeep)) {
                 currentGR -= Number(card.upkeep);
@@ -448,7 +449,7 @@ class GunfighterArchetype extends BaseArchetype {
             }
         });
         // 3. check other cards that can be selected as casualties to resolve rest
-        let restOfVictims = this.player.orderByTargetPriority(requireVictims(casualtyContext), 'casualties');
+        const restOfVictims = this.player.orderByTargetPriority(requireVictims(casualtyContext), 'casualties');
         return resolutions.concat(restOfVictims.reduce<CasualtyResolution[]>((result, victim) => {
             if(casualtyContext.currentCasualtiesNum === 0) {
                 return result;
@@ -469,8 +470,8 @@ class GunfighterArchetype extends BaseArchetype {
                 covered: victim.coversCasualties('sendHome')
             });
             casualtyInfos = casualtyInfos.filter(info => info.covered > 0).sort((info1, info2) => {
-                let remain1 = casualtyContext.currentCasualtiesNum - info1.covered;
-                let remain2 = casualtyContext.currentCasualtiesNum - info2.covered;
+                const remain1 = casualtyContext.currentCasualtiesNum - info1.covered;
+                const remain2 = casualtyContext.currentCasualtiesNum - info2.covered;
                 if(remain1 === remain2) {
                     if(info1.type === 'sendHome') {
                         return -1;
@@ -493,7 +494,9 @@ class GunfighterArchetype extends BaseArchetype {
                 }
                 return Math.abs(remain1) - Math.abs(remain2);
             });
-            if(!casualtyInfos[0]) { throw new TypeError('A Solo casualty requires a covering choice'); }
+            if(!casualtyInfos[0]) {
+                throw new TypeError('A Solo casualty requires a covering choice');
+            }
             result.push(casualtyInfos[0]);
             casualtyContext.currentCasualtiesNum -= casualtyInfos[0].covered;
             return result;
@@ -531,14 +534,14 @@ class ConditionTables implements SoloConditionTables {
                     receiving: (cardToBeReceived: string) => {
                         if(['spell', 'goods'].includes(cardToBeReceived)) {
                             return [
-                                (card1: DudeCard, card2: DudeCard) => {
+                                (_card1: DudeCard, _card2: DudeCard) => {
                                     // TODO M2 solo - needs to be completed
                                     return -1;
                                 }
                             ];
                         }
                         return [
-                            (card1: DudeCard, card2: DudeCard) => {
+                            (_card1: DudeCard, _card2: DudeCard) => {
                                 // TODO M2 solo - needs to be completed
                                 return -1;
                             }
@@ -564,14 +567,26 @@ class ConditionTables implements SoloConditionTables {
     }
 
     getTargetPriorityConditions(cardType: string | undefined, controller: PriorityController, actionType: string, joinInfos?: Record<string, JoinInfo> | string) {
-        if(cardType !== 'dude') { return undefined; }
-        if(controller === 'opponent' && actionType === 'mark') { return this.targetPriorities.dude.opponent.mark; }
-        if(controller !== 'current') { return undefined; }
+        if(cardType !== 'dude') {
+            return undefined;
+        }
+        if(controller === 'opponent' && actionType === 'mark') {
+            return this.targetPriorities.dude.opponent.mark;
+        }
+        if(controller !== 'current') {
+            return undefined;
+        }
         const current = this.targetPriorities.dude.current;
-        if(actionType === 'leavingPlay') { return current.leavingPlay; }
-        if(actionType === 'receiving') { return current.receiving(typeof joinInfos === 'string' ? joinInfos : ''); }
+        if(actionType === 'leavingPlay') {
+            return current.leavingPlay;
+        }
+        if(actionType === 'receiving') {
+            return current.receiving(typeof joinInfos === 'string' ? joinInfos : '');
+        }
         if(actionType === 'leaderOrJoin') {
-            if(!joinInfos || typeof joinInfos === 'string') { throw new TypeError('Solo leader ordering requires join information'); }
+            if(!joinInfos || typeof joinInfos === 'string') {
+                throw new TypeError('Solo leader ordering requires join information');
+            }
             return current.leaderOrJoin(joinInfos);
         }
         return undefined;
@@ -591,8 +606,8 @@ class ConditionTables implements SoloConditionTables {
                     clonedGame = game.simulateShootout('shootout plays', context.mark.gamelocation);
                 }
                 const dudesThatCannotJoin: string[] = [];
-                for(let dudeUuid in joinReqs) {
-                    let dudeJoinInfo = joinReqs[dudeUuid];
+                for(const dudeUuid in joinReqs) {
+                    const dudeJoinInfo = joinReqs[dudeUuid];
                     if(!dudeJoinInfo.canJoin) {
                         dudesThatCannotJoin.push(dudeUuid);
                         continue;
@@ -624,27 +639,39 @@ class ConditionTables implements SoloConditionTables {
 }
 
 function requireSuit(suit: string | null | undefined): SoloSuit {
-    if(suit !== 'Hearts' && suit !== 'Spades' && suit !== 'Diams' && suit !== 'Clubs') { throw new TypeError('An Automaton pull requires a known suit'); }
+    if(suit !== 'Hearts' && suit !== 'Spades' && suit !== 'Diams' && suit !== 'Clubs') {
+        throw new TypeError('An Automaton pull requires a known suit');
+    }
     return suit;
 }
 function requireDestination(destination: Destination | null | undefined): Destination {
-    if(!destination) { throw new TypeError('A Solo move requires its destination'); }
+    if(!destination) {
+        throw new TypeError('A Solo move requires its destination');
+    }
     return destination;
 }
 function requireDude(card: unknown): DudeCard {
-    if(!(card instanceof DudeCard)) { throw new TypeError('Solo dude ordering requires a dude'); }
+    if(!(card instanceof DudeCard)) {
+        throw new TypeError('Solo dude ordering requires a dude');
+    }
     return card;
 }
 function requireDudes(cards: DrawCard[]): DudeCard[] {
-    if(!cards.every((card): card is DudeCard => card instanceof DudeCard)) { throw new TypeError('Solo dude priorities require dudes'); }
+    if(!cards.every((card): card is DudeCard => card instanceof DudeCard)) {
+        throw new TypeError('Solo dude priorities require dudes');
+    }
     return cards;
 }
 function requirePhysicalCard(card: unknown): DrawCard {
-    if(!(card instanceof DrawCard)) { throw new TypeError('Solo ability selection requires one physical card'); }
+    if(!(card instanceof DrawCard)) {
+        throw new TypeError('Solo ability selection requires one physical card');
+    }
     return card;
 }
 function requireVictims(context: CasualtySummary) {
-    if(!context.availableVictims) { throw new TypeError('Solo casualties require their available victims'); }
+    if(!context.availableVictims) {
+        throw new TypeError('Solo casualties require their available victims');
+    }
     return context.availableVictims;
 }
 export = GunfighterArchetype;

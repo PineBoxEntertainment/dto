@@ -13,7 +13,7 @@ class RakingDragons extends TechniqueCard {
                 cardType: ['dude']
             },
             combo: context => {
-                if (!this.comboTarget) {
+                if(!this.comboTarget) {
                     return false;
                 }
                 return Number(context.kfDude.value) > Number(requireDude(this.comboTarget).value);
@@ -29,7 +29,7 @@ class RakingDragons extends TechniqueCard {
                 }));
                 this.game.addMessage('{0} uses {1} to boot {2} and give them -2 value', context.player, this, chosenTarget);
                 return true;
-            },
+            }
         });
     }
 }

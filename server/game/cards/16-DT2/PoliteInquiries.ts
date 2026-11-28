@@ -13,19 +13,18 @@ class PoliteInquiries extends ActionCard {
                 isDudeCard(card) &&
                 !card.isAtHome()),
             handler: context => {
-                if (!Number(requireDude(context.costs.boot).bullets)) {
+                if(!Number(requireDude(context.costs.boot).bullets)) {
                     return;
                 }
                 const numOfCards = Number(requireDude(context.costs.boot).bullets) > 4 ? 4 : Number(requireDude(context.costs.boot).bullets);
-                if (numOfCards) {
+                if(numOfCards) {
                     context.player.drawCardsToHand(numOfCards, context);
                     context.player.discardFromHand(numOfCards, discardedCards => {
                         this.game.addMessage('{0} uses {1} to draw {2} cards, then discard {3} and to draw another card', context.player, this, numOfCards, discardedCards);
                     }, {
                         title: this.title
                     }, context);
-                }
-                else {
+                } else {
                     this.game.addMessage('{0} uses {1} to draw a card', context.player, this);
                 }
                 context.player.drawCardsToHand(1, context);

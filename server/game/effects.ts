@@ -225,16 +225,16 @@ function conditionalAdjacency(type: 'adjacent' | 'prevent') {
                 card.addAdjacencyLocations(context.dynamicAdjacency![card.uuid], source, type);
             },
             reapply: function(card: LocationCard, context: FactoryContext) {
-                let currentAdjacency = context.dynamicAdjacency![card.uuid];
-                let newAdjacency = findAdjacencies(context, condition);
+                const currentAdjacency = context.dynamicAdjacency![card.uuid];
+                const newAdjacency = findAdjacencies(context, condition);
                 context.dynamicAdjacency![card.uuid] = newAdjacency;
-                let addAdjacencies = newAdjacency.filter(location => !currentAdjacency.includes(location));
-                let removeAdjacencies = currentAdjacency.filter(location => !new Set<unknown>(newAdjacency).has(location));
+                const addAdjacencies = newAdjacency.filter(location => !currentAdjacency.includes(location));
+                const removeAdjacencies = currentAdjacency.filter(location => !new Set<unknown>(newAdjacency).has(location));
                 card.addAdjacencyLocations(addAdjacencies, source, type);
                 card.removeAdjacencyLocations(removeAdjacencies, source, type);
             },
             unapply: function(card: LocationCard, context: FactoryContext) {
-                let removeAdjacencies = context.dynamicAdjacency![card.uuid];
+                const removeAdjacencies = context.dynamicAdjacency![card.uuid];
                 card.removeAdjacencyLocations(removeAdjacencies, source, type);
                 delete context.dynamicAdjacency![card.uuid];
             },
@@ -258,20 +258,20 @@ function dynamicStatModifier(propName: DynamicStat) {
             apply: function(card: DrawCard, context: FactoryContext) {
                 context[dynamicPropName] = context[dynamicPropName] || {};
                 context[dynamicPropName]![card.uuid] = calculate(card, context) || 0;
-                let value = context[dynamicPropName]![card.uuid];
+                const value = context[dynamicPropName]![card.uuid];
                 this.title = `${propNameCapital} dynamically modified: ${value > 0 ? '+' : ''}${value}`;
                 card[functionName](value, true, true);
             },
             reapply: function(card: DrawCard, context: FactoryContext) {
-                let currentProperty = context[dynamicPropName]![card.uuid];
-                let newProperty = calculate(card, context) || 0;
+                const currentProperty = context[dynamicPropName]![card.uuid];
+                const newProperty = calculate(card, context) || 0;
                 context[dynamicPropName]![card.uuid] = newProperty;
-                let value = newProperty - currentProperty;
+                const value = newProperty - currentProperty;
                 this.title = `${propNameCapital} dynamically modified: ${newProperty > 0 ? '+' : ''}${newProperty}`;
                 card[functionName](value, true, true);
             },
             unapply: function(card: DrawCard, context: FactoryContext) {
-                let value = context[dynamicPropName]![card.uuid];
+                const value = context[dynamicPropName]![card.uuid];
                 this.title = `${propNameCapital} dynamically modified`;
                 card[functionName](-value, false, true);
                 delete context[dynamicPropName]![card.uuid];
@@ -639,20 +639,20 @@ const Effects = {
             apply: function(card: DudeCard, context: FactoryContext) {
                 context.dynamicSkillRating = context.dynamicSkillRating || {};
                 context.dynamicSkillRating![card.uuid] = skillRatingFunc(card, context) || 0;
-                let value = context.dynamicSkillRating![card.uuid];
+                const value = context.dynamicSkillRating![card.uuid];
                 this.title = `${type[0].toUpperCase() + type.slice(1)} rating dynamically modified: ${value > 0 ? '+' : ''}${value}`;
                 card.modifySkillRating(type, value);
             },
             reapply: function(card: DudeCard, context: FactoryContext) {
-                let currentProperty = context.dynamicSkillRating![card.uuid];
-                let newProperty = skillRatingFunc(card, context) || 0;
+                const currentProperty = context.dynamicSkillRating![card.uuid];
+                const newProperty = skillRatingFunc(card, context) || 0;
                 context.dynamicSkillRating![card.uuid] = newProperty;
-                let value = newProperty - currentProperty;
+                const value = newProperty - currentProperty;
                 this.title = `${type[0].toUpperCase() + type.slice(1)} rating dynamically modified: ${newProperty > 0 ? '+' : ''}${newProperty}`;
                 card.modifySkillRating(type, value);
             },
             unapply: function(card: DudeCard, context: FactoryContext) {
-                let value = context.dynamicSkillRating![card.uuid];
+                const value = context.dynamicSkillRating![card.uuid];
                 card.modifySkillRating(type, -value, false);
                 this.title = `${type[0].toUpperCase() + type.slice(1)} rating dynamically modified`;
                 delete context.dynamicSkillRating![card.uuid];
@@ -764,20 +764,20 @@ const Effects = {
             apply: function(player: Player, context: FactoryContext) {
                 context.dynamicHandRank = context.dynamicHandRank || {};
                 context.dynamicHandRank![player.name] = calculate(player, context) || 0;
-                let value = context.dynamicHandRank![player.name];
+                const value = context.dynamicHandRank![player.name];
                 this.title = `Hand Rank dynamically modified: ${value > 0 ? '+' : ''}${value}`;
                 player.modifyRank(value, context, true, true);
             },
             reapply: function(player: Player, context: FactoryContext) {
-                let currentProperty = context.dynamicHandRank![player.name];
-                let newProperty = calculate(player, context) || 0;
+                const currentProperty = context.dynamicHandRank![player.name];
+                const newProperty = calculate(player, context) || 0;
                 context.dynamicHandRank![player.name] = newProperty;
-                let value = newProperty - currentProperty;
+                const value = newProperty - currentProperty;
                 this.title = `Hand Rank dynamically modified: ${newProperty > 0 ? '+' : ''}${newProperty}`;
                 player.modifyRank(value, context, true, true);
             },
             unapply: function(player: Player, context: FactoryContext) {
-                let value = context.dynamicHandRank![player.name];
+                const value = context.dynamicHandRank![player.name];
                 this.title = 'Hand Rank dynamically modified';
                 player.modifyRank(-value, context, false, true);
                 delete context.dynamicHandRank![player.name];
@@ -801,21 +801,21 @@ const Effects = {
             apply: function(card: DrawCard, context: FactoryContext) {
                 context.dynamicKeywords = context.dynamicKeywords || {};
                 context.dynamicKeywords![card.uuid] = keywordsFunc(card, context) || [];
-                for(let keyword of context.dynamicKeywords![card.uuid]) {
+                for(const keyword of context.dynamicKeywords![card.uuid]) {
                     card.addKeyword(keyword);
                 }
             },
             reapply: function(card: DrawCard, context: FactoryContext) {
-                for(let keyword of context.dynamicKeywords![card.uuid]) {
+                for(const keyword of context.dynamicKeywords![card.uuid]) {
                     card.removeKeyword(keyword);
                 }
                 context.dynamicKeywords![card.uuid] = keywordsFunc(card, context);
-                for(let keyword of context.dynamicKeywords![card.uuid]) {
+                for(const keyword of context.dynamicKeywords![card.uuid]) {
                     card.addKeyword(keyword);
                 }
             },
             unapply: function(card: DrawCard, context: FactoryContext) {
-                for(let keyword of context.dynamicKeywords![card.uuid]) {
+                for(const keyword of context.dynamicKeywords![card.uuid]) {
                     card.removeKeyword(keyword);
                 }
                 delete context.dynamicKeywords![card.uuid];
@@ -838,12 +838,12 @@ const Effects = {
         return {
             title: `Keywords added: ${keywords}`,
             apply: function(card: DrawCard) {
-                for(let keyword of keywords) {
+                for(const keyword of keywords) {
                     card.addKeyword(keyword);
                 }
             },
             unapply: function(card: DrawCard) {
-                for(let keyword of keywords) {
+                for(const keyword of keywords) {
                     card.removeKeyword(keyword);
                 }
             }
@@ -853,13 +853,13 @@ const Effects = {
         return {
             title: `Card Action added: ${properties.title}`,
             apply: function(card: DrawCard, context: FactoryContext) {
-                let action = new CardAction(context.game, card, properties);
+                const action = new CardAction(context.game, card, properties);
                 context.cardActionIndex = context.cardActionIndex || {};
                 context.cardActionIndex![card.uuid] = card.abilities.actions.push(action) - 1;
                 action.registerEvents();
             },
             unapply: function(card: DrawCard, context: FactoryContext) {
-                let action = card.abilities.actions[context.cardActionIndex![card.uuid]];
+                const action = card.abilities.actions[context.cardActionIndex![card.uuid]];
                 action.unregisterEvents();
                 card.abilities.actions.splice(context.cardActionIndex![card.uuid], 1);
                 delete context.cardActionIndex![card.uuid];
@@ -936,7 +936,7 @@ const Effects = {
             },
             unapply: function(card: DrawCard, context: FactoryContext) {
                 if(card.location === 'out of game') {
-                    let originalLocation = context.removeFromGame![card.uuid];
+                    const originalLocation = context.removeFromGame![card.uuid];
                     if(originalLocation === 'play area') {
                         card.owner.putIntoPlay(card, { isEffectExpiration: true });
                     } else {
@@ -952,7 +952,7 @@ const Effects = {
         return {
             title: `Control taken by: ${newController.name}`,
             apply: function(card: DrawCard, context: FactoryContext) {
-                let finalController = typeof newController === 'function' ? newController() : newController;
+                const finalController = typeof newController === 'function' ? newController() : newController;
                 context.originalController = context.originalController || {};
                 context.originalController![card.uuid] = card.controller;
                 context.game.takeControl(finalController, card);
@@ -1007,7 +1007,7 @@ const Effects = {
     cannotDecreaseProduction:
         cannotEffectType('decreaseProduction', opponent => `Cannot have production decreased${opponent ? ' by' + opponent : ''}`),
     cannotPlay: function(condition: (card: DrawCard) => unknown) {
-        let restriction = (card: DrawCard, playingType: PlayingType) => String(card.getType()) === 'event' && playingType === PlayingTypes.Play && condition(card);
+        const restriction = (card: DrawCard, playingType: PlayingType) => String(card.getType()) === 'event' && playingType === PlayingTypes.Play && condition(card);
         return this.cannotPutIntoPlay(restriction);
     },
     cannotPutIntoPlay: function(restriction: (card: DrawCard, playingType: PlayingType) => unknown) {
@@ -1022,7 +1022,7 @@ const Effects = {
         };
     },
     cannotSetup: function(condition: (card: DrawCard) => unknown = () => true) {
-        let restriction = (card: DrawCard, playingType: PlayingType) => playingType === PlayingTypes.Setup && condition(card);
+        const restriction = (card: DrawCard, playingType: PlayingType) => playingType === PlayingTypes.Setup && condition(card);
         return this.cannotPutIntoPlay(restriction);
     },
     cannotBeAffected:
@@ -1240,7 +1240,7 @@ const Effects = {
         };
     },
     canPerformTechniqueUsing: function(skillname: string, condition: (technique: DrawCard | undefined) => unknown = () => true) {
-        var getKfRatingFunc: DudeCard['getKungFuRating'] | undefined;
+        let getKfRatingFunc: DudeCard['getKungFuRating'] | undefined;
         return {
             title: `Can perform Technique using ${skillname}`,
             apply: function(card: DudeCard) {
@@ -1252,7 +1252,9 @@ const Effects = {
                 };
             },
             unapply: function(card: DudeCard) {
-                if(!getKfRatingFunc) { throw new TypeError('Technique skill effect was not applied'); }
+                if(!getKfRatingFunc) {
+                    throw new TypeError('Technique skill effect was not applied');
+                }
                 card.getKungFuRating = getKfRatingFunc;
             }
         };
@@ -1260,20 +1262,20 @@ const Effects = {
     canSpendGhostRock: function(allowSpendingFunc: (params: Partial<GhostRockSpend>) => boolean) {
         return {
             apply: function(card: DrawCard, context: FactoryContext) {
-                let ghostrockSource = new GhostRockSource(card, allowSpendingFunc);
+                const ghostrockSource = new GhostRockSource(card, allowSpendingFunc);
                 context.canSpendGhostRock = context.canSpendGhostRock || {};
                 context.canSpendGhostRock![card.uuid] = ghostrockSource;
                 card.controller.addGhostRockSource(ghostrockSource);
             },
             unapply: function(card: DrawCard, context: FactoryContext) {
-                let ghostrockSource = context.canSpendGhostRock![card.uuid];
+                const ghostrockSource = context.canSpendGhostRock![card.uuid];
                 card.controller.removeGhostRockSource(ghostrockSource);
                 delete context.canSpendGhostRock![card.uuid];
             }
         };
     },
     canPlay: function(predicate: (card: DrawCard) => boolean) {
-        let playableLocation = new PlayableLocation('play', predicate);
+        const playableLocation = new PlayableLocation('play', predicate);
         return {
             targetType: 'player' as const,
             apply: function(player: Player) {
@@ -1285,7 +1287,7 @@ const Effects = {
         };
     },
     changeWeaponLimitFunction: function(weaponLimitFunc: () => ReturnType<DudeCard['checkWeaponLimit']>) {
-        var savedFunc: DudeCard['checkWeaponLimit'] | undefined;
+        let savedFunc: DudeCard['checkWeaponLimit'] | undefined;
         return {
             title: 'Changes Weapon Limit',
             apply: function(card: DudeCard) {
@@ -1295,7 +1297,9 @@ const Effects = {
                 };
             },
             unapply: function(card: DudeCard) {
-                if(!savedFunc) { throw new TypeError('Weapon-limit effect was not applied'); }
+                if(!savedFunc) {
+                    throw new TypeError('Weapon-limit effect was not applied');
+                }
                 card.checkWeaponLimit = savedFunc;
             }
         };
@@ -1320,13 +1324,13 @@ const Effects = {
             title: `${properties.isIncrease ? 'Increase' : 'Reduce'} cost by ${properties.amount}`,
             apply: function(player: Player, context: FactoryContext) {
                 context.reducers = context.reducers || [];
-                var reducer = new CostReducer(context.game, context.source, properties);
+                const reducer = new CostReducer(context.game, context.source, properties);
                 context.reducers!.push(reducer);
                 player.addCostReducer(reducer);
             },
             unapply: function(player: Player, context: FactoryContext) {
                 if(context.reducers!.length > 0) {
-                    for(let reducer of context.reducers!) {
+                    for(const reducer of context.reducers!) {
                         player.removeCostReducer(reducer);
                     }
                 }
@@ -1338,7 +1342,7 @@ const Effects = {
             targetType: 'player' as const,
             apply: function(player: Player, context: FactoryContext) {
                 context.reducers = context.reducers || [];
-                let reducer = new CostReducer(context.game, context.source, {
+                const reducer = new CostReducer(context.game, context.source, {
                     playingTypes: playingTypes,
                     amount: amount,
                     match: card => card === context.source
@@ -1348,7 +1352,7 @@ const Effects = {
             },
             unapply: function(player: Player, context: FactoryContext) {
                 if(context.reducers!.length > 0) {
-                    for(let reducer of context.reducers!) {
+                    for(const reducer of context.reducers!) {
                         player.removeCostReducer(reducer);
                     }
                 }
@@ -1401,14 +1405,14 @@ const Effects = {
         return {
             targetType: 'player' as const,
             apply: function(player: Player, context: FactoryContext) {
-                let revealFunc = (card: DrawCard, viewingPlayer: Viewer) => player.drawDeck.length > 0 &&
+                const revealFunc = (card: DrawCard, viewingPlayer: Viewer) => player.drawDeck.length > 0 &&
                     card.equals(player.drawDeck[0]) && card.controller.equals(player) && 'equals' in viewingPlayer && viewingPlayer.equals(player);
                 context.lookAtTopCard = context.lookAtTopCard || {};
                 context.lookAtTopCard![player.name] = revealFunc;
                 context.game.cardVisibility.addRule(revealFunc);
             },
             unapply: function(player: Player, context: FactoryContext) {
-                let revealFunc = context.lookAtTopCard![player.name];
+                const revealFunc = context.lookAtTopCard![player.name];
 
                 context.game.cardVisibility.removeRule(revealFunc);
                 delete context.lookAtTopCard![player.name];
@@ -1419,14 +1423,14 @@ const Effects = {
         return {
             targetType: 'player' as const,
             apply: function(player: Player, context: FactoryContext) {
-                let revealFunc = (card: DrawCard) => player.drawDeck.length > 0 && card.equals(player.drawDeck[0]);
+                const revealFunc = (card: DrawCard) => player.drawDeck.length > 0 && card.equals(player.drawDeck[0]);
                 context.revealTopCard = context.revealTopCard || {};
                 context.revealTopCard![player.name] = revealFunc;
                 context.game.cardVisibility.addRule(revealFunc);
                 requireFlags(player).add('revealTopCard');
             },
             unapply: function(player: Player, context: FactoryContext) {
-                let revealFunc = context.revealTopCard![player.name];
+                const revealFunc = context.revealTopCard![player.name];
 
                 context.game.cardVisibility.removeRule(revealFunc);
                 requireFlags(player).remove('revealTopCard');
@@ -1441,16 +1445,22 @@ function isDude(card: DrawCard): card is DudeCard {
     return card.getType() === 'dude' && 'addStudEffect' in card && 'getKungFuRating' in card;
 }
 function requirePlayableLocations(player: Player) {
-    if(!player.playableLocations) { throw new TypeError('Legacy playable-location effects are not initialized'); }
+    if(!player.playableLocations) {
+        throw new TypeError('Legacy playable-location effects are not initialized');
+    }
     return player.playableLocations;
 }
 function requireFlags(player: Player) {
-    if(!player.flags) { throw new TypeError('Legacy player visibility flags are not initialized'); }
+    if(!player.flags) {
+        throw new TypeError('Legacy player visibility flags are not initialized');
+    }
     return player.flags;
 }
 function findAdjacencies(context: FactoryContext, condition: (card: DrawCard | TownsquareCard) => unknown) {
     return context.game.findLocations(condition).map(location => {
-        if(!location) { throw new TypeError('Adjacency effects require locations'); }
+        if(!location) {
+            throw new TypeError('Adjacency effects require locations');
+        }
         return location;
     });
 }

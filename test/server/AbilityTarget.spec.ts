@@ -107,7 +107,7 @@ describe('AbilityTarget', function(this: Fixture) {
             describe('the select prompt', function(this: Fixture) {
                 beforeEach(function(this: Fixture) {
                     this.result = defined(this.target.resolve(this.context)[0]);
-                    let call = this.gameSpy.promptForSelect.calls.mostRecent();
+                    const call = this.gameSpy.promptForSelect.calls.mostRecent();
                     this.lastPromptProperties = call.args[1];
                 });
 
@@ -231,7 +231,7 @@ describe('AbilityTarget', function(this: Fixture) {
                 beforeEach(function(this: Fixture) {
                     this.cardCondition.and.returnValue(true);
                     this.result = defined(this.target.resolve(this.context)[0]);
-                    let call = this.gameSpy.promptForSelect.calls.mostRecent();
+                    const call = this.gameSpy.promptForSelect.calls.mostRecent();
                     this.lastPromptProperties = call.args[1];
                 });
 
@@ -296,7 +296,7 @@ describe('AbilityTarget', function(this: Fixture) {
                     // Had to keep track of the players as it was called because
                     // this mutates the context object and Jasmine only knows
                     // to check the final value, not the value when called.
-                    let choosingPlayers: (Player | undefined)[] = [];
+                    const choosingPlayers: (Player | undefined)[] = [];
                     this.cardCondition.and.callFake((_card: PlayTarget, context: StandardPlayContext) => {
                         choosingPlayers.push(context.choosingPlayer);
                         return true;

@@ -25,7 +25,7 @@ class DeadBillyJones extends DudeCard {
             ifFailMessage: context => this.game.addMessage('{0} uses {1} but it fails as they do not control a Ranch', context.player, this),
             handler: context => {
                 const chosenTarget = requireDude(context.target);
-                if (!chosenTarget) {
+                if(!chosenTarget) {
                     this.game.addMessage('{0} uses {1} but there is no dude with a horse', context.player, this);
                     return;
                 }

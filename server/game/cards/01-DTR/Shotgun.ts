@@ -4,14 +4,14 @@ import GoodsCard = require('../../goodscard.js');
 import DudeCard = require('../../dudecard.js');
 
 class Shotgun extends GoodsCard {
-    static code = "01084";
+    static code = '01084';
     setupCardAbilities(ability: typeof AbilityDsl) {
         this.action({
             title: 'Shotgun',
             playType: 'shootout',
             cost: ability.costs.bootSelf(),
             target: {
-                cardCondition: { location: 'play area', controller: 'opponent', participating: true, 
+                cardCondition: { location: 'play area', controller: 'opponent', participating: true,
                     condition: card => card instanceof DudeCard && this.parent instanceof DudeCard &&
                         Number(card.value) <= Number(this.parent.bullets)
                 },
@@ -21,12 +21,13 @@ class Shotgun extends GoodsCard {
             message: context =>
                 this.game.addMessage('{0} plays {1} to ace {2}', this.controller, this, context.target),
             handler: context => {
-                if(!(context.target instanceof DudeCard)) { return; }
+                if(!(context.target instanceof DudeCard)) {
+                    return;
+                }
                 this.game.resolveGameAction(GameActions.aceCard({ card: context.target }), context);
             }
         });
     }
 }
-
 
 export = Shotgun;

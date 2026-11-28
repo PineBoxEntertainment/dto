@@ -7,11 +7,11 @@ import type DrawCard=require('../../../server/game/drawcard.js');
 import ShoppinCardAction=require('../../../server/game/PlayActions/ShoppinCardAction.js');
 interface Fixture {
     player: WithSpies<Player, 'addOutfitToTown'>;
-    gameSpy: WithSpies<Game, 'addMessage'|'resolveAbility'|'queueStep'|'raiseEvent'>;
-    cardSpy: WithSpies<DrawCard, 'getPlayActions'|'getType'>;
+    gameSpy: WithSpies<Game, 'addMessage' | 'resolveAbility' | 'queueStep' | 'raiseEvent'>;
+    cardSpy: WithSpies<DrawCard, 'getPlayActions' | 'getType'>;
     canPlay: boolean;
-    playActionSpy: WithSpies<ShoppinCardAction, 'meetsRequirements'|'canPayCosts'|'canResolveTargets'>;
-    playActionSpy2: WithSpies<ShoppinCardAction, 'meetsRequirements'|'canPayCosts'|'canResolveTargets'>;
+    playActionSpy: WithSpies<ShoppinCardAction, 'meetsRequirements' | 'canPayCosts' | 'canResolveTargets'>;
+    playActionSpy2: WithSpies<ShoppinCardAction, 'meetsRequirements' | 'canPayCosts' | 'canResolveTargets'>;
 }
 import Player=require('../../../server/game/player.js');
 
@@ -19,25 +19,25 @@ import PlayActionPrompt=require('../../../server/game/gamesteps/playactionprompt
 
 describe('Player', function(this: Fixture) {
     beforeEach(function(this: Fixture) {
-        this.gameSpy=spiedGame(['addMessage', 'resolveAbility', 'queueStep', 'raiseEvent']);
-        this.player=spyMethods(new Player('1', { username: 'Player 1', settings: {} }, true, this.gameSpy), ['addOutfitToTown']);
+        this.gameSpy = spiedGame(['addMessage', 'resolveAbility', 'queueStep', 'raiseEvent']);
+        this.player = spyMethods(new Player('1', { username: 'Player 1', settings: {} }, true, this.gameSpy), ['addOutfitToTown']);
         this.player.initialise();
     });
 
     describe('playCard', function(this: Fixture) {
         beforeEach(function(this: Fixture) {
-            this.playActionSpy=spyMethods(new ShoppinCardAction(), ['meetsRequirements', 'canPayCosts', 'canResolveTargets']);
-            this.cardSpy=spiedCard(['getPlayActions', 'getType']);
+            this.playActionSpy = spyMethods(new ShoppinCardAction(), ['meetsRequirements', 'canPayCosts', 'canResolveTargets']);
+            this.cardSpy = spiedCard(['getPlayActions', 'getType']);
 
             this.player.hand.push(this.cardSpy);
-            this.cardSpy.location='hand';
-            this.cardSpy.controller=this.player;
+            this.cardSpy.location = 'hand';
+            this.cardSpy.controller = this.player;
         });
 
         describe('when card is undefined', function(this: Fixture) {
             beforeEach(function(this: Fixture) {
                 this.player.hand.pop();
-                this.canPlay=this.player.playCard(undefined);
+                this.canPlay = this.player.playCard(undefined);
             });
 
             it('should return false', function(this: Fixture) {
@@ -128,7 +128,7 @@ describe('Player', function(this: Fixture) {
                 this.playActionSpy.meetsRequirements.and.returnValue(true);
                 this.playActionSpy.canPayCosts.and.returnValue(true);
                 this.playActionSpy.canResolveTargets.and.returnValue(true);
-                this.playActionSpy2=spyMethods(new ShoppinCardAction(), ['meetsRequirements', 'canPayCosts', 'canResolveTargets']);
+                this.playActionSpy2 = spyMethods(new ShoppinCardAction(), ['meetsRequirements', 'canPayCosts', 'canResolveTargets']);
                 this.playActionSpy2.meetsRequirements.and.returnValue(true);
                 this.playActionSpy2.canPayCosts.and.returnValue(true);
                 this.playActionSpy2.canResolveTargets.and.returnValue(true);

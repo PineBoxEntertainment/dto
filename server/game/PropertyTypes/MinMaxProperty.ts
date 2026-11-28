@@ -17,7 +17,7 @@ class MinMaxProperty {
     }
 
     removeMin(value: number) {
-        let index = this.minValues.indexOf(value);
+        const index = this.minValues.indexOf(value);
         if(index !== -1) {
             this.minValues.splice(index, 1);
         }
@@ -28,7 +28,7 @@ class MinMaxProperty {
     }
 
     removeMax(value: number) {
-        let index = this.maxValues.indexOf(value);
+        const index = this.maxValues.indexOf(value);
         if(index !== -1) {
             this.maxValues.splice(index, 1);
         }

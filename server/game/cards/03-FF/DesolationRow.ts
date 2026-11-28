@@ -18,7 +18,7 @@ class DesolationRow extends OutfitCard {
             target: 'townsquare',
             message: context => this.game.addMessage('{0} plays {1} on {2}', requireContext(context).player, this, requireContext(context).target),
             onSuccess: (job, context) => {
-                if (job.leader.isParticipating()) {
+                if(job.leader.isParticipating()) {
                     this.game.resolveGameAction(GameActions.addBounty({ card: job.leader, amount: 2 }), context);
                     const reward = Number(job.leader.bullets) > 4 ? 4 : Number(job.leader.bullets);
                     requireContext(context).player.modifyGhostRock(reward);

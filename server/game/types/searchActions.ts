@@ -1,7 +1,7 @@
-import type {VisibilityCard, VisibilityPlayer, VisibilityRule} from './visibility.js';
-import type { SelectableCard, SelectorMode, CardMatchProperties } from './selectors.js';
-import type { ChoosingPlayer, PromptSource, PromptButton, CardSelectionProperties } from './prompts.js';
-import type { LeavingCard, LeavingPlayer, LeavingOpponent } from './movementActions.js';
+import type { VisibilityCard, VisibilityPlayer, VisibilityRule } from './visibility.js';
+import type { SelectorMode, CardMatchProperties } from './selectors.js';
+import type { PromptSource, PromptButton, CardSelectionProperties } from './prompts.js';
+
 import type { ActionProperties, ActionContext, CardLocation } from './gameActions.js';
 import type { ActionContract } from './actionComposition.js';
 import type { AbilityMessageSpec, AbilityMessageOutputter } from './abilities.js';

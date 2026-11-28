@@ -33,14 +33,18 @@ class DrawHandPrompt<Card extends DrawHandCard = DrawHandCard,
 
     getDrawCount(player: Player) {
         const count = this.drawCounts.find(drawCount => drawCount.player === player);
-        if(!count) { throw new TypeError('The draw-hand prompt has no count for this player'); }
+        if(!count) {
+            throw new TypeError('The draw-hand prompt has no count for this player');
+        }
         return count;
     }
 
     activePrompt(player?: Player) {
-        if(!player) { throw new TypeError('A draw-hand prompt requires an active player'); }
+        if(!player) {
+            throw new TypeError('A draw-hand prompt requires an active player');
+        }
         if(!this.getDrawCount(player).handDrawn) {
-            let drawCount = this.getDrawCount(player);
+            const drawCount = this.getDrawCount(player);
             return {
                 menuTitle: 'Draw shootout hand',
                 buttons: [
@@ -90,7 +94,7 @@ class DrawHandPrompt<Card extends DrawHandCard = DrawHandCard,
     }
 
     updateDrawCount(player: Player, amount = 0) {
-        let drawCount = this.getDrawCount(player);
+        const drawCount = this.getDrawCount(player);
         drawCount.number += amount;
         drawCount.number = drawCount.number < 5 ? 5 : drawCount.number;
     }
@@ -173,7 +177,9 @@ class DrawHandPrompt<Card extends DrawHandCard = DrawHandCard,
 
     handleSolo() {
         const automaton = this.game.automaton;
-        if(!automaton) { throw new TypeError('A Solo draw-hand prompt requires an automaton'); }
+        if(!automaton) {
+            throw new TypeError('A Solo draw-hand prompt requires an automaton');
+        }
         if(this.game.currentPhase === PhaseNames.Gambling) {
             this.onMenuCommand(automaton, 'revealdraw');
         }
@@ -189,9 +195,13 @@ class DrawHandPrompt<Card extends DrawHandCard = DrawHandCard,
     }
 
     private opponentIsReady() {
-        if(!this.game.automaton) { throw new TypeError('A Solo draw-hand prompt requires an automaton'); }
+        if(!this.game.automaton) {
+            throw new TypeError('A Solo draw-hand prompt requires an automaton');
+        }
         const selected: unknown = Reflect.get(this.game.automaton.getOpponent(), 'drawHandSelected');
-        if(selected !== undefined && typeof selected !== 'boolean') { throw new TypeError('Draw-hand readiness must be boolean'); }
+        if(selected !== undefined && typeof selected !== 'boolean') {
+            throw new TypeError('Draw-hand readiness must be boolean');
+        }
         return selected;
     }
 }

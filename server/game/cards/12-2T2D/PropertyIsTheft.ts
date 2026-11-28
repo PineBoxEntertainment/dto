@@ -1,4 +1,4 @@
-import { requireOpponent, requireCard } from '../../types/cardScripts.js';
+import { requireOpponent } from '../../types/cardScripts.js';
 import type AbilityDsl = require('../../abilitydsl.js');
 import OutfitCard = require('../../outfitcard.js');
 class PropertyIsTheft extends OutfitCard {
@@ -10,12 +10,11 @@ class PropertyIsTheft extends OutfitCard {
             },
             handler: context => {
                 const opponent = requireOpponent(this.controller);
-                if (opponent.getSpendableGhostRock() >= 1) {
-                    if (context.player.isCheatin()) {
+                if(opponent.getSpendableGhostRock() >= 1) {
+                    if(context.player.isCheatin()) {
                         opponent.spendGhostRock(1);
                         this.game.addMessage('{0} pays 1 GR to bank due to {1}', opponent, this);
-                    }
-                    else {
+                    } else {
                         this.game.transferGhostRock({
                             from: opponent,
                             to: context.player,

@@ -38,7 +38,7 @@ class FireOfNanahbozho extends SpellCard {
                 const chosenTarget = requireDude(context.target);
                 this.game.resolveGameAction(GameActions.unbootCard({ card: chosenTarget }), context);
                 this.game.makePlayOutOfOrder(context.player, this, { title: 'Make another play' });
-            },
+            }
         });
     }
 }

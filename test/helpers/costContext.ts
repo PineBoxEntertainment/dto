@@ -6,7 +6,9 @@ export function costContext(game = gameFixture(), player = playerFixture(game), 
     const context: CardCostContext = {
         game, player, source,
         addCost() {},
-        getCostValuesFor() { return []; },
+        getCostValuesFor() {
+            return [];
+        },
         saveCostCardsInfo() {}
     };
     return spyMethods(context, ['addCost', 'getCostValuesFor', 'saveCostCardsInfo']);

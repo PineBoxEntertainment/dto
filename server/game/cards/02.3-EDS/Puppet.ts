@@ -30,7 +30,7 @@ class Puppet extends SpellCard {
                     match: chosenTarget,
                     effect: ability.effects.takeControl(context.player)
                 }));
-            },
+            }
         });
     }
 }

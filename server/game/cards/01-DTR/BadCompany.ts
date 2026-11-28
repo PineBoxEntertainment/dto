@@ -24,7 +24,7 @@ class BadCompany extends ActionCard {
                     ]
                 }));
                 this.game.onceConditional('onBountyCollected', { condition: event => event.card === chosenTarget }, event => {
-                    if (!event.collector) {
+                    if(!event.collector) {
                         throw new TypeError('Bounty collection requires its collector');
                     }
                     event.collector.modifyGhostRock(4);

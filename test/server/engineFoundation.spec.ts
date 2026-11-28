@@ -12,9 +12,15 @@ import type { EventNode, EventWindowGame, BeforeEventHandler } from '../../serve
 function windowGame(log: string[]): EventWindowGame {
     return {
         beforeEventHandlers: {},
-        emit: name => { log.push(name); },
-        openAbilityWindow: ({ abilityType }) => { log.push(abilityType); },
-        openReactionBeforeWindowForAttachedEvents: () => { log.push('attached'); }
+        emit: name => {
+            log.push(name);
+        },
+        openAbilityWindow: ({ abilityType }) => {
+            log.push(abilityType);
+        },
+        openReactionBeforeWindowForAttachedEvents: () => {
+            log.push('attached');
+        }
     };
 }
 
@@ -29,7 +35,9 @@ describe('typed engine foundation', () => {
             return new SimpleStep(null, () => {
                 log.push('paused');
                 if(attempts++ === 0) {
-                    pipeline.queueStep(new SimpleStep(null, () => { log.push('queued'); }));
+                    pipeline.queueStep(new SimpleStep(null, () => {
+                        log.push('queued');
+                    }));
                     return false;
                 }
             });
@@ -44,8 +52,12 @@ describe('typed engine foundation', () => {
         class Nested extends BaseStep {
             pipeline = new GamePipeline();
             cancelled = false;
-            cancelStep() { this.cancelled = true; }
-            isComplete() { return this.pipeline.length === 0; }
+            cancelStep() {
+                this.cancelled = true;
+            }
+            isComplete() {
+                return this.pipeline.length === 0;
+            }
         }
         const nested = new Nested(null);
         nested.pipeline.initialise(new SimpleStep(null, () => false));
@@ -64,13 +76,17 @@ describe('typed engine foundation', () => {
 
     it('rejects stale prompt commands without dispatching them', () => {
         const player = { name: 'Alice' };
-        const card = { code: 'card' };
+        const _card = { code: 'card' };
         const calls: string[] = [];
-        class Prompt extends BaseStep<null, typeof player, typeof card, string> {
-            isCorrectPrompt(id?: string | null) { return id === 'active'; }
-            onMenuCommand(_player: typeof player, arg: string) { calls.push(arg); return true; }
+        class Prompt extends BaseStep<null, typeof player, typeof _card, string> {
+            isCorrectPrompt(id?: string | null) {
+                return id === 'active';
+            }
+            onMenuCommand(_player: typeof player, arg: string) {
+                calls.push(arg); return true;
+            }
         }
-        const pipeline = new GamePipeline<typeof player, typeof card, string>();
+        const pipeline = new GamePipeline<typeof player, typeof _card, string>();
         pipeline.initialise(new Prompt(null));
         expect(pipeline.handleMenuCommand(player, 'stale', undefined, 'old')).toBe(false);
         expect(pipeline.handleMenuCommand(player, 'current', undefined, 'active')).toBe(true);
@@ -80,9 +96,15 @@ describe('typed engine foundation', () => {
     it('shares direct payload properties with typed handlers and post handlers', () => {
         const seen: number[] = [];
         const event = Event.create('onGhostRockGained', { player: { name: 'Alice' }, amount: 2 },
-            current => { current.amount++; seen.push(current.amount); },
-            current => { seen.push(current.amount); });
-        event.thenExecute(current => { seen.push(current.amount * 2); });
+            current => {
+                current.amount++; seen.push(current.amount);
+            },
+            current => {
+                seen.push(current.amount);
+            });
+        event.thenExecute(current => {
+            seen.push(current.amount * 2);
+        });
         event.executeHandler();
         event.executePostHandler();
         expect(event.amount).toBe(3);
@@ -92,7 +114,9 @@ describe('typed engine foundation', () => {
 
     it('preserves payload access in replacement handlers', () => {
         const event = Event.create('onGhostRockGained', { player: {}, amount: 2 });
-        event.replaceHandler(current => { current.amount = 7; });
+        event.replaceHandler(current => {
+            current.amount = 7;
+        });
         event.executeHandler();
         expect(event.amount).toBe(7);
         expect(event.handlerReplaced).toBe(true);
@@ -110,7 +134,9 @@ describe('typed engine foundation', () => {
         const child = new Event('first', {});
         const other = new Event('second', {});
         const notified: EventNode[] = [];
-        group.parent = { onChildCancelled: event => { notified.push(event); } };
+        group.parent = { onChildCancelled: event => {
+            notified.push(event);
+        } };
         group.addChildEvent(child);
         group.addChildEvent(other);
         child.cancel();
@@ -125,11 +151,17 @@ describe('typed engine foundation', () => {
     it('keeps other simultaneous children active when one child cancels', () => {
         const log: string[] = [];
         const group = new SimultaneousEvents();
-        const first = new Event('first', {}, () => { log.push('first'); });
-        const second = new Event('second', {}, () => { log.push('second'); });
+        const first = new Event('first', {}, () => {
+            log.push('first');
+        });
+        const second = new Event('second', {}, () => {
+            log.push('second');
+        });
         group.addChildEvent(first);
         group.addChildEvent(second);
-        group.thenExecute(() => { log.push('post'); });
+        group.thenExecute(() => {
+            log.push('post');
+        });
         first.cancel();
         expect(first.parentEvent).toBe(group);
         expect(group.cancelled).toBe(false);
@@ -201,11 +233,19 @@ describe('typed engine foundation', () => {
         const log: string[] = [];
         const game = windowGame(log);
         const before: BeforeEventHandler = {
-            condition: () => true, handler: () => { log.push('before'); }, useOnce: true
+            condition: () => true, handler: () => {
+                log.push('before');
+            }, useOnce: true
         };
         game.beforeEventHandlers.test = [before];
-        const event = new Event('test', {}, () => { log.push('handler'); }, () => { log.push('post'); });
-        const window = new EventWindow(game, event, () => { log.push('callback'); });
+        const event = new Event('test', {}, () => {
+            log.push('handler');
+        }, () => {
+            log.push('post');
+        });
+        const window = new EventWindow(game, event, () => {
+            log.push('callback');
+        });
         expect(window.continue()).toBe(true);
         expect(log).toEqual(['before', 'traitbeforereaction', 'beforereaction', 'handler', 'attached',
             'post', 'callback', 'test', 'traitreaction', 'reaction', 'callback']);
@@ -217,7 +257,11 @@ describe('typed engine foundation', () => {
         const log: string[] = [];
         const game = windowGame(log);
         game.beforeEventHandlers.test = [{ condition: () => true, handler: event => event.cancel() }];
-        const event = new Event('test', {}, () => { log.push('handler'); }, () => { log.push('post'); });
+        const event = new Event('test', {}, () => {
+            log.push('handler');
+        }, () => {
+            log.push('post');
+        });
         const window = new EventWindow(game, event);
         expect(window.continue()).toBe(true);
         expect(event.cancelled).toBe(true);

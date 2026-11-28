@@ -7,7 +7,7 @@ import ServiceFactory = require('../services/ServiceFactory.js');
 import logger = require('../log.js');
 
 export function init(server: Application, options: ApiOptions) {
-    let messageService = ServiceFactory.messageService(options.db);
+    const messageService = ServiceFactory.messageService(options.db);
 
     server.delete('/api/messages/:messageId', passport.authenticate('jwt', { session: false }), wrapAuthenticated(async function(req, res) {
         if(!req.user.permissions || !req.user.permissions.canModerateChat) {

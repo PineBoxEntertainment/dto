@@ -13,8 +13,12 @@ import paths = require('../../server/paths.js');
 
 describe('Typed operational scripts', () => {
     let directory: string;
-    beforeEach(async () => { directory = await mkdtemp(path.join(tmpdir(), 'townsquare-scripts-')); });
-    afterEach(async () => { await rm(directory, { recursive: true, force: true }); });
+    beforeEach(async () => {
+        directory = await mkdtemp(path.join(tmpdir(), 'townsquare-scripts-'));
+    });
+    afterEach(async () => {
+        await rm(directory, { recursive: true, force: true });
+    });
 
     it('counts current string outfits and legacy outfit objects, including rejected games', () => {
         const players = [{ name: 'one', outfit: 'Law Dogs' }, { name: 'two', outfit: { title: 'Sloane Gang' } }];
@@ -28,7 +32,11 @@ describe('Typed operational scripts', () => {
 
     it('rejects missing dates before opening the database', async () => {
         let error: unknown;
-        try { await statsMain([]); } catch(caught) { error = caught; }
+        try {
+            await statsMain([]);
+        } catch(caught) {
+            error = caught;
+        }
         expect(String(error)).toContain('Must provide start and end date');
     });
 
@@ -39,7 +47,9 @@ describe('Typed operational scripts', () => {
         expect(deck.outfit.code).toBe('01001');
         expect(deck.drawCards).toEqual([{ card: { code: '01002' }, count: 2, starting: 1 }]);
         const inserted: string[] = [];
-        await importDecks([deck, { ...deck, name: 'Second' }], { insertOne: async item => { inserted.push(item.name); } });
+        await importDecks([deck, { ...deck, name: 'Second' }], { insertOne: async item => {
+            inserted.push(item.name);
+        } });
         expect(inserted).toEqual(['Test', 'Second']);
     });
 
@@ -68,11 +78,19 @@ describe('Typed operational scripts', () => {
     it('waits for images and both collections before closing the import connection', async () => {
         const order: string[] = [];
         const card = { code: '01001', title: 'Test', type: 'Outfit', type_code: 'outfit' as const };
-        const importer = new CardImport({ close: async () => { order.push('close'); } }, {
+        const importer = new CardImport({ close: async () => {
+            order.push('close');
+        } }, {
             getCards: () => [card], getPtCards: () => [], getPacks: () => [], getPtPacks: () => []
-        }, { fetchImage: async () => { order.push('image'); } }, directory, false, {
-            replaceCards: async data => { order.push('cards'); return data; },
-            replacePacks: async data => { order.push('packs'); return data; }
+        }, { fetchImage: async () => {
+            order.push('image');
+        } }, directory, false, {
+            replaceCards: async data => {
+                order.push('cards'); return data;
+            },
+            replacePacks: async data => {
+                order.push('packs'); return data;
+            }
         });
         await importer.import();
         expect(order[order.length - 1]).toBe('close');
@@ -81,14 +99,24 @@ describe('Typed operational scripts', () => {
 
     it('settles parallel writes and closes once when an import fails', async () => {
         const order: string[] = [];
-        const importer = new CardImport({ close: async () => { order.push('close'); } }, {
+        const importer = new CardImport({ close: async () => {
+            order.push('close');
+        } }, {
             getCards: () => [], getPtCards: () => [], getPacks: () => [], getPtPacks: () => []
         }, { fetchImage: async () => undefined }, directory, false, {
-            replaceCards: async () => { throw new Error('write failed'); },
-            replacePacks: async data => { await Promise.resolve(); order.push('packs'); return data; }
+            replaceCards: async () => {
+                throw new Error('write failed');
+            },
+            replacePacks: async data => {
+                await Promise.resolve(); order.push('packs'); return data;
+            }
         });
         let error: unknown;
-        try { await importer.import(); } catch(caught) { error = caught; }
+        try {
+            await importer.import();
+        } catch(caught) {
+            error = caught;
+        }
         expect(String(error)).toContain('write failed');
         expect(order).toEqual(['packs', 'close']);
     });
@@ -98,8 +126,12 @@ describe('Typed operational scripts', () => {
         const fetcher: typeof fetch = async input => {
             const url = new URL(String(input));
             requested.push(url.pathname);
-            if(url.pathname === '/vendor-assets.json') { return Response.json({ vendor: { js: '/js/vendor.js' } }); }
-            if(url.pathname === '/assets.json') { return Response.json({ bundle: { js: '/js/main.js', css: '/css/main.css' } }); }
+            if(url.pathname === '/vendor-assets.json') {
+                return Response.json({ vendor: { js: '/js/vendor.js' } });
+            }
+            if(url.pathname === '/assets.json') {
+                return Response.json({ bundle: { js: '/js/main.js', css: '/css/main.css' } });
+            }
             return new Response('asset:' + url.pathname);
         };
         await mkdir(path.join(directory, 'public'));
@@ -111,11 +143,17 @@ describe('Typed operational scripts', () => {
 
     it('rejects HTTP failures and asset traversal before writing assets', async () => {
         let error: unknown;
-        try { await fetchClient('https://example.invalid', directory, async () => new Response('', { status: 404 })); }
-        catch(caught) { error = caught; }
+        try {
+            await fetchClient('https://example.invalid', directory, async () => new Response('', { status: 404 }));
+        } catch(caught) {
+            error = caught;
+        }
         expect(String(error)).toContain('HTTP 404');
-        try { await fetchClient('https://example.invalid', directory, async () => Response.json({ vendor: { js: '../escape.js' } })); }
-        catch(caught) { error = caught; }
+        try {
+            await fetchClient('https://example.invalid', directory, async () => Response.json({ vendor: { js: '../escape.js' } }));
+        } catch(caught) {
+            error = caught;
+        }
         expect(String(error)).toContain('Invalid client asset path');
     });
 });

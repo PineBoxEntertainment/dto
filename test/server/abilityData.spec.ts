@@ -11,7 +11,9 @@ import type { AbilityMessageOutputter } from '../../server/game/types/abilities.
 
 const player = { name: 'Alice' };
 const other = { name: 'Bob' };
-function source(code = 'source') { return { code, booted: false, parent: { code: 'parent' } }; }
+function source(code = 'source') {
+    return { code, booted: false, parent: { code: 'parent' } };
+}
 type Card = ReturnType<typeof source>;
 type Game = { round: number };
 type Costs = { boot: Card | Card[]; ghostrock: number };
@@ -25,8 +27,12 @@ function selection<Name extends 'target' | 'helper'>(name: Name, choosingPlayer 
 }
 function output(log: unknown[][]): AbilityMessageOutputter {
     return {
-        addMessage: (format, ...args) => { log.push([format, ...args]); },
-        addAlert: (type, format, ...args) => { log.push([type, format, ...args]); }
+        addMessage: (format, ...args) => {
+            log.push([format, ...args]);
+        },
+        addAlert: (type, format, ...args) => {
+            log.push([type, format, ...args]);
+        }
     };
 }
 
@@ -191,10 +197,14 @@ describe('typed ability data and messages', () => {
 
     it('preserves bound context methods and removes only its own listeners', () => {
         const emitter = new EventEmitter();
-        const receiver = { calls: [] as number[], changed(amount: number) { this.calls.push(amount); } };
+        const receiver = { calls: [] as number[], changed(amount: number) {
+            this.calls.push(amount);
+        } };
         const registrar = new EventRegistrar(emitter, receiver);
         let unrelated = 0;
-        emitter.on('changed', () => { unrelated++; });
+        emitter.on('changed', () => {
+            unrelated++;
+        });
         registrar.register(['changed', { other: 'changed' }]);
         emitter.emit('changed', 2);
         emitter.emit('other', 3);
@@ -235,7 +245,9 @@ describe('typed ability data and messages', () => {
         const current = context();
         const log: unknown[][] = [];
         let received: Context | undefined;
-        AbilityMessage.create<Context>(value => { received = value; }).output(output(log), current);
+        AbilityMessage.create<Context>(value => {
+            received = value;
+        }).output(output(log), current);
         for(const spec of [null, undefined, false, ''] as const) {
             AbilityMessage.create<Context>(spec).output(output(log), current);
         }

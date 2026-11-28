@@ -31,7 +31,7 @@ class DeliberateInfection extends ActionCard {
                 context.player.attach(this, chosenTarget, 'ability', () => {
                     this.game.resolveGameAction(GameActions.sendHome({ card: chosenTarget }), context);
                 });
-            },
+            }
         });
     }
 }

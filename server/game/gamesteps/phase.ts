@@ -15,8 +15,8 @@ class Phase<Card = PhaseCard, Player extends PhaseParticipant = PhasePlayer,
     }
 
     initialise(steps: QueuedStep<Player, Card>[]) {
-        var startStep = new SimpleStep<Game, Player, Card>(this.game, () => this.startPhase());
-        var endStep = new SimpleStep<Game, Player, Card>(this.game, () => this.endPhase());
+        const startStep = new SimpleStep<Game, Player, Card>(this.game, () => this.startPhase());
+        const endStep = new SimpleStep<Game, Player, Card>(this.game, () => this.endPhase());
         this.pipeline.initialise([startStep, ...steps, endStep]);
     }
 

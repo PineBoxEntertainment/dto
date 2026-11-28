@@ -76,7 +76,7 @@ describe('Legend', function(this: Fixture) {
                     });
 
                     it('should have shootout ability enabled', function(this: Fixture) {
-                        var items = defined(this.player1.player.legend).getMenu(this.player1.player).filter(item => item.text === 'Use ability');
+                        const items = defined(this.player1.player.legend).getMenu(this.player1.player).filter(item => item.text === 'Use ability');
                         expect(items[0].disabled).toBe(false);
                     });
                 });

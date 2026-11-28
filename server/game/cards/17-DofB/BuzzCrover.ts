@@ -13,9 +13,9 @@ class BuzzCrover extends DudeCard {
         });
     }
     getBuzzBonus() {
-        let locations: string[] = [];
+        const locations: string[] = [];
         const numOfLocations = this.controller.cardsInPlay.reduce((memo, card) => {
-            if (isDudeCard(card) && !card.equals(this) && card.isNearby(this.gamelocation) && !locations.includes(card.gamelocation)) {
+            if(isDudeCard(card) && !card.equals(this) && card.isNearby(this.gamelocation) && !locations.includes(card.gamelocation)) {
                 locations.push(card.gamelocation);
                 return memo + 1;
             }

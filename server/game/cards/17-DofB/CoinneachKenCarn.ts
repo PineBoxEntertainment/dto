@@ -18,7 +18,7 @@ class CoinneachKenCarn extends DudeCard {
         const dudes = this.controller.cardsInPlay.filter(card => isDudeCard(card));
         const factions: (string | undefined)[] = [];
         dudes.forEach(dude => {
-            if (dude.gang_code[0] !== Factions.Drifters && !factions.includes(dude.gang_code[0])) {
+            if(dude.gang_code[0] !== Factions.Drifters && !factions.includes(dude.gang_code[0])) {
                 factions.push(dude.gang_code[0]);
             }
         });
@@ -30,22 +30,22 @@ class CoinneachKenCarn extends DudeCard {
         let remainingMultiFactions: ((string | undefined)[] & {
             gang_code?: (string | undefined)[];
         })[] = [];
-        for (const dude of multiFactionDudes) {
+        for(const dude of multiFactionDudes) {
             const dudeFactions = dude.gang_code.filter(code => !factions.includes(code));
-            if (dudeFactions.length > 1) {
+            if(dudeFactions.length > 1) {
                 remainingMultiFactions.push(dudeFactions);
                 continue;
             }
-            if (dudeFactions.length === 1) {
+            if(dudeFactions.length === 1) {
                 factions.push(dudeFactions[0]);
             }
         }
-        for (const multiFaction of remainingMultiFactions) {
+        for(const multiFaction of remainingMultiFactions) {
             const otherMultiFactions = remainingMultiFactions.filter(remainingMultiFaction => remainingMultiFaction !== multiFaction);
             let savedCode;
-            for (const code of requireContext(multiFaction.gang_code)) {
-                if (!factions.includes(code)) {
-                    if (!this.includesInMultiFactions(code, otherMultiFactions)) {
+            for(const code of requireContext(multiFaction.gang_code)) {
+                if(!factions.includes(code)) {
+                    if(!this.includesInMultiFactions(code, otherMultiFactions)) {
                         factions.push(code);
                         remainingMultiFactions = otherMultiFactions;
                         break;
@@ -53,7 +53,7 @@ class CoinneachKenCarn extends DudeCard {
                     savedCode = code;
                 }
             }
-            if (savedCode) {
+            if(savedCode) {
                 factions.push(savedCode);
             }
         }

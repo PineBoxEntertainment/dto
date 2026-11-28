@@ -1,14 +1,12 @@
-import type {SelectableCard} from './types/selectors.js';
+import type { SelectableCard } from './types/selectors.js';
 import BaseAbility = require('./baseability.js');
 import PlayingTypes = require('./Constants/PlayingTypes.js');
 import Costs = require('./costs.js');
 import HandlerGameActionWrapper = require('./GameActions/HandlerGameActionWrapper.js');
 import TriggeredAbilityContext = require('./TriggeredAbilityContext.js');
-import type { AbilityCost, AbilityGameAction } from './types/abilityDefinitions.js';
-import type { TriggeredAbilityType } from './types/events.js';
-import type { AbilityTriggerEvent, HandlerReplacingEvent, ReactionCard, ReactionPlayer, SelfReactionPlayer,
-    TriggerGame, ReactionContext, ReactionProperties } from './types/triggeredAbilities.js';
 
+import type { TriggeredAbilityType } from './types/events.js';
+import type { AbilityTriggerEvent, HandlerReplacingEvent, ReactionCard, ReactionPlayer, SelfReactionPlayer, TriggerGame, ReactionContext, ReactionProperties } from './types/triggeredAbilities.js';
 
 class TriggeredAbility<Card extends SelectableCard = ReactionCard,
     Player extends SelfReactionPlayer<Card, Player> = ReactionPlayer<Card>,
@@ -59,7 +57,7 @@ class TriggeredAbility<Card extends SelectableCard = ReactionCard,
             action: 'hand'
         };
 
-        let defaultedLocation = location || (card.getType() === 'action' ? DefaultLocationForType.action : undefined) || ['play area'];
+        const defaultedLocation = location || (card.getType() === 'action' ? DefaultLocationForType.action : undefined) || ['play area'];
 
         if(!Array.isArray(defaultedLocation)) {
             return [defaultedLocation];
@@ -77,8 +75,8 @@ class TriggeredAbility<Card extends SelectableCard = ReactionCard,
     }
 
     createContext(event: Event) {
-        let players = this.game.getPlayers().filter(player => this.playerFunc(player));
-        let contexts = players.map(player => 
+        const players = this.game.getPlayers().filter(player => this.playerFunc(player));
+        const contexts = players.map(player =>
             new TriggeredAbilityContext<Game, Player, Source, this, Event, import('./types/cardCosts.js').EngineAbilityCosts, Record<Name | 'target', Card>>({
                 ability: this,
                 event: event,
@@ -94,7 +92,7 @@ class TriggeredAbility<Card extends SelectableCard = ReactionCard,
     }
 
     isTriggeredByEvent(event: Event) {
-        let listener = this.requireWhen()[event.name];
+        const listener = this.requireWhen()[event.name];
 
         if(!listener || event.cancelled) {
             return false;
@@ -107,7 +105,7 @@ class TriggeredAbility<Card extends SelectableCard = ReactionCard,
         if(!super.meetsRequirements(context)) {
             return false;
         }
-        let isPlayableActionAbility = this.isPlayableActionAbility();
+        const isPlayableActionAbility = this.isPlayableActionAbility();
 
         if(this.isCardAbility() && !this.isTraitAbility() && context.player && !context.player.canTrigger(this)) {
             return false;
@@ -173,11 +171,11 @@ class TriggeredAbility<Card extends SelectableCard = ReactionCard,
             return;
         }
 
-        var eventNames = Object.keys(this.requireWhen());
+        const eventNames = Object.keys(this.requireWhen());
 
         this.events = [];
-        for(let eventName of eventNames) {
-            var event = {
+        for(const eventName of eventNames) {
+            const event = {
                 name: eventName + ':' + this.eventType,
                 handler: (event: Event) => this.eventHandler(event)
             };
@@ -192,7 +190,7 @@ class TriggeredAbility<Card extends SelectableCard = ReactionCard,
 
     unregisterEvents() {
         if(this.events) {
-            for(let event of this.events) {
+            for(const event of this.events) {
                 this.game.removeListener(event.name, event.handler);
             }
             if(this.usage) {
@@ -202,7 +200,9 @@ class TriggeredAbility<Card extends SelectableCard = ReactionCard,
         }
     }
     requireWhen(): Record<string, ((event: never) => unknown) | undefined> {
-        if(!this.when) { throw new TypeError('A triggered ability requires trigger conditions'); }
+        if(!this.when) {
+            throw new TypeError('A triggered ability requires trigger conditions');
+        }
         return this.when;
     }
 }

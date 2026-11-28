@@ -19,7 +19,7 @@ class GameService {
     }
 
     update(game: SavedGameData) {
-        let properties = {
+        const properties = {
             eventName: game.eventName,
             startedAt: game.startedAt,
             players: game.players,

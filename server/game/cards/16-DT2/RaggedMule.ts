@@ -1,6 +1,6 @@
 import { requireDude, requireBoardCard } from '../../types/cardScripts.js';
-import type Player = require('../../player.js');
-import type { ScriptContext, DudeScriptContext } from '../../types/cardScripts.js';
+
+import type { ScriptContext } from '../../types/cardScripts.js';
 import type AbilityDsl = require('../../abilitydsl.js');
 import GameActions = require('../../GameActions/index.js');
 import GoodsCard = require('../../goodscard.js');
@@ -25,8 +25,8 @@ class RaggedMule extends GoodsCard {
             },
             handler: context => {
                 const chosenTarget = requireBoardCard(context.target);
-                let dudeToMove = this.getDudeToMove(context);
-                if (dudeToMove) {
+                const dudeToMove = this.getDudeToMove(context);
+                if(dudeToMove) {
                     this.game.resolveGameAction(GameActions.moveDude({
                         card: dudeToMove,
                         targetUuid: chosenTarget.uuid
@@ -47,8 +47,8 @@ class RaggedMule extends GoodsCard {
             actionContext: { card: this.parent, gameAction: 'joinPosse' },
             message: context => this.game.addMessage('{0} uses {1} to join {2} to posse', context.player, this, this.getDudeToMove(context)),
             handler: context => {
-                let dudeToMove = this.getDudeToMove(context);
-                if (dudeToMove) {
+                const dudeToMove = this.getDudeToMove(context);
+                if(dudeToMove) {
                     this.game.resolveGameAction(GameActions.joinPosse({ card: dudeToMove }), context);
                 }
             }
@@ -56,9 +56,9 @@ class RaggedMule extends GoodsCard {
     }
     getDudeToMove(context: ScriptContext) {
         let dudeToMove = this.parent;
-        if (!dudeToMove && context.costs && context.costs.savedCardsInfo) {
+        if(!dudeToMove && context.costs && context.costs.savedCardsInfo) {
             const savedParents = context.costs.savedCardsInfo.filter(cardInfo => cardInfo.parent).map(cardInfo => cardInfo.parent);
-            if (savedParents.length) {
+            if(savedParents.length) {
                 dudeToMove = savedParents[0];
             }
         }

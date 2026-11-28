@@ -1,10 +1,10 @@
-import {spiedGame, spiedPlayer} from '../../helpers/fixtures.js';
-import {type WithSpies} from '../../helpers/spies.js';
+import { spiedGame, spiedPlayer } from '../../helpers/fixtures.js';
+import { type WithSpies } from '../../helpers/spies.js';
 import type Game from '../../../server/game/game.js';
 import type Player from '../../../server/game/player.js';
 import type DrawCard from '../../../server/game/drawcard.js';
-import type DudeCard from '../../../server/game/dudecard.js';
-import type {PromptData} from '../../../server/game/types/prompts.js';
+
+import type { PromptData } from '../../../server/game/types/prompts.js';
 interface Fixture {
     player1: Player;
     player2: Player;

@@ -43,7 +43,7 @@ class BayouVermilionRailroad extends OutfitCard {
                         this.game.addMessage('{0} uses {1} to reduce {2}\'s CP and production to 0 until after Upkeep', context.player, this, chosenTarget.locationCard);
                     }
                 });
-            },
+            }
         });
     }
 }

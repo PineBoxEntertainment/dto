@@ -92,7 +92,7 @@ class ReactionBeforeWindow<Player = unknown, Card = unknown, MenuArg = unknown> 
     executeBeforeHandlers() {
         // Wrapper events have no name; preserve the legacy property lookup.
         const eventName = String(this.event.name);
-        let handlers = this.game.beforeEventHandlers[eventName];
+        const handlers = this.game.beforeEventHandlers[eventName];
         if(handlers && handlers.length > 0) {
             handlers.forEach(handler => {
                 if(!handler.toRemove && handler.condition(this.event)) {

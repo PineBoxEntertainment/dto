@@ -23,11 +23,11 @@ class ShelbyHunt extends DudeCard {
         });
     }
     opposingPosseContainsDudeWithHigherBullets() {
-        if (!this.game.shootout) {
+        if(!this.game.shootout) {
             return false;
         }
         const oppPosse = this.game.shootout.getPosseByPlayer(this.game.getPlayers().find(player => player === this.controller.getOpponent()));
-        if (!oppPosse) {
+        if(!oppPosse) {
             return false;
         }
         return oppPosse.getDudes(dude => Number(dude.bullets) > Number(this.bullets)).length > 0;

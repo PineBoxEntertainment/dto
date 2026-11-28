@@ -7,23 +7,23 @@ import type DrawCard=require('../../../server/game/drawcard.js');
 interface Fixture {
     player: Player;
     gameSpy: WithSpies<Game, 'drop'>;
-    reducerSpy: SpyMethods<'canReduce'|'getAmount'|'markUsed'|'isExpired'|'unregisterEvents'|'registerEvents'|'markUnused'>;
-    reducer2Spy: SpyMethods<'canReduce'|'getAmount'|'markUsed'|'isExpired'|'unregisterEvents'|'registerEvents'|'markUnused'>;
-    cardSpy: WithSpies<DrawCard, 'getCost'|'getMinCost'>;
+    reducerSpy: SpyMethods<'canReduce' | 'getAmount' | 'markUsed' | 'isExpired' | 'unregisterEvents' | 'registerEvents' | 'markUnused'>;
+    reducer2Spy: SpyMethods<'canReduce' | 'getAmount' | 'markUsed' | 'isExpired' | 'unregisterEvents' | 'registerEvents' | 'markUnused'>;
+    cardSpy: WithSpies<DrawCard, 'getCost' | 'getMinCost'>;
 }
 import Player=require('../../../server/game/player.js');
 
 // Doomtown Shoppin/play reducers use the same printed GR cost.
 describe('Player', function(this: Fixture) {
     beforeEach(function(this: Fixture) {
-        this.gameSpy=spiedGame(['drop']);
+        this.gameSpy = spiedGame(['drop']);
 
-        this.player=new Player('1', { username: 'Test 1', settings: {} }, true, this.gameSpy);
+        this.player = new Player('1', { username: 'Test 1', settings: {} }, true, this.gameSpy);
 
-        this.reducerSpy=spyObject('reducer', ['canReduce', 'getAmount', 'markUsed', 'isExpired', 'unregisterEvents', 'registerEvents', 'markUnused']);
+        this.reducerSpy = spyObject('reducer', ['canReduce', 'getAmount', 'markUsed', 'isExpired', 'unregisterEvents', 'registerEvents', 'markUnused']);
         this.reducerSpy.getAmount.and.returnValue(1);
-        this.reducer2Spy=spyObject('reducer2', ['canReduce', 'getAmount', 'markUsed', 'isExpired', 'unregisterEvents', 'registerEvents', 'markUnused']);
-        this.cardSpy=spiedCard(['getCost', 'getMinCost']);
+        this.reducer2Spy = spyObject('reducer2', ['canReduce', 'getAmount', 'markUsed', 'isExpired', 'unregisterEvents', 'registerEvents', 'markUnused']);
+        this.cardSpy = spiedCard(['getCost', 'getMinCost']);
     });
 
     describe('getReducedCost()', function(this: Fixture) {

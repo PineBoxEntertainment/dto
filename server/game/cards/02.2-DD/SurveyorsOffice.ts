@@ -47,7 +47,7 @@ class SurveyorsOffice extends DeedCard {
                         return true;
                     }
                 });
-            },
+            }
         });
     }
 }

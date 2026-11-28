@@ -26,7 +26,7 @@ class TheExtraBet extends DeedCard {
                         onSelect: (player, cardToDiscard) => {
                             const selectedCardToDiscard = requireCard(cardToDiscard);
                             this.game.resolveGameAction(GameActions.discardCard({ card: selectedCardToDiscard }), context).thenExecute(() => {
-                                if (!player.drawDeck.length) {
+                                if(!player.drawDeck.length) {
                                     player.shuffleDiscardToDrawDeck();
                                 }
                                 player.moveCard(player.drawDeck[0], 'draw hand');

@@ -55,7 +55,9 @@ class ShootoutPossePrompt extends UiPrompt<DrawCard, Player, Game> {
                 card.requirementsToJoinPosse().canJoin &&
                 !card.cannotJoinPosse(this.shootout.getPosseByPlayer(this.player)),
             onSelect: (player: Player, dudeSelection: PosseTarget | PosseTarget[] | undefined) => {
-                if(!Array.isArray(dudeSelection) || !dudeSelection.every((card): card is DudeCard => card instanceof DudeCard)) { throw new TypeError('Posse formation requires a dude collection'); }
+                if(!Array.isArray(dudeSelection) || !dudeSelection.every((card): card is DudeCard => card instanceof DudeCard)) {
+                    throw new TypeError('Posse formation requires a dude collection');
+                }
                 this.formPosse(player, dudeSelection);
                 return true;
             },
@@ -81,9 +83,13 @@ class ShootoutPossePrompt extends UiPrompt<DrawCard, Player, Game> {
     }
 
     handleSolo() {
-        if(this.player !== this.game.automaton || !this.game.automaton) { throw new TypeError('Solo posse selection requires the automaton player'); }
+        if(this.player !== this.game.automaton || !this.game.automaton) {
+            throw new TypeError('Solo posse selection requires the automaton player');
+        }
         const dudes: unknown = this.game.automaton.getDudesToFormPosse(this.shootout);
-        if(!Array.isArray(dudes) || !dudes.every((card): card is DudeCard => card instanceof DudeCard)) { throw new TypeError('Solo posse selection requires a dude collection'); }
+        if(!Array.isArray(dudes) || !dudes.every((card): card is DudeCard => card instanceof DudeCard)) {
+            throw new TypeError('Solo posse selection requires a dude collection');
+        }
         this.formPosse(this.player, dudes);
     }
 
@@ -140,7 +146,9 @@ class ShootoutPossePrompt extends UiPrompt<DrawCard, Player, Game> {
     }
 
     private requireMarkDude() {
-        if(!(this.shootout.mark instanceof DudeCard)) { throw new TypeError('A callout mark joining a posse must be a dude'); }
+        if(!(this.shootout.mark instanceof DudeCard)) {
+            throw new TypeError('A callout mark joining a posse must be a dude');
+        }
         return this.shootout.mark;
     }
 
@@ -151,7 +159,9 @@ class ShootoutPossePrompt extends UiPrompt<DrawCard, Player, Game> {
         }
         if(this.shootout.options.jobAbility.posseCondition(this.shootout, dudeSelection)) {
             const context = this.shootout.options.jobAbility.context;
-            if(!context) { throw new TypeError('A job requires its initiating context'); }
+            if(!context) {
+                throw new TypeError('A job requires its initiating context');
+            }
             this.game.markActionAsTaken(context);
             return true;
         }

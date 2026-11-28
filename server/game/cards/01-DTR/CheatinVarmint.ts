@@ -10,10 +10,10 @@ class CheatinVarmint extends ActionCard {
             cost: ability.costs.payGhostRock(5),
             handler: context => {
                 const chosenPlayer = context.chosenPlayer;
-                if (!chosenPlayer) {
+                if(!chosenPlayer) {
                     throw new TypeError('A chosen player is required');
                 }
-                if (chosenPlayer.modifyRank(-2, context)) {
+                if(chosenPlayer.modifyRank(-2, context)) {
                     this.game.addMessage('{0} uses {1} and pays 5 GR to lower {2}\'s draw hand by 2 ranks. Current rank is {3}', context.player, this, chosenPlayer, chosenPlayer.getTotalRank());
                 }
             }
@@ -24,10 +24,10 @@ class CheatinVarmint extends ActionCard {
             choosePlayer: true,
             handler: context => {
                 const chosenPlayer = context.chosenPlayer;
-                if (!chosenPlayer) {
+                if(!chosenPlayer) {
                     throw new TypeError('A chosen player is required');
                 }
-                if (chosenPlayer.modifyRank(-2, context)) {
+                if(chosenPlayer.modifyRank(-2, context)) {
                     this.game.addMessage('{0} uses {1} to lower {2}\'s draw hand by 2 ranks. Current rank is {3}', context.player, this, chosenPlayer, chosenPlayer.getTotalRank());
                 }
             }

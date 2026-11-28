@@ -12,9 +12,13 @@ class Spell<Card extends SpellCard, Player extends SpellPlayer<Card>,
     constructor(public ability: {card: DrawCard; game: SpellGame<Card, Player, Context>}, properties: SpellProperties<Context>) {
         this.difficulty = properties.difficulty;
         this.onSuccess = properties.onSuccess;
-        if(!this.onSuccess) { throw new Error('Spell Actions must have a `onSuccess` property.'); }
+        if(!this.onSuccess) {
+            throw new Error('Spell Actions must have a `onSuccess` property.');
+        }
         this.onFail = properties.onFail || (() => true);
-        if(this.ability.card.getType() !== 'spell') { throw new Error('This is not a spell card!'); }
+        if(this.ability.card.getType() !== 'spell') {
+            throw new Error('This is not a spell card!');
+        }
     }
     executeSpell(context: Context, abilityHandler?: (context: Context) => unknown) {
         const possibleCasters = context.player.cardsInPlay.filter((card): card is DudeCard =>
@@ -28,8 +32,12 @@ class Spell<Card extends SpellCard, Player extends SpellPlayer<Card>,
                 context,
                 cardCondition: card => new Set<unknown>(possibleCasters).has(card),
                 onSelect: (player, card) => {
-                    if(!card || Array.isArray(card)) { throw new TypeError('A spell requires one selected caster'); }
-                    if(!isCaster(card)) { throw new TypeError('A spell requires a dude caster'); }
+                    if(!card || Array.isArray(card)) {
+                        throw new TypeError('A spell requires one selected caster');
+                    }
+                    if(!isCaster(card)) {
+                        throw new TypeError('A spell requires a dude caster');
+                    }
                     context.caster = card;
                     this.castSpell(context, abilityHandler);
                     return true;
@@ -40,7 +48,9 @@ class Spell<Card extends SpellCard, Player extends SpellPlayer<Card>,
     castSpell(context: Context, abilityHandler: (context: Context) => unknown = () => true) {
         const caster = context.caster;
         const getSkill = caster?.getSkillForCard;
-        if(!caster || !getSkill) { throw new TypeError('A spell requires a caster with a skill'); }
+        if(!caster || !getSkill) {
+            throw new TypeError('A spell requires a caster with a skill');
+        }
         const skillName = getSkill.call(caster, this.ability.card);
         if(context.target) {
             this.ability.game.addMessage('{0}\'s {1} {2} attempts to cast {3} on {4}',
@@ -50,10 +60,14 @@ class Spell<Card extends SpellCard, Player extends SpellPlayer<Card>,
         }
         abilityHandler(context);
         let finalDifficulty = this.difficulty;
-        if(typeof finalDifficulty === 'function') { finalDifficulty = finalDifficulty(context); }
+        if(typeof finalDifficulty === 'function') {
+            finalDifficulty = finalDifficulty(context);
+        }
         context.difficulty = finalDifficulty;
         // The handler may change the caster; preserve that live lookup.
-        if(!context.caster) { throw new TypeError('A spell pull requires its caster'); }
+        if(!context.caster) {
+            throw new TypeError('A spell pull requires its caster');
+        }
         context.player.pullForSkill(finalDifficulty, skillName, {
             successHandler: value => this.onSuccess(value), failHandler: value => this.onFail(value),
             pullingDude: context.caster, source: this.ability.card
@@ -65,7 +79,9 @@ class Spell<Card extends SpellCard, Player extends SpellPlayer<Card>,
     }
     private canCast(card: DudeCard) {
         const predicate = card.canCastSpell;
-        if(!predicate) { throw new TypeError('A dude must provide spell-casting permission'); }
+        if(!predicate) {
+            throw new TypeError('A dude must provide spell-casting permission');
+        }
         return predicate.call(card, this.ability.card);
     }
 }

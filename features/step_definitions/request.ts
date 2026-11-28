@@ -10,7 +10,11 @@ export async function postToEndpoint(endpoint: string, params: Record<string, un
     });
     const value: unknown = await response.json();
     assert.ok(typeof value === 'object' && value !== null && 'success' in value && typeof value.success === 'boolean');
-    if('message' in value) { assert.equal(typeof value.message, 'string'); }
-    if('requireActivation' in value) { assert.equal(typeof value.requireActivation, 'boolean'); }
+    if('message' in value) {
+        assert.equal(typeof value.message, 'string');
+    }
+    if('requireActivation' in value) {
+        assert.equal(typeof value.requireActivation, 'boolean');
+    }
     return value as ApiResult;
 }

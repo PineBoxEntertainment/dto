@@ -1,6 +1,5 @@
 import type { MovementOptions, MovementProperties } from '../types/movementActions.js';
 
-
 import GameAction = require('./GameAction.js');
 
 class SendHome extends GameAction<MovementProperties> {
@@ -19,7 +18,7 @@ class SendHome extends GameAction<MovementProperties> {
     }
 
     createEvent({ card, options = {}, context }: MovementProperties) {
-        let params = this.getDefaultOptions(options);
+        const params = this.getDefaultOptions(options);
         params.originalLocation = card.gamelocation;
         return this.event('onDudeSentHome', { card, options: params, context }, event => {
             event.card.sendHome(event.options, context);

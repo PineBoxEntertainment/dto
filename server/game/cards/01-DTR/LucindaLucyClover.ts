@@ -11,8 +11,8 @@ class LucindaLucyClover extends DudeCard {
             message: context => this.game.addMessage('{0}\'s dudes in posse have their bounty increased thanks to {1}', context.player.getOpponent(), this),
             handler: context => {
                 const shootout = requireShootout(this.game);
-                let posseOpposingLucy = shootout.getPosseByPlayer(requireOpponent(this.controller));
-                if (posseOpposingLucy) {
+                const posseOpposingLucy = shootout.getPosseByPlayer(requireOpponent(this.controller));
+                if(posseOpposingLucy) {
                     posseOpposingLucy.actOnPosse(dude => this.game.resolveGameAction(GameActions.addBounty({ card: dude }), context));
                 }
             }

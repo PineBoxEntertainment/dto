@@ -8,8 +8,12 @@ import type {PlayingType} from '../types/reducers.js';
 interface AttachmentParameters extends PutIntoPlayOptions {scientist?: DudeCard}
 type Completed = (attachment: DrawCard, target: DrawCard, parameters: AttachmentParameters) => unknown;
 function requirePhysicalTarget(card: DrawCard | TownsquareCard | (DrawCard | TownsquareCard)[] | undefined): DrawCard {
-    if(!card || Array.isArray(card) || card.getType() === 'townsquare') { throw new TypeError('An attachment requires one physical target'); }
-    if(!('attachments' in card)) { throw new TypeError('An attachment target must support physical attachments'); }
+    if(!card || Array.isArray(card) || card.getType() === 'townsquare') {
+        throw new TypeError('An attachment requires one physical target');
+    }
+    if(!('attachments' in card)) {
+        throw new TypeError('An attachment target must support physical attachments');
+    }
     return card;
 }
 import PlayingTypes = require('../Constants/PlayingTypes.js');
@@ -49,9 +53,13 @@ class AttachmentPrompt extends UiPrompt<DrawCard, Player, Game> {
             onCancel: () => {
                 const ability: unknown = Reflect.get(this.context, 'ability');
                 if(ability) {
-                    if(typeof ability !== 'object' && typeof ability !== 'function') { throw new TypeError('Cancelling attachment play requires an ability'); }
+                    if(typeof ability !== 'object' && typeof ability !== 'function') {
+                        throw new TypeError('Cancelling attachment play requires an ability');
+                    }
                     const unpay: unknown = Reflect.get(ability, 'unpayCosts');
-                    if(typeof unpay !== 'function') { throw new TypeError('Attachment cancellation requires an unpay handler'); }
+                    if(typeof unpay !== 'function') {
+                        throw new TypeError('Attachment cancellation requires an unpay handler');
+                    }
                     Reflect.apply(unpay, ability, [this.context]);
                 }
             },

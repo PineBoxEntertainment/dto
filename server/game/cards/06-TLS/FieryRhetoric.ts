@@ -26,14 +26,13 @@ class FieryRhetoric extends SpellCard {
                         match: requireDude(this.parent),
                         effect: ability.effects.modifyControl(numOfWantedDudes)
                     }));
-                    if (numOfWantedDudes) {
+                    if(numOfWantedDudes) {
                         this.game.addMessage('{0} uses {1} to give {2} +{3} CP until the end of the day', context.player, this, this.parent, numOfWantedDudes);
-                    }
-                    else {
+                    } else {
                         this.game.addMessage('{0} uses {1}, but there are no opposing wanted dudes', context.player, this);
                     }
                 }
-            },
+            }
         });
     }
 }

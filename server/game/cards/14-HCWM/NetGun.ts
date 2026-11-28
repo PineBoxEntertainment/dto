@@ -22,7 +22,7 @@ class NetGun extends GoodsCard {
                 const chosenTarget = requireDude(context.target);
                 const resolvedAbility = requireAbility(context);
                 const dudeMDRating = requireDude(this.parent).getSkillRating('mad scientist') || 0;
-                if (Number(requirePull(context).pulledValue) + dudeMDRating >= Number(chosenTarget.value)) {
+                if(Number(requirePull(context).pulledValue) + dudeMDRating >= Number(chosenTarget.value)) {
                     this.game.resolveGameAction(GameActions.discardCard({ card: this }), context).thenExecute(() => {
                         this.applyAbilityEffect(resolvedAbility, ability => ({
                             match: chosenTarget,
@@ -30,8 +30,7 @@ class NetGun extends GoodsCard {
                         }));
                         this.game.addMessage('{0} uses {1} and discards it to make {2} a draw', context.player, this, chosenTarget);
                     });
-                }
-                else {
+                } else {
                     this.game.addMessage('{0} uses {1} but it misses the {2}', context.player, this, chosenTarget);
                 }
             }

@@ -22,16 +22,15 @@ class MonomiMiles extends DudeCard {
                 autoSelect: true
             },
             ifCondition: () => {
-                if (this.controller.isCheatin()) {
+                if(this.controller.isCheatin()) {
                     return false;
                 }
                 return this.controller.getTotalRank() > requireOpponent(this.controller).getTotalRank();
             },
             ifFailMessage: context => {
-                if (this.controller.isCheatin()) {
+                if(this.controller.isCheatin()) {
                     this.game.addMessage('{0} uses {1} but it does not have any effect because their hand is cheatin\'', context.player, this);
-                }
-                else {
+                } else {
                     this.game.addMessage('{0} uses {1} but it does not have any effect because their hand rank is not higher', context.player, this);
                 }
             },

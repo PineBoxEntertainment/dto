@@ -30,20 +30,24 @@ class ReactTimer<Event extends ReactableEvent = ReactableEvent> {
         if(event.name === 'onAbilityResolutionStarted' && this.abilityType === 'beforereaction' && !event.context) {
             throw new TypeError('Ability resolution requires a context');
         }
-        const shootoutAbilitiesEnabled = event.name === 'onAbilityResolutionStarted' && 
+        const shootoutAbilitiesEnabled = event.name === 'onAbilityResolutionStarted' &&
             this.abilityType === 'beforereaction' &&
             event.context?.player !== player &&
-            player.timerSettings.shootoutAbilities && 
+            player.timerSettings.shootoutAbilities &&
             ['shootout', 'shootout:join', 'resolution'].includes(String(this.playType(event)));
 
         return actionsEnabled || shootoutAbilitiesEnabled;
     }
     private hasActionReaction(player: ReactionTimerPlayer<Event>) {
-        if(!player.allCards) { throw new TypeError('Reaction timers require initialized player cards'); }
+        if(!player.allCards) {
+            throw new TypeError('Reaction timers require initialized player cards');
+        }
         return player.allCards.some(card => card.getType() === 'action' && card.hasReactionFor(this.event, this.abilityType));
     }
     private playType(event: ReactableEvent) {
-        if(!event.ability) { throw new TypeError('Ability resolution requires an ability'); }
+        if(!event.ability) {
+            throw new TypeError('Ability resolution requires an ability');
+        }
         return event.ability.playTypePlayed();
     }
 }

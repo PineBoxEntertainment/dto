@@ -15,8 +15,8 @@ class AbramGrothe extends DudeCard {
             message: context => this.game.addMessage('{0} uses {1} to lead a job to discard all Abominations and wanted dudes at {2}', context.player, this, context.target),
             onSuccess: (job, context) => {
                 const dudes = this.game.getDudesAtLocation(job.mark.gamelocation).filter(dude => dude.isWanted() || dude.hasKeyword('abomination'));
-                if (dudes.length) {
-                    if (!context) {
+                if(dudes.length) {
+                    if(!context) {
                         throw new TypeError('Abram Grothe requires the job context');
                     }
                     context.player.discardCards(dudes, () => true, {}, context);

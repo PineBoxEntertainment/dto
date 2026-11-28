@@ -40,7 +40,7 @@ class Sentinel extends SpellCard {
                     }
                 });
                 this.game.once('onSundownAfterVictoryCheck', () => {
-                    if (this.gamelocation === this.game.townsquare.uuid) {
+                    if(this.gamelocation === this.game.townsquare.uuid) {
                         this.game.promptForYesNo(this.controller, {
                             title: 'Do you want to discard Sentinel?',
                             onYes: player => {
@@ -54,7 +54,7 @@ class Sentinel extends SpellCard {
                         });
                     }
                 });
-            },
+            }
         });
     }
 }

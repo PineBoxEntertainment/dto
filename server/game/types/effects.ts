@@ -1,5 +1,4 @@
 import type { AbilityPlayType } from './resolution.js';
-import PhaseNames = require('../Constants/PhaseNames.js');
 
 export type EffectDuration = 'persistent' | 'custom' | 'untilEndOfPhase' | 'atEndOfPhase' | 'untilEndOfRound' | 'untilEndOfShootoutPhase' | 'untilEndOfShootoutRound';
 export type EffectLocation = 'any' | 'outfit' | 'legend' | 'play area' | 'hand' | 'being played' | 'dead pile' | 'discard pile' | 'draw deck' | 'draw hand';

@@ -32,7 +32,7 @@ class DrBrianFoxworth extends DudeCard {
                     onNo: () => this.abilities.reactions.filter(reaction => Reflect.get(reaction, 'title') === DrReactTitle).forEach(reaction => reaction.resetAbilityUsage()),
                     source: this
                 });
-            },
+            }
         });
     }
 }

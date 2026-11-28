@@ -20,11 +20,10 @@ class SoulBlast2 extends SpellCard {
             },
             onSuccess: (context) => {
                 const chosenTarget = requireDude(context.target);
-                if (Number(context.totalPullValue) - 6 >= Number(context.difficulty)) {
+                if(Number(context.totalPullValue) - 6 >= Number(context.difficulty)) {
                     this.game.resolveGameAction(GameActions.aceCard({ card: chosenTarget }), context)
                         .thenExecute(() => this.game.addMessage('{0} uses {1} to ace {2}', context.player, this, chosenTarget));
-                }
-                else {
+                } else {
                     requireShootout(this.game).sendHome(chosenTarget, context)
                         .thenExecute(() => this.game.addMessage('{0} uses {1} to send {2} home', context.player, this, chosenTarget));
                 }
@@ -32,7 +31,7 @@ class SoulBlast2 extends SpellCard {
             onFail: (context) => {
                 this.game.resolveGameAction(GameActions.bootCard({ card: requireDude(this.parent) }), context)
                     .thenExecute(() => this.game.addMessage('{0} boots {1} as a result of failed {2}', context.player, this.parent, this));
-            },
+            }
         });
     }
 }

@@ -16,7 +16,7 @@ class HolyWheelGun extends GoodsCard {
             message: context => {
                 const chosenTarget = requireDude(context.target);
                 let text = '{0} uses {1} to give {2} -1 bullets';
-                if (chosenTarget.hasKeyword('abomination')) {
+                if(chosenTarget.hasKeyword('abomination')) {
                     text += ' and they have to be selected as first casualty';
                 }
                 this.game.addMessage(text, context.player, this, chosenTarget);
@@ -28,7 +28,7 @@ class HolyWheelGun extends GoodsCard {
                     match: chosenTarget,
                     effect: ability.effects.modifyBullets(-1)
                 }));
-                if (chosenTarget.hasKeyword('abomination')) {
+                if(chosenTarget.hasKeyword('abomination')) {
                     this.applyAbilityEffect(resolvedAbility, ability => ({
                         match: chosenTarget,
                         effect: ability.effects.selectAsFirstCasualty(this)

@@ -18,7 +18,9 @@ class TriggeredAbilityContext<Game = unknown, Player = unknown, Source = unknown
     }
 
     replaceHandler(handler: (event: Event) => unknown) {
-        if(!this.event.replaceHandler) { throw new TypeError('This trigger event does not support replacing its handler'); }
+        if(!this.event.replaceHandler) {
+            throw new TypeError('This trigger event does not support replacing its handler');
+        }
         this.event.replaceHandler(handler);
     }
 }

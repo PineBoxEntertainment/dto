@@ -1,19 +1,19 @@
 import type CorePlayer = require('../player.js');
 import type CoreGame = require('../game.js');
 import type DrawCard = require('../drawcard.js');
-import type {PaymentCard, PaymentPlayer, PaymentGame} from './paymentCosts.js';
+import type { PaymentGame } from './paymentCosts.js';
 import type { NonChoosingOpponent } from './prompts.js';
-import type { SelectableCard, MatchingController, ActionNames } from './selectors.js';
-import type { ChoosingPlayer } from './prompts.js';
-import type { AbilityDefinitionProperties, PlayTypeGame, PlayTypePlayer, ActionPlayType, TriggeringPlayer } from './abilityDefinitions.js';
+import type { SelectableCard, ActionNames } from './selectors.js';
+
+import type { AbilityDefinitionProperties, PlayTypeGame, ActionPlayType, TriggeringPlayer } from './abilityDefinitions.js';
 import type { AbilityMessageSpec } from './abilities.js';
 import type AbilityContext = require('../AbilityContext.js');
-import type PlayTypeAbility = require('../playTypeAbility.js');
+
 import type BaseAbility = require('../baseability.js');
 
 // Capabilities consumed by card actions, not the full card/shootout engine.
 export interface ActionCard extends DrawCard {}
-export type ActionPlayer<Card> = CorePlayer;
+export type ActionPlayer<_Card> = CorePlayer;
 export type SelfActionPlayer<Card, Player> = Omit<ActionPlayer<Card>, 'getOpponent'> & {getOpponent(): Player | NonChoosingOpponent};
 export interface ActionGame<Card extends SelectableCard, Player> extends PlayTypeGame<Card, Player>, PaymentGame {
     shootout?: {shootoutLocation: unknown; isInShootout(card: Card): boolean | undefined} | null;
@@ -25,7 +25,7 @@ export interface ActionGame<Card extends SelectableCard, Player> extends PlayTyp
 }
 export type CardActionContext<Card extends SelectableCard, Player extends SelfActionPlayer<Card, Player>,
     Game extends ActionGame<Card, Player>, Name extends string, Source extends Card & ActionCard = Card & ActionCard> = AbilityContext<Game, Player, Source,
-        BaseAbility<Card, Player, CardActionContext<Card, Player, Game, Name, Source>, Name>, import('./cardCosts.js').EngineAbilityCosts, Record<Name | 'target', Card>>;
+    BaseAbility<Card, Player, CardActionContext<Card, Player, Game, Name, Source>, Name>, import('./cardCosts.js').EngineAbilityCosts, Record<Name | 'target', Card>>;
 export interface ActionRestriction<Card extends SelectableCard, Context> {
     card?: Card | null;
     gameAction?: ActionNames | ((card: Card, context: Context) => ActionNames);

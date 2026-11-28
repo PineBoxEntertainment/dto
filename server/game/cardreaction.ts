@@ -4,8 +4,8 @@ import PromptedTriggeredAbility = require('./promptedtriggeredability.js');
 import type { AbilityTriggerEvent, HandlerReplacingEvent, ReactionCard, ReactionPlayer, SelfReactionPlayer,
     TriggerGame, ReactionContext, ReactionProperties, ReactionTitleProperties } from './types/triggeredAbilities.js';
 
-/** 
- * @typedef {Object} ReactionAbilityProperties 
+/**
+ * @typedef {Object} ReactionAbilityProperties
  * Represents a reaction ability provided by card text.
  *
  * Properties:
@@ -23,7 +23,7 @@ import type { AbilityTriggerEvent, HandlerReplacingEvent, ReactionCard, Reaction
  * @property {Costs | Array.<Costs>} cost - object or array of objects representing the cost required to be
  *           paid before the action will activate. See Costs.
  * @property {AbilityTargetProperties} target - object representing card targets for the ability.
- * @property {boolean} repeatable - If the react action can be repeated. 
+ * @property {boolean} repeatable - If the react action can be repeated.
  * @property {boolean} triggerBefore - If the handler of this reaction should be run before the event in `when`
  *           occurs. Should be used mainly if the handler replaces the event handler (actions with instead).
  * @property {(context: AbilityContext) => boolean} handler - function that will be executed if the player chooses 'Yes' when
@@ -64,7 +64,7 @@ class CardReaction<Card extends SelectableCard = ReactionCard,
         if(!super.meetsRequirements(context)) {
             return false;
         }
-    
+
         if(this.game.wasHeadlineUsed() && this.card.hasKeyword('headline')) {
             return false;
         }
@@ -76,7 +76,7 @@ class CardReaction<Card extends SelectableCard = ReactionCard,
         if(this.usage.isUsed()) {
             return false;
         }
-        
+
         return true;
     }
 

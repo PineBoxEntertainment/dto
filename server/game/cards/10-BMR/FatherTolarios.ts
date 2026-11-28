@@ -5,7 +5,6 @@ import type AbilityDsl = require('../../abilitydsl.js');
 import DudeCard = require('../../dudecard.js');
 import GameActions = require('../../GameActions/index.js');
 
-
 class FatherTolarios extends DudeCard {
     static code = '18015';
     setupCardAbilities(ability: typeof AbilityDsl) {
@@ -16,8 +15,8 @@ class FatherTolarios extends DudeCard {
             target: {
                 activePromptTitle: 'Choose a wanted dude',
                 choosingPlayer: 'current',
-                cardCondition: { 
-                    location: 'play area', 
+                cardCondition: {
+                    location: 'play area',
                     controller: 'opponent',
                     wanted: true,
                     condition: (card) => isDudeCard(card) && (card.isNearby(this.gamelocation))
@@ -27,28 +26,28 @@ class FatherTolarios extends DudeCard {
                 ifAble: true
             },
             message: context => {
-const chosenTarget = requireDude(context.target);
+                const chosenTarget = requireDude(context.target);
 
                 if(chosenTarget) {
-                    this.game.addMessage('{0} uses {1}, discards {2} and lowers bounty on {3} to search their deck and discard pile', 
+                    this.game.addMessage('{0} uses {1}, discards {2} and lowers bounty on {3} to search their deck and discard pile',
                         context.player, this, context.costs.discardFromHand, chosenTarget);
                 } else {
-                    this.game.addMessage('{0} uses {1} and discards {2}', 
+                    this.game.addMessage('{0} uses {1} and discards {2}',
                         context.player, this, context.costs.discardFromHand, chosenTarget);
                 }
             },
             handler: context => {
-const chosenTarget = requireDude(context.target);
+                const chosenTarget = requireDude(context.target);
 
                 if(chosenTarget) {
                     this.game.resolveGameAction(GameActions.removeBounty({ card: chosenTarget }), context).thenExecute(() => {
                         this.game.resolveGameAction(
                             GameActions.search({
                                 title: 'Select a Miracle or Mystical goods',
-                                match: { 
-                                    keyword: ['Miracle', 'Mystical'], 
+                                match: {
+                                    keyword: ['Miracle', 'Mystical'],
                                     not: { keyword: 'Unique'},
-                                    type: ['goods', 'spell'] 
+                                    type: ['goods', 'spell']
                                 },
                                 location: ['draw deck', 'discard pile'],
                                 numToSelect: 1,
@@ -62,13 +61,12 @@ const chosenTarget = requireDude(context.target);
                                 }
                             }),
                             context
-                        );    
+                        );
                     });
                 }
             }
         });
     }
 }
-
 
 export = FatherTolarios;

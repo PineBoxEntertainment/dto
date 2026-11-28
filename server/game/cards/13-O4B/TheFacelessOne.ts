@@ -20,7 +20,7 @@ class TheFacelessOne extends DudeCard {
                     effect: ability.effects.modifyBullets(bulletBonus)
                 }));
                 this.game.addMessage('{0} uses {1} to increase its bullets by {2}\'s bullet rating ({3})', context.player, this, chosenTarget, bulletBonus);
-                if (Number(chosenTarget.getGrit(context)) >= 11) {
+                if(Number(chosenTarget.getGrit(context)) >= 11) {
                     this.applyAbilityEffect(resolvedAbility, ability => ({
                         match: chosenTarget,
                         effect: ability.effects.setMaxBullets(4)

@@ -33,11 +33,11 @@ class PhantomFingers extends SpellCard {
                 }));
                 const msgText = (event instanceof NullEvent) ? 'target' : 'boot';
                 this.game.addMessage('{0} uses {1} to {2} {3}, and it loses all traits, abilities, and bullet bonuses', context.player, this, msgText, chosenTarget);
-                if (chosenTarget.hasOneOfKeywords(['mystical', 'gadget'])) {
+                if(chosenTarget.hasOneOfKeywords(['mystical', 'gadget'])) {
                     context.player.drawCardsToHand(1, context);
                     this.game.addMessage('{0} draws a card thanks to {1}', context.player, this);
                 }
-            },
+            }
         });
     }
 }

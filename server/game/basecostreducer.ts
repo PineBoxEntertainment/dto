@@ -1,4 +1,4 @@
-import type { ReducerCard, ReducerProperties, ReducerGame, ReducerPlayer, PlayingType } from './types/reducers.js';
+import type { ReducerCard, ReducerProperties, PlayingType } from './types/reducers.js';
 import PlayingTypes = require('./Constants/PlayingTypes.js');
 
 class BaseCostReducer<Card extends ReducerCard = ReducerCard, Context = unknown, Game = unknown, Source = unknown> {
@@ -22,7 +22,7 @@ class BaseCostReducer<Card extends ReducerCard = ReducerCard, Context = unknown,
         if(!properties.playingTypes || properties.playingTypes === PlayingTypes.Any) {
             return PlayingTypes.Any;
         }
-        let playingTypes = Array.isArray(properties.playingTypes) ? properties.playingTypes : [properties.playingTypes];
+        const playingTypes = Array.isArray(properties.playingTypes) ? properties.playingTypes : [properties.playingTypes];
         return playingTypes;
     }
 

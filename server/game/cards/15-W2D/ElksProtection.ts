@@ -23,7 +23,7 @@ class ElksProtection extends SpellCard {
             difficulty: 8,
             onSuccess: (context) => {
                 this.applyElksEffect(context);
-            },
+            }
         });
         this.spellAction({
             title: 'Shootout: Elk\'s Protection',
@@ -42,19 +42,18 @@ class ElksProtection extends SpellCard {
             difficulty: 8,
             onSuccess: (context) => {
                 this.applyElksEffect(context);
-            },
+            }
         });
     }
     applyElksEffect(context: ScriptContext) {
         const prodValue = this.locationCard ? this.locationCard.getPrintedStat('production') : 0;
-        if (prodValue) {
+        if(prodValue) {
             this.applyAbilityEffect(requireAbility(context), ability => ({
                 match: requireDude(context.target),
                 effect: ability.effects.modifyBullets(Number(prodValue))
             }));
             this.game.addMessage('{0} uses {1} to give {2} {3} bullets', context.player, this, context.target, prodValue);
-        }
-        else {
+        } else {
             this.game.addMessage('{0} uses {1}, but {2} does not receive any bullets', context.player, this, context.target);
         }
     }

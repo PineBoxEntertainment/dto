@@ -29,7 +29,7 @@ class CheatingResolutionPrompt<Card extends PlayWindowCard = PlayWindowCard,
     }
 
     continue() {
-        let completed = super.continue();
+        const completed = super.continue();
 
         if(!completed) {
             if(!this.playWindowOpened || !this.game.currentPlayWindow) {
@@ -58,7 +58,9 @@ class CheatingResolutionPrompt<Card extends PlayWindowCard = PlayWindowCard,
     }
 
     handleSolo() {
-        if(!this.game.automaton) { throw new TypeError('A Solo cheating window requires an automaton'); }
+        if(!this.game.automaton) {
+            throw new TypeError('A Solo cheating window requires an automaton');
+        }
         this.game.automaton.handlePlayWindow(this);
     }
 

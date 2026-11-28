@@ -59,15 +59,15 @@ class ReverendBobHungate extends DudeCard {
         });
     }
     minInfInPosse(context: ScriptContext) {
-        if (!this.game.shootout) {
+        if(!this.game.shootout) {
             return 0;
         }
         const posse = this.game.shootout.getPosseByPlayer(context.player);
-        if (!posse) {
+        if(!posse) {
             return 0;
         }
         return posse.getDudes().reduce((minInf, dude) => {
-            if (Number(dude.influence) > minInf) {
+            if(Number(dude.influence) > minInf) {
                 return minInf;
             }
             return Number(dude.influence);

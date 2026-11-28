@@ -59,7 +59,9 @@ class PlayWindow<Card extends PlayWindowCard = PlayWindowCard,
     }
 
     activePrompt(player?: Player) {
-        if(!player) { throw new TypeError('A play prompt requires its active player'); }
+        if(!player) {
+            throw new TypeError('A play prompt requires its active player');
+        }
         let title = this.activePromptTitle;
         if(player.unscriptedCardPlayed) {
             const unscriptedText = player.unscriptedCardPlayed.cardData.scripted ? '' : ' unscripted';
@@ -79,7 +81,7 @@ class PlayWindow<Card extends PlayWindowCard = PlayWindowCard,
     }
 
     continue() {
-        let result = super.continue();
+        const result = super.continue();
 
         if(!this.isComplete()) {
             if(!this.playWindowOpened || !this.game.currentPlayWindow) {
@@ -89,7 +91,9 @@ class PlayWindow<Card extends PlayWindowCard = PlayWindowCard,
             } else {
                 if(this.name === 'shootout plays' && this.orderPassed) {
                     const activePlayer = this.currentPlayer;
-                    if(!activePlayer) { throw new TypeError('A shootout play window requires an active player'); }
+                    if(!activePlayer) {
+                        throw new TypeError('A shootout play window requires an active player');
+                    }
                     activePlayer.checkAndPerformCombo();
                 }
                 this.orderPassed = false;
@@ -172,7 +176,9 @@ class PlayWindow<Card extends PlayWindowCard = PlayWindowCard,
     }
 
     handleSolo() {
-        if(!this.game.automaton) { throw new TypeError('A Solo play window requires an automaton'); }
+        if(!this.game.automaton) {
+            throw new TypeError('A Solo play window requires an automaton');
+        }
         this.game.automaton.handlePlayWindow(this);
     }
 
@@ -182,7 +188,9 @@ class PlayWindow<Card extends PlayWindowCard = PlayWindowCard,
 }
 
 function isTao(card: PlayWindowCard) {
-    if(!card.isTaoTechnique) { throw new TypeError('A technique requires its Tao classification'); }
+    if(!card.isTaoTechnique) {
+        throw new TypeError('A technique requires its Tao classification');
+    }
     return card.isTaoTechnique();
 }
 export = PlayWindow;

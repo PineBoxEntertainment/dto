@@ -17,11 +17,11 @@ class EventRegistrar<Context extends object> {
     }
 
     registerRuntime(events: (string | Record<string, string>)[]): void {
-        for(let event of events) {
+        for(const event of events) {
             if(typeof event === 'string') {
                 this.bindEvent(event);
             } else {
-                for(let [eventName, methodName] of Object.entries(event)) {
+                for(const [eventName, methodName] of Object.entries(event)) {
                     this.bindEvent(eventName, methodName);
                 }
             }
@@ -48,7 +48,7 @@ class EventRegistrar<Context extends object> {
     }
 
     unregisterAll(): void {
-        for(let event of this.events) {
+        for(const event of this.events) {
             this.game.removeListener(event.name, event.handler);
         }
         this.events = [];

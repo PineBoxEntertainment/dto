@@ -1,5 +1,5 @@
 import { requireCard } from '../../types/cardScripts.js';
-import type { CardScriptEvent } from '../../types/gameEvents.js';
+
 import type AbilityDsl = require('../../abilitydsl.js');
 import DeedCard = require('../../deedcard.js');
 import GameActions = require('../../GameActions/index.js');
@@ -31,7 +31,7 @@ class TheWhateleyEstate2 extends DeedCard {
             },
             handler: context => {
                 const chosenTarget = requireCard(context.target);
-                if (!context.player.moveCardWithContext(chosenTarget, 'discard pile', context)) {
+                if(!context.player.moveCardWithContext(chosenTarget, 'discard pile', context)) {
                     this.game.addMessage('{0} cannot move {1} because some effect prevents them from doing so', context.player, chosenTarget);
                 }
             }

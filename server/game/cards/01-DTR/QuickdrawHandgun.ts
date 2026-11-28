@@ -15,9 +15,9 @@ class QuickdrawHandgun extends GoodsCard {
                 return this.game.addMessage('{0} uses {1} to swap draw hands', context.player, this, attachedDude);
             },
             handler: context => {
-                let opponent = requireOpponent(context.player);
-                let savedThisInfo = { drawHand: [...context.player.drawHand], handResult: context.player.handResult };
-                let savedOppInfo = { drawHand: [...opponent.drawHand], handResult: opponent.handResult };
+                const opponent = requireOpponent(context.player);
+                const savedThisInfo = { drawHand: [...context.player.drawHand], handResult: context.player.handResult };
+                const savedOppInfo = { drawHand: [...opponent.drawHand], handResult: opponent.handResult };
                 context.player.drawHand = savedOppInfo.drawHand;
                 context.player.handResult = savedOppInfo.handResult;
                 opponent.drawHand = savedThisInfo.drawHand;

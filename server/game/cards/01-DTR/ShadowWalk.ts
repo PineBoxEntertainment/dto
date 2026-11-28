@@ -28,7 +28,7 @@ class ShadowWalk extends SpellCard {
                     },
                     source: this
                 });
-            },
+            }
         });
         this.spellAction({
             title: 'Shootout: Shadow Walk',
@@ -42,7 +42,7 @@ class ShadowWalk extends SpellCard {
                     this.game.addMessage('{0} uses {1} to join {2} to posse', context.player, this, attachedDude);
                     this.game.makePlayOutOfOrder(context.player, this, { title: 'Make shootout play' });
                 });
-            },
+            }
         });
     }
 }

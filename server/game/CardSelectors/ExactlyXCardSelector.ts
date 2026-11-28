@@ -19,7 +19,7 @@ class ExactlyXCardSelector<Card extends SelectableCard = SelectableCard, Context
     }
 
     hasEnoughTargets(context: NonNullable<Context> & SelectionContext<Card>): boolean {
-        let numMatchingCards = context.game.allCards.reduce((total, card) => {
+        const numMatchingCards = context.game.allCards.reduce((total, card) => {
             if(this.canTarget(card, context)) {
                 return total + 1;
             }

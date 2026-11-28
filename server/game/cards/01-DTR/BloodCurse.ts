@@ -31,7 +31,7 @@ class BloodCurse extends SpellCard {
                     ]
                 }));
                 this.game.addMessage('{0} cursed {1} using {2} who gets -1 influence and -1 bullets', context.player, chosenTarget, this);
-            },
+            }
         });
         this.spellAction({
             title: 'Shootout: Blood Curse',
@@ -58,7 +58,7 @@ class BloodCurse extends SpellCard {
                     ]
                 }));
                 this.game.addMessage('{0} cursed {1} using {2} who gets -2 bullets', context.player, chosenTarget, this);
-            },
+            }
         });
     }
 }

@@ -30,7 +30,9 @@ export function verifyCardPromptLifecycle(game: Game, player: Player, context: C
     const prompt = new SelectCardPrompt<Card, Player, Context, Game, string>(game, player, {
         context, cardCondition: (card, ctx) => card.power >= ctx.round,
         onSelect: (actor, result) => actor.id !== '' && (Array.isArray(result) || result?.power !== undefined),
-        onCardToggle: (actor, card) => { const id: string = actor.id; const power: number = card.power; void [id, power]; },
+        onCardToggle: (actor, card) => {
+            const id: string = actor.id; const power: number = card.power; void [id, power];
+        },
         onMenuCommand: (_actor, arg) => arg.toUpperCase() === 'SKIP'
     });
     const selected: Card[] = prompt.selectedCards;
@@ -39,7 +41,9 @@ export function verifyCardPromptLifecycle(game: Game, player: Player, context: C
     const inferredContext: Context = inferred.context;
     prompt.onMenuCommand(player, 'skip');
     const noContext = new SelectCardPrompt<Card, Player, undefined, Game>(game, player, {
-        cardCondition: (card, ctx) => { const absent: undefined = ctx; void absent; return card.power > 0; }
+        cardCondition: (card, ctx) => {
+            const absent: undefined = ctx; void absent; return card.power > 0;
+        }
     });
     const selector = CardSelector.for<Card, undefined>({ cardCondition: card => card.power > 0 });
     selector.canTarget(game.allCards[0], undefined);

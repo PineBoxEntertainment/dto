@@ -43,8 +43,8 @@ class HeartsCard extends DrawCard {
                 condition: () => (!fOptions.useMeleeEffect || !this.meleeWeaponCondition()) && !this.areBulletBonusesBlanked(),
                 effect: AbilityDsl.effects.setAsStud(),
                 fromTrait: true
-            });            
-        }        
+            });
+        }
     }
 
     meleeWeaponCondition() {
@@ -52,7 +52,7 @@ class HeartsCard extends DrawCard {
             if(dude.controller.equals(this.controller)) {
                 return false;
             }
-            let nonMeleeUnbootedWeapon = dude.attachments.filter((att: DrawCard) => att.hasKeyword('weapon') && !att.hasKeyword('melee') && !att.booted);
+            const nonMeleeUnbootedWeapon = dude.attachments.filter((att: DrawCard) => att.hasKeyword('weapon') && !att.hasKeyword('melee') && !att.booted);
             return nonMeleeUnbootedWeapon && nonMeleeUnbootedWeapon.length > 0;
         });
     }

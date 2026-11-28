@@ -20,7 +20,7 @@ class FaithfulHound2 extends GoodsCard {
                 context.player.handlePull({
                     successCondition: pulledValue => pulledValue < Number(chosenTarget.value),
                     successHandler: () => {
-                        if (chosenTarget.allowGameAction('discard', context)) {
+                        if(chosenTarget.allowGameAction('discard', context)) {
                             this.game.promptForYesNo(context.player, {
                                 title: `Do you want to discard ${this.title} to discard ${chosenTarget.title} ?`,
                                 onYes: player => {

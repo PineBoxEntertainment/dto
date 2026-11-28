@@ -24,7 +24,7 @@ class EagleWardens extends OutfitCard {
             ],
             handler: context => {
                 this.abilityContext = context;
-                let cardsToDraw = Number(requireDude(context.costs.boot).influence) < 2 ? 2 : 3;
+                const cardsToDraw = Number(requireDude(context.costs.boot).influence) < 2 ? 2 : 3;
                 context.player.drawCardsToHand(cardsToDraw, context).thenExecute(() => {
                     this.game.addMessage('{0} uses {1} and boots {2} to draw {3} cards', context.player, this, context.costs.boot, cardsToDraw);
                     this.game.promptForSelect(context.player, {

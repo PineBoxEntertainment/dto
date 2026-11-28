@@ -29,13 +29,12 @@ class BuffaloEmporium extends DeedCard {
                         ability.effects.cannotBeBooted('opponent', context => context.ability && context.ability.isCardAbility())
                     ]
                 }));
-                if (chosenTarget.hasKeyword('abomination')) {
-                    if (chosenTarget.booted) {
+                if(chosenTarget.hasKeyword('abomination')) {
+                    if(chosenTarget.booted) {
                         this.game.resolveGameAction(GameActions.unbootCard({ card: chosenTarget }), context);
                         this.game.addMessage('{0} uses {1} to unboot {2}, prevent them from being booted or moved by opposing card effects ' +
                             ' and to give {0} +1 stud posse bonus while {2} is in the posse', context.player, this, chosenTarget);
-                    }
-                    else {
+                    } else {
                         this.game.addMessage('{0} uses {1} to prevent {2} from being booted or moved by opposing card effects ' +
                             ' and to give {0} +1 stud posse bonus while {2} is in the posse', context.player, this, chosenTarget);
                     }
@@ -45,8 +44,7 @@ class BuffaloEmporium extends DeedCard {
                         match: context.player,
                         effect: ability.effects.modifyPosseStudBonus(1)
                     }));
-                }
-                else {
+                } else {
                     this.game.addMessage('{0} uses {1} to prevent {2} from being booted or moved by opposing card effects', context.player, this, chosenTarget);
                 }
             }

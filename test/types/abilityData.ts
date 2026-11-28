@@ -27,7 +27,9 @@ export function verifyAbilityData(current: Context): void {
     const parent: Card | undefined = current.costs.savedCardsInfo![0].parent;
     void [history, numeric, parent];
     AbilityMessage.create<Context>({ format: '{source} in {round}', args: { round: ctx => ctx.game.round } });
-    const registrar = new EventRegistrar(new EventEmitter(), { count: 0, changed(value: number) { this.count += value; } });
+    const registrar = new EventRegistrar(new EventEmitter(), { count: 0, changed(value: number) {
+        this.count += value;
+    } });
     registrar.register(['changed', { arbitraryEvent: 'changed' }]);
     const chosen = new AbilityChoiceSelection<Card, Player, 'target'>({ name: 'target', choosingPlayer: current.player, eligibleChoices: [current.source] });
     current.targets.setSelections([chosen]);

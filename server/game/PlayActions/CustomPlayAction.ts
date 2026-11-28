@@ -20,16 +20,24 @@ class CustomPlayAction<Card extends SelectableCard = ActionCard,
     }
 
     meetsRequirements(context: CardActionContext<Card, Player, Game, Name, Source>): ReturnType<PlayTypeAbility<Card, Player, Game, Name, Source>['meetsRequirements']> {
-        if(!super.meetsRequirements(context)) { return false; }
+        if(!super.meetsRequirements(context)) {
+            return false;
+        }
         return this.condition(context);
     }
 
     executeHandler(context: CardActionContext<Card, Player, Game, Name, Source>) {
-        if(!this.handler) { throw new TypeError('Custom play action requires a handler'); }
+        if(!this.handler) {
+            throw new TypeError('Custom play action requires a handler');
+        }
         this.handler(context);
     }
 
-    isAction() { return true; }
-    isCardAbility() { return false; }
+    isAction() {
+        return true;
+    }
+    isCardAbility() {
+        return false;
+    }
 }
 export = CustomPlayAction;

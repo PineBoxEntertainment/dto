@@ -25,9 +25,9 @@ class MorganResearchInstitute extends DeedCard {
             handler: context => {
                 this.abilityContext = Object.assign(context, { target: requireDude(context.target) });
                 // Handle case when dude has more then one skill
-                let skills = this.abilityContext.target.getSkills();
-                if (skills.length > 1) {
-                    let buttons = skills.map(skill => {
+                const skills = this.abilityContext.target.getSkills();
+                if(skills.length > 1) {
+                    const buttons = skills.map(skill => {
                         return { text: skill.charAt(0).toUpperCase() + skill.slice(1), arg: skill, method: 'selectSkill' };
                     });
                     this.game.promptWithMenu(context.player, this, {
@@ -37,8 +37,7 @@ class MorganResearchInstitute extends DeedCard {
                         },
                         source: this
                     });
-                }
-                else {
+                } else {
                     this.selectSkill(context.player, skills[0]);
                 }
             }
@@ -79,7 +78,7 @@ class MorganResearchInstitute extends DeedCard {
     applySkillEffects(player: Player, amount: number, skill: string) {
         const stored = requireContext(this.abilityContext);
         let text = 'raise';
-        if (amount < 0) {
+        if(amount < 0) {
             text = 'lower';
         }
         this.applyAbilityEffect(requireAbility(stored), ability => ({

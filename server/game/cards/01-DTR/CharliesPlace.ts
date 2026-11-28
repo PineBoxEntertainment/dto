@@ -56,7 +56,7 @@ class CharliesPlace extends DeedCard {
     applyBulletEffects(player: Player, amount: number) {
         const stored = requireContext(this.abilityContext);
         let text = 'raise';
-        if (amount < 0) {
+        if(amount < 0) {
             text = 'lower';
         }
         this.applyAbilityEffect(requireAbility(stored), ability => ({

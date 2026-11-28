@@ -5,7 +5,7 @@ class MorganStables extends OutfitCard {
     static code = '11003';
     private movementAbility(event: CardScriptEvent<'onDudeMoved'>): object | undefined {
         const context = event.options.context;
-        if (!context) {
+        if(!context) {
             return;
         }
         const ability: unknown = Reflect.get(context, 'ability');
@@ -13,7 +13,7 @@ class MorganStables extends OutfitCard {
     }
     private movementPlayType(event: CardScriptEvent<'onDudeMoved'>): unknown {
         const ability = this.movementAbility(event);
-        if (!ability) {
+        if(!ability) {
             return;
         }
         const getPlayType = Reflect.get(ability, 'playTypePlayed');
@@ -21,7 +21,7 @@ class MorganStables extends OutfitCard {
     }
     private wasControlledCardPlay(event: CardScriptEvent<'onDudeMoved'>): boolean {
         const player = event.options.context?.player, ability = this.movementAbility(event);
-        if (!player || typeof player !== 'object' || !ability) {
+        if(!player || typeof player !== 'object' || !ability) {
             return false;
         }
         const id: unknown = Reflect.get(player, 'id'), isCardAbility = Reflect.get(ability, 'isCardAbility');
@@ -47,7 +47,7 @@ class MorganStables extends OutfitCard {
                     context.player.discardFromHand(1, discarded => {
                         this.game.addMessage('{0} uses {1} to draw a card and discard {2}', context.player, this, discarded);
                         let title = 'Make another play';
-                        if (this.movementPlayType(context.event) === 'noon') {
+                        if(this.movementPlayType(context.event) === 'noon') {
                             title += ' (cannot be Actin\')';
                         }
                         this.game.makePlayOutOfOrder(context.player, this, {

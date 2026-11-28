@@ -13,7 +13,7 @@ class EagleWomanThatAllLookAt extends DudeCard {
         super(owner, cardData);
         this.useDefaultReducer = true;
         this.game.on('onAbilityResolutionStarted', event => {
-            if ('playType' in event.ability && event.ability.playType === 'shoppin' && event.context && event.context.source === this) {
+            if('playType' in event.ability && event.ability.playType === 'shoppin' && event.context && event.context.source === this) {
                 this.game.promptForSelect(this.controller, {
                     activePromptTitle: 'Select a dude',
                     waitingPromptTitle: 'Waiting for opponent to select dude',
@@ -35,7 +35,7 @@ class EagleWomanThatAllLookAt extends DudeCard {
                         this.game.promptForYesNo(player, {
                             title: `Do you want to move to ${this.game.findLocation(selectedDude.gamelocation)?.locationCard.title}?`,
                             onYes: () => {
-                                if ('properties' in event.ability && typeof event.ability.properties === 'object' && event.ability.properties !== null) {
+                                if('properties' in event.ability && typeof event.ability.properties === 'object' && event.ability.properties !== null) {
                                     Reflect.set(event.ability.properties, 'target', selectedDude.gamelocation);
                                 }
                             },
@@ -71,12 +71,11 @@ class EagleWomanThatAllLookAt extends DudeCard {
                     card.getType() === 'spell' && card.hasKeyword('Spirit') &&
                     card.gamelocation === context.source.gamelocation),
                 handler: context => {
-                    if (this.game.shootout) {
+                    if(this.game.shootout) {
                         this.game.resolveGameAction(GameActions.joinPosse({ card: this }), context).thenExecute(() => {
                             this.game.addMessage('{0} uses {1} to move {2} to their location and join posse', context.player, context.source, this);
                         });
-                    }
-                    else {
+                    } else {
                         this.game.resolveGameAction(GameActions.moveDude({
                             card: this,
                             targetUuid: context.source.gamelocation

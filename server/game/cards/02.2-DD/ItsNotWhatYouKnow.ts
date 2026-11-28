@@ -8,7 +8,7 @@ class ItsNotWhatYouKnow extends ActionCard {
             playType: ['resolution'],
             choosePlayer: true,
             handler: context => {
-                if (requireContext(context.chosenPlayer).modifyRank(-1, context)) {
+                if(requireContext(context.chosenPlayer).modifyRank(-1, context)) {
                     this.game.addMessage('{0} uses {1} to lower {2}\'s draw hand by 1 rank; Current rank is {3}', context.player, this, context.chosenPlayer, requireContext(context.chosenPlayer).getTotalRank());
                 }
             }
@@ -18,7 +18,7 @@ class ItsNotWhatYouKnow extends ActionCard {
             playType: ['cheatin resolution'],
             choosePlayer: true,
             handler: context => {
-                if (requireContext(context.chosenPlayer).modifyRank(-4, context)) {
+                if(requireContext(context.chosenPlayer).modifyRank(-4, context)) {
                     this.game.addMessage('{0} uses {1} to lower {2}\'s draw hand by 4 ranks; Current rank is {3}', context.player, this, context.chosenPlayer, requireContext(context.chosenPlayer).getTotalRank());
                 }
             }

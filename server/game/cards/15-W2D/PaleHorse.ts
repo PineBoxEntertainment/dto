@@ -24,15 +24,14 @@ class PaleHorse extends GoodsCard {
             },
             handler: context => {
                 const chosenTarget = context.target == null ? context.target : requireDude(context.target);
-                if (chosenTarget) {
+                if(chosenTarget) {
                     this.game.resolveGameAction(GameActions.sendHome({ card: chosenTarget }), context).thenExecute(() => {
                         this.game.addMessage('{0} uses {1} to send {2} home booted', context.player, this, chosenTarget);
                     });
-                }
-                else if (context.player.isCheatin()) {
+                } else if(context.player.isCheatin()) {
                     this.game.addMessage('{0} uses {1} but it does not do anything', context.player, this);
                 }
-                if (!context.player.isCheatin()) {
+                if(!context.player.isCheatin()) {
                     this.game.resolveGameAction(GameActions.decreaseCasualties({
                         player: context.player,
                         amount: Number(requireDude(this.parent).bullets)

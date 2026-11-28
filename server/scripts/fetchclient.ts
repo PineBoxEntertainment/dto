@@ -9,15 +9,21 @@ function assetName(value: unknown): string {
     return value.replace(/^\//, '');
 }
 function manifest(value: unknown, group: string, extensions: string[]) {
-    if(typeof value !== 'object' || value === null) { throw new Error('Invalid client asset manifest'); }
+    if(typeof value !== 'object' || value === null) {
+        throw new Error('Invalid client asset manifest');
+    }
     const section: unknown = Reflect.get(value, group);
-    if(typeof section !== 'object' || section === null) { throw new Error('Invalid client asset manifest'); }
+    if(typeof section !== 'object' || section === null) {
+        throw new Error('Invalid client asset manifest');
+    }
     return Object.fromEntries(extensions.map(extension => [extension, assetName(Reflect.get(section, extension))]));
 }
 export async function fetchClient(origin = 'https://doomtown.online', root = paths.root, fetcher: typeof fetch = fetch) {
     async function download(name: string) {
         const response = await fetcher(new URL(name, origin + '/'));
-        if(!response.ok) { throw new Error(`Unable to fetch ${name}: HTTP ${response.status}`); }
+        if(!response.ok) {
+            throw new Error(`Unable to fetch ${name}: HTTP ${response.status}`);
+        }
         return response;
     }
     async function asset(name: string) {
@@ -40,5 +46,7 @@ export async function fetchClient(origin = 'https://doomtown.online', root = pat
     console.info('Done!');
 }
 if(require.main === module) {
-    fetchClient().catch((error: unknown) => { console.error('Unable to fetch client', error); process.exitCode = 1; });
+    fetchClient().catch((error: unknown) => {
+        console.error('Unable to fetch client', error); process.exitCode = 1;
+    });
 }

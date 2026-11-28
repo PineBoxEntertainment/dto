@@ -48,7 +48,7 @@ describe('ChatCommands', function(this: Fixture) {
     describe('executeCommand()', function(this: Fixture) {
         describe('with a non-existent command', function(this: Fixture) {
             it('should return false', function(this: Fixture) {
-                let result = this.chatCommands.executeCommand(this.playerSpy, '/foo', ['/foo', 'bar']);
+                const result = this.chatCommands.executeCommand(this.playerSpy, '/foo', ['/foo', 'bar']);
 
                 expect(result).toBe(false);
             });

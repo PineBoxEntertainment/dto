@@ -1,7 +1,7 @@
-import {dude} from '../../helpers/assertions.js';
-import type {IntegrationContext} from '../../helpers/integrationhelper.js';
 
-interface Fixture extends IntegrationContext {  }
+import type { IntegrationContext } from '../../helpers/integrationhelper.js';
+
+interface Fixture extends IntegrationContext { }
 describe('Built-in trading and swapping goods', function(this: Fixture) {
     integration(function(this: Fixture) {
         it('trades a weapon and swaps the recipient’s weapon back through both selectors', function(this: Fixture) {

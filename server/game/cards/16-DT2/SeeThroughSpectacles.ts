@@ -1,12 +1,12 @@
 import { requireContext, requireCard, requireAbility } from '../../types/cardScripts.js';
 import type Player = require('../../player.js');
-import type { ScriptContext, DudeScriptContext } from '../../types/cardScripts.js';
+import type { ScriptContext } from '../../types/cardScripts.js';
 import type AbilityDsl = require('../../abilitydsl.js');
 import GoodsCard = require('../../goodscard.js');
 class SeeThroughSpectacles extends GoodsCard {
     static code = '24159';
     declare private cardContext?: ScriptContext;
-    declare private cardToChange?: import("../../drawcard.js");
+    declare private cardToChange?: import('../../drawcard.js');
     setupCardAbilities(ability: typeof AbilityDsl) {
         this.action({
             title: 'Resolution: See-Through Spectacles',
@@ -22,11 +22,10 @@ class SeeThroughSpectacles extends GoodsCard {
                 const chosenTarget = requireCard(context.target);
                 const resolvedAbility = requireAbility(context);
                 this.cardContext = context;
-                if (chosenTarget.suit === 'Hearts') {
+                if(chosenTarget.suit === 'Hearts') {
                     this.cardToChange = chosenTarget;
                     this.game.promptForValue(context.player, `Change value in ${chosenTarget.value} of ${chosenTarget.suit} to`, 'chooseValue', this, this, (player, value) => !player.drawHand.some(card => card !== chosenTarget && card.value === value));
-                }
-                else {
+                } else {
                     this.untilEndOfShootoutRound(resolvedAbility, ability => ({
                         match: chosenTarget,
                         effect: ability.effects.setSuit('Hearts', this.uuid)

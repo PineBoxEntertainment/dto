@@ -26,10 +26,9 @@ class ElanderBoldman extends DudeCard {
             },
             message: context => {
                 const resolvedPull = requirePull(context);
-                if (resolvedPull.pulledSuit.toLowerCase() === 'clubs') {
+                if(resolvedPull.pulledSuit.toLowerCase() === 'clubs') {
                     this.game.addMessage('{0} uses {1} to pull {2} and discards {3} because pulled card is a club', context.player, this, resolvedPull.pulledCard, context.target);
-                }
-                else {
+                } else {
                     this.game.addMessage('{0} uses {1} to pull {2} and gives {3}\'s Weapon Gadget +3 bullets ', context.player, this, resolvedPull.pulledCard, context.target);
                 }
             },
@@ -37,14 +36,13 @@ class ElanderBoldman extends DudeCard {
                 const chosenTarget = requireDude(context.target);
                 const resolvedAbility = requireAbility(context);
                 const resolvedPull = requirePull(context);
-                if (resolvedPull.pulledSuit.toLowerCase() === 'clubs') {
+                if(resolvedPull.pulledSuit.toLowerCase() === 'clubs') {
                     this.game.resolveGameAction(GameActions.discardCard({ card: chosenTarget }), context);
-                }
-                else {
-                    let weapons = chosenTarget.getAttachmentsByKeywords(['Gadget', 'Weapon']);
-                    if (weapons.length > 1) {
+                } else {
+                    const weapons = chosenTarget.getAttachmentsByKeywords(['Gadget', 'Weapon']);
+                    if(weapons.length > 1) {
                         this.context = Object.assign(context, { target: requireDude(context.target) });
-                        let buttons = weapons.map(weapon => {
+                        const buttons = weapons.map(weapon => {
                             return {
                                 text: weapon.title, method: 'giveBullets', arg: weapon.uuid
                             };
@@ -56,8 +54,7 @@ class ElanderBoldman extends DudeCard {
                             },
                             source: this
                         });
-                    }
-                    else {
+                    } else {
                         this.applyAbilityEffect(resolvedAbility, ability => ({
                             match: weapons[0],
                             effect: [
@@ -71,7 +68,7 @@ class ElanderBoldman extends DudeCard {
     }
     giveBullets(player: Player, arg: string) {
         const stored = requireContext(this.context);
-        let weapon = stored.target.getAttachmentsByKeywords(['Gadget', 'Weapon']).filter(weapon => weapon.uuid === arg);
+        const weapon = stored.target.getAttachmentsByKeywords(['Gadget', 'Weapon']).filter(weapon => weapon.uuid === arg);
         this.applyAbilityEffect(requireAbility(stored), ability => ({
             match: weapon,
             effect: [

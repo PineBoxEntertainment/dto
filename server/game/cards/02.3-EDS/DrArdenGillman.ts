@@ -26,21 +26,19 @@ class DrArdenGillman extends DudeCard {
                     successHandler: context => {
                         const resolvedPull = requirePull(context);
                         let targetAced = false;
-                        if (Number(context.totalPullValue) - 6 >= Number(chosenTarget.getGrit(context))) {
+                        if(Number(context.totalPullValue) - 6 >= Number(chosenTarget.getGrit(context))) {
                             targetAced = true;
                             this.game.resolveGameAction(GameActions.aceCard({ card: chosenTarget }), context)
                                 .thenExecute(() => this.game.addMessage('{0} uses {1} to ace {2}', context.player, this, chosenTarget));
-                        }
-                        else {
+                        } else {
                             shootout.sendHome(chosenTarget, context)
                                 .thenExecute(() => this.game.addMessage('{0} uses {1} to send {2} home', context.player, this, chosenTarget));
                         }
-                        if (resolvedPull.pulledCard.getType() === 'joker' || resolvedPull.pulledSuit === 'Spades') {
-                            if (targetAced) {
+                        if(resolvedPull.pulledCard.getType() === 'joker' || resolvedPull.pulledSuit === 'Spades') {
+                            if(targetAced) {
                                 this.game.resolveGameAction(GameActions.aceCard({ card: this }), context)
                                     .thenExecute(() => this.game.addMessage('{0} uses {1} to ace himself because the pull was a Joker or Spades', context.player, this));
-                            }
-                            else {
+                            } else {
                                 shootout.sendHome(this, context)
                                     .thenExecute(() => this.game.addMessage('{0} uses {1} to send him home because the pull was a Joker or Spades', context.player, this));
                             }

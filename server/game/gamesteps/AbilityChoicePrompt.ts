@@ -7,7 +7,9 @@ class AbilityChoicePrompt<Card = unknown, Player = unknown, Context extends Abil
     // The legacy prompt uses this optional field as its menu source; it does
     // not initialize it from context.source. Preserve that existing behavior.
     declare card?: PromptSource;
-    constructor(game: Game, public context: Context, public choices: AbilityChoice<Context>[]) { super(game); }
+    constructor(game: Game, public context: Context, public choices: AbilityChoice<Context>[]) {
+        super(game);
+    }
     continue() {
         const buttons: PromptButton<Card>[] = this.choices.map(choice => ({ text: choice.text, arg: choice.text, method: 'chooseAbilityChoice' }));
         buttons.push({text: 'Done', method: 'skipResolution'});
@@ -17,7 +19,9 @@ class AbilityChoicePrompt<Card = unknown, Player = unknown, Context extends Abil
     }
     chooseAbilityChoice(_player: Player, choiceText: string) {
         const choice = this.choices.find(choice => choice.text === choiceText);
-        if(choice) { choice.handler(this.context); }
+        if(choice) {
+            choice.handler(this.context);
+        }
         return true;
     }
     skipResolution() {

@@ -15,24 +15,23 @@ class FullMoonBrotherhood extends OutfitCard {
             cost: ability.costs.bootSelf(),
             target: {
                 activePromptTitle: 'Choose a dude',
-                cardCondition: { 
-                    location: 'play area', 
-                    controller: 'opponent', 
+                cardCondition: {
+                    location: 'play area',
+                    controller: 'opponent',
                     condition: card => isDudeCard(card) && (!card.isToken() &&
                         this.owner.cardsInPlay.some(cardInPlay => isDudeCard(cardInPlay) &&
                             cardInPlay.isAdjacent(card.gamelocation)))
                 },
                 cardType: ['dude']
             },
-            message: context => 
-                {
-const chosenTarget = requireDude(context.target);
-return this.game.addMessage('{0} uses {1} on {2} who loses all traits, cannot move via card effects, ' +
+            message: context => {
+                const chosenTarget = requireDude(context.target);
+                return this.game.addMessage('{0} uses {1} on {2} who loses all traits, cannot move via card effects, ' +
                     'and cannot refuse callouts', context.player, this, chosenTarget);
-},
+            },
             handler: context => {
-const chosenTarget = requireDude(context.target);
-const resolvedAbility = requireAbility(context);
+                const chosenTarget = requireDude(context.target);
+                const resolvedAbility = requireAbility(context);
 
                 this.abilityContext = context;
                 this.applyAbilityEffect(resolvedAbility, ability => ({
@@ -55,8 +54,8 @@ const resolvedAbility = requireAbility(context);
                         source: this
                     });
                 };
-                this.game.onceConditional('onCardLeftPlay', { 
-                    condition: event => event.card === chosenTarget 
+                this.game.onceConditional('onCardLeftPlay', {
+                    condition: event => event.card === chosenTarget
                 }, () => eventHandler());
                 this.game.once('onRoundEnded', () => this.game.removeListener('onCardLeftPlay', eventHandler));
             }
@@ -75,6 +74,5 @@ const resolvedAbility = requireAbility(context);
         return true;
     }
 }
-
 
 export = FullMoonBrotherhood;

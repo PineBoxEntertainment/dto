@@ -1,6 +1,6 @@
-import { requireContext, requireAbility, requireCard, requireDude } from '../../types/cardScripts.js';
+import { requireContext, requireAbility, requireCard } from '../../types/cardScripts.js';
 import type Player = require('../../player.js');
-import type { ScriptContext, DudeScriptContext, ScriptReactionContext } from '../../types/cardScripts.js';
+import type { ScriptContext } from '../../types/cardScripts.js';
 import ActionCard = require('../../actioncard.js');
 import PhaseNames = require('../../Constants/PhaseNames.js');
 class OneEyedJacksAreWild extends ActionCard {
@@ -21,7 +21,7 @@ class OneEyedJacksAreWild extends ActionCard {
                 const chosenTarget = requireCard(context.target);
                 this.cardContext = Object.assign(context, { target: requireCard(context.target) });
                 this.game.promptForValue(context.player, `Change value in ${chosenTarget.value} of ${chosenTarget.suit} to`, 'chooseValue', this, this);
-                if (this.game.currentPhase === PhaseNames.Gambling) {
+                if(this.game.currentPhase === PhaseNames.Gambling) {
                     context.player.drawCardsToHand(1, context);
                     this.game.addMessage('{0} uses {1} to draw a card', context.player, this);
                 }

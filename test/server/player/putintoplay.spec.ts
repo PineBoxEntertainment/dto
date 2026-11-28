@@ -7,31 +7,31 @@ import type DudeCard=require('../../../server/game/dudecard.js');
 
 interface Fixture {
     player: WithSpies<Player, 'addOutfitToTown'>;
-    gameSpy: WithSpies<Game, 'queueSimpleStep'|'queueStep'|'raiseEvent'|'addMessage'|'takeControl'|'isSolo'>;
-    cardSpy: WithSpies<DudeCard, 'getCost'|'isUnique'|'applyPersistentEffects'|'moveTo'|'isToken'|'getType'|'moveToLocation'|'entersPlay'|'hasKeyword'|'isGadget'>;
+    gameSpy: WithSpies<Game, 'queueSimpleStep' | 'queueStep' | 'raiseEvent' | 'addMessage' | 'takeControl' | 'isSolo'>;
+    cardSpy: WithSpies<DudeCard, 'getCost' | 'isUnique' | 'applyPersistentEffects' | 'moveTo' | 'isToken' | 'getType' | 'moveToLocation' | 'entersPlay' | 'hasKeyword' | 'isGadget'>;
     context: { costs: { ghostrock: number
-} }; opponent: WithSpies<Player, 'addOutfitToTown'>; }
+    } }; opponent: WithSpies<Player, 'addOutfitToTown'>; }
 import AttachmentPrompt=require('../../../server/game/gamesteps/attachmentprompt.js');
 import Player=require('../../../server/game/player.js');
 
 describe('Player', function(this: Fixture) {
     beforeEach(function(this: Fixture) {
-        this.gameSpy=spiedGame(['queueSimpleStep', 'queueStep', 'raiseEvent', 'addMessage', 'takeControl', 'isSolo']);
-        this.player=spyMethods(new Player('1', { username: 'Player 1', settings: {} }, true, this.gameSpy), ['addOutfitToTown']);
+        this.gameSpy = spiedGame(['queueSimpleStep', 'queueStep', 'raiseEvent', 'addMessage', 'takeControl', 'isSolo']);
+        this.player = spyMethods(new Player('1', { username: 'Player 1', settings: {} }, true, this.gameSpy), ['addOutfitToTown']);
         this.player.initialise();
 
         this.gameSpy.queueSimpleStep.and.callFake((func: () => unknown) => func());
 
-        this.cardSpy=spiedDude([
+        this.cardSpy = spiedDude([
             'getCost', 'isUnique', 'applyPersistentEffects', 'moveTo', 'isToken', 'getType', 'moveToLocation',
             'entersPlay', 'hasKeyword', 'isGadget'
         ]);
-        this.cardSpy.controller=this.player;
-        this.cardSpy.owner=this.player;
+        this.cardSpy.controller = this.player;
+        this.cardSpy.owner = this.player;
         this.player.hand.push(this.cardSpy);
-        this.cardSpy.location='hand';
+        this.cardSpy.location = 'hand';
         this.cardSpy.getType.and.returnValue('dude');
-        this.context={
+        this.context = {
             costs: { ghostrock: 1 }
         };
     });
@@ -71,7 +71,7 @@ describe('Player', function(this: Fixture) {
 
         describe('when the playing type is setup', function(this: Fixture) {
             beforeEach(function(this: Fixture) {
-                this.gameSpy.currentPhase='setup';
+                this.gameSpy.currentPhase = 'setup';
                 this.player.putIntoPlay(this.cardSpy, { playingType: 'setup', context: this.context });
             });
             it('should add the card to cards in play', function(this: Fixture) {
@@ -90,12 +90,12 @@ describe('Player', function(this: Fixture) {
 
         describe('when the card is not controlled by the player', function(this: Fixture) {
             beforeEach(function(this: Fixture) {
-                this.opponent=spyMethods(new Player('2', { username: 'Player 2', settings: {} }, true, this.gameSpy), ['addOutfitToTown']);
+                this.opponent = spyMethods(new Player('2', { username: 'Player 2', settings: {} }, true, this.gameSpy), ['addOutfitToTown']);
                 this.opponent.initialise();
-                this.cardSpy.controller=this.opponent;
-                this.cardSpy.owner=this.opponent;
+                this.cardSpy.controller = this.opponent;
+                this.cardSpy.owner = this.opponent;
                 this.opponent.hand.push(this.cardSpy);
-                this.player.hand=[];
+                this.player.hand = [];
 
                 this.player.putIntoPlay(this.cardSpy, { playingType: 'shoppin', context: this.context });
             });

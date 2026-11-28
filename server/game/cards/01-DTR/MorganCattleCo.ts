@@ -24,9 +24,9 @@ class MorganCattleCo extends OutfitCard {
             },
             handler: context => {
                 const chosenTarget = requireCard(context.target);
-                let bootedDude = requireDude(context.costs.boot);
+                const bootedDude = requireDude(context.costs.boot);
                 this.game.resolveStandardAbility(StandardActions.putIntoPlayWithReduction(Number(bootedDude.influence), 0, () => {
-                    if (chosenTarget.location === 'play area') {
+                    if(chosenTarget.location === 'play area') {
                         this.game.resolveGameAction(GameActions.moveDude({
                             card: bootedDude,
                             targetUuid: chosenTarget.uuid

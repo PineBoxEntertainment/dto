@@ -23,10 +23,10 @@ class CannotRestriction<Context extends RestrictionContext<Context> = Restrictio
     }
 
     isMatch(type: string, abilityContext: Context, targetController: unknown) {
-        let abilityPlayType = abilityContext.ability ? abilityContext.ability.playTypePlayed(abilityContext) : 'game';
+        const abilityPlayType = abilityContext.ability ? abilityContext.ability.playTypePlayed(abilityContext) : 'game';
         return (this.type === type || this.type === 'any') &&
-            (this.playType === abilityPlayType || this.playType === 'any') && 
-            this.matchesController(abilityContext.player, targetController) && 
+            (this.playType === abilityPlayType || this.playType === 'any') &&
+            this.matchesController(abilityContext.player, targetController) &&
             this.checkCondition(abilityContext);
     }
 

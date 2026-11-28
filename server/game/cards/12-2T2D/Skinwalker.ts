@@ -21,7 +21,7 @@ class Skinwalker extends DudeCard {
             handler: context => {
                 this.abilityContext = context;
                 this.bootableAttachments = requireShootout(this.game).getPosseByPlayer(findOpponent(this.controller))?.getAttachments(card => !card.booted) ?? [];
-                if (this.bootableAttachments.length) {
+                if(this.bootableAttachments.length) {
                     this.game.promptWithMenu(context.player, this, {
                         activePrompt: {
                             menuTitle: 'Choose one',
@@ -32,8 +32,7 @@ class Skinwalker extends DudeCard {
                         },
                         source: this
                     });
-                }
-                else {
+                } else {
                     this.giveBullets(context.player);
                 }
             }

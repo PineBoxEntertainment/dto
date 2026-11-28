@@ -12,11 +12,11 @@ class WylieJenks extends DudeCard {
         });
     }
     getWantedDudesInOpposingPosse() {
-        if (!this.game.shootout) {
+        if(!this.game.shootout) {
             return 0;
         }
         const oppPosse = this.game.shootout.getPosseByPlayer(this.game.getPlayers().find(player => player === this.controller.getOpponent()));
-        if (!oppPosse) {
+        if(!oppPosse) {
             return 0;
         }
         return oppPosse.getDudes(dude => dude.isWanted()).length;

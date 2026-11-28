@@ -2,8 +2,7 @@ import type { ResolutionStage, AbilityMessageSpec } from './abilities.js';
 import type { AbilityPlayType } from './resolution.js';
 import type { EventNode } from './events.js';
 import type { SelectableCard, SelectionContext } from './selectors.js';
-import type { TargetingGame, TargetContext, TargetProperties, PlayerChoiceProperties,
-    CardSelectionProperties, TargetSelectPrompt, SpecialTarget } from './prompts.js';
+import type { TargetingGame, TargetContext, TargetProperties, PlayerChoiceProperties, CardSelectionProperties, TargetSelectPrompt, SpecialTarget } from './prompts.js';
 
 // Capabilities used by ability definitions, not full engine classes.
 export interface AbilityCost<Context> {
@@ -72,7 +71,7 @@ export interface AbilityDefinitionContext<Card extends SelectableCard, Player> e
 }
 export type ActionPlayType = Exclude<AbilityPlayType, 'react'>;
 export type TriggeringPlayer = 'controller' | 'owner' | 'any';
-export interface PlayTypePlayer<Card> {
+export interface PlayTypePlayer<_Card> {
     isSpectator(): boolean;
     isAllowed(card: unknown, triggeringPlayer: TriggeringPlayer): boolean | null | undefined;
 }

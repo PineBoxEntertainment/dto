@@ -45,38 +45,55 @@ class GameRouter extends EventEmitter<RouterEvents> {
         super();
         Object.setPrototypeOf(this.workers, null);
         const configService = options.configService || ServiceFactory.configService();
-        if(options.gameService) { this.gameService = options.gameService; }
-        else {
+        if(options.gameService) {
+            this.gameService = options.gameService;
+        } else {
             this.database = monk(requiredConfig(configService, 'dbPath'));
             this.gameService = new GameService(this.database);
         }
         this.workerTimeout = configService.getValue('workerTimeout') || 1;
         this.router = options.transport || createTransport('router');
         this.router.on('error', err => logger.error(err));
-        this.router.bind(`tcp://0.0.0.0:${configService.getValue('mqPort')}`, err => { if(err) { logger.info(err); } });
+        this.router.bind(`tcp://0.0.0.0:${configService.getValue('mqPort')}`, err => {
+            if(err) {
+                logger.info(err);
+            }
+        });
         this.router.on('message', this.onMessage.bind(this));
         this.timer = setInterval(this.checkTimeouts.bind(this), 1000 * 60);
     }
     startGame(game: RoutableGame) {
         const node = this.getNextAvailableGameNode();
-        if(!node) { logger.error('Could not find new node for game'); return; }
+        if(!node) {
+            logger.error('Could not find new node for game'); return;
+        }
         const message = this.prepareMessage({ command: 'STARTGAME', arg: game.getStartGameDetails() });
-        if(!message) { return; }
+        if(!message) {
+            return;
+        }
         void this.gameService.create(game.getSaveState()).catch((err: unknown) => logger.error(err));
         node.numGames++;
         this.sendMessage(node.identity, message);
         return node;
     }
     addSpectator(game: Pick<RoutableGame, 'id' | 'node'>, user: UserDetails) {
-        if(!game.node) { return; }
+        if(!game.node) {
+            return;
+        }
         const message = this.prepareMessage({ command: 'SPECTATOR', arg: { game, user } });
-        if(message) { this.sendMessage(game.node.identity, message); }
+        if(message) {
+            this.sendMessage(game.node.identity, message);
+        }
     }
     getNextAvailableGameNode(): GameNode | undefined {
         let selected: GameNode | undefined;
         for(const worker of Object.values(this.workers)) {
-            if(!worker || (worker.maxGames !== undefined && worker.numGames >= worker.maxGames) || worker.disabled || worker.disconnected) { continue; }
-            if(!selected || selected.numGames > worker.numGames) { selected = worker; }
+            if(!worker || (worker.maxGames !== undefined && worker.numGames >= worker.maxGames) || worker.disabled || worker.disconnected) {
+                continue;
+            }
+            if(!selected || selected.numGames > worker.numGames) {
+                selected = worker;
+            }
         }
         return selected;
     }
@@ -86,24 +103,55 @@ class GameRouter extends EventEmitter<RouterEvents> {
             status: worker.disconnected ? 'disconnected' : worker.disabled ? 'disabled' : 'active', version: worker.version
         }));
     }
-    disableNode(name: string) { const worker = this.workers[name]; if(!worker) { return false; } worker.disabled = true; return true; }
-    enableNode(name: string) { const worker = this.workers[name]; if(!worker) { return false; } worker.disabled = false; return true; }
-    toggleNode(name: string) { const worker = this.workers[name]; if(!worker) { return false; } worker.disabled = !worker.disabled; return true; }
-    restartNode(name: string) { if(!this.workers[name]) { return false; } return this.sendCommand(name, 'RESTART', {}); }
-    notifyFailedConnect(game: Pick<RoutableGame, 'id' | 'node'>, username: string) {
-        if(game.node) { this.sendCommand(game.node.identity, 'CONNECTFAILED', { gameId: game.id, username }); }
+    disableNode(name: string) {
+        const worker = this.workers[name]; if(!worker) {
+            return false;
+        } worker.disabled = true; return true;
     }
-    closeGame(game: Pick<RoutableGame, 'id' | 'node'>) { if(game.node) { this.sendCommand(game.node.identity, 'CLOSEGAME', { gameId: game.id }); } }
+    enableNode(name: string) {
+        const worker = this.workers[name]; if(!worker) {
+            return false;
+        } worker.disabled = false; return true;
+    }
+    toggleNode(name: string) {
+        const worker = this.workers[name]; if(!worker) {
+            return false;
+        } worker.disabled = !worker.disabled; return true;
+    }
+    restartNode(name: string) {
+        if(!this.workers[name]) {
+            return false;
+        } return this.sendCommand(name, 'RESTART', {});
+    }
+    notifyFailedConnect(game: Pick<RoutableGame, 'id' | 'node'>, username: string) {
+        if(game.node) {
+            this.sendCommand(game.node.identity, 'CONNECTFAILED', { gameId: game.id, username });
+        }
+    }
+    closeGame(game: Pick<RoutableGame, 'id' | 'node'>) {
+        if(game.node) {
+            this.sendCommand(game.node.identity, 'CLOSEGAME', { gameId: game.id });
+        }
+    }
 
     onMessage(...frames: Buffer[]) {
         let message;
-        try { message = parseWorkerMessage(frames); }
-        catch(err) { logger.info(err); return; }
+        try {
+            message = parseWorkerMessage(frames);
+        } catch(err) {
+            logger.info(err); return;
+        }
         const identity = frames[0]?.toString();
-        if(!identity) { logger.info('Invalid ZeroMQ worker identity'); return; }
+        if(!identity) {
+            logger.info('Invalid ZeroMQ worker identity'); return;
+        }
         let worker = this.workers[identity];
-        if(!worker && message.command !== 'HELLO') { logger.error('Message received for unknown worker', identity); return; }
-        if(worker?.disconnected) { logger.info(`Worker ${identity} came back`); worker.disconnected = false; }
+        if(!worker && message.command !== 'HELLO') {
+            logger.error('Message received for unknown worker', identity); return;
+        }
+        if(worker?.disconnected) {
+            logger.info(`Worker ${identity} came back`); worker.disconnected = false;
+        }
         switch(message.command) {
             case 'HELLO':
                 // Install the worker before notifying consumers; callbacks may
@@ -114,42 +162,68 @@ class GameRouter extends EventEmitter<RouterEvents> {
                 this.emit('onWorkerStarted', identity);
                 this.emit('onNodeReconnected', identity, message.arg.games);
                 break;
-            case 'PONG': if(worker) { worker.pingSent = undefined; } else { logger.error('PONG received for unknown worker'); } break;
+            case 'PONG': if(worker) {
+                worker.pingSent = undefined;
+            } else {
+                logger.error('PONG received for unknown worker');
+            } break;
             case 'GAMEWIN': void this.gameService.update(message.arg.game).catch((err: unknown) => logger.error(err)); break;
             case 'REMATCH':
                 void this.gameService.update(message.arg.game).catch((err: unknown) => logger.error(err));
-                if(worker) { worker.numGames--; } else { logger.error('Got close game for non existant worker', identity); }
+                if(worker) {
+                    worker.numGames--;
+                } else {
+                    logger.error('Got close game for non existant worker', identity);
+                }
                 this.emit('onGameRematch', message.arg.game);
                 break;
             case 'GAMECLOSED':
-                if(worker) { worker.numGames--; } else { logger.error('Got close game for non existant worker', identity); }
+                if(worker) {
+                    worker.numGames--;
+                } else {
+                    logger.error('Got close game for non existant worker', identity);
+                }
                 this.emit('onGameClosed', message.arg.game);
                 break;
             case 'PLAYERLEFT':
-                if(!message.arg.spectator) { void this.gameService.update(message.arg.game).catch((err: unknown) => logger.error(err)); }
+                if(!message.arg.spectator) {
+                    void this.gameService.update(message.arg.game).catch((err: unknown) => logger.error(err));
+                }
                 this.emit('onPlayerLeft', message.arg.gameId, message.arg.player);
                 break;
         }
-        if(worker) { worker.lastMessage = Date.now(); }
+        if(worker) {
+            worker.lastMessage = Date.now();
+        }
     }
     private prepareMessage(value: unknown): RouterToNodeMessage | undefined {
         try {
             const serialized: unknown = JSON.parse(JSON.stringify(value));
-            if(!isRouterMessage(serialized)) { throw new Error('Invalid outgoing ZeroMQ command or payload'); }
+            if(!isRouterMessage(serialized)) {
+                throw new Error('Invalid outgoing ZeroMQ command or payload');
+            }
             return serialized;
-        } catch(err) { logger.info(err); return undefined; }
+        } catch(err) {
+            logger.info(err); return undefined;
+        }
     }
-    private sendMessage(identity: string, message: RouterToNodeMessage) { this.router.send([identity, '', JSON.stringify(message)]); }
+    private sendMessage(identity: string, message: RouterToNodeMessage) {
+        this.router.send([identity, '', JSON.stringify(message)]);
+    }
     sendCommand(identity: string, ...[command, arg]: RouterCommandArguments): boolean {
         const message = this.prepareMessage({ command, arg });
-        if(!message) { return false; }
+        if(!message) {
+            return false;
+        }
         this.sendMessage(identity, message);
         return true;
     }
     checkTimeouts() {
         const now = Date.now(), timeout = this.workerTimeout * 60 * 1000;
         for(const worker of Object.values(this.workers)) {
-            if(!worker || worker.disconnected) { continue; }
+            if(!worker || worker.disconnected) {
+                continue;
+            }
             if(worker.pingSent && now - worker.pingSent > timeout) {
                 logger.info('worker', worker.identity + ' timed out'); worker.disconnected = true;
                 this.emit('onWorkerTimedOut', worker.identity);
@@ -161,7 +235,9 @@ class GameRouter extends EventEmitter<RouterEvents> {
     close() {
         clearInterval(this.timer);
         this.router.close();
-        if(this.database) { void this.database.close().catch((err: unknown) => logger.error(err)); }
+        if(this.database) {
+            void this.database.close().catch((err: unknown) => logger.error(err));
+        }
     }
 }
 export = GameRouter;

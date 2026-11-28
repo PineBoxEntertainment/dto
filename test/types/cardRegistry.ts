@@ -9,9 +9,13 @@ export function cardRegistryContracts(player: Player, directory: string, code: s
     const registry: CardRegistry = loadCards(directory);
     const pilot: RegisteredCardConstructor = Shotgun;
     const card: unknown = new pilot(player, {code: pilot.code, type_code: 'goods'});
-    if(card instanceof DrawCard) { card.applyPersistentEffects(); }
+    if(card instanceof DrawCard) {
+        card.applyPersistentEffects();
+    }
     const registered = Cards[code];
-    if(registered) { new registered(player, {code, type_code: 'dude'}); }
+    if(registered) {
+        new registered(player, {code, type_code: 'dude'});
+    }
     // @ts-expect-error Missing codes must be checked before construction.
     new registry[code](player, {});
     // @ts-expect-error Registered scripts require a real engine owner.

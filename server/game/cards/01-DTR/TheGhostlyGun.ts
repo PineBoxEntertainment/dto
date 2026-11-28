@@ -1,5 +1,5 @@
 import type Player = require('../../player.js');
-import type DrawCard = require('../../drawcard.js');
+
 import { requireContext, type ScriptContext } from '../../types/cardScripts.js';
 import { requireCard } from '../../types/cardScripts.js';
 import DudeCard = require('../../dudecard.js');
@@ -40,14 +40,14 @@ class TheGhostlyGun extends DudeCard {
                 const selectedCard = requireCard(card);
                 this.game.resolveGameAction(GameActions.discardCard({ card: selectedCard }), context).thenExecute(() => {
                     this.game.addMessage('{0} uses {1} to put him into their draw hand, set his value to {2} and suit to {3} and discards {4}', player, this, this.value, this.suit, selectedCard);
-                    if (selectedCard !== this) {
+                    if(selectedCard !== this) {
                         player.determineHandResult('\'s hand has been changed to');
                     }
                 });
                 return true;
             },
             onCancel: player => {
-                if (player.drawHand.length > 5) {
+                if(player.drawHand.length > 5) {
                     return false;
                 }
                 return true;

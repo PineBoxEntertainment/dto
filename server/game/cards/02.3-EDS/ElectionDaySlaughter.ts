@@ -14,7 +14,7 @@ class ElectionDaySlaughter extends ActionCard {
             target: 'townsquare',
             message: context => this.game.addMessage('{0} plays {1} on {2}', context.player, this, context.target),
             handler: context => {
-                if (this.game.getNumberOfPlayers() > 1) {
+                if(this.game.getNumberOfPlayers() > 1) {
                     const opponent = requireOpponent(context.player);
                     this.game.promptForSelect(opponent, {
                         activePromptTitle: 'Select a dude to unboot',
@@ -38,7 +38,7 @@ class ElectionDaySlaughter extends ActionCard {
             },
             onSuccess: (job, jobContext) => {
                 const context = requireContext(jobContext);
-                if (this.game.getNumberOfPlayers() > 1) {
+                if(this.game.getNumberOfPlayers() > 1) {
                     const opponent = requireOpponent(context.player);
                     this.game.promptForSelect(opponent, {
                         activePromptTitle: 'Select a dude to ace',
@@ -49,7 +49,7 @@ class ElectionDaySlaughter extends ActionCard {
                         numCards: 1,
                         mode: 'exactly',
                         onSelect: (player, cards) => {
-                            if (!Array.isArray(cards)) {
+                            if(!Array.isArray(cards)) {
                                 throw new TypeError('Expected the job casualty selection');
                             }
                             const selectedCards = cards.map(requireDude);

@@ -32,7 +32,9 @@ function fixture(casterCount = 1) {
     for(let index = 0; index < casterCount; index++) {
         const caster = new DudeCard(player, {type_code: 'dude'});
         caster.location = 'play area';
-        caster.canCastSpell = function(spell) { return this.location === 'play area' && spell === card; };
+        caster.canCastSpell = function(spell) {
+            return this.location === 'play area' && spell === card;
+        };
         caster.getSkillForCard = () => 'shaman';
         player.cardsInPlay.push(caster);
     }
@@ -63,7 +65,9 @@ describe('spell lifecycle', () => {
         spell.executeSpell(context);
         const prompt = game.promptForSelect.calls.mostRecent().args[1] as Parameters<Game['promptForSelect']>[1];
         const condition = prompt.cardCondition;
-        if(typeof condition !== 'function') { throw new Error('Expected caster predicate'); }
+        if(typeof condition !== 'function') {
+            throw new Error('Expected caster predicate');
+        }
         expect(prompt.context).toBe(context); expect(prompt.activePromptTitle).toBe('Select spell caster for Test spell');
         expect(condition(casterAt(player, 0), undefined)).toBe(true); expect(condition(cardFixture(player), undefined)).toBe(false);
         expect(player.pullForSkill).not.toHaveBeenCalled();
@@ -80,7 +84,9 @@ describe('spell lifecycle', () => {
         const {spell, player} = fixture();
         expect(spell.canBeCasted(player)).toBe(casterAt(player, 0));
         const caster = player.cardsInPlay[0];
-        if(!(caster instanceof DudeCard)) { throw new Error('Expected caster'); }
+        if(!(caster instanceof DudeCard)) {
+            throw new Error('Expected caster');
+        }
         caster.canCastSpell = () => false;
         expect(spell.canBeCasted(player)).toBeUndefined();
     });
@@ -160,6 +166,8 @@ describe('spell lifecycle', () => {
 
 function casterAt(player: Player, index: number): DudeCard {
     const card = player.cardsInPlay[index];
-    if(!(card instanceof DudeCard)) { throw new Error('Expected spell caster'); }
+    if(!(card instanceof DudeCard)) {
+        throw new Error('Expected spell caster');
+    }
     return card;
 }

@@ -56,14 +56,14 @@ class TheSanatorium extends OutfitCard {
     }
     sanatoriumBonus(player: Player, arg: string) {
         const context = requireContext(this.abilityContext), abilityContext = requireAbility(context);
-        if (arg === 'inf') {
+        if(arg === 'inf') {
             this.applyAbilityEffect(abilityContext, ability => ({
                 match: context.target,
                 effect: ability.effects.modifyInfluence(1)
             }));
             this.game.addMessage('{0} uses {1} to give {2} +1 influence', context.player, this, context.target);
         }
-        if (arg === 'huck') {
+        if(arg === 'huck') {
             this.applyAbilityEffect(abilityContext, ability => ({
                 match: context.target,
                 effect: ability.effects.modifySkillRating('huckster', 1)

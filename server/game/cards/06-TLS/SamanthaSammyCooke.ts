@@ -19,12 +19,12 @@ class SamanthaSammyCooke extends DudeCard {
             },
             handler: context => {
                 const chosenTarget = requireCard(context.target);
-                if (chosenTarget.hasKeyword('Horse')) {
+                if(chosenTarget.hasKeyword('Horse')) {
                     context.player.handlePull({
                         successCondition: pulledValue => pulledValue > Number(chosenTarget.value),
                         successHandler: () => {
                             this.game.addMessage('{0} uses {1} to successfuly catch {2}', context.player, this, chosenTarget);
-                            if (context.player.attach(chosenTarget, this, 'ability')) {
+                            if(context.player.attach(chosenTarget, this, 'ability')) {
                                 return;
                             }
                             this.game.addMessage('{0} cannot attach {1} to {2}, and is discarded', context.player, chosenTarget, this);
@@ -34,8 +34,7 @@ class SamanthaSammyCooke extends DudeCard {
                         },
                         source: this
                     }, context);
-                }
-                else {
+                } else {
                     this.game.resolveGameAction(GameActions.discardCard({ card: chosenTarget }), context);
                     this.game.addMessage('{0} uses {1} to discard {2}', context.player, this, chosenTarget);
                 }

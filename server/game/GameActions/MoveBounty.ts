@@ -18,13 +18,13 @@ class MoveBounty extends GameAction<BountyTransferProperties> {
     }
 
     createEvent({ from, to, amount = 1 }: BountyTransferProperties) {
-        let appliedBounty = Math.min(from.bounty, amount);
+        const appliedBounty = Math.min(from.bounty, amount);
         return this.event('onCardBountyMoved', { source: from, target: to, bounty: appliedBounty }, event => {
-            event.thenAttachEvent(RemoveBounty.createEvent({ 
+            event.thenAttachEvent(RemoveBounty.createEvent({
                 card: event.source,
                 amount: event.bounty
             }));
-            event.thenAttachEvent(AddBounty.createEvent({ 
+            event.thenAttachEvent(AddBounty.createEvent({
                 card: event.target,
                 amount: event.bounty
             }));

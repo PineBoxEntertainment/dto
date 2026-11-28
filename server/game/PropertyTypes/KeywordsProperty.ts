@@ -30,7 +30,7 @@ class KeywordsProperty {
             return;
         }
 
-        var firstLine = keywords.split('\n')[0];
+        const firstLine = keywords.split('\n')[0];
 
         if(firstLine.indexOf('*') !== -1) {
             firstLine.split('*').forEach(keyword => this.addKeyword(keyword, true));
@@ -40,12 +40,12 @@ class KeywordsProperty {
     }
 
     setPrintedValues(results: RegExpExecArray) {
-        let keywordName = results[1].toLowerCase().trim();
-        this.printedData.push(keywordName);   
+        const keywordName = results[1].toLowerCase().trim();
+        this.printedData.push(keywordName);
         if(!results[2]) {
             return;
         }
-        let value = parseInt(results[2]);
+        const value = parseInt(results[2]);
         if(isNaN(Number(results[2]))) {
             return;
         }
@@ -57,14 +57,14 @@ class KeywordsProperty {
     }
 
     addKeyword(keyword: string, isPrinted = false) {
-        let results = /([a-z A-Z-]+)(\d*)$/.exec(keyword.toLowerCase().trim());  
+        const results = /([a-z A-Z-]+)(\d*)$/.exec(keyword.toLowerCase().trim());
         if(results) {
             this.add(results[1].trim());
             if(isPrinted) {
                 this.setPrintedValues(results);
             }
         }
-    } 
+    }
 
     removeKeyword(keyword: string) {
         this.remove(keyword);
@@ -98,7 +98,7 @@ class KeywordsProperty {
     }
 
     clone() {
-        let cloned = new KeywordsProperty();
+        const cloned = new KeywordsProperty();
         cloned.data = this.data.clone();
         cloned.printedData = [...this.printedData];
         cloned.modifiers = {...this.modifiers};
@@ -113,16 +113,16 @@ class KeywordsProperty {
         if(!this.data.contains(skillName)) {
             return;
         }
-        let skill = this.modifiers[skillName];
+        const skill = this.modifiers[skillName];
         if(!skill) {
             return;
         }
         if(printed) {
             return skill.printed;
-        } 
+        }
         if(Number(skill.printed) + skill.modifier < 0) {
             return 0;
-        } 
+        }
         return Number(skill.printed) + skill.modifier;
     }
 
@@ -131,43 +131,43 @@ class KeywordsProperty {
         if(!skill) {
             throw new TypeError('Unknown skill modifier');
         }
-        skill.modifier += amount;   
+        skill.modifier += amount;
     }
 
     getDifficulty(printed = false) {
-        let difficulty = this.modifiers['difficulty'];
+        const difficulty = this.modifiers['difficulty'];
         if(!difficulty) {
             return;
         }
         if(printed) {
             return difficulty.printed;
-        } 
+        }
         if(Number(difficulty.printed) + difficulty.modifier < 0) {
             return 0;
-        } 
+        }
         return Number(difficulty.printed) + difficulty.modifier;
     }
 
     modifyDifficulty(amount: number) {
-        this.modifiers['difficulty'].modifier += amount;   
+        this.modifiers['difficulty'].modifier += amount;
     }
 
     getExperienceLevel(printed = false) {
-        let experienced = this.modifiers['experienced'];
+        const experienced = this.modifiers['experienced'];
         if(!experienced) {
             return 0;
         }
         if(printed) {
             return experienced.printed;
-        } 
+        }
         if(Number(experienced.printed) + experienced.modifier < 0) {
             return 0;
-        } 
+        }
         return Number(experienced.printed) + experienced.modifier;
     }
 
     modifyExperienceLevel(amount: number) {
-        this.modifiers['experienced'].modifier += amount;   
+        this.modifiers['experienced'].modifier += amount;
     }
 }
 

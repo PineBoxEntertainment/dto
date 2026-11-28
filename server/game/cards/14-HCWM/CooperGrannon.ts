@@ -18,13 +18,12 @@ class CooperGrannon extends DudeCard {
             ],
             handler: context => {
                 const pulls: PullInfo[] = [requirePull(context)];
-                if (requireCard(context.costs.boot).hasKeyword('experimental')) {
+                if(requireCard(context.costs.boot).hasKeyword('experimental')) {
                     context.player.pull((pulledCard, pulledValue, pulledSuit) => {
                         pulls.push({ pulledCard, pulledValue, pulledSuit });
                         this.grannonPullsHandler(pulls, context);
                     }, true, { context });
-                }
-                else {
+                } else {
                     this.grannonPullsHandler(pulls, context);
                 }
             }
@@ -32,7 +31,7 @@ class CooperGrannon extends DudeCard {
     }
     grannonPullsHandler(pulls: PullInfo[], context: ScriptContext) {
         pulls.forEach(pull => {
-            switch (pull.pulledSuit?.toLowerCase()) {
+            switch(pull.pulledSuit?.toLowerCase()) {
                 case 'diams':
                     this.game.resolveGameAction(GameActions.drawCards({
                         player: context.player,

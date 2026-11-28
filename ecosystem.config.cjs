@@ -13,6 +13,7 @@ const shared = {
         TOWNSQUARE_LOG_DIR: process.env.TOWNSQUARE_LOG_DIR || path.join(root, 'server/logs')
     }
 };
+
 module.exports = { apps: [
     { ...shared, name: process.env.TOWNSQUARE_LOBBY_NAME || 'townsquare-lobby', script: path.join(root, 'dist/index.js'),
         env: { ...shared.env, ...(process.env.LOBBY_PORT ? { PORT: process.env.LOBBY_PORT } : {}) } },

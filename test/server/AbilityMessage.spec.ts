@@ -17,7 +17,7 @@ describe('AbilityMessage', function(this: Fixture) {
     describe('.create()', function(this: Fixture) {
         describe('when nothing is passed in', function(this: Fixture) {
             it('creates a nullable message', function(this: Fixture) {
-                let message = AbilityMessage.create(null);
+                const message = AbilityMessage.create(null);
                 message.output(this.outputterSpy, this.context);
 
                 expect(this.outputterSpy.addMessage).not.toHaveBeenCalled();
@@ -26,8 +26,8 @@ describe('AbilityMessage', function(this: Fixture) {
 
         describe('when a function is passed', function(this: Fixture) {
             it('creates an object that wraps the function', function(this: Fixture) {
-                let spy = jasmine.createSpy('outputFunc');
-                let message = AbilityMessage.create(spy);
+                const spy = jasmine.createSpy('outputFunc');
+                const message = AbilityMessage.create(spy);
                 message.output(this.outputterSpy, this.context);
 
                 expect(spy).toHaveBeenCalledWith(this.context);
@@ -36,14 +36,14 @@ describe('AbilityMessage', function(this: Fixture) {
 
         describe('when just a format string is passed', function(this: Fixture) {
             it('creates a message with the specified format and no extra args', function(this: Fixture) {
-                let message = AbilityMessage.create('{player} uses {source} to kill {target}');
+                const message = AbilityMessage.create('{player} uses {source} to kill {target}');
                 message.output(this.outputterSpy, this.context);
 
                 expect(this.outputterSpy.addMessage).toHaveBeenCalledWith('{0} uses {1} to kill {2}', 'PLAYER_OBJ', 'SOURCE_OBJ', 'TARGET_OBJ');
             });
 
             it('replaces all instances of the format argument', function(this: Fixture) {
-                let message = AbilityMessage.create('{player} uses {source} to kneel {source}');
+                const message = AbilityMessage.create('{player} uses {source} to kneel {source}');
                 message.output(this.outputterSpy, this.context);
 
                 expect(this.outputterSpy.addMessage).toHaveBeenCalledWith('{0} uses {1} to kneel {1}', 'PLAYER_OBJ', 'SOURCE_OBJ', 'TARGET_OBJ');
@@ -52,7 +52,7 @@ describe('AbilityMessage', function(this: Fixture) {
 
         describe('when a property object is passed', function(this: Fixture) {
             it('creates a message with the specified properties', function(this: Fixture) {
-                let message = AbilityMessage.create({
+                const message = AbilityMessage.create({
                     format: '{player} uses {source} to place {target} in {targetOwner}\'s discard pile',
                     args: {
                         targetOwner: () => 'TARGET_OWNER_OBJ'

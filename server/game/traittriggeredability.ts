@@ -4,7 +4,7 @@ import type { AbilityTriggerEvent, HandlerReplacingEvent, TraitReactionCard, Rea
     TriggerGame, ReactionContext } from './types/triggeredAbilities.js';
 
 /**
- * @typedef {Object} TraitAbilityProperties 
+ * @typedef {Object} TraitAbilityProperties
  * Represents a forced reaction ability provided by card text.
  *
  * Properties:

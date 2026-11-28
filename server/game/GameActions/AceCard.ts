@@ -17,7 +17,7 @@ class AceCard extends GameAction<LeavingProperties> {
     }
 
     createEvent({ card, canPrevent = true, options = { isCardEffect: true }, context }: LeavingProperties) {
-        let params: EventPayloads<LeavingCard, LeavingPlayer, ActionContext>['onCardAced'] = {
+        const params: EventPayloads<LeavingCard, LeavingPlayer, ActionContext>['onCardAced'] = {
             card: card,
             canPrevent: canPrevent,
             originalLocation: card.location,
@@ -32,7 +32,9 @@ class AceCard extends GameAction<LeavingProperties> {
         return this.event('onCardAced', params, event => {
             if(event.originalLocation === 'play area' && isBountyDude(event.card) && event.card.bounty) {
                 if((event.isCardEffect && event.isFromOpponent) || event.isCasualty) {
-                    if(!event.card.collectBounty) { throw new TypeError('A bounty-bearing card requires a bounty collector'); }
+                    if(!event.card.collectBounty) {
+                        throw new TypeError('A bounty-bearing card requires a bounty collector');
+                    }
                     event.card.collectBounty(event.card.controller.getOpponent());
                 }
             }

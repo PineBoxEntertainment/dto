@@ -19,7 +19,7 @@ class AlSwearengen extends DudeCard {
     }
     leavesPlay() {
         super.leavesPlay();
-        if (!this.abilities.actions.some(action => action.title === actionTitle)) {
+        if(!this.abilities.actions.some(action => action.title === actionTitle)) {
             this.setupCardAbilities(AbilityDsl);
         }
     }

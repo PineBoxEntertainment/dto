@@ -13,7 +13,7 @@ class DancingButterfly extends SpellCard {
             difficulty: 10,
             onSuccess: (context) => {
                 const resolvedAbility = requireAbility(context);
-                if (!context.player.isCheatin()) {
+                if(!context.player.isCheatin()) {
                     this.game.promptForYesNo(requireOpponent(context.player), {
                         title: `Do you want to cancel ${this.title} effects?`,
                         onYes: player => {
@@ -55,11 +55,10 @@ class DancingButterfly extends SpellCard {
                         },
                         source: this
                     });
-                }
-                else {
+                } else {
                     this.game.addMessage('{0} uses {1} but it does not have any effect because their hand is not legal', context.player, this, context.target);
                 }
-            },
+            }
         });
     }
 }

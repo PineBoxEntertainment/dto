@@ -1,6 +1,6 @@
 import { requireContext, requireAbility, requireDude } from '../../types/cardScripts.js';
 import type Player = require('../../player.js');
-import type { ScriptContext, DudeScriptContext } from '../../types/cardScripts.js';
+import type { DudeScriptContext } from '../../types/cardScripts.js';
 import { isDudeCard } from '../../types/physicalCards.js';
 import ActionCard = require('../../actioncard.js');
 import PhaseNames = require('../../Constants/PhaseNames.js');
@@ -56,7 +56,7 @@ class ThirstForBlood extends ActionCard {
         });
     }
     applyTfBEffects(player: Player, arg: string) {
-        switch (arg) {
+        switch(arg) {
             case 'makeStud':
                 this.applyAbilityEffect(requireAbility(requireContext(this.abilityContext)), ability => ({
                     match: requireContext(this.abilityContext).target,

@@ -29,16 +29,15 @@ class GuidingLight extends SpellCard {
             onSuccess: (context) => {
                 const chosenTarget = requireDude(context.target);
                 this.game.resolveGameAction(GameActions.sendHome({ card: chosenTarget, options: { needToBoot: false } }), context).thenExecute(() => {
-                    if (context.player.ghostrock < (findOpponent(context.player)?.ghostrock ?? NaN) && chosenTarget.booted) {
+                    if(context.player.ghostrock < (findOpponent(context.player)?.ghostrock ?? NaN) && chosenTarget.booted) {
                         this.game.resolveGameAction(GameActions.unbootCard({ card: chosenTarget }), context).thenExecute(() => {
                             this.game.addMessage('{0} uses {1} to send {2} home without booting and unboots them', context.player, this, chosenTarget);
                         });
-                    }
-                    else {
+                    } else {
                         this.game.addMessage('{0} uses {1} to send {2} home without booting', context.player, this, chosenTarget);
                     }
                 });
-            },
+            }
         });
         this.spellAction({
             title: 'Noon: Pay 2 GR to send opponent\'s dude home',
@@ -64,7 +63,7 @@ class GuidingLight extends SpellCard {
                 this.game.resolveGameAction(GameActions.sendHome({ card: chosenTarget, options: { needToBoot: false } }), context).thenExecute(() => {
                     this.game.addMessage('{0} uses {1} to send {2} home without booting', context.player, this, chosenTarget);
                 });
-            },
+            }
         });
     }
 }

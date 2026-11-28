@@ -12,10 +12,10 @@ class CliffsNo4Saloon extends DeedCard {
             cost: ability.costs.bootSelf(),
             target: {
                 activePromptTitle: 'Select your dude',
-                cardCondition: { 
-                    location: 'play area', 
-                    controller: 'current', 
-                    condition: card => 
+                cardCondition: {
+                    location: 'play area',
+                    controller: 'current',
+                    condition: card =>
                         isDudeCard(card) && (card.gamelocation === this.gamelocation ||
                         card.isAdjacent(this.gamelocation) &&
                         card.isInControlledLocation())
@@ -24,8 +24,8 @@ class CliffsNo4Saloon extends DeedCard {
                 gameAction: ['setAsStud']
             },
             handler: context => {
-const chosenTarget = requireDude(context.target);
-const resolvedAbility = requireAbility(context);
+                const chosenTarget = requireDude(context.target);
+                const resolvedAbility = requireAbility(context);
 
                 this.applyAbilityEffect(resolvedAbility, ability => ({
                     match: chosenTarget,
@@ -38,6 +38,5 @@ const resolvedAbility = requireAbility(context);
         });
     }
 }
-
 
 export = CliffsNo4Saloon;

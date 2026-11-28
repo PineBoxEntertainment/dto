@@ -1,4 +1,4 @@
-import { requireDude, requireCard, requireAbility } from '../../types/cardScripts.js';
+import { requireDude, requireAbility } from '../../types/cardScripts.js';
 import ActionCard = require('../../actioncard.js');
 import GameActions = require('../../GameActions');
 class FleetFooted extends ActionCard {

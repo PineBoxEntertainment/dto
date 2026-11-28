@@ -17,7 +17,7 @@ class LawDogs extends OutfitCard {
             },
             handler: context => {
                 const chosenTarget = requireDude(context.target);
-                let promptTitle = 'Select dudes with combined influence greater than ' + chosenTarget.title + ' (' + chosenTarget.influence + ')';
+                const promptTitle = 'Select dudes with combined influence greater than ' + chosenTarget.title + ' (' + chosenTarget.influence + ')';
                 this.game.promptForSelect(context.player, {
                     activePromptTitle: promptTitle,
                     waitingPromptTitle: 'Waiting for opponent to select dudes',
@@ -29,22 +29,22 @@ class LawDogs extends OutfitCard {
                     multiSelect: true,
                     numCards: 0,
                     onSelect: (player, cards) => {
-                        if (!Array.isArray(cards)) {
+                        if(!Array.isArray(cards)) {
                             throw new TypeError('This selection requires a card collection');
                         }
                         const selectedCards = cards.map(requireDude);
-                        let totalInf = selectedCards.reduce(((memo, card) => memo += Number(card.influence)), 0);
-                        if (totalInf <= Number(chosenTarget.influence)) {
+                        const totalInf = selectedCards.reduce(((memo, card) => memo + Number(card.influence)), 0);
+                        if(totalInf <= Number(chosenTarget.influence)) {
                             return false;
                         }
-                        let action = GameActions.simultaneously(selectedCards.map(card => GameActions.bootCard({ card: card })));
+                        const action = GameActions.simultaneously(selectedCards.map(card => GameActions.bootCard({ card: card })));
                         this.game.resolveGameAction(action, context).thenExecute(() => this.game.resolveGameAction(GameActions.addBounty({ card: chosenTarget })));
                         this.game.addMessage('{0} uses {1} to raise bounty on {2}', player, this, chosenTarget);
                         return true;
                     },
                     source: this
                 });
-            },
+            }
         });
     }
 }

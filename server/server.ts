@@ -55,7 +55,9 @@ class Server {
 
         passport.use(new JwtStrategy(opts, (jwtPayload: unknown, done) => {
             const id = jwtUserId(jwtPayload);
-            if(!id) { return done(null, false); }
+            if(!id) {
+                return done(null, false);
+            }
             this.userService.getUserById(id).then(user => {
                 if(user && !user.disabled && user.verified) {
                     return done(null, user.getWireSafeDetails());
@@ -86,14 +88,13 @@ class Server {
     }
 
     run() {
-        let port = process.env.PORT || this.configService.getValue('port') || 4000;
+        const port = process.env.PORT || this.configService.getValue('port') || 4000;
         const listenPort = Number(port);
         if(!Number.isInteger(listenPort) || listenPort < 0 || listenPort > 65535) {
             throw new RangeError('Invalid HTTP port');
         }
 
         this.server.listen(listenPort, '0.0.0.0', function onStart() {
-
             logger.info(`==> ?? Listening on port ${port}. Open up http://0.0.0.0:${port}/ in your browser.`);
         });
     }

@@ -35,12 +35,11 @@ class MagnumOpusTenebri extends GoodsCard {
                 const chosenTarget = requireDude(context.target);
                 const resolvedAbility = requireAbility(context);
                 const difference = requireShootout(this.game).getPosseStat(context.player, 'bullets') - Number(chosenTarget.value);
-                if (difference < 4) {
+                if(difference < 4) {
                     requireShootout(this.game).sendHome(chosenTarget, context).thenExecute(() => {
                         this.game.addMessage('{0} uses {1} and boots {2} to send {3} home booted', context.player, this, this.parent, chosenTarget);
                     });
-                }
-                else {
+                } else {
                     resolvedAbility.selectAnotherTarget(context.player, context, {
                         activePromptTitle: 'Select an Abomination to ace',
                         waitingPromptTitle: 'Waiting for opponent to select Abomination',

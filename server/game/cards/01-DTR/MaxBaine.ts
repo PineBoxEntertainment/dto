@@ -6,7 +6,7 @@ class MaxBaine extends DudeCard {
     setupCardAbilities(ability: typeof AbilityDsl) {
         this.persistentEffect({
             condition: () => this.controller.cardsInPlay.reduce((count, card) => {
-                if (card.hasKeyword('ranch')) {
+                if(card.hasKeyword('ranch')) {
                     return count + 1;
                 }
                 return count;

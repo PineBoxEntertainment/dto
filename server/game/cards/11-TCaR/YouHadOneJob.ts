@@ -43,7 +43,7 @@ class YouHadOneJob extends ActionCard {
             playType: 'resolution',
             handler: context => {
                 this.game.getPlayers().forEach(p => {
-                    if (!p.isCheatin()) {
+                    if(!p.isCheatin()) {
                         this.game.promptForYesNo(p, {
                             title: 'Reduce your casualties by 2?',
                             onYes: player => {
@@ -57,7 +57,7 @@ class YouHadOneJob extends ActionCard {
                         });
                     }
                 });
-            },
+            }
         });
     }
     stud(player: Player) {

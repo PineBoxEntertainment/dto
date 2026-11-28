@@ -10,7 +10,7 @@ class DiscardFromDeckCost {
     resolve(context: CardCostContext): CardCostResolution<CostCard | undefined>;
     resolve(context: CardCostContext, result: CardCostResolution): CardCostResolution;
     resolve(context: CardCostContext, result: CardCostResolution = { resolved: false }) {
-        let topCard = context.player.drawDeck[0];
+        const topCard = context.player.drawDeck[0];
 
         context.addCost('discardFromDeck', topCard);
 

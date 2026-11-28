@@ -20,7 +20,7 @@ class TheWinningAgenda extends ActionCard {
                 const chosenTarget = requireDude(context.target);
                 /* We have to cap the maximum number to 3 */
                 let discardAmount = Number(chosenTarget.influence);
-                if (discardAmount > 3) {
+                if(discardAmount > 3) {
                     discardAmount = 3;
                 }
                 context.player.redrawFromHand(discardAmount, () => {
@@ -44,10 +44,10 @@ class TheWinningAgenda extends ActionCard {
                 const chosenTarget = requireDude(context.target);
                 let rankMod = Number(chosenTarget.influence);
                 /* We have to cap the maximum number to 3 */
-                if (rankMod > 3) {
+                if(rankMod > 3) {
                     rankMod = 3;
                 }
-                if (context.player.modifyRank(rankMod, context)) {
+                if(context.player.modifyRank(rankMod, context)) {
                     this.game.addMessage('{0} uses {1} and {2}\'s influence to increase their hand rank by {3}; Current rank is {4}', context.player, this, chosenTarget, rankMod, context.player.getTotalRank());
                 }
             }

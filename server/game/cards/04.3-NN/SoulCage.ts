@@ -33,7 +33,7 @@ class SoulCage extends GoodsCard {
                         context: context
                     }
                 }), context).thenExecute(() => {
-                    if (this.game.shootout) {
+                    if(this.game.shootout) {
                         this.game.resolveGameAction(GameActions.joinPosse({ card: chosenTarget }), context);
                     }
                 });

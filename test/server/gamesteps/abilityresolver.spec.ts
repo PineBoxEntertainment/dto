@@ -16,7 +16,9 @@ function fixture() {
     const game = spyMethods(gameFixture(), ['addAlert', 'markActionAsTaken', 'popAbilityContext', 'pushAbilityContext',
         'raiseEvent', 'resolveEvent', 'reportError', 'checkWinCondition']);
     game.raiseEvent.and.callFake(immediateEvent);
-    game.reportError.and.callFake((error: unknown) => { throw error; });
+    game.reportError.and.callFake((error: unknown) => {
+        throw error;
+    });
     spyOn(game.attachmentValidityCheck, 'enforceValidity');
     const player = spyMethods(playerFixture(game), ['moveCard']);
     const source = spyMethods(cardFixture(player), ['createSnapshot', 'getType', 'hasKeyword', 'resetAbilities']);
@@ -37,7 +39,9 @@ interface Fixture extends ReturnType<typeof fixture> {
     target: DrawCard; error: Error;
 }
 describe('AbilityResolver', function(this: Fixture) {
-    beforeEach(function(this: Fixture) { Object.assign(this, fixture()); });
+    beforeEach(function(this: Fixture) {
+        Object.assign(this, fixture());
+    });
 
     describe('continue()', function(this: Fixture) {
         describe('when the ability is an action', function(this: Fixture) {

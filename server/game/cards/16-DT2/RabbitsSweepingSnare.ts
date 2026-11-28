@@ -21,9 +21,9 @@ class RabbitsSweepingSnare extends TechniqueCard {
                     effect: ability.effects.setAsDraw()
                 }));
                 this.game.addMessage('{0} uses {1} to set {2} as draw', context.player, this, chosenTarget);
-                let myDudes = requireContext(requireShootout(this.game).getPosseByPlayer(this.controller)).getDudes();
-                let oppDudes = requireContext(requireShootout(this.game).getPosseByPlayer(requireOpponent(this.controller))).getDudes();
-                if (myDudes.length <= oppDudes.length) {
+                const myDudes = requireContext(requireShootout(this.game).getPosseByPlayer(this.controller)).getDudes();
+                const oppDudes = requireContext(requireShootout(this.game).getPosseByPlayer(requireOpponent(this.controller))).getDudes();
+                if(myDudes.length <= oppDudes.length) {
                     resolvedAbility.selectAnotherTarget(context.player, context, {
                         activePromptTitle: 'Select cards to boot',
                         waitingPromptTitle: 'Waiting for opponent to select cards',
@@ -32,7 +32,7 @@ class RabbitsSweepingSnare extends TechniqueCard {
                         multiSelect: true,
                         numCards: 2,
                         onSelect: (player, cards) => {
-                            if (!Array.isArray(cards)) {
+                            if(!Array.isArray(cards)) {
                                 throw new TypeError('This selection requires a card collection');
                             }
                             const selectedCards = cards.map(requireCard);
@@ -41,7 +41,7 @@ class RabbitsSweepingSnare extends TechniqueCard {
                         }
                     });
                 }
-            },
+            }
         });
     }
 }

@@ -13,7 +13,9 @@ function dudeContracts(dude: DudeCard, square: TownsquareCard, player: Player) {
     dude.action({handler: context => {
         const source: DrawCard = context.source;
         const actingPlayer: Player = context.player;
-        if(context.target instanceof DudeCard) { context.target.getSkillRating('huckster'); }
+        if(context.target instanceof DudeCard) {
+            context.target.getSkillRating('huckster');
+        }
         context.target = square;
         // @ts-expect-error Town Square can be a target, but cannot supply a physical ability.
         context.source = square;

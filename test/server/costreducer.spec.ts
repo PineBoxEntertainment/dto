@@ -7,7 +7,7 @@ interface Fixture {
     card: ReducerCard;
     usageSpy: WithSpies<AbilityUsage, 'increment' | 'isUsed' | 'isRepeatable' | 'registerEvents' | 'unregisterEvents'>;
     properties: ReducerProperties<ReducerCard, unknown> & {match: jasmine.Spy
-};
+    };
     reducer: CostReducer;
 }
 import PlayingTypes = require('../../server/game/Constants/PlayingTypes.js');

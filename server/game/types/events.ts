@@ -1,5 +1,5 @@
 import type { CardLocation } from './gameActions.js';
-import type { MovementOptions, ActionShootout, PutIntoPlayOptions } from './movementActions.js';
+import type { MovementOptions, PutIntoPlayOptions } from './movementActions.js';
 
 export interface EventEmitter {
     emit(name: string, event: EventNode): unknown;

@@ -58,7 +58,9 @@ describe('Primitive card costs', function(this: Fixture) {
         new Boot().pay([this.card], this.context);
         const action = this.game.resolveGameAction.calls.mostRecent().args[0];
         const event = action.createEvent(this.context);
-        if(!('childEvents' in event) || !Array.isArray(event.childEvents)) { throw new Error('Expected simultaneous event children'); }
+        if(!('childEvents' in event) || !Array.isArray(event.childEvents)) {
+            throw new Error('Expected simultaneous event children');
+        }
         expect(event.childEvents.length).toBe(1);
         expect(event.childEvents[0].constructor.name).toBe('NullEvent');
         expect(event.childEvents[0].resolved).toBe(false);

@@ -52,13 +52,13 @@ class TechnologicalExhibition extends ActionCard {
                         this.game.resolveStandardAbility(StandardActions.putIntoPlayWithReduction(5), context.player, card);
                         this.game.queueSimpleStep(() => {
                             this.game.raiseEvent('onTechnologicalExhibitionFinished');
-                            if (job.mark === this.game.townsquare.locationCard) {
+                            if(job.mark === this.game.townsquare.locationCard) {
                                 card.modifyControl(1);
                             }
                         });
                     }
                 }), context);
-            },
+            }
         });
     }
 }

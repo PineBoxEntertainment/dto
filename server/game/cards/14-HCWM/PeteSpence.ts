@@ -41,7 +41,7 @@ class PeteSpence extends DudeCard {
                         this.game.resolveStandardAbility(StandardActions.putIntoPlay({
                             booted: true
                         }, () => {
-                            if (card.hasKeyword('weapon') && !requireDude(card.parent).isWanted()) {
+                            if(card.hasKeyword('weapon') && !requireDude(card.parent).isWanted()) {
                                 this.game.resolveGameAction(GameActions.addBounty({ card: requireDude(card.parent) }), context);
                                 this.game.addMessage('{0}\'s bounty is raised by 1 from attaching {1}', card.parent, card);
                             }

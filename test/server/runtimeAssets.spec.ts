@@ -5,10 +5,12 @@ import paths = require('../../server/paths.js');
 
 function withFixture(check: (fixture: ReturnType<typeof createFixture>) => void) {
     const fixture = createFixture();
-    try { check(fixture); } finally {
-        if(path.dirname(fixture.root) !== path.join(paths.root, 'testoutput')) {
-            throw new Error('Unsafe packaging fixture cleanup');
-        }
+    if(path.dirname(fixture.root) !== path.join(paths.root, 'testoutput')) {
+        throw new Error('Unsafe packaging fixture cleanup');
+    }
+    try {
+        check(fixture);
+    } finally {
         fs.rmSync(fixture.root, {recursive: true, force: true});
     }
 }
@@ -20,9 +22,13 @@ function createFixture() {
     }
     for(const filename of ['dist/index.js', 'dist/server/gamenode/index.js', 'index.ts', 'version.ts',
         'server/example.ts', 'ecosystem.config.cjs', 'package.json', 'package-lock.json',
-        'config/default.json5', 'dtdb-data/dtr-packs.json']) { write(filename, '{}'); }
+        'config/default.json5', 'dtdb-data/dtr-packs.json']) {
+        write(filename, '{}');
+    }
     const metadata = JSON.stringify({releaseDate: '2026-10-16', build: 1});
-    for(const filename of ['version.json', 'dist/version.json', 'client/dist/server-version.json']) { write(filename, metadata); }
+    for(const filename of ['version.json', 'dist/version.json', 'client/dist/server-version.json']) {
+        write(filename, metadata);
+    }
     write('client/dist/index.html', '<html>client build</html>');
     write('client/assets/img/cards/cardback.jpg', 'card image');
     write('client/assets/img/icons/ghostrock.png', 'icon');

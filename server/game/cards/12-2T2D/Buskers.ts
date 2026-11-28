@@ -11,15 +11,14 @@ class Buskers extends DudeCard {
                     event.card.controller.ghostrock > this.controller.ghostrock
             },
             handler: context => {
-                if (context.event.card.controller.getSpendableGhostRock() >= 2) {
+                if(context.event.card.controller.getSpendableGhostRock() >= 2) {
                     this.game.transferGhostRock({
                         amount: 2,
                         from: context.event.card.controller,
                         to: context.player
                     });
                     this.game.addMessage('{0} uses {1} and forces {2} to pay them 2 GR', context.player, this, context.event.card.controller);
-                }
-                else {
+                } else {
                     this.game.resolveGameAction(GameActions.bootCard({ card: context.event.card }), context).thenExecute(() => {
                         this.game.addMessage('{0} uses {1} to boot {2}', context.player, this, context.event.card);
                     });

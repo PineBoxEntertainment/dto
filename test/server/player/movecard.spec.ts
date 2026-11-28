@@ -5,29 +5,29 @@ import type Game=require('../../../server/game/game.js');
 
 interface Fixture {
     player: WithSpies<Player, 'addOutfitToTown'>;
-    gameSpy: WithSpies<Game, 'raiseEvent'|'on'|'resolveGameAction'>;
+    gameSpy: WithSpies<Game, 'raiseEvent' | 'on' | 'resolveGameAction'>;
     card: DrawCard;
     attachment: DrawCard;
     options: { bottom: boolean
-}; callback: jasmine.Spy; opponent: Player; }
+    }; callback: jasmine.Spy; opponent: Player; }
 import Player=require('../../../server/game/player.js');
 import DrawCard=require('../../../server/game/drawcard.js');
 
 describe('Player', function(this: Fixture) {
     describe('moveCard', function(this: Fixture) {
         beforeEach(function(this: Fixture) {
-            this.gameSpy=spiedGame(['raiseEvent', 'on', 'resolveGameAction']);
-            this.player=spyMethods(new Player('1', { username: 'Player 1', settings: {} }, true, this.gameSpy), ['addOutfitToTown']);
+            this.gameSpy = spiedGame(['raiseEvent', 'on', 'resolveGameAction']);
+            this.player = spyMethods(new Player('1', { username: 'Player 1', settings: {} }, true, this.gameSpy), ['addOutfitToTown']);
             this.player.initialise();
-            this.player.phase='high noon';
+            this.player.phase = 'high noon';
 
             this.gameSpy.raiseEvent.and.callFake(immediateEvent);
-            this.card=new DrawCard(this.player, { code: '1', title: 'Test' });
+            this.card = new DrawCard(this.player, { code: '1', title: 'Test' });
         });
 
         describe('when the card is not in a pile', function(this: Fixture) {
             beforeEach(function(this: Fixture) {
-                this.card.location=undefined;
+                this.card.location = undefined;
             });
 
             it('should add the card to the player hand', function(this: Fixture) {
@@ -58,7 +58,7 @@ describe('Player', function(this: Fixture) {
         describe('when the card is in a non-play-area pile', function(this: Fixture) {
             beforeEach(function(this: Fixture) {
                 this.player.discardPile.push(this.card);
-                this.card.location='discard pile';
+                this.card.location = 'discard pile';
                 spyOn(this.card, 'leavesPlay');
                 this.player.moveCard(this.card, 'hand');
             });
@@ -83,7 +83,7 @@ describe('Player', function(this: Fixture) {
         describe('when the card is in the play area', function(this: Fixture) {
             beforeEach(function(this: Fixture) {
                 this.player.cardsInPlay.push(this.card);
-                this.card.location='play area';
+                this.card.location = 'play area';
             });
 
             it('should make the card leave play', function(this: Fixture) {
@@ -99,9 +99,9 @@ describe('Player', function(this: Fixture) {
 
             describe('when the card has attachments', function(this: Fixture) {
                 beforeEach(function(this: Fixture) {
-                    this.attachment=new DrawCard(this.player, {});
-                    this.attachment.parent=this.card;
-                    this.attachment.location='play area';
+                    this.attachment = new DrawCard(this.player, {});
+                    this.attachment.parent = this.card;
+                    this.attachment.location = 'play area';
                     this.card.attachments.push(this.attachment);
                     spyOn(this.player, 'discardCards');
 
@@ -115,9 +115,9 @@ describe('Player', function(this: Fixture) {
 
             describe('when the card is an attachment', function(this: Fixture) {
                 beforeEach(function(this: Fixture) {
-                    this.attachment=new DrawCard(this.player, {});
-                    this.attachment.parent=this.card;
-                    this.attachment.location='play area';
+                    this.attachment = new DrawCard(this.player, {});
+                    this.attachment.parent = this.card;
+                    this.attachment.location = 'play area';
                     this.card.attachments.push(this.attachment);
                     spyOn(this.player, 'removeAttachment');
 
@@ -137,7 +137,7 @@ describe('Player', function(this: Fixture) {
 
         describe('when the target location is the draw deck', function(this: Fixture) {
             beforeEach(function(this: Fixture) {
-                this.player.drawDeck=[cardFixture(this.player), cardFixture(this.player), cardFixture(this.player)];
+                this.player.drawDeck = [cardFixture(this.player), cardFixture(this.player), cardFixture(this.player)];
             });
 
             it('should add the card to the top of the deck', function(this: Fixture) {
@@ -151,8 +151,8 @@ describe('Player', function(this: Fixture) {
             });
 
             it('should be able to move a card from top to bottom of the deck', function(this: Fixture) {
-                this.player.drawDeck=[this.card, cardFixture(this.player), cardFixture(this.player), cardFixture(this.player)];
-                this.card.location='draw deck';
+                this.player.drawDeck = [this.card, cardFixture(this.player), cardFixture(this.player), cardFixture(this.player)];
+                this.card.location = 'draw deck';
                 this.player.moveCard(this.card, 'draw deck', { bottom: true });
                 expect(this.player.drawDeck.length).toBe(4);
                 expect(this.player.drawDeck.slice(-1)[0]).toBe(this.card);
@@ -161,16 +161,16 @@ describe('Player', function(this: Fixture) {
 
         describe('when moving a controlled card', function(this: Fixture) {
             beforeEach(function(this: Fixture) {
-                this.options={ bottom: true };
-                this.callback=jasmine.createSpy('callback');
-                this.opponent=spyMethods(new Player('2', { username: 'Player 2', settings: {} }, true, this.gameSpy), ['addOutfitToTown']);
+                this.options = { bottom: true };
+                this.callback = jasmine.createSpy('callback');
+                this.opponent = spyMethods(new Player('2', { username: 'Player 2', settings: {} }, true, this.gameSpy), ['addOutfitToTown']);
                 spyOn(this.opponent, 'moveCard');
-                this.card.owner=this.opponent;
+                this.card.owner = this.opponent;
             });
 
             describe('from out-of-play to in-play', function(this: Fixture) {
                 beforeEach(function(this: Fixture) {
-                    this.card.location='discard pile';
+                    this.card.location = 'discard pile';
                     this.player.moveCard(this.card, 'play area');
                 });
 
@@ -181,7 +181,7 @@ describe('Player', function(this: Fixture) {
 
             describe('from in-play to out-of-play', function(this: Fixture) {
                 beforeEach(function(this: Fixture) {
-                    this.card.location='play area';
+                    this.card.location = 'play area';
 
                     this.player.moveCard(this.card, 'discard pile', this.options, this.callback);
                 });

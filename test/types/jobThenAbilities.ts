@@ -15,7 +15,7 @@ export function checkJobs(game: Game, player: Player, card: Card, parent: Parent
     const context = job.createContext(player);
     context.costs.bootLeader = card;
     job.startJob(card, card, context);
-    const then = new ThenClauseAbility<Card, Player, Game, Parent, Event>( {
+    const then = new ThenClauseAbility<Card, Player, Game, Parent, Event>({
         condition: value => value.event.resolved && value.parentContext.sequence > 0,
         handler: value => value.source.code
     });

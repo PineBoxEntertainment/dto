@@ -26,7 +26,7 @@ class ExultantTranslocation extends SpellCard {
                 const chosenTarget = requireDude(context.target);
                 const resolvedAbility = requireAbility(context);
                 const originalLocation = this.gamelocation;
-                let action = GameActions.simultaneously([
+                const action = GameActions.simultaneously([
                     GameActions.moveDude({
                         card: requireDude(this.parent),
                         targetUuid: chosenTarget.gamelocation
@@ -39,7 +39,7 @@ class ExultantTranslocation extends SpellCard {
                 this.game.resolveGameAction(action).thenExecute(() => {
                     this.game.addMessage('{0} uses {1} to swap locations of {2} and {3}', context.player, this, this.parent, chosenTarget);
                 });
-                if ((requireDude(this.parent).booted || chosenTarget.booted) &&
+                if((requireDude(this.parent).booted || chosenTarget.booted) &&
                     Number(context.totalPullValue) - 6 >= Number(context.difficulty)) {
                     resolvedAbility.selectAnotherTarget(context.player, context, {
                         activePromptTitle: 'Select a dude to unboot',
@@ -57,7 +57,7 @@ class ExultantTranslocation extends SpellCard {
                         source: this
                     });
                 }
-            },
+            }
         });
     }
 }

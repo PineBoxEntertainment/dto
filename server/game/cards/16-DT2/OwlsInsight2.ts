@@ -1,6 +1,6 @@
 import { requireCard } from '../../types/cardScripts.js';
-import type Player = require('../../player.js');
-import type { ScriptContext, DudeScriptContext } from '../../types/cardScripts.js';
+
+import type { ScriptContext } from '../../types/cardScripts.js';
 import type AbilityDsl = require('../../abilitydsl.js');
 import SpellCard = require('../../spellcard.js');
 import StandardActions = require('../../PlayActions/StandardActions.js');
@@ -17,7 +17,7 @@ class OwlsInsight2 extends SpellCard {
             onSuccess: (context) => {
                 this.doneSelecting = false;
                 this.owlAction(context);
-                if (this.game.shootout) {
+                if(this.game.shootout) {
                     this.game.resolveGameAction(GameActions.decreaseCasualties({
                         player: context.player,
                         amount: 2
@@ -29,7 +29,7 @@ class OwlsInsight2 extends SpellCard {
         });
     }
     processSpellOrGoods(context: ScriptContext) {
-        if (!this.doneSelecting) {
+        if(!this.doneSelecting) {
             this.game.promptForSelect(context.player, {
                 activePromptTitle: 'Select goods or spell to attach',
                 waitingPromptTitle: 'Waiting for opponent to select goods or spell',
@@ -53,10 +53,9 @@ class OwlsInsight2 extends SpellCard {
     }
     owlAction(context: ScriptContext) {
         const spellsAndGoodsNumber = context.player.hand.filter(card => ['spell', 'goods'].some(type => type === card.getType())).length;
-        if (spellsAndGoodsNumber > 0 && !this.doneSelecting) {
+        if(spellsAndGoodsNumber > 0 && !this.doneSelecting) {
             this.processSpellOrGoods(context);
-        }
-        else {
+        } else {
             context.player.redrawToHandSize();
         }
     }

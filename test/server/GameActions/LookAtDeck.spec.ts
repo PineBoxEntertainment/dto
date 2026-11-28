@@ -9,9 +9,9 @@ interface Fixture {
     gameSpy: WithSpies<Game, 'promptForSelect'>;
     source: DrawCard;
     contextSpy: {game: Game;
-    source: DrawCard;
-    player: Player
-}; props: Parameters<typeof LookAtDeck.createEvent>[0]; event: ReturnType<typeof LookAtDeck.createEvent>;  }
+        source: DrawCard;
+        player: Player
+    }; props: Parameters<typeof LookAtDeck.createEvent>[0]; event: ReturnType<typeof LookAtDeck.createEvent>; }
 import LookAtDeck = require('../../../server/game/GameActions/LookAtDeck');
 
 describe('LookAtDeck', function(this: Fixture) {

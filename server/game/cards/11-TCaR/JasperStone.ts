@@ -40,10 +40,9 @@ class JasperStone extends LegendCard {
                         card.modifyControl(1);
                         this.game.addMessage('{0} gives +1 permanent bullets and +1 permanent CP to {1} thanks to {2}', context.player, card, this);
                     };
-                    if (jaspersPosse.shooter && jaspersPosse.shooter.isParticipating()) {
+                    if(jaspersPosse.shooter && jaspersPosse.shooter.isParticipating()) {
                         givePermBonuses(jaspersPosse.shooter);
-                    }
-                    else {
+                    } else {
                         this.game.onceConditional('onShooterPicked', {
                             until: 'onShootoutPhaseFinished',
                             condition: event => context.player.equals(event.card.controller)

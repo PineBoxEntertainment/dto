@@ -17,8 +17,8 @@ interface Fixture {
     context: Context;
     reducer: SpyMethods<'isExpired' | 'registerEvents' | 'markUnused' | 'unregisterEvents' | 'canReduce' | 'getAmount' | 'markUsed'>;
     paymentSource: SpyMethods<'modifyGhostRock'> & {ghostrock: number;
-    name: string
-};
+        name: string
+    };
     payments: GhostRockPayment[];
     cost: ReturnType<typeof Costs.payReduceableGRCost>;
 }

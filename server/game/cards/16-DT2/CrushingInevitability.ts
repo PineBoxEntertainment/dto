@@ -16,21 +16,21 @@ class CrushingInevitability extends TechniqueCard {
             onSuccess: (context) => {
                 const chosenTarget = requireDude(context.target);
                 const resolvedAbility = requireAbility(context);
-                if (chosenTarget.booted) {
+                if(chosenTarget.booted) {
                     this.untilEndOfShootoutRound(resolvedAbility, ability => ({
                         match: chosenTarget,
                         effect: ability.effects.doesNotProvideBulletRatings()
                     }));
                     this.game.addMessage('{0} uses {1} to prevent {2} from contributing to draw hands this round', context.player, this, chosenTarget);
                 }
-                if (Number(chosenTarget.value) < Number(context.kfDude.value)) {
+                if(Number(chosenTarget.value) < Number(context.kfDude.value)) {
                     this.untilEndOfShootoutRound(resolvedAbility, ability => ({
                         match: chosenTarget,
                         effect: ability.effects.selectAsFirstCasualty()
                     }));
                     this.game.addMessage('{0} uses {1} to force {2} to be selected as first casualty this round', context.player, this, chosenTarget);
                 }
-            },
+            }
         });
     }
 }

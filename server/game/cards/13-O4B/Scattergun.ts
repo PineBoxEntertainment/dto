@@ -64,7 +64,7 @@ class Scattergun extends GoodsCard {
         });
     }
     isDudeAShooter(dude: DudeCard) {
-        if (!this.game.shootout) {
+        if(!this.game.shootout) {
             return false;
         }
         return this.game.shootout.isShooter(dude);

@@ -1,9 +1,8 @@
-import {player as playerFixture, spiedGame, spiedCard} from '../../helpers/fixtures.js';
+import { player as playerFixture, spiedGame, spiedCard } from '../../helpers/fixtures.js';
 
-import type Player from '../../../server/game/player.js';
 import type Game from '../../../server/game/game.js';
-import type {EngineCardData} from '../../../server/game/types/physicalCards.js';
-import {Tokens} from '../../../server/game/Constants/index.js';
+import type { EngineCardData } from '../../../server/game/types/physicalCards.js';
+import { Tokens } from '../../../server/game/Constants/index.js';
 interface Fixture {
     testCard: EngineCardData;
     gameSpy: Game;

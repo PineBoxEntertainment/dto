@@ -7,12 +7,12 @@ class NatureSpirit extends DudeCard {
         super(owner, cardData);
         this.game.onceConditional('onDudeLeftPosse', { condition: event => event.card === this }, () => this.removeFromGame());
         this.game.once('onShootoutPhaseFinished', () => {
-            if (this.location === 'play area') {
+            if(this.location === 'play area') {
                 this.removeFromGame();
             }
         });
         this.game.once('onCardCallOutFinished', () => {
-            if (this.location === 'play area') {
+            if(this.location === 'play area') {
                 this.removeFromGame();
             }
         });

@@ -44,7 +44,7 @@ class RosenbaumsGolem extends DudeCard {
         });
     }
     unbootTargetifGritOver11(context: ScriptContext) {
-        if (Number(requireDude(context.target).getGrit(context)) >= 11) {
+        if(Number(requireDude(context.target).getGrit(context)) >= 11) {
             requireAbility(context).selectAnotherTarget(context.player, context, {
                 activePromptTitle: 'Select your dude',
                 cardCondition: {

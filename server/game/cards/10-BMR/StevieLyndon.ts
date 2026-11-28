@@ -11,7 +11,7 @@ class StevieLyndon extends DudeCard {
                 onCardAbilityInitiated: event => event.source && this.equals(event.source.parent) && event.source.hasKeyword('hymn')
             },
             handler: context => {
-const resolvedAbility = requireAbility(context);
+                const resolvedAbility = requireAbility(context);
 
                 this.lastingEffect(resolvedAbility, ability => ({
                     until: {
@@ -24,6 +24,5 @@ const resolvedAbility = requireAbility(context);
         });
     }
 }
-
 
 export = StevieLyndon;

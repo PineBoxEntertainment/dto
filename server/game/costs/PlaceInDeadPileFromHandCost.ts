@@ -10,7 +10,7 @@ class PlaceInDeadPileFromHandCost {
     }
 
     pay(cards: CostCard[], context: CardCostContext) {
-        for(let card of cards) {
+        for(const card of cards) {
             context.player.moveCard(card, 'dead pile');
         }
     }

@@ -7,7 +7,7 @@ class Vamoosin extends ActionCard {
         this.action({
             title: 'Shootout: Vamoosin\'',
             playType: ['shootout'],
-            cost: ability.costs.payGhostRock(context => Number(requireDude(context.target).influence), false, context => this.minInfWanted()),
+            cost: ability.costs.payGhostRock(context => Number(requireDude(context.target).influence), false, _context => this.minInfWanted()),
             target: {
                 activePromptTitle: 'Choose dude to send home',
                 cardCondition: {
@@ -31,11 +31,11 @@ class Vamoosin extends ActionCard {
         });
     }
     minInfWanted() {
-        if (!this.game.shootout) {
+        if(!this.game.shootout) {
             return 0;
         }
         return this.game.shootout.getParticipants().reduce((minInf, dude) => {
-            if (!dude.isWanted() || Number(dude.influence) > minInf) {
+            if(!dude.isWanted() || Number(dude.influence) > minInf) {
                 return minInf;
             }
             return Number(dude.influence);

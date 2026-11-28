@@ -13,10 +13,10 @@ class Bedazzle extends SpellCard {
             choosePlayer: true,
             onSuccess: (context) => {
                 const resolvedAbility = requireAbility(context);
-                if (requireContext(context.chosenPlayer).modifyRank(-2, context)) {
+                if(requireContext(context.chosenPlayer).modifyRank(-2, context)) {
                     this.game.addMessage('{0} uses {1} to lower {2}\'s draw hand by 2 ranks; Current rank is {3}', context.player, this, context.chosenPlayer, requireContext(context.chosenPlayer).getTotalRank());
                 }
-                if (this.game.shootout) {
+                if(this.game.shootout) {
                     resolvedAbility.selectAnotherTarget(context.player, context, {
                         activePromptTitle: 'Choose opposing dude to bedazzle',
                         cardCondition: card => isDudeCard(card) && (card.location === 'play area' &&
@@ -35,7 +35,7 @@ class Bedazzle extends SpellCard {
                         source: this
                     });
                 }
-            },
+            }
         });
     }
 }

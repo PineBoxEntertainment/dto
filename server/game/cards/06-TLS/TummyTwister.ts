@@ -11,10 +11,10 @@ class TummyTwister extends ActionCard {
     static code = '10037';
     private saveDeed?: DrawCard;
     private concurrentMoves(event: CardScriptEvent<'onDudeMoved'>): CardScriptEvent<'onDudeMoved'>[] {
-        if (!event.parentEvent) {
+        if(!event.parentEvent) {
             return [event];
         }
-        if (!(event.parentEvent instanceof SimultaneousEvents)) {
+        if(!(event.parentEvent instanceof SimultaneousEvents)) {
             throw new TypeError('Expected simultaneous movement events');
         }
         return event.parentEvent.activeChildEvents.filter((child): child is CardScriptEvent<'onDudeMoved'> => child.name === 'onDudeMoved');
@@ -34,16 +34,15 @@ class TummyTwister extends ActionCard {
             },
             handler: context => {
                 this.saveDeed = requireCard(this.parent);
-                if (context.event.parentEvent) {
+                if(context.event.parentEvent) {
                     const buttons = this.concurrentMoves(context.event)
                         .filter(event => event.name === 'onDudeMoved' && event.target === requireContext(this.saveDeed).gamelocation)
                         .map(event => {
-                        return { text: event.card.title, method: 'tummyTwisterInfect', arg: event.card.uuid };
-                    });
-                    if (buttons.length === 1) {
+                            return { text: event.card.title, method: 'tummyTwisterInfect', arg: event.card.uuid };
+                        });
+                    if(buttons.length === 1) {
                         this.tummyTwisterInfect(context.player, context.event.card.uuid);
-                    }
-                    else {
+                    } else {
                         this.game.promptWithMenu(requireContext(this.game.getFirstPlayer()), this, {
                             activePrompt: {
                                 menuTitle: 'What Dude will get Tummy Twister?',
@@ -52,8 +51,7 @@ class TummyTwister extends ActionCard {
                             source: this
                         });
                     }
-                }
-                else {
+                } else {
                     this.tummyTwisterInfect(context.player, context.event.card.uuid);
                 }
             }

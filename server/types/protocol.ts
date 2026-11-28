@@ -7,8 +7,8 @@ import type { UserData, UserDetails, UserRole, UserSettings } from './user.js';
 // these schemas; dates and MongoDB IDs cross JSON boundaries as strings.
 export type Serialized<T> = T extends Date | ObjectId ? string
     : T extends readonly (infer Item)[] ? Serialized<Item>[]
-    : T extends object ? { [Key in keyof T]: Serialized<T[Key]> }
-    : T;
+        : T extends object ? { [Key in keyof T]: Serialized<T[Key]> }
+            : T;
 
 export interface PlayerMessageFragment {
     argType: 'player' | 'nonAvatarPlayer';

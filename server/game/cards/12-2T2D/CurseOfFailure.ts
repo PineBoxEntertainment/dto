@@ -48,8 +48,8 @@ class CurseOfFailure extends ActionCard {
                     match: this,
                     effect: ability.effects.setActionPlacementLocation(null)
                 }));
-                if (job.mark.location === 'play area') {
-                    if (mark.attachments.length > 0) {
+                if(job.mark.location === 'play area') {
+                    if(mark.attachments.length > 0) {
                         context.player.discardCards(mark.attachments, () => true, {}, context);
                     }
                     this.game.resolveGameAction(GameActions.sendHome({ card: mark }), context);

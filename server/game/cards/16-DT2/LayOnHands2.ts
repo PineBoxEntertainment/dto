@@ -1,4 +1,4 @@
-import { requireDude, requireContext, requireAbility } from '../../types/cardScripts.js';
+import { requireDude, requireAbility } from '../../types/cardScripts.js';
 import type { CardScriptEvent } from '../../types/gameEvents.js';
 import { isDudeCard } from '../../types/physicalCards.js';
 import type AbilityDsl = require('../../abilitydsl.js');
@@ -35,14 +35,13 @@ class LayOnHands2 extends SpellCard {
                     const savedEventHandler = captureHandler(context.event);
                     context.replaceHandler(event => {
                         const sendHomeEvent = this.game.resolveGameAction(GameActions.sendHome({ card: requireDude(context.event.card) }), context);
-                        if (!sendHomeEvent.isNull()) {
+                        if(!sendHomeEvent.isNull()) {
                             this.untilEndOfRound(resolvedAbility, ability => ({
                                 match: requireDude(context.event.card),
                                 effect: ability.effects.doesNotUnbootAtNightfall()
                             }));
                             this.game.addMessage('{0} uses {1} to save {2} and send them home booted instead', context.player, this, context.event.card);
-                        }
-                        else {
+                        } else {
                             this.game.addMessage('{0} uses {1}, but {2} could not be saved because some effect prevented to send them home booted instead', context.player, this, context.event.card);
                             savedEventHandler(event);
                         }

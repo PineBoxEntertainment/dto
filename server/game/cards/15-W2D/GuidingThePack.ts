@@ -1,4 +1,4 @@
-import { findOpponent, requireOpponent, requireCard, requireDude, requireAbility, requireShootout } from '../../types/cardScripts.js';
+import { findOpponent, requireCard, requireDude, requireAbility, requireShootout } from '../../types/cardScripts.js';
 import { isDudeCard } from '../../types/physicalCards.js';
 import type AbilityDsl = require('../../abilitydsl.js');
 import GameActions = require('../../GameActions/index.js');
@@ -15,7 +15,7 @@ class GuidingThePack extends SpellCard {
                 const resolvedAbility = requireAbility(context);
                 const thisPosse = requireShootout(this.game).getPosseByPlayer(context.player);
                 const oppPosse = requireShootout(this.game).getPosseByPlayer(findOpponent(context.player));
-                if (thisPosse && oppPosse && thisPosse.getDudes().length > oppPosse.getDudes().length) {
+                if(thisPosse && oppPosse && thisPosse.getDudes().length > oppPosse.getDudes().length) {
                     resolvedAbility.selectAnotherTarget(context.player, context, {
                         activePromptTitle: 'Choose a card to boot',
                         cardCondition: card => card.isParticipating() &&
@@ -31,7 +31,7 @@ class GuidingThePack extends SpellCard {
                         source: this
                     });
                 }
-                if (Number(context.totalPullValue) - 4 >= Number(context.difficulty)) {
+                if(Number(context.totalPullValue) - 4 >= Number(context.difficulty)) {
                     resolvedAbility.selectAnotherTarget(context.player, context, {
                         activePromptTitle: 'Choose your dude',
                         cardCondition: card => isDudeCard(card) && (card.isParticipating() &&
@@ -49,7 +49,7 @@ class GuidingThePack extends SpellCard {
                         source: this
                     });
                 }
-            },
+            }
         });
     }
 }

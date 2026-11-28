@@ -8,7 +8,7 @@ class EvaBrightEyes extends DudeCard {
     setupCardAbilities(ability: typeof AbilityDsl) {
         this.persistentEffect({
             match: this,
-            effect: ability.effects.cannotCastSpell(this, card => 
+            effect: ability.effects.cannotCastSpell(this, card =>
                 !requireCard(card).hasKeyword('spirit') ||
                 !requireCard(card).hasOneOfKeywords(['sidekick', 'totem']))
         });
@@ -19,8 +19,8 @@ class EvaBrightEyes extends DudeCard {
             cost: ability.costs.boot(card => card.parent === this &&
                 card.hasKeyword('horse')),
             actionContext: { card: this, gameAction: ['sendHome', 'boot'] },
-            message: context => 
-                this.game.addMessage('{0} uses {1} and boots {2} to send her home booted', 
+            message: context =>
+                this.game.addMessage('{0} uses {1} and boots {2} to send her home booted',
                     context.player, this, context.costs.boot),
             handler: context => {
                 this.game.resolveGameAction(GameActions.sendHome({ card: this }), context);
@@ -28,6 +28,5 @@ class EvaBrightEyes extends DudeCard {
         });
     }
 }
-
 
 export = EvaBrightEyes;

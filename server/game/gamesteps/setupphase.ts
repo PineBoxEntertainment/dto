@@ -47,7 +47,9 @@ class SetupPhase<Card extends PhaseCard = PhaseCard, Player extends PhasePlayer<
 
     drawStartingPosse() {
         for(const player of this.game.getPlayers()) {
-            if(player.startingPosse === undefined) { throw new TypeError('Starting posse is not prepared'); }
+            if(player.startingPosse === undefined) {
+                throw new TypeError('Starting posse is not prepared');
+            }
             player.drawCardsToHand(player.startingPosse);
         }
     }
@@ -63,15 +65,15 @@ class SetupPhase<Card extends PhaseCard = PhaseCard, Player extends PhasePlayer<
 
     announceSetupCards() {
         for(const player of this.game.getPlayers()) {
-            let cards = [...player.cardsInPlay];
-            let dudes = cards.filter(card => card.getType() === 'dude');
+            const cards = [...player.cardsInPlay];
+            const dudes = cards.filter(card => card.getType() === 'dude');
             this.game.addMessage('{0} has following starting dudes: {1}', player, dudes);
         }
     }
 
     setInitialFirstPlayer() {
-        let players = this.game.getPlayers();
-        let firstPlayer = players[MathHelper.randomInt(players.length)];
+        const players = this.game.getPlayers();
+        const firstPlayer = players[MathHelper.randomInt(players.length)];
         this.game.setFirstPlayer(firstPlayer);
         this.game.addMessage('{0} has been set randomly as a starting player', firstPlayer);
     }

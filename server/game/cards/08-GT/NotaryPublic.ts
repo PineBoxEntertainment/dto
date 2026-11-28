@@ -27,7 +27,7 @@ class NotaryPublic extends DeedCard {
             handler: context => {
                 const chosenTarget = requireCard(context.target);
                 this.game.resolveGameAction(GameActions.bootCard({ card: chosenTarget }), context);
-                if (chosenTarget.hasKeyword('Government')) {
+                if(chosenTarget.hasKeyword('Government')) {
                     this.game.promptForSelect(context.player, {
                         activePromptTitle: 'Select a dude to increase bounty',
                         waitingPromptTitle: 'Waiting for opponent to select dude',
@@ -42,7 +42,7 @@ class NotaryPublic extends DeedCard {
                         }
                     });
                 }
-                if (chosenTarget.hasKeyword('Public')) {
+                if(chosenTarget.hasKeyword('Public')) {
                     this.game.promptForSelect(context.player, {
                         activePromptTitle: 'Select a dude to move',
                         waitingPromptTitle: 'Waiting for opponent to select dude',

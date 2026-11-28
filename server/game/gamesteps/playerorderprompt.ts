@@ -3,8 +3,8 @@ import type { PromptPlayer, PlayerOrderGame } from '../types/prompts.js';
 
 /**
  * Represents a UI Prompt that prompts each player individually. Prompt is done in first-player
- * order by default, but customized order can be used by passing player names in desire order 
- * (playerName[0] will be done first). 
+ * order by default, but customized order can be used by passing player names in desire order
+ * (playerName[0] will be done first).
  * Inheritors should call completePlayer() when the prompt for the
  * current player has been completed. Overriding skipCondition will exclude
  * any matching players from the prompt.

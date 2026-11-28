@@ -18,7 +18,7 @@ class KentuckyWindage extends SpellCard {
                     ]
                 }));
                 this.game.addMessage('{0} uses {1} to make {2} a stud', context.player, this, this.parent);
-            },
+            }
         });
         this.spellAction({
             title: 'Give dude +1 bullets',
@@ -34,7 +34,7 @@ class KentuckyWindage extends SpellCard {
                     ]
                 }));
                 this.game.addMessage('{0} uses {1} to give {2} +1 bullets', context.player, this, this.parent);
-            },
+            }
         });
     }
 }

@@ -10,21 +10,21 @@ class JimmyTheSaint extends DudeCard {
         this.traitReaction({
             when: {
                 onPhaseStarted: event => event.phase === PhaseNames.Upkeep &&
-                    this.isAtDeed() && 
+                    this.isAtDeed() &&
                     this.controller.equals(this.locationCard.controller)
             },
             handler: context => {
-const resolvedAbility = requireAbility(context);
+                const resolvedAbility = requireAbility(context);
 
                 this.untilEndOfPhase(resolvedAbility, ability => ({
                     match: requireCard(this.locationCard),
                     effect: ability.effects.productionToBeReceivedBy(context.player)
-                }), PhaseNames.Upkeep);             
+                }), PhaseNames.Upkeep);
             }
         });
 
         this.persistentEffect({
-            condition: () => this.isAtDeed() && 
+            condition: () => this.isAtDeed() &&
                 this.controller.equals(this.locationCard.controller) &&
                 this.locationCard.hasKeyword('Casino'),
             match: card => card.equals(this.locationCard),
@@ -32,6 +32,5 @@ const resolvedAbility = requireAbility(context);
         });
     }
 }
-
 
 export = JimmyTheSaint;

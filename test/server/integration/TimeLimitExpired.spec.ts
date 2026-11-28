@@ -12,7 +12,7 @@ describe('Doomtown time-limit start', function (this: Fixture) {
             this.startGame();
         });
         afterEach(function (this: Fixture) {
-            if (this.game.timeLimit.timer) {
+            if(this.game.timeLimit.timer) {
                 clearInterval(this.game.timeLimit.timer);
             }
         });

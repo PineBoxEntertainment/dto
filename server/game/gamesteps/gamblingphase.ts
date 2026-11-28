@@ -56,7 +56,7 @@ class GamblingPhase<Card extends PhaseCard = PhaseCard, Player extends PhasePlay
         if(rank1 < rank0) {
             winner = players[1];
         } else if(rank0 === rank1) {
-            let tiebreakResult = this.game.resolveTiebreaker(players[0], players[1], true);
+            const tiebreakResult = this.game.resolveTiebreaker(players[0], players[1], true);
 
             onTiebreaker = true;
             winner = tiebreakResult.decision === 'exact tie' ? undefined : tiebreakResult.winner;

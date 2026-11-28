@@ -23,7 +23,9 @@ class PlainTextGameChatFormatter {
     }
 
     formatMessageFragment(messageProps: unknown): string {
-        if(messageProps === null || messageProps === undefined) { throw new TypeError('Missing message fragments'); }
+        if(messageProps === null || messageProps === undefined) {
+            throw new TypeError('Missing message fragments');
+        }
         let result = '';
         for(const [key, fragment] of Object.entries(Object(messageProps))) {
             if(fragment === null || fragment === undefined) {
@@ -32,8 +34,10 @@ class PlainTextGameChatFormatter {
 
             const fields = fragmentRecord(fragment);
             if(key === 'alert') {
-                if(!fields) { throw new TypeError('Invalid alert fragment'); }
-                let message = this.formatMessageFragment(fields?.message);
+                if(!fields) {
+                    throw new TypeError('Invalid alert fragment');
+                }
+                const message = this.formatMessageFragment(fields?.message);
 
                 switch(fields?.type) {
                     case 'endofround':

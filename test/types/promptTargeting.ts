@@ -27,8 +27,12 @@ export function verifyPromptTargeting(game: Game, player: Player, context: Conte
     result.resolve(context.source);
     const chooser: Player = result.choosingPlayer;
     const definition = AbilityChoosePlayerDefinition.create<Card, Player, Context>({ chooseOpponent: (other, ctx) => other.id !== ctx.player.id });
-    if(definition) { const chosen: Player[] = definition.eligibleChoices(context); void chosen; }
-    const receiver = { count: 0, select(_player: Player, _arg: string) { return true; } };
+    if(definition) {
+        const chosen: Player[] = definition.eligibleChoices(context); void chosen;
+    }
+    const receiver = { count: 0, select(_player: Player, _arg: string) {
+        return true;
+    } };
     const prompt = new MenuPrompt(game, player, receiver, { activePrompt: { buttons: [{ method: 'select' }] } });
     prompt.onMenuCommand(player, 'command', 'select');
     const order = new PlayerOrderPrompt<Card, Player, Game>(game);
@@ -51,7 +55,7 @@ export function verifyPromptTargeting(game: Game, player: Player, context: Conte
     // @ts-expect-error Non-function context properties cannot be menu methods.
     new MenuPrompt(game, player, receiver, { activePrompt: { buttons: [{ method: 'count' }] } });
     // @ts-expect-error A completed player-order queue has no current player.
-    order.currentPlayer.name;
+    void order.currentPlayer.name;
     // @ts-expect-error Direct player selections require a player name.
     new ChoosePlayerPrompt<Card, Player, Game>(game, player, { onSelect: () => true }).selectPlayer(player, 2);
 }

@@ -20,9 +20,9 @@ describe('Effects.dynamicBullets', function(this: Fixture) {
         game.applyGameAction.and.callFake((_action: unknown, card: DrawCard, callback: (card: DrawCard) => unknown) => callback(card));
         this.calculateMethod = jasmine.createSpy('calculateMethod');
 
-        this.card1 = spiedCard(["modifyBullets"]);
+        this.card1 = spiedCard(['modifyBullets']);
         this.card1.uuid = '1111';
-        this.card2 = spiedCard(["modifyBullets"]);
+        this.card2 = spiedCard(['modifyBullets']);
         this.card2.uuid = '2222';
 
         this.effect = Effects.dynamicBullets(this.calculateMethod);

@@ -10,7 +10,7 @@ interface Fixture {
     game: TimerGame;
     limit: TimeLimit<TimerGame>;
     event: ReactableEvent & {ability?: {playTypePlayed: jasmine.Spy
-}};
+    }};
     reaction: jasmine.Spy; player: ReactionTimerPlayer<ReactableEvent>;
 }
 import TimeLimit = require('../../server/game/timeLimit');

@@ -30,7 +30,7 @@ class TimeLimit<Game extends TimeLimitGame = TimeLimitGame> {
         }
         if(timeLimitStartType === 'whenFirstLowballRevealed') {
             this.game.once('onDrawHandsRevealed', () => this.startTimer());
-        }   
+        }
     }
 
     startTimer() {
@@ -53,7 +53,7 @@ class TimeLimit<Game extends TimeLimitGame = TimeLimitGame> {
 
     checkForTimeLimitReached() {
         if(this.game.useGameTimeLimit && !this.isTimeLimitReached) {
-            let differenceBetweenStartOfTimerAndNow = moment.duration(moment().diff(moment(this.timeLimitStartedAt)));
+            const differenceBetweenStartOfTimerAndNow = moment.duration(moment().diff(moment(this.timeLimitStartedAt)));
             if(differenceBetweenStartOfTimerAndNow.asSeconds() >= Number(this.timeLimitInSeconds) + this.pausedSeconds) {
                 this.game.addAlert('warning', 'Time up.  The game will end after the current round has finished');
                 this.isTimeLimitReached = true;

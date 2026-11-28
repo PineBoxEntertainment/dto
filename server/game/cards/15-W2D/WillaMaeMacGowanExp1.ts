@@ -27,12 +27,11 @@ class WillaMaeMacGowanExp1 extends DudeCard {
                     card: chosenTarget,
                     options: { needToBoot: false }
                 }), context).thenExecute(() => {
-                    if (chosenTarget.booted && context.player.getOpponent().isCheatin()) {
+                    if(chosenTarget.booted && context.player.getOpponent().isCheatin()) {
                         this.game.resolveGameAction(GameActions.unbootCard({ card: chosenTarget }), context).thenExecute(() => {
                             this.game.addMessage('{0} uses {1} and discards her to send {2} home and unboot them', context.player, this, chosenTarget);
                         });
-                    }
-                    else {
+                    } else {
                         this.game.addMessage('{0} uses {1} and discards her to send {2} home', context.player, this, chosenTarget);
                     }
                 });

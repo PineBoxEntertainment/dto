@@ -7,7 +7,7 @@ class AbilityTargetMessages<Context extends AbilityMessageContext = AbilityMessa
     noneSelected: AbilityMessageOutput<Context>;
     skipped: AbilityMessageOutput<Context>;
     constructor(properties: AbilityTargetMessageProperties<Context>) {
-        let messages = properties.messages || { selected: properties.message };
+        const messages = properties.messages || { selected: properties.message };
         this.selected = AbilityMessage.create(messages.selected);
         this.unable = AbilityMessage.create(messages.unable);
         this.noneSelected = AbilityMessage.create(messages.noneSelected);

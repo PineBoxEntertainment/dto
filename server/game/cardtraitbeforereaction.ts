@@ -1,7 +1,6 @@
-import type {SelectableCard} from './types/selectors.js';
+import type { SelectableCard } from './types/selectors.js';
 import TraitTriggeredAbility = require('./traittriggeredability.js');
-import type {AbilityTriggerEvent, HandlerReplacingEvent, TraitReactionCard, ReactionPlayer, SelfReactionPlayer,
-    TriggerGame, ReactionContext, ReactionProperties, ReactionTitleProperties} from './types/triggeredAbilities.js';
+import type { AbilityTriggerEvent, HandlerReplacingEvent, TraitReactionCard, ReactionPlayer, SelfReactionPlayer, TriggerGame, ReactionProperties } from './types/triggeredAbilities.js';
 class CardTraitBeforeReaction<Card extends SelectableCard = TraitReactionCard,
     Player extends SelfReactionPlayer<Card, Player> = ReactionPlayer<Card>,
     Event extends AbilityTriggerEvent & Partial<HandlerReplacingEvent<Event>> = AbilityTriggerEvent,

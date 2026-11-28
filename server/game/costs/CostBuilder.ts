@@ -79,7 +79,9 @@ class CostBuilder {
      * Returns a cost that is applied to the parent card that the activating card is attached to.
      */
     multipleTitle(number: number) {
-        if(!this.titles.selectMultiple) { throw new TypeError('Cost builder has no multiple-selection title'); }
+        if(!this.titles.selectMultiple) {
+            throw new TypeError('Cost builder has no multiple-selection title');
+        }
         return this.titles.selectMultiple(number);
     }
 

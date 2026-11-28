@@ -21,7 +21,7 @@ class QUATERMANPRIME extends DudeCard {
             },
             handler: context => {
                 this.game.getPlayers().forEach(player => {
-                    if (player.isCheatin()) {
+                    if(player.isCheatin()) {
                         this.game.resolveGameAction(GameActions.increaseCasualties({
                             player: player,
                             amount: 1

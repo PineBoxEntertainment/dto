@@ -56,7 +56,9 @@ describe('job and then-clause lifecycle', () => {
         card.getType = () => 'outfit'; ability.executeHandler(context);
         const prompt = defined(game.promptForSelect.calls.mostRecent().args[1] as Parameters<Game['promptForSelect']>[1]);
         const condition = prompt.cardCondition;
-        if(typeof condition !== 'function') { throw new Error('Expected a leader predicate'); }
+        if(typeof condition !== 'function') {
+            throw new Error('Expected a leader predicate');
+        }
         const leader = new DudeCard(player, {type_code: 'dude'});
         leader.location = 'play area'; leader.canLeadJob = candidate => candidate === player;
         expect(condition(leader, undefined)).toBe(true);

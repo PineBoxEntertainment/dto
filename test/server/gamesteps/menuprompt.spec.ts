@@ -1,10 +1,10 @@
-import {spiedGame, player as playerFixture} from '../../helpers/fixtures.js';
-import {spyMethods, type SpyMethods} from '../../helpers/spies.js';
+import { spiedGame, player as playerFixture } from '../../helpers/fixtures.js';
+import { spyMethods, type SpyMethods } from '../../helpers/spies.js';
 import type Game from '../../../server/game/game.js';
 import type Player from '../../../server/game/player.js';
 import type DrawCard from '../../../server/game/drawcard.js';
-import type DudeCard from '../../../server/game/dudecard.js';
-import type {CheckedMenuProperties} from '../../../server/game/types/prompts.js';
+
+import type { CheckedMenuProperties } from '../../../server/game/types/prompts.js';
 type Context = SpyMethods<'doIt' | 'forbiddenMethod'>;
 interface Fixture {
     player: Player;
@@ -18,7 +18,7 @@ import MenuPrompt = require('../../../server/game/gamesteps/menuprompt.js');
 
 describe('the MenuPrompt', function(this: Fixture) {
     beforeEach(function(this: Fixture) {
-        var game = spiedGame(['raiseEvent', 'isSolo']);
+        const game = spiedGame(['raiseEvent', 'isSolo']);
 
         this.player = spyMethods(playerFixture(game, 'Player 1'), ['addOutfitToTown']);
         this.player.initialise();

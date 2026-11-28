@@ -17,7 +17,9 @@ class CardTextDefinition<Properties extends object = object, Action extends Text
         const appliedActions: Action[] = [];
 
         for(const action of actions) {
-            if(!action) { throw new TypeError('Card text definition did not create an action'); }
+            if(!action) {
+                throw new TypeError('Card text definition did not create an action');
+            }
             if(action.isEventListeningLocation(card.location)) {
                 action.registerEvents();
             }

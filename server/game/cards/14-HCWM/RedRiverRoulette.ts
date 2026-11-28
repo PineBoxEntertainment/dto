@@ -12,7 +12,7 @@ class RedRiverRoulette extends DeedCard {
             cost: ability.costs.bootSelf(),
             handler: context => {
                 const resolvedAbility = requireAbility(context);
-                if (!context.player.isCheatin()) {
+                if(!context.player.isCheatin()) {
                     resolvedAbility.selectAnotherTarget(context.player, context, {
                         activePromptTitle: 'Choose a dude',
                         waitingPromptTitle: 'Waiting for opponent to select dude',
@@ -30,8 +30,7 @@ class RedRiverRoulette extends DeedCard {
                             return true;
                         }
                     });
-                }
-                else {
+                } else {
                     this.game.addMessage('{0} uses {1} but it does not have any effect because they do not have a legal hand', context.player, this);
                 }
                 this.lastingEffect(resolvedAbility, ability => ({

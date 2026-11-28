@@ -30,11 +30,11 @@ class DrDelphiWallis extends DudeCard {
                         const chosenTarget = requireDude(context.target);
                         this.context = Object.assign(context, { target: chosenTarget });
                         const abilities = [...chosenTarget.abilities.actions, ...chosenTarget.abilities.reactions].filter(ability => ability.printed);
-                        if (abilities.length === 0) {
+                        if(abilities.length === 0) {
                             this.game.addMessage('{0} uses {1} on {2}, but they do not have any printed ability', context.player, this, chosenTarget);
                             return;
                         }
-                        if (abilities.length > 1) {
+                        if(abilities.length > 1) {
                             const buttons = abilities.map(ability => {
                                 const title = 'title' in ability && typeof ability.title === 'string' ? ability.title : undefined;
                                 return { text: title, arg: title, method: 'blankAbility' };
@@ -46,8 +46,7 @@ class DrDelphiWallis extends DudeCard {
                                 },
                                 source: this
                             });
-                        }
-                        else {
+                        } else {
                             requireContext(this.context).defaultAbility = true;
                             this.blankAbility(context.player, 'title' in abilities[0] && typeof abilities[0].title === 'string' ? abilities[0].title : undefined);
                         }
@@ -63,10 +62,9 @@ class DrDelphiWallis extends DudeCard {
             match: requireContext(this.context).target,
             effect: ability.effects.cannotTriggerCardAbilities(ability => 'title' in ability && ability.title === arg)
         }));
-        if (requireContext(this.context).defaultAbility) {
+        if(requireContext(this.context).defaultAbility) {
             this.game.addMessage('{0} uses {1} on {2} to blank their ability', player, this, requireContext(this.context).target);
-        }
-        else {
+        } else {
             this.game.addMessage('{0} uses {1} on {2} to blank "{3}" ability', player, this, requireContext(this.context).target, arg);
         }
     }

@@ -24,7 +24,7 @@ import RosaleenByrne = require('../../../server/game/cards/15-W2D/RosaleenByrne.
 import DrJTGoodenough = require('../../../server/game/cards/15-W2D/DrJTGoodenough.js');
 import AbilityChoiceSelection = require('../../../server/game/AbilityChoiceSelection.js');
 import ResolvedTargets = require('../../../server/game/gamesteps/ResolvedTargets.js');
-import type {EngineCardTarget, EngineTargets} from '../../../server/game/types/core.js';
+import type { EngineCardTarget, EngineTargets } from '../../../server/game/types/core.js';
 import BlueLightnin = require('../../../server/game/cards/14-HCWM/BlueLightnin.js');
 import DrDelphiWallis = require('../../../server/game/cards/14-HCWM/DrDelphiWallis.js');
 import FrontierFeud = require('../../../server/game/cards/14-HCWM/FrontierFeud.js');
@@ -72,7 +72,7 @@ import SimultaneousEvents = require('../../../server/game/SimultaneousEvents.js'
 import Nunchucks = require('../../../server/game/cards/05-IOUF/Nunchucks.js');
 import SpiritTrail = require('../../../server/game/cards/05-IOUF/SpiritTrail.js');
 import Event = require('../../../server/game/event.js');
-import type {ScriptContext} from '../../../server/game/types/cardScripts.js';
+import type { ScriptContext } from '../../../server/game/types/cardScripts.js';
 import DogsDuster = require('../../../server/game/cards/04.3-NN/DogsDuster.js');
 import ShieldOfFaith = require('../../../server/game/cards/04.1-FJ/ShieldOfFaith.js');
 import FlightOfTheLepus = require('../../../server/game/cards/04.1-FJ/FlightOfTheLepus.js');
@@ -100,7 +100,7 @@ function fixture(twoPlayers = false) {
 }
 
 function shootoutFixture() {
-    const state = fixture(true), {game, player, dude} = state, opponent = game.getPlayers()[1];
+    const state = fixture(true), {game, player: _player, dude} = state, opponent = game.getPlayers()[1];
     opponent.deck = {outfit: {title: 'Other home', wealth: 5}}; opponent.initialise();
     const opposingDude = new DudeCard(opponent, {type_code: 'dude', bullets: 3, rank: 4, influence: 1});
     opposingDude.location = 'play area'; opposingDude.gamelocation = dude.gamelocation;
@@ -115,7 +115,9 @@ describe('Converted expansion card continuations', () => {
         const {game, player, dude} = shootoutFixture(), card = new AnyPortInAStorm(player, {type_code: 'action'}), destination = new DeedCard(player, {type_code: 'deed'});
         destination.location = 'play area'; player.ghostrock = 0;
         const move = spyOn(player, 'moveDude').and.stub(), original = jasmine.createSpy('original handler');
-        spyOn(game, 'promptForLocation').and.callFake((promptPlayer: Player, properties: Parameters<Game['promptForLocation']>[1]) => {properties.onSelect?.(promptPlayer, destination);});
+        spyOn(game, 'promptForLocation').and.callFake((promptPlayer: Player, properties: Parameters<Game['promptForLocation']>[1]) => {
+            properties.onSelect?.(promptPlayer, destination);
+        });
         const options = {reason: 'fleeing', context: {player}}, event = new Event('onDudeSentHome', {card: dude, options}, original).withPayload(), reaction = card.abilities.reactions[0];
         reaction.executeHandler(reaction.createContext(event)[0]); game.continue(); event.executeHandler(); game.continue();
         expect(move).toHaveBeenCalledWith(dude, destination.uuid, options); expect(original).not.toHaveBeenCalled(); expect(event.attachedEvents.some(event => event.name === 'onDudeLeftPosse')).toBe(true);
@@ -167,7 +169,9 @@ describe('Converted expansion card continuations', () => {
             const {game, player, dude} = fixture(), victim = new DudeCard(player, {type_code: 'dude'}); victim.location = 'play area'; victim.gamelocation = 'townsquare'; game.allCards.push(victim);
             spyOn(victim, 'allowGameAction').and.returnValue(false);
             const card = new LayOnHands2(player, {type_code: 'spell'}); card.parent = dude; card.location = 'play area';
-            const reaction = card.abilities.reactions[0]; if(!(reaction instanceof SpellBeforeReaction)) {throw new Error('Expected spell before reaction');}
+            const reaction = card.abilities.reactions[0]; if(!(reaction instanceof SpellBeforeReaction)) {
+                throw new Error('Expected spell before reaction');
+            }
             const original = jasmine.createSpy('original handler'), event = new Event(name, {card: victim}, original).withPayload();
             reaction.spell.onSuccess(reaction.createContext(event)[0]); game.continue(); event.executeHandler(); game.continue(); expect(original).toHaveBeenCalledTimes(1);
         }
@@ -195,16 +199,22 @@ describe('Converted expansion card continuations', () => {
         const {game, player, dude} = fixture(), card = new EBFarnum(player, {type_code: 'dude'});
         spyOn(player, 'getFaction').and.returnValue(Factions.Entrepreneurs);
         const action = card.getPlayActions('shoppin')[0];
-        spyOn(game, 'promptForSelect').and.callFake((promptPlayer: Player, properties: Parameters<Game['promptForSelect']>[1]) => {properties.onSelect?.(promptPlayer, [dude]);});
+        spyOn(game, 'promptForSelect').and.callFake((promptPlayer: Player, properties: Parameters<Game['promptForSelect']>[1]) => {
+            properties.onSelect?.(promptPlayer, [dude]);
+        });
         game.emit('onAbilityResolutionStarted', new Event('onAbilityResolutionStarted', {ability: action, context: {player, source: card}}).withPayload()); game.continue();
         expect(dude.booted).toBe(true); expect(Reflect.get(action, 'reduceAmount')).toBe(1);
     });
     it('Weird West honors Mariels dynamic follow-up action checks for each card', () => {
-        const {game, player, dude, opposingDude} = shootoutFixture(), card = new MarielLewis2(player, {type_code: 'dude'});
-        card.location = 'play area'; card.gamelocation = opposingDude.gamelocation; const action = card.abilities.actions.find(action => action.title === 'Mariel Lewis'); if(!action) {throw new Error('Expected Mariel action');}
+        const {game, player, dude: _dude, opposingDude} = shootoutFixture(), card = new MarielLewis2(player, {type_code: 'dude'});
+        card.location = 'play area'; card.gamelocation = opposingDude.gamelocation; const action = card.abilities.actions.find(action => action.title === 'Mariel Lewis'); if(!action) {
+            throw new Error('Expected Mariel action');
+        }
         let checked = false;
         spyOn(game, 'promptForSelect').and.callFake((_player: Player, properties: Parameters<Game['promptForSelect']>[1]) => {
-            if(typeof properties.gameAction !== 'function') {throw new Error('Expected dynamic target action checks');}
+            if(typeof properties.gameAction !== 'function') {
+                throw new Error('Expected dynamic target action checks');
+            }
             expect(properties.gameAction(opposingDude, undefined)).toEqual(['removeFromPosse', 'target']);
             opposingDude.gamelocation = 'townsquare'; expect(properties.gameAction(opposingDude, undefined)).toEqual(['removeFromPosse', 'moveDude', 'target']); checked = true;
         });
@@ -213,8 +223,12 @@ describe('Converted expansion card continuations', () => {
     it('Weird West passes the selected weapon ID after the player to Seamus menu handler', () => {
         const {game, player, dude} = shootoutFixture(), card = new SeamusOToole(player, {type_code: 'dude'});
         const weapons = ['First', 'Second'].map(title => new GoodsCard(player, {type_code: 'goods', title, bullets: 1, keywords: 'Gadget • Weapon'}));
-        for(const weapon of weapons) {weapon.parent = dude; weapon.location = 'play area'; dude.attachments.push(weapon); game.allCards.push(weapon);}
-        const action = card.abilities.actions.find(action => action.title === "Shootout: Seamus O'Toole"); if(!action) {throw new Error('Expected Seamus action');}
+        for(const weapon of weapons) {
+            weapon.parent = dude; weapon.location = 'play area'; dude.attachments.push(weapon); game.allCards.push(weapon);
+        }
+        const action = card.abilities.actions.find(action => action.title === 'Shootout: Seamus O\'Toole'); if(!action) {
+            throw new Error('Expected Seamus action');
+        }
         const context = Object.assign(action.createContext(player), {target: dude}); context.pull = {pulledValue: 4, pulledSuit: 'Hearts', pulledCard: dude};
         spyOn(game, 'promptWithMenu').and.stub(); action.executeHandler(context); game.continue(); card.giveBullets(player, weapons[1].uuid);
         expect(weapons[0].bullets).toBe(1); expect(weapons[1].bullets).toBe(3);
@@ -247,7 +261,9 @@ describe('Converted expansion card continuations', () => {
         const {game, player, dude} = fixture();
         dude.action({title: 'First', playType: 'noon', handler: () => true}); dude.action({title: 'Second', playType: 'noon', handler: () => true});
         const first = dude.abilities.actions.find(action => action.title === 'First'), second = dude.abilities.actions.find(action => action.title === 'Second');
-        if(!first || !second) { throw new Error('Expected printed actions'); }
+        if(!first || !second) {
+            throw new Error('Expected printed actions');
+        }
         const card = new MantisPinch(player, {type_code: 'action'}), action = card.abilities.actions[0]; spyOn(game, 'promptWithMenu').and.stub();
         card.mantisBlank(Object.assign(action.createContext(player), {target: dude})); card.blankAbility(player, 'Second');
         expect(first.cannotBeUsed).toBe(false); expect(second.cannotBeUsed).toBe(true);
@@ -262,9 +278,13 @@ describe('Converted expansion card continuations', () => {
     for(const [name, Card, count] of [['Huang Li', HuangLi, 1], ['Rosaleen Byrne', RosaleenByrne, 2], ['Yasmin Tian', YasminTian, 1]] as const) {
         it(`Deadwood logs ${name}s discarded cards from the single redraw collection`, () => {
             const {game, player, dude} = fixture(), card = new Card(player, {type_code: 'dude'}), log = spyOn(game, 'addMessage').and.stub(), discarded = [dude];
-            spyOn(player, 'redrawFromHand').and.callFake((amount: number, callback: Parameters<Player['redrawFromHand']>[1]) => {expect(amount).toBe(count); callback?.(discarded);});
+            spyOn(player, 'redrawFromHand').and.callFake((amount: number, callback: Parameters<Player['redrawFromHand']>[1]) => {
+                expect(amount).toBe(count); callback?.(discarded);
+            });
             if(card instanceof HuangLi) {
-                const action = card.abilities.actions.find(action => action.title === 'Shootout: Huang Li'); if(!action) { throw new Error('Expected Huang Li action'); }
+                const action = card.abilities.actions.find(action => action.title === 'Shootout: Huang Li'); if(!action) {
+                    throw new Error('Expected Huang Li action');
+                }
                 const context = action.createContext(player); context.costs.boot = dude; action.executeHandler(context);
             } else {
                 const reaction = card.abilities.reactions[0]; reaction.executeHandler(reaction.createContext(new Event('onCardEntersPlay', {card}).withPayload())[0]);
@@ -288,8 +308,12 @@ describe('Converted expansion card continuations', () => {
     it('Hell preserves Dr Wallis selected printed reaction through her deferred blanking menu', () => {
         const {game, player, opposingDude} = shootoutFixture(); const card = new DrDelphiWallis(player, {type_code: 'dude'});
         opposingDude.action({title: 'First ability', handler: () => true}); opposingDude.reaction({title: 'Second ability', when: {onRoundEnded: () => true}, handler: () => true});
-        const action = card.abilities.actions.find(action => action.title === 'Dr. Delphi Wallis'); if(!action) { throw new Error('Expected Wallis action'); }
-        spyOn(player, 'pullForSkill').and.callFake((difficulty: number | null | undefined, skill: string, properties: Parameters<Player['pullForSkill']>[2], context: ScriptContext) => { properties.successHandler?.(context); });
+        const action = card.abilities.actions.find(action => action.title === 'Dr. Delphi Wallis'); if(!action) {
+            throw new Error('Expected Wallis action');
+        }
+        spyOn(player, 'pullForSkill').and.callFake((difficulty: number | null | undefined, skill: string, properties: Parameters<Player['pullForSkill']>[2], context: ScriptContext) => {
+            properties.successHandler?.(context);
+        });
         spyOn(game, 'promptWithMenu').and.stub(); action.executeHandler(Object.assign(action.createContext(player), {target: opposingDude})); game.continue();
         card.blankAbility(player, 'Second ability'); expect(opposingDude.abilities.reactions[0].cannotBeUsed).toBe(true);
         expect(opposingDude.abilities.actions.find(action => action.title === 'First ability')?.cannotBeUsed).toBe(false);
@@ -304,9 +328,13 @@ describe('Converted expansion card continuations', () => {
     it('Hell preserves Virgils chosen bounty amount through his rank-change decision', () => {
         const {game, player, opponent, opposingDude} = shootoutFixture(); const card = new VirgilEarp(player, {type_code: 'dude'});
         opposingDude.increaseBounty(4, 99); spyOn(player, 'isCheatin').and.returnValue(false); spyOn(opponent, 'getTotalRank').and.returnValue(5);
-        spyOn(game, 'promptForSelect').and.callFake((selectedPlayer: Player, properties: Parameters<Game['promptForSelect']>[1]) => { properties.onSelect?.(selectedPlayer, opposingDude); });
+        spyOn(game, 'promptForSelect').and.callFake((selectedPlayer: Player, properties: Parameters<Game['promptForSelect']>[1]) => {
+            properties.onSelect?.(selectedPlayer, opposingDude);
+        });
         spyOn(game, 'promptWithMenu').and.stub(); const removalChoice = spyOn(game, 'promptForYesNo').and.stub();
-        const action = card.abilities.actions.find(action => action.title === "Cheatin' Resolution: Virgil Earp"); if(!action) { throw new Error('Expected Virgil action'); }
+        const action = card.abilities.actions.find(action => action.title === 'Cheatin\' Resolution: Virgil Earp'); if(!action) {
+            throw new Error('Expected Virgil action');
+        }
         const before = opponent.rankModifier; action.executeHandler(action.createContext(player)); game.continue(); card.chooseBounty(player, '3');
         expect(opponent.rankModifier).toBe(before - 3); expect(opposingDude.bounty).toBe(4); expect(removalChoice).toHaveBeenCalled();
     });
@@ -322,8 +350,12 @@ describe('Converted expansion card continuations', () => {
         const {game, player, dude, opposingDude} = shootoutFixture(); const card = new AdelaideRose(player, {type_code: 'dude'});
         const gadget = new GoodsCard(player, {type_code: 'goods', keywords: 'Gadget • Experimental'}); gadget.location = 'play area'; gadget.parent = card;
         const action = card.abilities.actions.find(action => action.title === 'Shootout: Adelaide Rose');
-        if(!action) { throw new Error('Expected Adelaide action'); }
-        spyOn(action, 'selectAnotherTarget').and.callFake((selectedPlayer: Player, context: ScriptContext, properties: Parameters<SpellAction['selectAnotherTarget']>[2]) => { properties.onSelect?.(selectedPlayer, dude); });
+        if(!action) {
+            throw new Error('Expected Adelaide action');
+        }
+        spyOn(action, 'selectAnotherTarget').and.callFake((selectedPlayer: Player, context: ScriptContext, properties: Parameters<SpellAction['selectAnotherTarget']>[2]) => {
+            properties.onSelect?.(selectedPlayer, dude);
+        });
         const context = Object.assign(action.createContext(player), {target: opposingDude}); context.costs.boot = gadget;
         action.executeHandler(context); game.continue(); expect(opposingDude.bullets).toBe(2); expect(dude.bullets).toBe(3);
     });
@@ -344,7 +376,9 @@ describe('Converted expansion card continuations', () => {
     });
     it('Blood preserves Lorenas grit minimum only for her controllers incoming card abilities', () => {
         const {game, player, opponent, opposingDude} = shootoutFixture(); const card = new LorenaCorbett(player, {type_code: 'dude'});
-        const action = card.abilities.actions.find(action => action.title === 'Lorena Corbett'); if(!action) { throw new Error('Expected Lorena action'); }
+        const action = card.abilities.actions.find(action => action.title === 'Lorena Corbett'); if(!action) {
+            throw new Error('Expected Lorena action');
+        }
         const originalGrit = opposingDude.getGrit({player});
         action.executeHandler(Object.assign(action.createContext(player), {target: opposingDude})); game.continue();
         expect(opposingDude.getGrit({player, ability: action})).toBe(11);
@@ -356,12 +390,18 @@ describe('Converted expansion card continuations', () => {
             const mark = new DeedCard(player, {type_code: 'deed', control: 1}); mark.location = 'play area'; game.allCards.push(mark);
             const totem = new SpellCard(player, {type_code: 'spell', keywords: 'Totem'}); totem.location = 'discard pile'; player.discardPile.push(totem);
             const deckCard = new GoodsCard(player, {type_code: 'goods'}); deckCard.location = 'draw deck'; player.drawDeck = [deckCard]; game.allCards.push(totem, deckCard);
-            spyOn(game, 'promptForSelect').and.callFake((selectedPlayer: Player, properties: Parameters<Game['promptForSelect']>[1]) => { properties.onSelect?.(selectedPlayer, totem); });
+            spyOn(game, 'promptForSelect').and.callFake((selectedPlayer: Player, properties: Parameters<Game['promptForSelect']>[1]) => {
+                properties.onSelect?.(selectedPlayer, totem);
+            });
             const play = spyOn(game, 'resolveStandardAbility').and.stub(), action = card.abilities.actions[0];
-            if(!(action instanceof JobAction)) { throw new Error('Expected Office job'); }
+            if(!(action instanceof JobAction)) {
+                throw new Error('Expected Office job');
+            }
             action.onSuccess({mark, leader: dude, jobUnopposed: unopposed}, action.createContext(player)); game.continue();
             expect(mark.control).toBe(2); expect(play.calls.count()).toBe(unopposed ? 1 : 0);
-            if(unopposed) { expect(play.calls.mostRecent().args[2]).toBe(totem); }
+            if(unopposed) {
+                expect(play.calls.mostRecent().args[2]).toBe(totem);
+            }
         }
     });
     it('handles Out for Blood posse queries without an opposing player', () => {
@@ -372,7 +412,9 @@ describe('Converted expansion card continuations', () => {
     it('Tough preserves Curse of Failures attachment and framework discard eligibility', () => {
         const {game, player, dude, opposingDude} = shootoutFixture(); const card = new CurseOfFailure(player, {type_code: 'action', keywords: 'Condition'});
         card.location = 'being played'; game.allCards.push(card);
-        const action = card.abilities.actions[0]; if(!(action instanceof JobAction)) { throw new Error('Expected Curse job'); }
+        const action = card.abilities.actions[0]; if(!(action instanceof JobAction)) {
+            throw new Error('Expected Curse job');
+        }
         const context = action.createContext(player); action.onSuccess({mark: opposingDude, leader: dude}, context); game.continue();
         expect(card.parent).toBe(opposingDude); expect(opposingDude.attachments).toContain(card);
         expect(card.allowGameAction('discard', {player})).toBe(true);
@@ -394,7 +436,9 @@ describe('Converted expansion card continuations', () => {
         const {game, player} = fixture(); const card = new Geronimo(player, {type_code: 'dude'});
         card.location = 'play area'; card.gamelocation = 'townsquare';
         const action = card.abilities.actions.find(action => action.title === 'Noon: Geronimo');
-        if(!action) { throw new Error('Expected Geronimo action'); }
+        if(!action) {
+            throw new Error('Expected Geronimo action');
+        }
         const before = player.ghostrock; action.executeHandler(action.createContext(player)); game.continue();
         expect(player.ghostrock).toBe(before + 1);
     });
@@ -404,10 +448,14 @@ describe('Converted expansion card continuations', () => {
         card.location = attachment.location = 'play area'; attachment.parent = opposingDude; opposingDude.attachments.push(attachment);
         game.allCards.push(card, attachment);
         const action = card.abilities.actions.find(action => action.title === 'Skinwalker');
-        if(!action) { throw new Error('Expected Skinwalker action'); }
+        if(!action) {
+            throw new Error('Expected Skinwalker action');
+        }
         card.applyAbilityEffect(action, ability => ({match: attachment, effect: ability.effects.cannotBeBooted('opponent', context => context.source === card)}));
         spyOn(game, 'promptWithMenu').and.stub();
-        spyOn(action, 'selectAnotherTarget').and.callFake((selectedPlayer: Player, context: ScriptContext, properties: Parameters<SpellAction['selectAnotherTarget']>[2]) => { properties.onSelect?.(selectedPlayer, attachment); });
+        spyOn(action, 'selectAnotherTarget').and.callFake((selectedPlayer: Player, context: ScriptContext, properties: Parameters<SpellAction['selectAnotherTarget']>[2]) => {
+            properties.onSelect?.(selectedPlayer, attachment);
+        });
         action.executeHandler(action.createContext(player)); game.continue(); card.bootAttachment(player); game.continue();
         expect(attachment.booted).toBe(false);
     });
@@ -416,7 +464,9 @@ describe('Converted expansion card continuations', () => {
         const weapon = new GoodsCard(opposingDude.owner, {type_code: 'goods', keywords: 'Weapon'});
         weapon.location = 'play area'; weapon.parent = opposingDude; opposingDude.attachments.push(weapon); game.allCards.push(weapon);
         const action = card.abilities.actions.find(action => action.title === 'Shootout: Tonton Macoute');
-        if(!action) { throw new Error('Expected Tonton action'); }
+        if(!action) {
+            throw new Error('Expected Tonton action');
+        }
         const before = opposingDude.bullets; spyOn(game, 'promptWithMenu').and.stub();
         action.executeHandler(Object.assign(action.createContext(player), {target: opposingDude})); game.continue(); card.reduceBullets(player);
         expect(opposingDude.bullets).toBe(Number(before) - 2); game.effectEngine.onShootoutPhaseFinished(); expect(opposingDude.bullets).toBe(before);
@@ -425,10 +475,14 @@ describe('Converted expansion card continuations', () => {
         const {game, player} = fixture(); const card = new YingSsiChiehTang(player, {type_code: 'dude'});
         const drawn = new GoodsCard(player, {type_code: 'goods'}), discard = new GoodsCard(player, {type_code: 'goods'});
         drawn.location = 'draw deck'; discard.location = 'draw hand'; player.drawDeck = [drawn]; player.drawHand = [discard]; game.allCards.push(drawn, discard);
-        spyOn(game, 'promptForSelect').and.callFake((selectedPlayer: Player, properties: Parameters<Game['promptForSelect']>[1]) => { properties.onSelect?.(selectedPlayer, discard); });
+        spyOn(game, 'promptForSelect').and.callFake((selectedPlayer: Player, properties: Parameters<Game['promptForSelect']>[1]) => {
+            properties.onSelect?.(selectedPlayer, discard);
+        });
         const determine = spyOn(player, 'determineHandResult').and.stub();
-        const action = card.abilities.actions.find(action => action.title === "Resolution: Ying-Ssi Chieh T'ang");
-        if(!action) { throw new Error('Expected Ying action'); }
+        const action = card.abilities.actions.find(action => action.title === 'Resolution: Ying-Ssi Chieh T\'ang');
+        if(!action) {
+            throw new Error('Expected Ying action');
+        }
         action.executeHandler(action.createContext(player)); game.continue();
         expect(player.drawHand).toContain(drawn); expect(player.drawHand).not.toContain(discard); expect(determine).toHaveBeenCalled();
     });
@@ -473,7 +527,9 @@ describe('Converted expansion card continuations', () => {
     it('passes Censures captured spell context to the opponents rank change', () => {
         const {game, player} = fixture(true), opponent = game.getPlayers()[1];
         const card = new Censure(player, {type_code: 'spell'}), action = card.abilities.actions[0];
-        if(!(action instanceof SpellAction)) { throw new Error('Expected spell action'); }
+        if(!(action instanceof SpellAction)) {
+            throw new Error('Expected spell action');
+        }
         spyOn(game, 'promptForYesNo').and.stub(); const rank = spyOn(opponent, 'modifyRank').and.returnValue(true);
         const context = action.createContext(player); action.spell.onSuccess(context); card.chooseOpponent(player);
         expect(rank).toHaveBeenCalledWith(2, context);
@@ -493,8 +549,11 @@ describe('Converted expansion card continuations', () => {
             reaction.executeHandler(reaction.createContext(event)[0]); game.continue();
             game.emit('onShooterToBePicked', new Event('onShooterToBePicked', {player: opponent}).withPayload()); game.continue();
             expect(token.location).toBe('play area');
-            if(cleanup === 'shooter') { game.emit('onShooterToBePicked', new Event('onShooterToBePicked', {player}).withPayload()); }
-            else { game.emit('onShootoutPhaseFinished', new Event('onShootoutPhaseFinished', {shootout, phase: 'high noon'}).withPayload()); }
+            if(cleanup === 'shooter') {
+                game.emit('onShooterToBePicked', new Event('onShooterToBePicked', {player}).withPayload());
+            } else {
+                game.emit('onShootoutPhaseFinished', new Event('onShootoutPhaseFinished', {shootout, phase: 'high noon'}).withPayload());
+            }
             game.continue(); expect(token.location).toBe('out of game'); expect(player.cardsInPlay).not.toContain(token);
             expect(game.listenerCount('onShooterToBePicked')).toBe(0);
         });
@@ -505,7 +564,9 @@ describe('Converted expansion card continuations', () => {
             opponent.deck = {outfit: {title: 'Other home', wealth: 5}}; opponent.initialise();
             const card = new Card(player, {type_code: 'spell'}), action = card.abilities.actions[0];
             card.parent = dude; card.location = 'play area'; game.allCards.push(card);
-            if(!(action instanceof SpellAction)) { throw new Error('Expected spell action'); }
+            if(!(action instanceof SpellAction)) {
+                throw new Error('Expected spell action');
+            }
             if(Card === OnwardChristianSoldiers) {
                 game.shootout = new Shootout(game, 'high noon', dude, game.townsquare.locationCard, {isJob: true});
                 game.shootout.leaderPosse.addToPosse(dude);
@@ -538,12 +599,16 @@ describe('Converted expansion card continuations', () => {
         const {game, player} = fixture(); const card = new AntoinePeterson(player, {type_code: 'dude'});
         const discard = spyOn(player, 'discardFromHand').and.callFake((amount: number, callback: Parameters<Player['discardFromHand']>[1]) => callback?.([]));
         const event = new Event('onCardEntersPlay', {card, player}).withPayload(), reaction = card.abilities.reactions[0];
-        expect(() => {reaction.executeHandler(reaction.createContext(event)[0]); game.continue();}).not.toThrow(); expect(discard).toHaveBeenCalled();
+        expect(() => {
+            reaction.executeHandler(reaction.createContext(event)[0]); game.continue();
+        }).not.toThrow(); expect(discard).toHaveBeenCalled();
     });
     it('treats Town Squares null owner as no owner for Siege of the Orphanage', () => {
         const {game, player, dude} = fixture(); const card = new SiegeOfTheOrphanage(player, {type_code: 'action'}), action = card.abilities.actions[0];
         game.shootout = new Shootout(game, 'high noon', dude, game.townsquare.locationCard, {isJob: true});
-        expect(() => {action.executeHandler(action.createContext(player)); game.continue();}).not.toThrow();
+        expect(() => {
+            action.executeHandler(action.createContext(player)); game.continue();
+        }).not.toThrow();
     });
     it('logs Walters Creeks discarded card from the redraw callback collection', () => {
         const {game, player, dude} = fixture(); const card = new WaltersCreekDistillery(player, {type_code: 'deed'});
@@ -568,19 +633,23 @@ describe('Converted expansion card continuations', () => {
         spyOn(player, 'discardFromHand').and.callFake((amount: number, callback: Parameters<Player['discardFromHand']>[1]) => callback?.([]));
         const extraPlay = spyOn(game, 'makePlayOutOfOrder').and.stub(), reaction = card.abilities.reactions[0];
         reaction.executeHandler(reaction.createContext(event)[0]); game.continue();
-        expect(extraPlay).toHaveBeenCalledWith(player, card, jasmine.objectContaining({title: "Make another play (cannot be Actin')"}));
+        expect(extraPlay).toHaveBeenCalledWith(player, card, jasmine.objectContaining({title: 'Make another play (cannot be Actin\')'}));
     });
     it('moves Lukes named gadget target between the selected dudes', () => {
         const {game, player, dude} = fixture(); const recipient = new DudeCard(player, {type_code: 'dude'}); recipient.location = 'play area'; recipient.gamelocation = dude.gamelocation;
         const gadget = new GoodsCard(player, {type_code: 'goods', keywords: 'Gadget'}); gadget.location = 'play area'; gadget.parent = dude; dude.attachments.push(gadget);
         const card = new LukeTheErrandBoy(player, {type_code: 'dude'}), action = card.abilities.actions.find(action => action.title === 'Noon/Shootout: Luke, the Errand Boy');
-        if(!action) { throw new Error('Expected Luke action'); } game.allCards.push(recipient, gadget); player.cardsInPlay.push(recipient);
+        if(!action) {
+            throw new Error('Expected Luke action');
+        } game.allCards.push(recipient, gadget); player.cardsInPlay.push(recipient);
         const context = action.createContext(player); Reflect.set(context.targets, 'tGadget', gadget); Reflect.set(context.targets, 'tDude', recipient);
         action.executeHandler(context); game.continue(); expect(gadget.parent).toBe(recipient); expect(dude.attachments).not.toContain(gadget);
     });
     it('skips only weapon boot costs for Vasilis and keeps ghost-rock costs eligible', () => {
         const {game, player} = fixture(); const weapon = new GoodsCard(player, {type_code: 'goods'}), card = new VasilisTheBoar(player, {type_code: 'dude'});
-        const action = card.abilities.actions.find(action => action.title === 'Vasilis the Boar'); if(!action) { throw new Error('Expected Vasilis action'); }
+        const action = card.abilities.actions.find(action => action.title === 'Vasilis the Boar'); if(!action) {
+            throw new Error('Expected Vasilis action');
+        }
         const use = spyOn(weapon, 'useAbility').and.callFake((usingPlayer: Player, options: Parameters<GoodsCard['useAbility']>[1]) => {
             expect(options?.skipCost?.(AbilityDsl.costs.bootSelf())).toBe(true); expect(options?.skipCost?.(AbilityDsl.costs.payGhostRock(1))).toBe(false);
         });
@@ -600,7 +669,9 @@ describe('Converted expansion card continuations', () => {
         const {game, player, dude} = fixture(); player.firstPlayer = true;
         const second = new DudeCard(player, {type_code: 'dude', title: 'Second'}), deed = new DeedCard(player, {type_code: 'deed', title: 'Infected deed'});
         const card = new TummyTwister(player, {type_code: 'action', keywords: 'Condition'}); card.parent = deed; deed.attachments.push(card);
-        for(const candidate of [second, deed, card]) { candidate.location = 'play area'; game.allCards.push(candidate); player.cardsInPlay.push(candidate); }
+        for(const candidate of [second, deed, card]) {
+            candidate.location = 'play area'; game.allCards.push(candidate); player.cardsInPlay.push(candidate);
+        }
         dude.gamelocation = second.gamelocation = deed.gamelocation = deed.uuid;
         const first = new Event('onDudeMoved', {card: dude, target: deed.uuid, options: {}}).withPayload(), next = new Event('onDudeMoved', {card: second, target: deed.uuid, options: {}}).withPayload();
         const simultaneous = new SimultaneousEvents(); simultaneous.addChildEvent(first); simultaneous.addChildEvent(next);
@@ -620,7 +691,9 @@ describe('Converted expansion card continuations', () => {
     });
     it('accepts Town Square in Spirit Trails nested destination prompt', () => {
         const {game, player, dude} = fixture(); const card = new SpiritTrail(player, {type_code: 'spell'}), action = card.abilities.actions[0];
-        if(!(action instanceof SpellAction)) { throw new Error('Expected spell action'); }
+        if(!(action instanceof SpellAction)) {
+            throw new Error('Expected spell action');
+        }
         spyOn(action, 'selectAnotherTarget').and.callFake((selectedPlayer: Player, context: ScriptContext, properties: Parameters<SpellAction['selectAnotherTarget']>[2]) => {
             properties.onSelect?.(selectedPlayer, dude);
         });
@@ -638,7 +711,9 @@ describe('Converted expansion card continuations', () => {
     it('resolves Shield of Faith without an unrelated card target', () => {
         const {game, player, dude} = fixture(); const card = new ShieldOfFaith(player, {type_code: 'spell'}), action = card.abilities.actions[0];
         card.parent = dude; card.location = 'play area'; game.allCards.push(card);
-        if(!(action instanceof SpellAction)) { throw new Error('Expected spell action'); }
+        if(!(action instanceof SpellAction)) {
+            throw new Error('Expected spell action');
+        }
         const context = action.createContext(player); expect(context.target).toBeUndefined();
         expect(() => action.spell.onSuccess(context)).not.toThrow(); game.continue();
         expect(card.abilityProtectCondition({card: dude, player: {}, isCasualty: false})).toBe(true);
@@ -656,7 +731,9 @@ describe('Converted expansion card continuations', () => {
     it('starts Dr Gillmans skill pull before requiring its result', () => {
         const {game, player, dude} = fixture();
         const card = new DrArdenGillman(player, {type_code: 'dude'}), action = card.abilities.actions.find(action => action.title === 'Shootout: Dr. Arden Gillman');
-        if(!action) { throw new Error('Expected Gillman action'); }
+        if(!action) {
+            throw new Error('Expected Gillman action');
+        }
         game.shootout = new Shootout(game, 'high noon', card, dude);
         const pull = spyOn(player, 'pullForSkill').and.stub();
         const context = Object.assign(action.createContext(player), {target: dude});
@@ -675,7 +752,9 @@ describe('Converted expansion card continuations', () => {
         const {game, player, dude} = fixture(); dude.location = 'draw hand';
         player.cardsInPlay = player.cardsInPlay.filter(card => card !== dude); player.drawHand = [dude];
         const card = new Fetch(player, {type_code: 'spell'}), action = card.abilities.actions[0];
-        if(!(action instanceof SpellAction)) { throw new Error('Expected spell action'); }
+        if(!(action instanceof SpellAction)) {
+            throw new Error('Expected spell action');
+        }
         spyOn(game, 'promptForSelect').and.callFake((promptPlayer: Player, properties: Parameters<Game['promptForSelect']>[1]) => {
             properties.onSelect?.(promptPlayer, dude);
         });
@@ -696,10 +775,14 @@ describe('Converted expansion card continuations', () => {
         dude.action({title: 'First', playType: 'noon', handler: () => true});
         dude.action({title: 'Second', playType: 'noon', handler: () => true});
         const first = dude.abilities.actions.find(action => action.title === 'First'), second = dude.abilities.actions.find(action => action.title === 'Second');
-        if(!first || !second) { throw new Error('Expected printed actions'); }
+        if(!first || !second) {
+            throw new Error('Expected printed actions');
+        }
         const card = new Forget(player, {type_code: 'spell'}), action = card.abilities.actions[0];
         card.location = 'play area'; game.allCards.push(card);
-        if(!(action instanceof SpellAction)) { throw new Error('Expected spell action'); }
+        if(!(action instanceof SpellAction)) {
+            throw new Error('Expected spell action');
+        }
         spyOn(game, 'promptWithMenu').and.stub();
         const context = Object.assign(action.createContext(player), {target: dude});
         action.spell.onSuccess(context); card.blankAbility(player, 'Second');

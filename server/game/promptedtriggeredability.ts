@@ -53,7 +53,9 @@ class PromptedTriggeredAbility<Card extends SelectableCard = ReactionCard,
         // Literal card titles exist in legacy definitions, but this legacy
         // dynamic-title method only supports calling functions.
         const title = this.title;
-        if(title && typeof title !== 'function') { throw new TypeError('A dynamic reaction title must be a function'); }
+        if(title && typeof title !== 'function') {
+            throw new TypeError('A dynamic reaction title must be a function');
+        }
         return typeof title === 'function' ? title(context) : null;
     }
 }

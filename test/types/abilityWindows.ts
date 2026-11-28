@@ -17,5 +17,5 @@ export function abilityWindows(game: Game, ability: WindowAbility, context: Wind
     // @ts-expect-error Resolution requires the triggering event in the context.
     window.resolveAbility(ability, plain);
     // @ts-expect-error Typed window choices retain their physical source.
-    choice.card.missing;
+    void choice.card.missing;
 }

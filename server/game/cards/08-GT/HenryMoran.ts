@@ -22,7 +22,7 @@ class HenryMoran extends DudeCard {
         });
     }
     checkIfIllegal() {
-        if (!this.controller.drawHand || this.controller.drawHand.length <= 0) {
+        if(!this.controller.drawHand || this.controller.drawHand.length <= 0) {
             return false;
         }
         const handResult = new HandResult(this.controller.pokerCards(this.controller.drawHand), true);

@@ -86,7 +86,7 @@ describe('Property state and reducer compatibility', function() {
     });
 
     it('applies functional reductions, increases and the existing zero-minimum behavior', function() {
-        const value = new BaseReducer<{cost: number}, unknown, {}>({}, {}, {amount: card => card.cost + 1, minimum: 2});
+        const value = new BaseReducer<{cost: number}, unknown, object>({}, {}, {amount: card => card.cost + 1, minimum: 2});
         expect(value.getAmount({cost: 5})).toBe(3);
         value.minimum = 0;
         expect(value.getAmount({cost: 5})).toBe(6);

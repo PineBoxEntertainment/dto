@@ -73,7 +73,9 @@ class LocationCard extends DrawCard {
         if(!AllowedConditionTypes.includes(type)) {
             return;
         }
-        if(!this.gameLocationObject) { throw new TypeError('Cannot detach adjacency before creating a location'); }
+        if(!this.gameLocationObject) {
+            throw new TypeError('Cannot detach adjacency before creating a location');
+        }
         this.gameLocationObject.removeAdjacency(location, source, type);
     }
 
@@ -88,7 +90,7 @@ class LocationCard extends DrawCard {
         if(!this.gameLocationObject) {
             return [];
         }
-        let adjacentLocations = this.game.filterCardsInPlay((card: DrawCard) => card.isLocationCard() && this.isAdjacent(card.uuid)).
+        const adjacentLocations = this.game.filterCardsInPlay((card: DrawCard) => card.isLocationCard() && this.isAdjacent(card.uuid)).
             map(card => card.getGameLocation());
         if(this.isAdjacent(this.game.townsquare.uuid)) {
             adjacentLocations.concat(this.game.townsquare);

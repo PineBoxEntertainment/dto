@@ -61,7 +61,9 @@ class Lobby {
         this.ownsRouter = !options.router;
         this.ownsIo = !options.io;
         const database = () => {
-            if(!options.db) { throw new Error('Lobby database must be provided unless services are injected'); }
+            if(!options.db) {
+                throw new Error('Lobby database must be provided unless services are injected');
+            }
             return options.db;
         };
         this.sockets = {};
@@ -109,8 +111,8 @@ class Lobby {
     }
 
     debugDump() {
-        let games = Object.values(this.games).map(game => {
-            let players = Object.values(game.players).map(player => {
+        const games = Object.values(this.games).map(game => {
+            const players = Object.values(game.players).map(player => {
                 return {
                     name: player.name,
                     left: player.left,
@@ -119,7 +121,7 @@ class Lobby {
                 };
             });
 
-            let spectators = Object.values(game.spectators).map(spectator => {
+            const spectators = Object.values(game.spectators).map(spectator => {
                 return {
                     name: spectator.name,
                     id: spectator.id
@@ -137,7 +139,7 @@ class Lobby {
             };
         });
 
-        let nodes = this.router.getNodeStatus();
+        const nodes = this.router.getNodeStatus();
 
         return {
             games: games,
@@ -154,7 +156,7 @@ class Lobby {
                 return true;
             }
 
-            let player = game.players[user];
+            const player = game.players[user];
 
             if(!player || player.left) {
                 return false;
@@ -186,7 +188,7 @@ class Lobby {
                 }
 
                 this.userService.getUserById(userId).then(dbUser => {
-                    let socket = this.sockets[ioSocket.id];
+                    const socket = this.sockets[ioSocket.id];
                     if(!socket) {
                         logger.error('Tried to authenticate socket but could not find it');
                         return;
@@ -228,7 +230,9 @@ class Lobby {
                 || b.createdAt.localeCompare(a.createdAt));
     }
 
-    private startedSortRank(started?: boolean) { return started === undefined ? 2 : Number(started); }
+    private startedSortRank(started?: boolean) {
+        return started === undefined ? 2 : Number(started);
+    }
 
     sendUserListFilteredWithBlockList(socket: Socket, userList: UserSummary[]) {
         let filteredUsers = userList;
@@ -243,7 +247,7 @@ class Lobby {
     }
 
     broadcastUserMessage(user: User, message: 'newuser' | 'userleft') {
-        for(let socket of Object.values(this.sockets)) {
+        for(const socket of Object.values(this.sockets)) {
             if(socket.user === user || (socket.user && socket.user.hasUserBlocked(user))) {
                 continue;
             }
@@ -257,13 +261,13 @@ class Lobby {
             games = [games];
         }
 
-        for(let socket of Object.values(this.sockets)) {
+        for(const socket of Object.values(this.sockets)) {
             if(!socket) {
                 continue;
             }
 
-            let filteredGames = Object.values(games).filter(game => game.isVisibleFor(socket.user));
-            let gameSummaries = filteredGames.map(game => serialize(game.getSummary()));
+            const filteredGames = Object.values(games).filter(game => game.isVisibleFor(socket.user));
+            const gameSummaries = filteredGames.map(game => serialize(game.getSummary()));
 
             socket.send(message, gameSummaries);
         }
@@ -278,17 +282,17 @@ class Lobby {
             sockets = this.sockets;
         }
 
-        for(let socket of Object.values(sockets)) {
-            let filteredGames = Object.values(this.games).filter(game => game.isVisibleFor(socket.user));
-            let gameSummaries = this.mapGamesToGameSummaries(filteredGames);
+        for(const socket of Object.values(sockets)) {
+            const filteredGames = Object.values(this.games).filter(game => game.isVisibleFor(socket.user));
+            const gameSummaries = this.mapGamesToGameSummaries(filteredGames);
             socket.send('games', gameSummaries);
         }
     }
 
     broadcastUserList() {
-        let users = this.getUserList();
+        const users = this.getUserList();
 
-        for(let socket of Object.values(this.sockets)) {
+        for(const socket of Object.values(this.sockets)) {
             this.sendUserListFilteredWithBlockList(socket, users);
         }
     }
@@ -298,7 +302,7 @@ class Lobby {
             return;
         }
 
-        for(let player of Object.values(game.getPlayersAndSpectators())) {
+        for(const player of Object.values(game.getPlayersAndSpectators())) {
             if(!this.sockets[player.id]) {
                 logger.info('Wanted to send to ', player.id, ' but have no socket');
                 continue;
@@ -309,7 +313,7 @@ class Lobby {
     }
 
     clearGamesForNode(nodeName: string) {
-        for(let game of Object.values(this.games)) {
+        for(const game of Object.values(this.games)) {
             if(game.node && game.node.identity === nodeName) {
                 delete this.games[game.id];
             }
@@ -320,9 +324,9 @@ class Lobby {
 
     clearStalePendingGames() {
         const timeout = 15 * 60 * 1000;
-        let staleGames = Object.values(this.games).filter(game => !game.started && Date.now() - game.createdAt.getTime() > timeout);
+        const staleGames = Object.values(this.games).filter(game => !game.started && Date.now() - game.createdAt.getTime() > timeout);
 
-        for(let game of staleGames) {
+        for(const game of staleGames) {
             logger.info('closed pending game', game.id, 'due to inactivity');
             delete this.games[game.id];
         }
@@ -334,7 +338,7 @@ class Lobby {
 
     sendFilteredMessages(socket: Socket) {
         this.messageService.getLastMessages().then(messages => {
-            let messagesToSend = this.filterMessages(messages, socket);
+            const messagesToSend = this.filterMessages(messages, socket);
             socket.send('lobbymessages', messagesToSend.reverse());
         }).catch(err => logger.error(err));
     }
@@ -352,7 +356,7 @@ class Lobby {
 
     // Events
     onConnection(ioSocket: SocketIoSocket) {
-        let socket = new Socket(ioSocket, { configService: this.configService });
+        const socket = new Socket(ioSocket, { configService: this.configService });
 
         socket.registerEvent('lobbychat', this.onLobbyChat.bind(this));
         socket.registerEvent('newgame', this.onNewGame.bind(this));
@@ -397,14 +401,14 @@ class Lobby {
             return;
         }
 
-        let game = this.findGameForUser(socket.user.username);
+        const game = this.findGameForUser(socket.user.username);
         if(game && game.started) {
             this.sendHandoff(socket, game.node, game.id);
         }
     }
 
     doPostAuth(socket: Socket) {
-        let user = socket.user;
+        const user = socket.user;
 
         if(!user) {
             return;
@@ -414,7 +418,7 @@ class Lobby {
         this.sendFilteredMessages(socket);
         this.sendUserListFilteredWithBlockList(socket, this.getUserList());
 
-        let game = this.findGameForUser(user.username);
+        const game = this.findGameForUser(user.username);
         if(game && game.started) {
             this.sendHandoff(socket, game.node, game.id);
         }
@@ -425,9 +429,13 @@ class Lobby {
             return;
         }
 
-        if(!user._id) { return; }
+        if(!user._id) {
+            return;
+        }
         return this.userService.getUserById(user._id).then(dbUser => {
-            if(!dbUser || dbUser.disabled || this.sockets[socket.id] !== socket) { return; }
+            if(!dbUser || dbUser.disabled || this.sockets[socket.id] !== socket) {
+                return;
+            }
             this.users[dbUser.username] = dbUser;
             socket.user = dbUser;
 
@@ -456,7 +464,7 @@ class Lobby {
 
         logger.info(`user '${socket.user.username}' disconnected from the lobby: ${reason}`);
 
-        let game = this.findGameForUser(socket.user.username);
+        const game = this.findGameForUser(socket.user.username);
         if(!game) {
             return;
         }
@@ -473,17 +481,17 @@ class Lobby {
     }
 
     onNewGame(socket: AuthenticatedSocket, gameDetails: NewGameRequest) {
-        let existingGame = this.findGameForUser(socket.user.username);
+        const existingGame = this.findGameForUser(socket.user.username);
         if(existingGame) {
             return;
         }
 
         if(gameDetails.quickJoin) {
-            let sortedGames = ArrayHelpers.sortBy(Object.values(this.games), game => game.createdAt);
-            let gameToJoin = sortedGames.find(game => !game.started && game.gameType === gameDetails.gameType && Object.values(game.players).length < 2 && !game.password);
+            const sortedGames = ArrayHelpers.sortBy(Object.values(this.games), game => game.createdAt);
+            const gameToJoin = sortedGames.find(game => !game.started && game.gameType === gameDetails.gameType && Object.values(game.players).length < 2 && !game.password);
 
             if(gameToJoin) {
-                let message = gameToJoin.join(socket.id, socket.user);
+                const message = gameToJoin.join(socket.id, socket.user);
                 if(message) {
                     socket.send('passworderror', message);
 
@@ -505,7 +513,9 @@ class Lobby {
         const eventResult = gameDetails.eventId === 'none' ? Promise.resolve<import('./types/cards.js').EventData>({ _id: 'none' }) : this.eventService.getEventById(gameDetails.eventId);
 
         return Promise.all([eventResult, restrictedListsResult]).then(([event, restrictedLists]) => {
-            if(!event) { logger.warn('Requested game event was not found'); return; }
+            if(!event) {
+                logger.warn('Requested game event was not found'); return;
+            }
             const defaultRestrictedList = restrictedLists[0];
             let restrictedList;
 
@@ -521,7 +531,7 @@ class Lobby {
                 }
             }
 
-            let game = new PendingGame(socket.user, {event, restrictedList, ...gameDetails});
+            const game = new PendingGame(socket.user, {event, restrictedList, ...gameDetails});
             game.newGame(socket.id, socket.user, gameDetails.password);
 
             socket.joinChannel(game.id);
@@ -533,17 +543,17 @@ class Lobby {
     }
 
     onJoinGame(socket: AuthenticatedSocket, gameId: string, password?: string | null) {
-        let existingGame = this.findGameForUser(socket.user.username);
+        const existingGame = this.findGameForUser(socket.user.username);
         if(existingGame) {
             return;
         }
 
-        let game = this.games[gameId];
+        const game = this.games[gameId];
         if(!game) {
             return;
         }
 
-        let message = game.join(socket.id, socket.user, password);
+        const message = game.join(socket.id, socket.user, password);
         if(message) {
             socket.send('passworderror', message);
             return;
@@ -556,7 +566,7 @@ class Lobby {
     }
 
     onStartGame(socket: AuthenticatedSocket, gameId: string) {
-        let game = this.games[gameId];
+        const game = this.games[gameId];
 
         if(!game || game.started) {
             return;
@@ -572,7 +582,7 @@ class Lobby {
             return;
         }
 
-        let gameNode = this.router.startGame(game);
+        const gameNode = this.router.startGame(game);
         if(!gameNode) {
             return;
         }
@@ -582,8 +592,8 @@ class Lobby {
 
         this.broadcastGameMessage('updategame', game);
 
-        for(let player of Object.values(game.getPlayersAndSpectators())) {
-            let socket = this.sockets[player.id];
+        for(const player of Object.values(game.getPlayersAndSpectators())) {
+            const socket = this.sockets[player.id];
 
             if(!socket || !socket.user) {
                 logger.error(`Wanted to handoff to ${player.name}, but couldn't find a socket`);
@@ -595,12 +605,16 @@ class Lobby {
     }
 
     sendHandoff(socket: Socket, gameNode: GameNode | undefined, gameId: string) {
-        if(!socket.user || !gameNode) { return; }
+        if(!socket.user || !gameNode) {
+            return;
+        }
         // A browser reload creates a new lobby connection. Keep the participant
         // tied to that socket so rematches and later handoffs reach the user.
         const participant = this.games[gameId]?.getPlayerOrSpectator(socket.user.username);
-        if(participant) { participant.id = socket.id; }
-        let authToken = jwt.sign(socket.user.getWireSafeDetails(), requiredConfig(this.configService, 'secret'), { expiresIn: '5m' });
+        if(participant) {
+            participant.id = socket.id;
+        }
+        const authToken = jwt.sign(socket.user.getWireSafeDetails(), requiredConfig(this.configService, 'secret'), { expiresIn: '5m' });
 
         socket.send('handoff', {
             address: gameNode.address,
@@ -613,17 +627,17 @@ class Lobby {
     }
 
     onWatchGame(socket: AuthenticatedSocket, gameId: string, password?: string | null) {
-        let existingGame = this.findGameForUser(socket.user.username);
+        const existingGame = this.findGameForUser(socket.user.username);
         if(existingGame) {
             return;
         }
 
-        let game = this.games[gameId];
+        const game = this.games[gameId];
         if(!game) {
             return;
         }
 
-        let message = game.watch(socket.id, socket.user, password);
+        const message = game.watch(socket.id, socket.user, password);
         if(message) {
             socket.send('passworderror', message);
 
@@ -641,7 +655,7 @@ class Lobby {
     }
 
     onLeaveGame(socket: AuthenticatedSocket) {
-        let game = this.findGameForUser(socket.user.username);
+        const game = this.findGameForUser(socket.user.username);
         if(!game) {
             return;
         }
@@ -660,7 +674,7 @@ class Lobby {
     }
 
     onPendingGameChat(socket: AuthenticatedSocket, message: string) {
-        let game = this.findGameForUser(socket.user.username);
+        const game = this.findGameForUser(socket.user.username);
         if(!game) {
             return;
         }
@@ -675,9 +689,9 @@ class Lobby {
             return;
         }
 
-        let chatMessage = { user: socket.user.getShortSummary(), message: message, time: new Date() };
-        let newMessage = await this.messageService.addMessage(chatMessage);
-        for(let s of Object.values(this.sockets)) {
+        const chatMessage = { user: socket.user.getShortSummary(), message: message, time: new Date() };
+        const newMessage = await this.messageService.addMessage(chatMessage);
+        for(const s of Object.values(this.sockets)) {
             if(s.user && s.user.hasUserBlocked(socket.user)) {
                 continue;
             }
@@ -687,16 +701,18 @@ class Lobby {
     }
 
     onSelectDeck(socket: AuthenticatedSocket, gameId: string, deckId: string, forSolo?: boolean | null) {
-        let game = this.games[gameId];
+        const game = this.games[gameId];
         if(!game) {
             return Promise.reject('Game not found');
         }
 
         return Promise.all([this.cardService.getAllCards(), this.cardService.getAllPacks(), this.deckService.getById(deckId)])
             .then(results => {
-                let [cards, packs, deck] = results;
-                if(!cards || !packs || !deck) { throw new Error('Deck or card data was not found'); }
-                let formattedDeck = formatDeckAsFullCards(deck, { cards: cards });
+                const [cards, packs, deck] = results;
+                if(!cards || !packs || !deck) {
+                    throw new Error('Deck or card data was not found');
+                }
+                const formattedDeck = formatDeckAsFullCards(deck, { cards: cards });
 
                 formattedDeck.status = validateDeck(formattedDeck, { packs: packs, restrictedLists: [game.restrictedList], includeExtendedStatus: false });
 
@@ -712,7 +728,7 @@ class Lobby {
     }
 
     onConnectFailed(socket: AuthenticatedSocket) {
-        let game = this.findGameForUser(socket.user.username);
+        const game = this.findGameForUser(socket.user.username);
         if(!game) {
             return;
         }
@@ -726,7 +742,7 @@ class Lobby {
             return;
         }
 
-        let game = this.games[gameId];
+        const game = this.games[gameId];
         if(!game) {
             return;
         }
@@ -773,7 +789,7 @@ class Lobby {
             return;
         }
 
-        let newMotd: MotdWrite = motd && motd.message ? {
+        const newMotd: MotdWrite = motd && motd.message ? {
             message: motd.message,
             motdType: motd.motdType,
             user: socket.user.getShortSummary(),
@@ -789,7 +805,7 @@ class Lobby {
 
     // router Events
     onGameClosed(gameId: string) {
-        let game = this.games[gameId];
+        const game = this.games[gameId];
 
         if(!game) {
             return;
@@ -800,8 +816,8 @@ class Lobby {
     }
 
     onGameRematch(oldGame: SavedGameDto) {
-        let gameId = oldGame.gameId;
-        let game = this.games[gameId];
+        const gameId = oldGame.gameId;
+        const game = this.games[gameId];
 
         if(!game) {
             return;
@@ -810,7 +826,7 @@ class Lobby {
         delete this.games[gameId];
         this.broadcastGameMessage('removegame', game);
 
-        let newGame = new PendingGame(game.owner, {
+        const newGame = new PendingGame(game.owner, {
             name: game.name,
             event: game.event,
             restrictedList: game.restrictedList,
@@ -822,13 +838,13 @@ class Lobby {
         });
         newGame.rematch = true;
 
-        let owner = game.getPlayerOrSpectator(game.owner.username);
+        const owner = game.getPlayerOrSpectator(game.owner.username);
         if(!owner) {
             logger.error('Tried to rematch but the owner wasn\'t in the game');
             return;
         }
 
-        let socket = this.sockets[owner.id]; if(!socket || !socket.isAuthenticated() || !owner.deck?._id) {
+        const socket = this.sockets[owner.id]; if(!socket || !socket.isAuthenticated() || !owner.deck?._id) {
             logger.error('Tried to rematch but the owner\'s socket has gone away');
             return;
         }
@@ -839,13 +855,13 @@ class Lobby {
         socket.joinChannel(newGame.id);
         this.sendGameState(newGame);
 
-        let promises = [this.onSelectDeck(socket, newGame.id, owner.deck._id.toString())];
+        const promises = [this.onSelectDeck(socket, newGame.id, owner.deck._id.toString())];
         if(game.soloPlayer?.deck?._id) {
             promises.push(this.onSelectDeck(socket, newGame.id, game.soloPlayer.deck._id.toString(), true));
         }
 
-        for(let player of Object.values(game.getPlayers()).filter(player => player.name !== newGame.owner.username)) {
-            let socket = this.sockets[player.id];
+        for(const player of Object.values(game.getPlayers()).filter(player => player.name !== newGame.owner.username)) {
+            const socket = this.sockets[player.id];
 
             if(!socket || !socket.isAuthenticated() || !player.deck?._id) {
                 logger.warn(`Tried to add ${player.name} to a rematch but couldn't find their socket`);
@@ -856,8 +872,8 @@ class Lobby {
             promises.push(this.onSelectDeck(socket, newGame.id, player.deck._id.toString()));
         }
 
-        for(let spectator of game.getSpectators()) {
-            let socket = this.sockets[spectator.id];
+        for(const spectator of game.getSpectators()) {
+            const socket = this.sockets[spectator.id];
 
             if(!socket || !socket.isAuthenticated()) {
                 logger.warn(`Tried to add ${spectator.name} to spectate a rematch but couldn't find their socket`);
@@ -879,7 +895,7 @@ class Lobby {
     }
 
     onPlayerLeft(gameId: string, player: string) {
-        let game = this.games[gameId];
+        const game = this.games[gameId];
 
         if(!game) {
             return;
@@ -902,7 +918,7 @@ class Lobby {
                 return;
             }
 
-            let game = this.findGameForUser(username);
+            const game = this.findGameForUser(username);
 
             if(game) {
                 logger.info('closed game', game.id, '(' + game.name + ') forcefully due to clear session on', username);
@@ -914,7 +930,7 @@ class Lobby {
                 }
             }
 
-            let socket = Object.values(this.sockets).find(socket => {
+            const socket = Object.values(this.sockets).find(socket => {
                 return socket.user && socket.user.username === username;
             });
 
@@ -925,7 +941,7 @@ class Lobby {
     }
 
     onBlocklistChanged(user: Pick<UserData, 'username' | 'blockList'>) {
-        let updatedUser = this.users[user.username];
+        const updatedUser = this.users[user.username];
 
         if(!updatedUser) {
             return;
@@ -941,8 +957,10 @@ class Lobby {
     onWorkerStarted(nodeName: string) {
         return Promise.all([this.cardService.getAllCards(), this.cardService.getAllPacks(), this.cardService.getRestrictedList()])
             .then(results => {
-                let [cards, packs, restrictedList] = results;
-                if(!cards || !packs) { throw new Error('Worker card data was not found'); }
+                const [cards, packs, restrictedList] = results;
+                if(!cards || !packs) {
+                    throw new Error('Worker card data was not found');
+                }
                 const lists = restrictedList.filter((list): list is RestrictedListData => typeof list.name === 'string');
                 this.router.sendCommand(nodeName, 'CARDDATA', serialize({ cardData: cards, packData: packs, restrictedListData: lists }));
             }).catch(err => logger.error(err));
@@ -950,7 +968,9 @@ class Lobby {
 
     async onNodeReconnected(nodeName: string, games: GameSummaryDto[]) {
         const node = this.router.workers[nodeName];
-        if(!node) { return; }
+        if(!node) {
+            return;
+        }
         try {
             for(const game of games) {
                 const owner = game.players[game.owner];
@@ -970,7 +990,9 @@ class Lobby {
                 syncGame.password = game.password;
                 for(const player of Object.values(game.players)) {
                     const user = userData(player.user) ? new User(player.user) : await this.userService.getUserByUsername(player.name);
-                    if(!user) { continue; }
+                    if(!user) {
+                        continue;
+                    }
                     syncGame.players[player.name] = {
                         id: player.lobbyId || player.id, name: player.name, left: player.left,
                         owner: game.owner === player.name, user,
@@ -981,7 +1003,9 @@ class Lobby {
                 // Worker summaries deliberately omit spectator credentials.
                 for(const player of game.spectators) {
                     const user = await this.userService.getUserByUsername(player.name);
-                    if(user) { syncGame.addSpectator(player.lobbyId || player.id, user); }
+                    if(user) {
+                        syncGame.addSpectator(player.lobbyId || player.id, user);
+                    }
                 }
                 this.games[syncGame.id] = syncGame;
             }
@@ -991,13 +1015,19 @@ class Lobby {
                 }
             }
             this.broadcastGameList();
-        } catch(err) { logger.error(err); }
+        } catch(err) {
+            logger.error(err);
+        }
     }
 
     close() {
         clearInterval(this.timer);
-        if(this.ownsRouter) { this.router.close(); }
-        if(this.ownsIo) { this.io.close(); }
+        if(this.ownsRouter) {
+            this.router.close();
+        }
+        if(this.ownsIo) {
+            this.io.close();
+        }
     }
 }
 export = Lobby;

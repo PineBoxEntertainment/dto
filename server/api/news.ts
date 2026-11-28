@@ -9,7 +9,7 @@ import { wrapAuthenticated } from './http.js';
 import * as validation from './validation.js';
 
 export function init(server: Application, options: ApiOptions) {
-    let newsService = new NewsService(options.db);
+    const newsService = new NewsService(options.db);
 
     server.get('/api/news', wrapAsync(async (req, res) => {
         return newsService.getRecentNewsItems({ limit: validation.read(validation.optional(validation.string), req.query.limit, 'Invalid news limit') })
@@ -29,7 +29,7 @@ export function init(server: Application, options: ApiOptions) {
         }
 
         const body = validation.read(validation.textBody, req.body);
-        let newsItem = await newsService.addNews({ poster: req.user.username, text: body.text, datePublished: new Date() });
+        const newsItem = await newsService.addNews({ poster: req.user.username, text: body.text, datePublished: new Date() });
         res.send({ success: true, newsItem: newsItem });
     }));
 

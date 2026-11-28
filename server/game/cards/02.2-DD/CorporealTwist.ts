@@ -25,8 +25,8 @@ class CorporealTwist extends SpellCard {
                         ability.effects.modifyValue(-2)
                     ]
                 }));
-                let eventHandler = () => {
-                    if (attachedDude) {
+                const eventHandler = () => {
+                    if(attachedDude) {
                         attachedDude.modifyControl(1);
                         this.game.addMessage('{0} gains CP on {1} thanks to {2}', this.controller, attachedDude, this);
                     }
@@ -40,7 +40,7 @@ class CorporealTwist extends SpellCard {
                     condition: event => event.card === chosenTarget
                 }, eventHandler);
                 this.game.addMessage('{0} uses {1} on {2}, who gets -1 bullets and -2 value', context.player, this, chosenTarget);
-            },
+            }
         });
     }
 }

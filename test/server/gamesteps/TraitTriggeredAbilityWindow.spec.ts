@@ -12,12 +12,12 @@ interface Fixture {
     player2Spy: Player;
     gameSpy: WithSpies<Game, 'getFirstPlayer' | 'promptWithMenu' | 'resolveAbility'>;
     eventSpy: ReturnType<typeof eventSpy> & {name: string
-};
- window: WithSpies<TraitTriggeredAbilityWindow, 'gatherChoices' | 'resolveAbility'>;
- context1: WindowContext; context2: WindowContext; context3: WindowContext;
- abilityCard1: DrawCard; abilityCard2: DrawCard; abilityCard3: DrawCard;
- ability1Spy: ReturnType<typeof reaction>; ability2Spy: ReturnType<typeof reaction>; ability3Spy: ReturnType<typeof reaction>;
- result: boolean | undefined; choiceId: string;
+    };
+    window: WithSpies<TraitTriggeredAbilityWindow, 'gatherChoices' | 'resolveAbility'>;
+    context1: WindowContext; context2: WindowContext; context3: WindowContext;
+    abilityCard1: DrawCard; abilityCard2: DrawCard; abilityCard3: DrawCard;
+    ability1Spy: ReturnType<typeof reaction>; ability2Spy: ReturnType<typeof reaction>; ability3Spy: ReturnType<typeof reaction>;
+    result: boolean | undefined; choiceId: string;
 }
 import TraitTriggeredAbilityWindow = require('../../../server/game/gamesteps/TraitTriggeredAbilityWindow');
 
@@ -63,7 +63,6 @@ describe('TraitTriggeredAbilityWindow', function(this: Fixture) {
         this.context3 = reactionContext(this.gameSpy, this.player2Spy, this.abilityCard3, this.ability3Spy, this.eventSpy);
         this.ability3Spy.createContext.and.returnValue([this.context3]);
         this.ability3Spy.canResolve.and.returnValue(true);
-
     });
 
     describe('continue()', function(this: Fixture) {

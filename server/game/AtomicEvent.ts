@@ -27,7 +27,7 @@ class AtomicEvent implements EventNode {
     }
 
     emitTo(emitter: EventEmitter, suffix?: string): void {
-        for(let event of this.childEvents) {
+        for(const event of this.childEvents) {
             event.emitTo(emitter, suffix);
         }
     }
@@ -35,7 +35,7 @@ class AtomicEvent implements EventNode {
     cancel() {
         this.cancelled = true;
 
-        for(let event of this.childEvents) {
+        for(const event of this.childEvents) {
             // Disassociate the child with the parent so that indirect calls to
             // onChildCancelled are not made. This will prevent an infinite loop.
             event.parent = null;
@@ -56,13 +56,13 @@ class AtomicEvent implements EventNode {
     }
 
     executeHandler() {
-        for(let event of this.childEvents) {
+        for(const event of this.childEvents) {
             event.executeHandler();
         }
     }
 
     executePostHandler() {
-        for(let event of this.childEvents) {
+        for(const event of this.childEvents) {
             event.executePostHandler();
         }
     }

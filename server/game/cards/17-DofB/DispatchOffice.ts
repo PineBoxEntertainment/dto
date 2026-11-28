@@ -1,9 +1,9 @@
-import { requireContext, requireAbility, requireCard, requireDude } from '../../types/cardScripts.js';
+import { requireContext, requireDude } from '../../types/cardScripts.js';
 import type { CardScriptEvent } from '../../types/gameEvents.js';
 import type Player = require('../../player.js');
-import type { ScriptContext, DudeScriptContext, ScriptReactionContext } from '../../types/cardScripts.js';
+import type { ScriptReactionContext } from '../../types/cardScripts.js';
 import type AbilityDsl = require('../../abilitydsl.js');
-import {BountyType} from '../../Constants/index.js';
+import { BountyType } from '../../Constants/index.js';
 import DeedCard = require('../../deedcard.js');
 import GameActions = require('../../GameActions/index.js');
 class DispatchOffice extends DeedCard {
@@ -17,10 +17,9 @@ class DispatchOffice extends DeedCard {
             },
             cost: [ability.costs.bootSelf()],
             handler: context => {
-                if (requireDude(context.event.card).bounty === 0) {
+                if(requireDude(context.event.card).bounty === 0) {
                     this.game.resolveGameAction(GameActions.addBounty({ card: requireDude(context.event.card) }), context);
-                }
-                else {
+                } else {
                     this.abilityContext = context;
                     this.game.promptWithMenu(context.player, this, {
                         activePrompt: {
@@ -53,13 +52,12 @@ class DispatchOffice extends DeedCard {
         return true;
     }
     modifyBountyAbility(player: Player, amount: number) {
-        if (amount < 0) {
+        if(amount < 0) {
             this.game.resolveGameAction(GameActions.removeBounty({
                 card: requireDude(requireContext(this.abilityContext).event.card)
             }), requireContext(this.abilityContext))
                 .thenExecute(() => this.game.addMessage('{0} uses {1} to decrease {2}\'s bounty by 1', player, this, requireContext(this.abilityContext).event.card));
-        }
-        else {
+        } else {
             this.game.resolveGameAction(GameActions.addBounty({
                 card: requireDude(requireContext(this.abilityContext).event.card)
             }), requireContext(this.abilityContext))

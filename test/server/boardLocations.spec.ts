@@ -27,8 +27,12 @@ function game() {
     class BoardFixture implements BoardGame {
         cards: BoardSpatialCard[] = [];
         townsquare: TownSquare = new TownSquare(this);
-        findCardInPlayByUuid(uuid: string) { return this.cards.find(card => card.uuid === uuid); }
-        filterCardsInPlay(condition: (card: BoardSpatialCard) => unknown) { return this.cards.filter(condition); }
+        findCardInPlayByUuid(uuid: string) {
+            return this.cards.find(card => card.uuid === uuid);
+        }
+        filterCardsInPlay(condition: (card: BoardSpatialCard) => unknown) {
+            return this.cards.filter(condition);
+        }
     }
     return new BoardFixture();
 }

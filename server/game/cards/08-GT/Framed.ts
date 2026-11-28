@@ -21,10 +21,9 @@ class Framed extends ActionCard {
                 const bountify = () => this.game.resolveGameAction(GameActions.addBounty({ card: chosenTarget }), context).thenExecute(() => {
                     this.game.addMessage('{0} uses {1} to add 1 bounty to {2}', context.player, this, chosenTarget);
                 });
-                if (vBoss.getSpendableGhostRock() < 1) {
+                if(vBoss.getSpendableGhostRock() < 1) {
                     bountify();
-                }
-                else {
+                } else {
                     context.game.promptForYesNo(vBoss, {
                         title: `Do you want to pay 1 GR to ${context.player.name} and boot ${chosenTarget.title} to prevent 1 bounty?`,
                         onYes: () => {
@@ -33,10 +32,9 @@ class Framed extends ActionCard {
                                 to: context.player,
                                 amount: 1
                             });
-                            if (chosenTarget.booted) {
+                            if(chosenTarget.booted) {
                                 this.game.addMessage('{0} uses {1} on {2}, {3} pays them 1 GR to prevent the bounty', context.player, this, chosenTarget, vBoss);
-                            }
-                            else {
+                            } else {
                                 this.game.resolveGameAction(GameActions.bootCard({ card: chosenTarget }), context).thenExecute(() => {
                                     this.game.addMessage('{0} uses {1} on {2}, {3} pays them 1 GR and boots {2} to prevent the bounty', context.player, this, chosenTarget, vBoss);
                                 });
@@ -68,11 +66,11 @@ class Framed extends ActionCard {
         });
     }
     minOppInf(context: ScriptContext): number {
-        if (this.game.getNumberOfPlayers() === 1) {
+        if(this.game.getNumberOfPlayers() === 1) {
             return 0;
         }
         return this.game.getDudesInPlay(requireOpponent(context.player)).reduce((minInf, dude) => {
-            if (Number(dude.influence) > minInf) {
+            if(Number(dude.influence) > minInf) {
                 return minInf;
             }
             return Number(dude.influence);

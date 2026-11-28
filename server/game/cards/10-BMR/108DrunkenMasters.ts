@@ -36,18 +36,18 @@ class DrunkenMasters extends OutfitCard {
                             }
                             this.game.before('onPulledCardHandled', handleEvent => {
                                 handleEvent.replaceHandler(() => true);
-                            }, true, handleEvent => 
+                            }, true, handleEvent =>
                                 handleEvent.card === event.pulledCard && handleEvent.player === player);
                             player.moveCardWithContext(event.pulledCard, 'hand', context);
-                            this.game.addMessage('{0} uses {1} to put pulled card {2} to their hand', 
-                                player, this, event.pulledCard);    
+                            this.game.addMessage('{0} uses {1} to put pulled card {2} to their hand',
+                                player, this, event.pulledCard);
                         },
                         source: this
                     });
                 };
                 const saveEventHandler = context.event.handler;
                 context.replaceHandler(cardPullEvent => {
-                    this.game.onceConditional('onPullSuccess', { 
+                    this.game.onceConditional('onPullSuccess', {
                         condition: event => event.source === cardPullEvent.props.source &&
                             event.pullingDude === cardPullEvent.props.pullingDude &&
                             Number(requireContext(event.context).totalPullValue) + 5 < Number(event.difficulty)
@@ -58,13 +58,13 @@ class DrunkenMasters extends OutfitCard {
                     } else {
                         cardPullEvent.value = -numOfSaloons;
                     }
-                    this.game.addMessage('{0} uses {1} to reduce the {2}\'s pull by {3}', 
+                    this.game.addMessage('{0} uses {1} to reduce the {2}\'s pull by {3}',
                         cardPullEvent.props.player, this, cardPullEvent.props.pullingDude, numOfSaloons);
                     saveEventHandler(cardPullEvent);
                 });
-                this.game.queueSimpleStep(() => { 
+                this.game.queueSimpleStep(() => {
                     this.game.removeListener('onPullSuccess', eventHandler);
-                }); 
+                });
             }
         });
     }
@@ -74,6 +74,5 @@ class DrunkenMasters extends OutfitCard {
             card.controller === this.owner && card.hasKeyword('saloon')).length;
     }
 }
-
 
 export = DrunkenMasters;

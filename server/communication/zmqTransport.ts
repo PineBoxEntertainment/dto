@@ -22,17 +22,27 @@ export function createTransport(type: 'router' | 'dealer'): ZmqTransport {
     return {
         get identity() {
             const identity = socket.getsockopt('identity');
-            if(typeof identity !== 'string') { throw new TypeError('Invalid ZeroMQ identity'); }
+            if(typeof identity !== 'string') {
+                throw new TypeError('Invalid ZeroMQ identity');
+            }
             return identity;
         },
-        set identity(value: string) { socket.setsockopt('identity', value); },
+        set identity(value: string) {
+            socket.setsockopt('identity', value);
+        },
         get linger() {
             const linger = socket.getsockopt('linger');
-            if(typeof linger !== 'number') { throw new TypeError('Invalid ZeroMQ linger'); }
+            if(typeof linger !== 'number') {
+                throw new TypeError('Invalid ZeroMQ linger');
+            }
             return linger;
         },
-        set linger(value: number) { socket.setsockopt('linger', value); },
-        get closed() { return socket.closed; },
+        set linger(value: number) {
+            socket.setsockopt('linger', value);
+        },
+        get closed() {
+            return socket.closed;
+        },
         bind: (address, callback) => socket.bind(address, callback),
         connect: address => socket.connect(address),
         send: message => socket.send(message), monitor: () => socket.monitor(), close: () => socket.close(),

@@ -10,7 +10,9 @@ class RaiseBountyCost {
     }
 
     isEligible(card: CostCard) {
-        if(!this.isBountyCard(card)) { return false; }
+        if(!this.isBountyCard(card)) {
+            return false;
+        }
         return AddBounty.allow({ card });
     }
 
@@ -19,7 +21,9 @@ class RaiseBountyCost {
     }
 
     private requireBountyCard(card: CostCard) {
-        if(!this.isBountyCard(card)) { throw new TypeError('A bounty cost requires a bounty-bearing card'); }
+        if(!this.isBountyCard(card)) {
+            throw new TypeError('A bounty cost requires a bounty-bearing card');
+        }
         return card;
     }
 

@@ -33,7 +33,7 @@ class ExplorersLodge extends DeedCard {
                         needToBoot: true
                     }
                 }), context);
-                if (context.player.getSpendableGhostRock() >= 2) {
+                if(context.player.getSpendableGhostRock() >= 2) {
                     this.game.promptForYesNo(chosenTarget.owner, {
                         title: `Do you want to pay 2 GR to unboot ${chosenTarget.title} ?`,
                         onYes: player => {

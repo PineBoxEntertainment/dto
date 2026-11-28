@@ -1,4 +1,4 @@
-import { requireOpponent, findOpponent, requireShootout, requireContext, requireAbility, requireDude } from '../../types/cardScripts.js';
+import { requireOpponent, findOpponent, requireShootout, requireContext, requireDude } from '../../types/cardScripts.js';
 import type Player = require('../../player.js');
 import type { ScriptContext } from '../../types/cardScripts.js';
 import { isDudeCard } from '../../types/physicalCards.js';
@@ -21,7 +21,7 @@ class VirgilEarp extends DudeCard {
                 this.abilityContext = context;
                 this.chosenBounty = [];
                 this.maxBountyToChoose = context.player.isCheatin() ? 3 : 5;
-                if (!this.isWantedDudeOpposing()) {
+                if(!this.isWantedDudeOpposing()) {
                     this.game.addMessage('{0} uses {1}, but it has no effect because there is ' +
                         'no wanted dude in the opposing posse', context.player, this);
                     return;
@@ -37,7 +37,7 @@ class VirgilEarp extends DudeCard {
         return true;
     }
     chooseWantedDude() {
-        if (this.isWantedDudeOpposing()) {
+        if(this.isWantedDudeOpposing()) {
             this.game.promptForSelect(requireContext(this.abilityContext).player, {
                 activePromptTitle: 'Select a dude with bounty',
                 promptInfo: { type: 'info', message: `${this.currentBounties} bounties left` },
@@ -51,20 +51,18 @@ class VirgilEarp extends DudeCard {
                 additionalButtons: [{ text: 'Reset' }],
                 onSelect: (player, wantedDude) => {
                     const selectedWantedDude = requireDude(wantedDude);
-                    if (selectedWantedDude.bounty === 1) {
+                    if(selectedWantedDude.bounty === 1) {
                         this.chosenBounty.push({ dude: selectedWantedDude, amount: 1 });
                         this.currentBounties -= 1;
-                        if (this.currentBounties) {
+                        if(this.currentBounties) {
                             this.chooseWantedDude();
-                        }
-                        else {
+                        } else {
                             this.virgilBountyHandler();
                         }
-                    }
-                    else {
+                    } else {
                         this.chosenBounty.unshift({ dude: selectedWantedDude });
                         const buttons = [];
-                        for (let index = 0; index <= Math.min(selectedWantedDude.bounty, this.currentBounties); index++) {
+                        for(let index = 0; index <= Math.min(selectedWantedDude.bounty, this.currentBounties); index++) {
                             buttons.push({ text: index, method: 'chooseBounty', arg: index });
                         }
                         buttons.push({ text: 'Reset', method: 'assignBountyChoices' });
@@ -83,24 +81,22 @@ class VirgilEarp extends DudeCard {
                 onMenuCommand: () => this.assignBountyChoices(),
                 source: this
             });
-        }
-        else {
+        } else {
             this.virgilBountyHandler();
         }
     }
     chooseBounty(player: Player, arg: string | number) {
         const amount = parseInt(String(arg));
-        if (amount === 0) {
+        if(amount === 0) {
             this.chosenBounty.shift();
             this.chooseWantedDude();
             return true;
         }
         this.chosenBounty[0].amount = amount;
         this.currentBounties -= amount;
-        if (this.currentBounties) {
+        if(this.currentBounties) {
             this.chooseWantedDude();
-        }
-        else {
+        } else {
             this.virgilBountyHandler();
         }
         return true;
@@ -112,7 +108,7 @@ class VirgilEarp extends DudeCard {
     virgilBountyHandler() {
         const opponent = requireOpponent(requireContext(this.abilityContext).player);
         const rankChange = this.currentBounties - this.maxBountyToChoose;
-        if (opponent.modifyRank(rankChange, this.abilityContext)) {
+        if(opponent.modifyRank(rankChange, this.abilityContext)) {
             this.game.addMessage('{0} uses {1} and chooses bounties on {2} to lower {3}\'s rank by {4}; Current rank is {5}', requireContext(this.abilityContext).player, this, this.chosenBounty.map(bounty => bounty.dude), opponent, -1 * rankChange, opponent.getTotalRank());
         }
         this.game.promptForYesNo(opponent, {

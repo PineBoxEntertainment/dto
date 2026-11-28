@@ -21,15 +21,14 @@ class Malison extends SpellCard {
             onSuccess: (context) => {
                 const chosenTarget = requireDude(context.target);
                 const resolvedAbility = requireAbility(context);
-                if (chosenTarget.isStud()) {
+                if(chosenTarget.isStud()) {
                     this.applyAbilityEffect(resolvedAbility, ability => ({
                         condition: () => chosenTarget.isParticipating(),
                         match: player => player.equals?.(this.controller),
                         effect: ability.effects.modifyPosseStudBonus(1)
                     }));
                     this.game.addMessage('{0} uses {1} to give their posse +1 stud bonus', context.player, this);
-                }
-                else {
+                } else {
                     this.applyAbilityEffect(resolvedAbility, ability => ({
                         condition: () => chosenTarget.isParticipating(),
                         match: player => player.equals?.(this.controller),
@@ -37,8 +36,8 @@ class Malison extends SpellCard {
                     }));
                     this.game.addMessage('{0} uses {1} to give their posse +1 draw bonus', context.player, this);
                 }
-                let eventHandler = () => {
-                    if (this.parent) {
+                const eventHandler = () => {
+                    if(this.parent) {
                         this.parent.modifyInfluence(1);
                         this.game.addMessage('{0} gains 1 influence on {1} thanks to {2}', this.controller, this.parent, this);
                     }
@@ -51,7 +50,7 @@ class Malison extends SpellCard {
                     until: 'onShootoutPhaseFinished',
                     condition: event => event.card.equals(chosenTarget)
                 }, eventHandler);
-            },
+            }
         });
     }
 }

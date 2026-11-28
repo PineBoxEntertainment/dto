@@ -6,10 +6,14 @@ import { wrapAsync } from '../util.js';
 import logger = require('../log.js');
 
 export class HttpError extends Error {
-    constructor(public readonly status: number, message: string) { super(message); }
+    constructor(public readonly status: number, message: string) {
+        super(message);
+    }
 }
 
-function hasUser(req: HttpRequest): req is AuthenticatedRequest { return req.user !== undefined; }
+function hasUser(req: HttpRequest): req is AuthenticatedRequest {
+    return req.user !== undefined;
+}
 
 export function wrapAuthenticated(fn: (req: AuthenticatedRequest, res: HttpResponse, next: NextFunction) => Promise<unknown>): RequestHandler<ParamsDictionary, ApiReply, unknown> {
     return wrapAsync(async (req, res, next) => {
@@ -27,17 +31,25 @@ export function clientIp(req: HttpRequest): string | undefined {
 
 export function requiredConfig(config: ConfigService, key: 'secret' | 'hmacSecret' | 'dbPath'): string {
     const value = config.getValue(key);
-    if(typeof value !== 'string' || !value) { throw new Error(`${key} must be configured`); }
+    if(typeof value !== 'string' || !value) {
+        throw new Error(`${key} must be configured`);
+    }
     return value;
 }
 
 export const apiErrorHandler: ErrorRequestHandler<ParamsDictionary, ApiReply, unknown> = (err: unknown, req, res, next) => {
-    if(res.headersSent) { return next(err); }
-    if(err instanceof HttpError) { return res.status(err.status).send({ success: false, message: err.message }); }
+    if(res.headersSent) {
+        return next(err);
+    }
+    if(err instanceof HttpError) {
+        return res.status(err.status).send({ success: false, message: err.message });
+    }
     if(err instanceof SyntaxError && 'status' in err && err.status === 400) {
         return res.status(400).send({ success: false, message: 'Invalid JSON' });
     }
     logger.error(err);
-    if(req.xhr) { return res.status(500).send({ success: false }); }
+    if(req.xhr) {
+        return res.status(500).send({ success: false });
+    }
     next(err);
 };

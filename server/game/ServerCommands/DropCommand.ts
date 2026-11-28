@@ -44,7 +44,7 @@ class DropCommand {
                 return;
             }
         }
-        let actingPlayer = this.targetPlayer || this.player;
+        const actingPlayer = this.targetPlayer || this.player;
         const defaultContext = { game: this.game, player: actingPlayer };
 
         if(this.originalLocation === this.targetLocation) {
@@ -171,8 +171,8 @@ class DropCommand {
     }
 
     addGameMessage() {
-        let movedCard = this.isPublicMove() ? this.card : 'a card';
-        let playerText = !this.targetPlayer || this.player === this.targetPlayer ? 'their' : `${this.targetPlayer.name}'s`;
+        const movedCard = this.isPublicMove() ? this.card : 'a card';
+        const playerText = !this.targetPlayer || this.player === this.targetPlayer ? 'their' : `${this.targetPlayer.name}'s`;
         this.game.addAlert('danger', '{0} has moved {1} from {2} {3} to {2} {4}',
             this.player, movedCard, playerText, this.originalLocation, this.targetLocation);
     }
@@ -183,11 +183,15 @@ class DropCommand {
 }
 
 function requireDude(card: DrawCard): DudeCard {
-    if(!(card instanceof DudeCard)) { throw new TypeError('A move requires a dude'); }
+    if(!(card instanceof DudeCard)) {
+        throw new TypeError('A move requires a dude');
+    }
     return card;
 }
 function requireTarget(context: StandardPlayContext): Target {
-    if(!context.target || Array.isArray(context.target)) { throw new TypeError('A move requires one destination'); }
+    if(!context.target || Array.isArray(context.target)) {
+        throw new TypeError('A move requires one destination');
+    }
     return context.target;
 }
 export = DropCommand;

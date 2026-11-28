@@ -17,21 +17,19 @@ class RobertoMuratore extends DudeCard {
                 const resolvedAbility = requireAbility(context);
                 context.player.pull((pulledCard1, pulledValue1, pulledSuit1) => {
                     context.player.pull((pulledCard2, pulledValue2, pulledSuit2) => {
-                        if (!this.locationCard) {
+                        if(!this.locationCard) {
                             return;
                         }
-                        if (this.isSuitRed(pulledSuit1) && this.isSuitRed(pulledSuit2)) {
+                        if(this.isSuitRed(pulledSuit1) && this.isSuitRed(pulledSuit2)) {
                             requireCard(this.locationCard).modifyControl(1);
                             this.game.addMessage('{0} uses {1} and boots {2} to give {3} a permanent CP', context.player, this, context.costs.boot, this.locationCard);
-                        }
-                        else if (this.isSuitRed(pulledSuit1) || this.isSuitRed(pulledSuit2)) {
+                        } else if(this.isSuitRed(pulledSuit1) || this.isSuitRed(pulledSuit2)) {
                             this.applyAbilityEffect(resolvedAbility, ability => ({
                                 match: requireCard(this.locationCard),
                                 effect: ability.effects.modifyControl(1)
                             }));
                             this.game.addMessage('{0} uses {1} and boots {2} to give {3} a CP', context.player, this, context.costs.boot, this.locationCard);
-                        }
-                        else {
+                        } else {
                             this.game.addMessage('{0} uses {1} and boots {2}, but it does not have any effect', context.player, this, context.costs.boot);
                         }
                     }, true, { context });

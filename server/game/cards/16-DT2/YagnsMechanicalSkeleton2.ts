@@ -18,7 +18,7 @@ class YagnsMechanicalSkeleton2 extends GoodsCard {
             handler: context => {
                 context.replaceHandler(event => {
                     let eventText = 'send home';
-                    if (['onDudeMoved', 'onCardBooted'].includes(event.name)) {
+                    if(['onDudeMoved', 'onCardBooted'].includes(event.name)) {
                         eventText = event.name === 'onDudeMoved' ? 'move' : 'boot';
                     }
                     this.game.addMessage('{0} uses {1} to cancel {2} action on {3}', context.player, this, eventText, this.parent);

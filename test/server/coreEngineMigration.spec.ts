@@ -79,7 +79,9 @@ describe('Core Game and Player migration', () => {
 
     it('serializes the evaluated hand rank', () => {
         const {alice} = fixture();
-        if(!alice.handResult) { throw new Error('Expected an initialized hand'); }
+        if(!alice.handResult) {
+            throw new Error('Expected an initialized hand');
+        }
         alice.handResult.handRank = {...alice.requireHandRank(), rank: 5};
         expect(alice.getState(alice).handRank).toBe(5);
     });
@@ -117,7 +119,9 @@ describe('Core Game and Player migration', () => {
         const simulated = game.simulateShootout('shootout plays', 'townsquare');
         expect(simulated?.currentPhase).toBe(PhaseNames.Shootout);
         const clonedLeader = simulated?.findCardInPlayByUuid(leader.uuid);
-        if(!(clonedLeader instanceof DudeCard)) { throw new Error('Expected the cloned leader'); }
+        if(!(clonedLeader instanceof DudeCard)) {
+            throw new Error('Expected the cloned leader');
+        }
         expect(simulated?.shootout?.leader).toBe(clonedLeader);
         expect(simulated?.shootout?.gamelocation).toBe('townsquare');
         expect(simulated?.currentPlayWindow?.name).toBe('shootout plays');
@@ -153,7 +157,9 @@ describe('Core Game and Player migration', () => {
         alice.cardsInPlay = [x, three]; alice.ghostrock = 4; game.round = 2;
         const score = alice.braggingRightsScore();
         expect(score).not.toBe(0);
-        if(score === 0) { throw new Error('Expected a two-player score'); }
+        if(score === 0) {
+            throw new Error('Expected a two-player score');
+        }
         expect(score.totalCost).toBe('0X3');
         expect(score.finalScore).toBe('00X3200-10');
     });

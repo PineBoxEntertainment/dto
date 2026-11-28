@@ -24,7 +24,7 @@ class Geronimo extends DudeCard {
             message: context => this.game.addMessage('{0} uses {1} to gain 1 GR', context.player, this),
             handler: context => {
                 const chosenTarget = context.target == null ? context.target : requireCard(context.target);
-                if (chosenTarget) {
+                if(chosenTarget) {
                     this.game.resolveGameAction(GameActions.discardCard({ card: chosenTarget }), context).thenExecute(() => {
                         this.game.addMessage('{0} uses {1} to discard {2}', context.player, this, chosenTarget);
                     });

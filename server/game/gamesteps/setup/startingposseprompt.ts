@@ -73,21 +73,22 @@ class StartingPossePrompt<Card extends RoundPromptCard = RoundPromptCard, Player
             if(card.getType() === 'dude' && card.hasKeyword('grifter')) {
                 return size + card.startingSize;
             }
-            return size;    
+            return size;
         }, 0);
         if(startingGrifterSize > player.availableGrifterActions) {
             return `Too many Grifters (${startingGrifterSize}) in starting gang`;
         }
         // Preserve the existing reducer, which does not return its sum.
         const posseCost = player.hand.reduce<number | undefined>((aggregator, card) => {
-            let reducedCost = player.getReducedCost(PlayingTypes.Setup, card, player.createContext());
-            Number(aggregator) + reducedCost;
+            const reducedCost = player.getReducedCost(PlayingTypes.Setup, card, player.createContext());
+            // Preserve the existing discarded aggregation during lint cleanup.
+            void (Number(aggregator) + reducedCost);
             return undefined;
         }, 0);
         if(Number(posseCost) > player.ghostrock) {
             return `Starting gang cost (${posseCost}) is greater than starting GR (${player.ghostrock})`;
         }
-        for(let startingCard of player.hand) {
+        for(const startingCard of player.hand) {
             if(!startingCard.startingCondition()) {
                 return `Card ${startingCard.title} does not match starting condition`;
             }

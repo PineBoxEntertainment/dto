@@ -21,26 +21,37 @@ class ZmqSocket extends EventEmitter<WorkerEvents> {
         super();
         this.socket = createTransport('dealer');
         const identity = process.env.SERVER || config.nodeIdentity;
-        if(!identity) { this.socket.close(); throw new Error('nodeIdentity must be configured'); }
+        if(!identity) {
+            this.socket.close(); throw new Error('nodeIdentity must be configured');
+        }
         this.socket.identity = identity;
         this.socket.monitor();
         this.socket.on('connect', this.onConnect.bind(this));
         this.socket.on('message', this.onMessage.bind(this));
         this.socket.on('error', err => logger.error(err));
-        try { this.socket.connect(`tcp://${config.mqHost}:${config.mqPort}`); }
-        catch(err) { logger.info(err); }
+        try {
+            this.socket.connect(`tcp://${config.mqHost}:${config.mqPort}`);
+        } catch(err) {
+            logger.info(err);
+        }
     }
 
     send(...[command, arg]: WorkerCommandArguments): boolean {
         try {
             const json = JSON.stringify({ command, arg });
             const value: unknown = JSON.parse(json);
-            if(!isWorkerMessage(value)) { throw new Error('Invalid outgoing ZeroMQ command or payload'); }
+            if(!isWorkerMessage(value)) {
+                throw new Error('Invalid outgoing ZeroMQ command or payload');
+            }
             this.socket.send(json);
             return true;
-        } catch(err) { logger.info(err); return false; }
+        } catch(err) {
+            logger.info(err); return false;
+        }
     }
-    onConnect() { this.emit('onGameSync', this.onGameSync.bind(this)); }
+    onConnect() {
+        this.emit('onGameSync', this.onGameSync.bind(this));
+    }
     onGameSync(games: GameSummaryDto[]) {
         this.send('HELLO', {
             maxGames: config.maxGames, version: this.version, address: this.listenAddress,
@@ -50,7 +61,9 @@ class ZmqSocket extends EventEmitter<WorkerEvents> {
     }
     onMessage(...frames: Buffer[]) {
         try {
-            if(frames[0]?.length !== 0) { throw new Error('Invalid ZeroMQ delimiter'); }
+            if(frames[0]?.length !== 0) {
+                throw new Error('Invalid ZeroMQ delimiter');
+            }
             const message = parseRouterMessage(frames);
             switch(message.command) {
                 case 'PING': this.send('PONG'); break;
@@ -64,8 +77,12 @@ class ZmqSocket extends EventEmitter<WorkerEvents> {
                     spawnSync('pm2', ['restart', this.socket.identity], { windowsHide: true });
                     break;
             }
-        } catch(err) { logger.info(err); }
+        } catch(err) {
+            logger.info(err);
+        }
     }
-    close() { this.socket.close(); }
+    close() {
+        this.socket.close();
+    }
 }
 export = ZmqSocket;

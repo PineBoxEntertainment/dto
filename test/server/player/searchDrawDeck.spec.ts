@@ -12,24 +12,24 @@ describe('the Player', () => {
         const game = spiedGame(['raiseEvent']);
         player = spyMethods(new Player('1', { username: 'Player 1', settings: {} }, true, game), ['addOutfitToTown']);
         drawDeck = ['foo', 'bar', 'baz', 'ball'].map(title => cardFixture(player, {title}));
-        player.deck={};
+        player.deck = {};
         player.initialise();
 
-        player.drawDeck=drawDeck;
+        player.drawDeck = drawDeck;
     });
 
     describe('the searchDrawDeck() function', () => {
         describe('when no limit is passed', () => {
             it('should search all cards in the deck', () => {
-                var cards=player.searchDrawDeck(() => {
+                const cards = player.searchDrawDeck(() => {
                     return true;
                 });
                 expect(cards.length).toBe(drawDeck.length);
             });
 
             it('should filter the results using the predicate', () => {
-                var cards=player.searchDrawDeck((card) => {
-                    return card.title==='bar';
+                const cards = player.searchDrawDeck((card) => {
+                    return card.title === 'bar';
                 });
 
                 expect(cards.length).toBe(1);
@@ -39,7 +39,7 @@ describe('the Player', () => {
         describe('when a limit is passed but no predicate', () => {
             describe('when the limit is positive', () => {
                 it('should return from the top of the deck', () => {
-                    var cards=player.searchDrawDeck(2);
+                    const cards = player.searchDrawDeck(2);
 
                     expect(cards.length).toBe(2);
                     expect(cards[0].title).toBe('foo');
@@ -49,7 +49,7 @@ describe('the Player', () => {
 
             describe('when the limit is negative', () => {
                 it('should return from the bottom of the deck', () => {
-                    var cards=player.searchDrawDeck(-2);
+                    const cards = player.searchDrawDeck(-2);
 
                     expect(cards.length).toBe(2);
                     expect(cards[0].title).toBe('baz');
@@ -60,8 +60,8 @@ describe('the Player', () => {
 
         describe('when both a limit and a predicate are passed', () => {
             it('should limit and filter', () => {
-                var cards=player.searchDrawDeck(3, (card) => {
-                    return card.title?.[0]==='b';
+                const cards = player.searchDrawDeck(3, (card) => {
+                    return card.title?.[0] === 'b';
                 });
 
                 expect(cards.length).toBe(2);

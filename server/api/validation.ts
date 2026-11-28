@@ -11,14 +11,22 @@ export const boolean: Guard<boolean> = (value): value is boolean => typeof value
 export const number: Guard<number> = (value): value is number => typeof value === 'number' && Number.isFinite(value);
 export const databaseId: Guard<DatabaseId> = (value): value is DatabaseId => string(value) || value instanceof ObjectId;
 export const isRecord: Guard<Record<string, unknown>> = (value): value is Record<string, unknown> => typeof value === 'object' && value !== null && !Array.isArray(value);
-export function optional<T>(guard: Guard<T>): Guard<T | undefined> { return (value): value is T | undefined => value === undefined || guard(value); }
-export function nullable<T>(guard: Guard<T>): Guard<T | null> { return (value): value is T | null => value === null || guard(value); }
-export function array<T>(guard: Guard<T>): Guard<T[]> { return (value): value is T[] => Array.isArray(value) && value.every((item: unknown) => guard(item)); }
+export function optional<T>(guard: Guard<T>): Guard<T | undefined> {
+    return (value): value is T | undefined => value === undefined || guard(value);
+}
+export function nullable<T>(guard: Guard<T>): Guard<T | null> {
+    return (value): value is T | null => value === null || guard(value);
+}
+export function array<T>(guard: Guard<T>): Guard<T[]> {
+    return (value): value is T[] => Array.isArray(value) && value.every((item: unknown) => guard(item));
+}
 export function object<T extends object>(shape: Shape<T>): Guard<T> {
     return (value): value is T => isRecord(value) && Object.entries<Guard<unknown>>(shape).every(([key, guard]) => guard(value[key]));
 }
 export function read<T>(guard: Guard<T>, value: unknown, message = 'Invalid request body'): T {
-    if(!guard(value)) { throw new HttpError(400, message); }
+    if(!guard(value)) {
+        throw new HttpError(400, message);
+    }
     // Guards retain compatible extra fields rather than rewriting payloads.
     return value;
 }

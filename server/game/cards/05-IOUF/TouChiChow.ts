@@ -52,7 +52,7 @@ class TouChiChow extends DudeCard {
     }
     getNumOfControlledDeeds() {
         return this.controller.cardsInPlay.reduce((num, card) => {
-            if (card.getType() === 'deed' && card.controller.equals(this.controller)) {
+            if(card.getType() === 'deed' && card.controller.equals(this.controller)) {
                 return num + 1;
             }
             return num;

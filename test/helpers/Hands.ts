@@ -8,7 +8,7 @@ const Hands = {
     Flush: ['Hustings', 'Circle M Ranch', 'Circle M Ranch', 'Jackson\'s Strike', 'Blake Ranch'],
     FullHouse: ['Mustang', 'Jackson\'s Strike', 'Bad Company', 'Buffalo Rifle', 'Pistol Whip'],
     getHand: (player: PlayerInteractionWrapper, handRank: string[]) => {
-        let drawHand = [];
+        const drawHand = [];
         drawHand.push(player.filterCardsByName(handRank[0])[0]);
         drawHand.push(player.filterCardsByName(handRank[1])[0]);
         drawHand.push(player.filterCardsByName(handRank[2])[0]);

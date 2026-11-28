@@ -8,12 +8,12 @@ class Gunslinger extends DudeCard {
         this.game.onceConditional('onDudeLeftPosse', {
             condition: event => event.card === this
         }, () => {
-            if (this.location === 'play area') {
+            if(this.location === 'play area') {
                 this.removeFromGame();
             }
         });
         this.game.once('onShootoutPhaseFinished', () => {
-            if (this.location === 'play area') {
+            if(this.location === 'play area') {
                 this.removeFromGame();
             }
         });

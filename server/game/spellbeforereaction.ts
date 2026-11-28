@@ -12,9 +12,13 @@ class SpellBeforeReaction<Card extends SpellCard = ReactionCard & SpellCard,
         super(game, card, 'beforereaction', properties); this.spell = new Spell(this, properties);
     }
     meetsRequirements(context: ReactionContext<Card, Player, Game, Event, Name, Source>) {
-        if(super.meetsRequirements(context)) { return this.spell.canBeCasted(context.player); }
+        if(super.meetsRequirements(context)) {
+            return this.spell.canBeCasted(context.player);
+        }
         return false;
     }
-    executeHandler(context: ReactionContext<Card, Player, Game, Event, Name, Source>) { this.spell.executeSpell(context, () => super.executeHandler(context)); }
+    executeHandler(context: ReactionContext<Card, Player, Game, Event, Name, Source>) {
+        this.spell.executeSpell(context, () => super.executeHandler(context));
+    }
 }
 export = SpellBeforeReaction;

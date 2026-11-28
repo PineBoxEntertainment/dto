@@ -27,11 +27,11 @@ class OfficeOfAncestralAffairs extends OutfitCard {
             },
             onSuccess: (job, optionalContext) => {
                 const context = requireContext(optionalContext), mark = requireCard(job.mark);
-                if (job.mark.location !== 'play area') {
+                if(job.mark.location !== 'play area') {
                     return;
                 }
                 mark.modifyControl(1);
-                if (job.jobUnopposed) {
+                if(job.jobUnopposed) {
                     this.game.resolveGameAction(GameActions.search({
                         title: 'Select a Totem',
                         match: { keyword: 'Totem', type: 'spell' },

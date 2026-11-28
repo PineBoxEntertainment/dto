@@ -22,7 +22,7 @@ class TriggeredAbilityWindow extends BaseAbilityWindow {
         this.reactTimer = new ReactTimer(this.event, this.abilityType);
         this.forceReactPerPlayer = {};
 
-        for(let player of game.getPlayersInFirstPlayerOrder()) {
+        for(const player of game.getPlayersInFirstPlayerOrder()) {
             if(this.reactTimer.isEnabled(player)) {
                 this.forceReactPerPlayer[player.name] = true;
             }
@@ -54,12 +54,12 @@ class TriggeredAbilityWindow extends BaseAbilityWindow {
     }
 
     promptPlayer(player: Player) {
-        let choicesForPlayer = this.abilityChoices.filter(choice => choice.player === player);
-        let cardsForPlayer = choicesForPlayer.map(choice => choice.card);
+        const choicesForPlayer = this.abilityChoices.filter(choice => choice.player === player);
+        const cardsForPlayer = choicesForPlayer.map(choice => choice.card);
 
         if(player === this.game.automaton) {
             if(this.game.automaton.decideReacts(cardsForPlayer[0], this.event)) {
-                let choice = choicesForPlayer.find(choice => choice.card === cardsForPlayer[0]);
+                const choice = choicesForPlayer.find(choice => choice.card === cardsForPlayer[0]);
                 this.chooseAbility(choice);
             }
         } else {
@@ -72,7 +72,7 @@ class TriggeredAbilityWindow extends BaseAbilityWindow {
                 additionalControls: this.getAdditionalPromptControls(),
                 doneButtonText: 'Pass',
                 onSelect: (_player: Player, card: DrawCard | TownsquareCard | (DrawCard | TownsquareCard)[] | undefined) => {
-                    let choice = choicesForPlayer.find(choice => choice.card === card);
+                    const choice = choicesForPlayer.find(choice => choice.card === card);
                     this.chooseAbility(choice);
                     return true;
                 },
@@ -106,10 +106,12 @@ class TriggeredAbilityWindow extends BaseAbilityWindow {
     }
 
     getAdditionalPromptControls() {
-        let controls: PromptControl[] = [];
-        for(let event of this.event.getConcurrentEvents()) {
+        const controls: PromptControl[] = [];
+        for(const event of this.event.getConcurrentEvents()) {
             if(event.name === 'onCardAbilityInitiated') {
-                if(!isInitiated(event)) { throw new TypeError('An initiated ability requires source and target summaries'); }
+                if(!isInitiated(event)) {
+                    throw new TypeError('An initiated ability requires source and target summaries');
+                }
                 if(event.targets.length > 0) {
                     controls.push({
                         type: 'targeting',
@@ -118,10 +120,14 @@ class TriggeredAbilityWindow extends BaseAbilityWindow {
                     });
                 }
             } else if(event.name === 'onTargetsChosen') {
-                if(!isChosen(event)) { throw new TypeError('A chosen-target event requires ability and target summaries'); }
+                if(!isChosen(event)) {
+                    throw new TypeError('A chosen-target event requires ability and target summaries');
+                }
                 let targets: unknown = event.targets ? event.targets.getTargets() : event.cards;
                 if(!Array.isArray(targets)) {
-                    if(!targets) { throw new TypeError('Target selection event has no selected targets'); }
+                    if(!targets) {
+                        throw new TypeError('Target selection event has no selected targets');
+                    }
                     targets = [targets];
                 }
                 if(!Array.isArray(targets) || !targets.every(isSummary)) {
@@ -139,7 +145,9 @@ class TriggeredAbilityWindow extends BaseAbilityWindow {
     }
 
     chooseAbility(choice: WindowChoice | undefined) {
-        if(!choice) { throw new TypeError('The chosen reaction is no longer available'); }
+        if(!choice) {
+            throw new TypeError('The chosen reaction is no longer available');
+        }
         this.resolveAbility(choice.ability, choice.context);
 
         // Always rotate player order without filtering, in case an ability is
@@ -149,21 +157,25 @@ class TriggeredAbilityWindow extends BaseAbilityWindow {
     }
 
     pass() {
-        if(!this.players) { throw new TypeError('A reaction window has no active player order'); }
+        if(!this.players) {
+            throw new TypeError('A reaction window has no active player order');
+        }
         this.players.shift();
         return true;
     }
 
     rotatedPlayerOrder(player: Player) {
-        let players = this.game.getPlayersInFirstPlayerOrder();
-        let splitIndex = players.indexOf(player);
-        let beforePlayer = players.slice(0, splitIndex);
-        let afterPlayer = players.slice(splitIndex + 1);
+        const players = this.game.getPlayersInFirstPlayerOrder();
+        const splitIndex = players.indexOf(player);
+        const beforePlayer = players.slice(0, splitIndex);
+        const afterPlayer = players.slice(splitIndex + 1);
         return afterPlayer.concat(beforePlayer).concat([player]);
     }
 }
 
-function isSummary(value: unknown): value is TargetingSummary {return !!value && typeof value === 'object' && typeof Reflect.get(value, 'getShortSummary') === 'function';}
+function isSummary(value: unknown): value is TargetingSummary {
+    return !!value && typeof value === 'object' && typeof Reflect.get(value, 'getShortSummary') === 'function';
+}
 function isInitiated(event: EventNode): event is EventNode & InitiatedPayload {
     const targets: unknown = Reflect.get(event, 'targets');
     return Array.isArray(targets) && targets.every(isSummary) && isSummary(Reflect.get(event, 'source'));

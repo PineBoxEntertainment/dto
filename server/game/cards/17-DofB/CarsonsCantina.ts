@@ -1,6 +1,6 @@
-import { requireContext, requireAbility, requireCard, requireDude } from '../../types/cardScripts.js';
-import type Player = require('../../player.js');
-import type { ScriptContext, DudeScriptContext, ScriptReactionContext } from '../../types/cardScripts.js';
+import { requireContext } from '../../types/cardScripts.js';
+
+import type { ScriptReactionContext } from '../../types/cardScripts.js';
 import type AbilityDsl = require('../../abilitydsl.js');
 import DeedCard = require('../../deedcard.js');
 class CarsonsCantina extends DeedCard {

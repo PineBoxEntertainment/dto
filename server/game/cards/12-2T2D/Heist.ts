@@ -25,8 +25,8 @@ class Heist extends ActionCard {
                 const context = requireContext(optionalContext), mark = requireCard(job.mark);
                 context.player.modifyGhostRock(Number(mark.production));
                 this.game.addMessage('{0} uses {1} to gain production of {2} ({3})', context.player, this, job.mark, mark.production);
-                if (job.leader.location === 'play area') {
-                    if (job.mark.owner !== this.controller) {
+                if(job.leader.location === 'play area') {
+                    if(job.mark.owner !== this.controller) {
                         this.game.resolveGameAction(GameActions.unbootCard({ card: job.leader }), context).thenExecute(() => {
                             this.game.addMessage('{0} unboots dude {1} (leader of job {2})', context.player, job.leader, this);
                         });

@@ -22,10 +22,9 @@ class Nunchucks extends GoodsCard {
             handler: context => {
                 const saveEventHandler = context.event.handler;
                 context.replaceHandler(event => {
-                    if (event.value) {
+                    if(event.value) {
                         event.value -= Number(requireDude(this.parent).getSkillRating('kung fu'));
-                    }
-                    else {
+                    } else {
                         event.value = -1 * Number(requireDude(this.parent).getSkillRating('kung fu'));
                     }
                     saveEventHandler(event);

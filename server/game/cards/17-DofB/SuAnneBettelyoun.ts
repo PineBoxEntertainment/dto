@@ -25,7 +25,7 @@ class SuAnneBettelyoun extends DudeCard {
                         ability.effects.setAsStud()
                     ]
                 }));
-                if (requireCard(context.costs.discardFromHand).hasKeyword('technique')) {
+                if(requireCard(context.costs.discardFromHand).hasKeyword('technique')) {
                     this.applyAbilityEffect(resolvedAbility, ability => ({
                         match: this,
                         effect: [
@@ -34,8 +34,7 @@ class SuAnneBettelyoun extends DudeCard {
                         ]
                     }));
                     this.game.addMessage('{0} uses {1} and discards {2} to make {1} a stud and give her +1 bullets and +1 value', context.player, this, context.costs.discardFromHand);
-                }
-                else {
+                } else {
                     this.game.addMessage('{0} uses {1} and discards {2} to make {1} a stud', context.player, this, context.costs.discardFromHand);
                 }
             }

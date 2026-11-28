@@ -25,11 +25,11 @@ class PlasmaDrill extends GoodsCard {
                 const attachedDude = requireDude(this.parent);
                 const thestakes = Number(chosenTarget.currentProduction);
                 const theowner = chosenTarget.owner;
-                if (thestakes > 0) {
+                if(thestakes > 0) {
                     const plasmatizeIt = () => this.game.resolveGameAction(GameActions.discardCard({ card: chosenTarget }), context).thenExecute(() => {
                         this.game.addMessage('{0} uses {1}\'s {2} to turn {3} to slag', context.player, attachedDude, this, chosenTarget);
                     });
-                    if (theowner.getSpendableGhostRock() >= thestakes) {
+                    if(theowner.getSpendableGhostRock() >= thestakes) {
                         context.game.promptForYesNo(theowner, {
                             title: `Do you want to pay ${thestakes} GR to save ${chosenTarget.title}?`,
                             onYes: () => {
@@ -39,12 +39,10 @@ class PlasmaDrill extends GoodsCard {
                             onNo: () => plasmatizeIt(),
                             source: this
                         });
-                    }
-                    else {
+                    } else {
                         plasmatizeIt();
                     }
-                }
-                else {
+                } else {
                     this.game.addMessage('{0} uses {1} on {2} for no discernible reason', context.player, this, chosenTarget);
                 }
             }

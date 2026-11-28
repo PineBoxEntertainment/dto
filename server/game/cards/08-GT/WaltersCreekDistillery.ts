@@ -23,11 +23,11 @@ class WaltersCreekDistillery extends DeedCard {
             handler: context => {
                 const chosenTarget = requireCard(context.target);
                 this.game.resolveGameAction(GameActions.bootCard({ card: chosenTarget }), context);
-                if (chosenTarget.hasKeyword('Casino')) {
+                if(chosenTarget.hasKeyword('Casino')) {
                     context.player.modifyGhostRock(2);
                     this.game.addMessage('{0} uses {1} and boots {2} to gain 2 GR', context.player, this, chosenTarget);
                 }
-                if (chosenTarget.hasKeyword('Saloon')) {
+                if(chosenTarget.hasKeyword('Saloon')) {
                     context.player.redrawFromHand(1, discardedCards => {
                         this.game.addMessage('{0} uses {1} and boots {2} to discard {3} to draw a card', context.player, this, chosenTarget, discardedCards[0]);
                     }, {

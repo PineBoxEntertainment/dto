@@ -35,7 +35,7 @@ class AdlersNeedle extends GoodsCard {
                         requireDude(this.parent).modifyControl(1);
                         this.game.addMessage('{0} uses {1} and attempts to bring {2} into posse, but {3} decides not to, ' +
                             'therefore {4} gains 1 CP', context.player, this, chosenTarget, player, this.parent);
-                        if (Number(requireDude(this.parent).getGrit(context)) > Number(chosenTarget.getGrit(context))) {
+                        if(Number(requireDude(this.parent).getGrit(context)) > Number(chosenTarget.getGrit(context))) {
                             this.untilEndOfRound(resolvedAbility, ability => ({
                                 condition: () => !chosenTarget.isAtHome(),
                                 match: chosenTarget,

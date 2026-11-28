@@ -22,7 +22,7 @@ class WangMenWu extends DudeCard {
                     condition: event => event.player.equals(context.player)
                 }, eventHandler);
                 this.game.once('onShootoutPhaseFinished', () => {
-                    if (gunslinger.location === 'play area') {
+                    if(gunslinger.location === 'play area') {
                         this.game.resolveGameAction(GameActions.removeFromGame({ card: gunslinger }), context);
                     }
                 });

@@ -58,7 +58,7 @@ class Event<Payload extends object = object> implements EventNode, EventParent {
     }
 
     assignParamProperties(params: Payload): void {
-        let reservedKeys = Object.keys(params).filter(key =>
+        const reservedKeys = Object.keys(params).filter(key =>
             ReservedEventParamKeys.includes(key) || Object.prototype.hasOwnProperty.call(Event.prototype, key));
         if(reservedKeys.length !== 0) {
             throw new Error(`Event '${this.name}' cannot have params with keys: ${reservedKeys.map(key => `'${key}'`).join(', ')}`);
@@ -77,10 +77,10 @@ class Event<Payload extends object = object> implements EventNode, EventParent {
     }
 
     emitTo(emitter: EventEmitter, suffix?: string): void {
-        let fullName = suffix ? `${this.name}:${suffix}` : this.name;
+        const fullName = suffix ? `${this.name}:${suffix}` : this.name;
         emitter.emit(fullName, this);
 
-        for(let event of this.childEvents) {
+        for(const event of this.childEvents) {
             event.emitTo(emitter, suffix);
         }
     }
@@ -88,7 +88,7 @@ class Event<Payload extends object = object> implements EventNode, EventParent {
     cancel() {
         this.cancelled = true;
 
-        for(let event of this.childEvents) {
+        for(const event of this.childEvents) {
             event.cancel();
         }
 
@@ -105,13 +105,13 @@ class Event<Payload extends object = object> implements EventNode, EventParent {
     executeHandler() {
         this.handler(this.withPayload());
 
-        for(let event of this.childEvents) {
+        for(const event of this.childEvents) {
             event.executeHandler();
         }
     }
 
     executePostHandler() {
-        for(let postHandler of this.postHandlers) {
+        for(const postHandler of this.postHandlers) {
             postHandler(this.withPayload());
         }
     }
@@ -140,7 +140,7 @@ class Event<Payload extends object = object> implements EventNode, EventParent {
     }
 
     clearAttachedEvents() {
-        for(let event of this.attachedEvents) {
+        for(const event of this.attachedEvents) {
             this.addChildEvent(event);
         }
         this.attachedEvents = [];

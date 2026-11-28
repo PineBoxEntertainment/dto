@@ -8,6 +8,8 @@ export function spyObject<const Methods extends readonly string[]>(name: string,
 export type MethodKeys<Subject> = { [Key in keyof Subject]: Subject[Key] extends (...args: never[]) => unknown ? Key : never }[keyof Subject];
 export type WithSpies<Subject, Keys extends keyof Subject> = Subject & { [Key in Keys]: Subject[Key] & jasmine.Spy };
 export function spyMethods<Subject extends object, const Keys extends MethodKeys<Subject>>(subject: Subject, methods: readonly Keys[]): WithSpies<Subject, Keys> {
-    for(const method of methods) { spyOn(subject, method); }
+    for(const method of methods) {
+        spyOn(subject, method);
+    }
     return subject as WithSpies<Subject, Keys>;
 }

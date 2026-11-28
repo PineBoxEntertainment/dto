@@ -22,18 +22,18 @@ class BowieKnife extends GoodsCard {
                     card.controller === this.controller
             },
             message: context => {
-const chosenTarget = requireCard(context.target);
-return this.game.addMessage('{0} plays {1} and gives it to {2}', context.player, this, chosenTarget);
-},
+                const chosenTarget = requireCard(context.target);
+                return this.game.addMessage('{0} plays {1} and gives it to {2}', context.player, this, chosenTarget);
+            },
             handler: context => {
-const chosenTarget = requireCard(context.target);
+                const chosenTarget = requireCard(context.target);
 
-                this.game.resolveGameAction(GameActions.putIntoPlay({ 
-                    card: this, 
-                    player: context.player, 
-                    params: { 
+                this.game.resolveGameAction(GameActions.putIntoPlay({
+                    card: this,
+                    player: context.player,
+                    params: {
                         playingType: 'ability',
-                        targetParent: chosenTarget, 
+                        targetParent: chosenTarget,
                         context: context
                     }
                 }));
@@ -41,6 +41,5 @@ const chosenTarget = requireCard(context.target);
         });
     }
 }
-
 
 export = BowieKnife;

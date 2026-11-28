@@ -36,7 +36,7 @@ class DeckService {
     }
 
     create(deck: DeckWriteRequest) {
-        let properties = {
+        const properties = {
             username: deck.username,
             name: deck.deckName,
             outfit: deck.outfit,
@@ -49,7 +49,7 @@ class DeckService {
     }
 
     createStandalone(deck: DeckData) {
-        let properties = {
+        const properties = {
             name: deck.name,
             outfit: deck.outfit,
             legend: deck.legend,
@@ -62,7 +62,7 @@ class DeckService {
     }
 
     update(deck: DeckWriteRequest & { id: DatabaseId }) {
-        let properties = {
+        const properties = {
             username: deck.username,
             name: deck.deckName,
             outfit: deck.outfit,

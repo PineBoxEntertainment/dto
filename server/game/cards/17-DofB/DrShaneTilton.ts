@@ -17,7 +17,7 @@ class DrShaneTilton extends DudeCard {
                 const chosenTarget = requireDude(context.target);
                 const resolvedAbility = requireAbility(context);
                 this.game.resolveGameAction(GameActions.bootCard({ card: chosenTarget }), context);
-                if (chosenTarget.hasKeyword('abomination')) {
+                if(chosenTarget.hasKeyword('abomination')) {
                     this.applyAbilityEffect(resolvedAbility, ability => ({
                         match: this,
                         effect: [
@@ -25,8 +25,7 @@ class DrShaneTilton extends DudeCard {
                         ]
                     }));
                     this.game.addMessage('{0} uses {1} to boot {2} and gains +2 bullets', context.player, this, chosenTarget);
-                }
-                else {
+                } else {
                     this.game.addMessage('{0} uses {1} to boot {2}', context.player, this, chosenTarget);
                 }
             }

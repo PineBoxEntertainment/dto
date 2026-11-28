@@ -47,15 +47,15 @@ class HankKetchum extends LegendCard {
         });
     }
     getSinglePosseDude() {
-        if (!this.game.shootout) {
+        if(!this.game.shootout) {
             return null;
         }
         const hankPosse = this.game.shootout.getPosseByPlayer(this.owner);
-        if (!hankPosse) {
+        if(!hankPosse) {
             return null;
         }
         const posseDudes = hankPosse.getDudes();
-        if (posseDudes.length !== 1) {
+        if(posseDudes.length !== 1) {
             return null;
         }
         return posseDudes[0];
@@ -66,7 +66,7 @@ class HankKetchum extends LegendCard {
     }
     isDudeWithHighestGrit(dude: DudeCard, context?: unknown) {
         const dudePosse = requireShootout(this.game).getPosseByPlayer(dude.controller);
-        if (!dudePosse) {
+        if(!dudePosse) {
             return false;
         }
         const highestGrit = dudePosse.getDudes().reduce((highestGrit, dude) => {

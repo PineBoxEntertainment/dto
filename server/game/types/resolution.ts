@@ -1,11 +1,11 @@
 import type ResolvedTargets = require('../gamesteps/ResolvedTargets.js');
 import type Event = require('../event.js');
 import type { EventNode } from './events.js';
-import type { ResolutionStage, NamedSelection, TargetValue, TargetSelection, AbilityMessageSpec, AbilityMessageOutputter } from './abilities.js';
+import type { ResolutionStage, TargetValue, TargetSelection, AbilityMessageSpec, AbilityMessageOutputter } from './abilities.js';
 import type { ChoosingGame, PromptSource } from './prompts.js';
 
 // Resolver capabilities, not substitutes for the full core classes.
-import type {PlayingType} from './reducers.js';
+import type { PlayingType } from './reducers.js';
 export type AbilityPlayType = PlayingType | 'any' | 'noon' | 'shootout' | 'shootout:join' | 'resolution' | 'cheatin resolution' | 'react';
 export type AbilityCancelReason = 'ifCondition' | 'abilityCancel';
 export interface CostResolution { resolved: boolean; value?: unknown }
@@ -37,7 +37,7 @@ export interface ResolverContext<Card extends ResolverCard<Card>, Player, Choice
     kfDude?: import('../dudecard.js');
     pull?: ResolverPull<Card>;
 }
-export interface ResolverAbility<Context, Card, Player, Choices extends object> {
+export interface ResolverAbility<Context, _Card, Player, Choices extends object> {
     cancelled?: boolean;
     cancelReason?: AbilityCancelReason;
     options: { doNotMarkActionAsTaken?: boolean };

@@ -47,12 +47,12 @@ class Intercession extends SpellCard {
             },
             onSuccess: (context) => {
                 const resolvedAbility = requireAbility(context);
-                if (requireDude(context.targets.getTarget('myDude')).booted) {
+                if(requireDude(context.targets.getTarget('myDude')).booted) {
                     this.game.resolveGameAction(GameActions.unbootCard({ card: requireDude(context.targets.getTarget('myDude')) })).thenExecute(() => {
                         this.game.addMessage('{0} uses {1} to unboot {2}', context.player, this, requireDude(context.targets.getTarget('myDude')));
                     });
                 }
-                if (requireDude(context.targets.getTarget('theirDude')).booted) {
+                if(requireDude(context.targets.getTarget('theirDude')).booted) {
                     this.game.resolveGameAction(GameActions.unbootCard({ card: requireDude(context.targets.getTarget('theirDude')) })).thenExecute(() => {
                         this.game.addMessage('{0} uses {1} to unboot {2}', context.player, this, requireDude(context.targets.getTarget('theirDude')));
                     });
@@ -65,7 +65,7 @@ class Intercession extends SpellCard {
                     effect: ability.effects.modifyBullets(2)
                 }));
                 this.game.addMessage('{0} uses {1} to give {2} and {3} +2 Bullets', context.player, this, requireDude(context.targets.getTarget('myDude')), requireDude(context.targets.getTarget('theirDude')));
-            },
+            }
         });
     }
 }

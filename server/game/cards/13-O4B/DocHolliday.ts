@@ -35,13 +35,12 @@ class DocHolliday extends LegendCard {
             },
             handler: context => {
                 this.abilityContext = context;
-                let skills = requireDude(context.targets.getTarget('spellcaster')).getSkills(true);
-                if (skills.length === 1) {
+                const skills = requireDude(context.targets.getTarget('spellcaster')).getSkills(true);
+                if(skills.length === 1) {
                     this.performDocMagic(context.player, skills[0]);
-                }
-                else {
-                    let buttons = skills.map(skill => {
-                        let buttonText = skill.charAt(0).toUpperCase() + skill.slice(1) + ' ' +
+                } else {
+                    const buttons = skills.map(skill => {
+                        const buttonText = skill.charAt(0).toUpperCase() + skill.slice(1) + ' ' +
                             requireDude(context.targets.getTarget('spellcaster')).getSkillRating(skill);
                         return { text: buttonText, arg: skill, method: 'performDocMagic' };
                     });
@@ -57,7 +56,7 @@ class DocHolliday extends LegendCard {
         });
     }
     performDocMagic(player: Player, skillName: string) {
-        let bulletBonus = requireDude(requireContext(this.abilityContext).targets.getTarget('spellcaster')).getSkillRating(skillName);
+        const bulletBonus = requireDude(requireContext(this.abilityContext).targets.getTarget('spellcaster')).getSkillRating(skillName);
         this.applyAbilityEffect(requireAbility(requireContext(this.abilityContext)), ability => ({
             match: requireDude(requireContext(this.abilityContext).targets.getTarget('receiver')),
             effect: [
@@ -69,9 +68,9 @@ class DocHolliday extends LegendCard {
         return true;
     }
     isSpellcasterInLeaderPosse() {
-        let leaderPosse = requireShootout(this.game).leaderPosse;
-        if (leaderPosse) {
-            let spellcasters = leaderPosse.getDudes(dude => dude.isSpellcaster());
+        const leaderPosse = requireShootout(this.game).leaderPosse;
+        if(leaderPosse) {
+            const spellcasters = leaderPosse.getDudes(dude => dude.isSpellcaster());
             return spellcasters && spellcasters.length > 0;
         }
         //if there is no posse, we do not want penalty so return true

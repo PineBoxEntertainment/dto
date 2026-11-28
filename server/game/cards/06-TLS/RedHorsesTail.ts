@@ -26,7 +26,7 @@ class RedHorsesTail extends SpellCard {
                 const chosenTarget = requireDude(context.target);
                 this.game.resolveGameAction(GameActions.bootCard({ card: chosenTarget }), context);
                 this.game.addMessage('{0} uses {1} to boot {2}', context.player, this, chosenTarget);
-            },
+            }
         });
         this.spellAction({
             title: 'Shootout: Send Dude Home Booted',
@@ -46,7 +46,7 @@ class RedHorsesTail extends SpellCard {
                 const chosenTarget = requireDude(context.target);
                 requireShootout(this.game).sendHome(chosenTarget, context)
                     .thenExecute(() => this.game.addMessage('{0} uses {1} to send {2} home booted', context.player, this, chosenTarget));
-            },
+            }
         });
     }
 }

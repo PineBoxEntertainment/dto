@@ -3,7 +3,7 @@ import GoodsCard = require('../../goodscard.js');
 import DudeCard = require('../../dudecard.js');
 
 class OutlawMask extends GoodsCard {
-    static code = "05024";
+    static code = '05024';
     setupCardAbilities(ability: typeof AbilityDsl) {
         this.whileAttached({
             condition: () => this.parent instanceof DudeCard && this.parent.isInTownSquare() && this.parent.isWanted(),
@@ -11,6 +11,5 @@ class OutlawMask extends GoodsCard {
         });
     }
 }
-
 
 export = OutlawMask;

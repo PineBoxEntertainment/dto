@@ -23,7 +23,7 @@ class LorenaCorbett extends DudeCard {
                     match: chosenTarget,
                     effect: [
                         ability.effects.setGritFunc((grit, context) => {
-                            if (context && typeof context === 'object' && 'player' in context && context.player === this.controller && isCardAbilityContext(context)) {
+                            if(context && typeof context === 'object' && 'player' in context && context.player === this.controller && isCardAbilityContext(context)) {
                                 return grit < 11 ? 11 : grit;
                             }
                             return grit;
@@ -31,7 +31,7 @@ class LorenaCorbett extends DudeCard {
                     ]
                 }));
                 const mysticalGoods = this.getAttachmentsByKeywords(['mystical']);
-                if (mysticalGoods && mysticalGoods.length > 0) {
+                if(mysticalGoods && mysticalGoods.length > 0) {
                     resolvedAbility.selectAnotherTarget(context.player, context, {
                         activePromptTitle: 'Select mystical goods',
                         waitingPromptTitle: 'Waiting for opponent to select mystical goods',

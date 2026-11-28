@@ -22,7 +22,7 @@ class Retribution extends SpellCard {
                 const chosenTarget = requireDude(context.target);
                 this.game.addMessage('{0} uses {1} and chooses to ace {2} if {3} reveals cheatin\' hand and {0} reveals a legal hand', context.player, this, chosenTarget, context.player.getOpponent());
                 const eventHandler = () => {
-                    if (!context.player.isCheatin() && context.player.getOpponent().isCheatin()) {
+                    if(!context.player.isCheatin() && context.player.getOpponent().isCheatin()) {
                         this.game.resolveGameAction(GameActions.aceCard({
                             card: chosenTarget,
                             canPrevent: false
@@ -33,7 +33,7 @@ class Retribution extends SpellCard {
                 };
                 this.game.once('onDrawHandsRevealed', eventHandler);
                 this.game.once('onShootoutPhaseFinished', () => this.game.removeListener('onDrawHandsRevealed', eventHandler));
-            },
+            }
         });
     }
 }

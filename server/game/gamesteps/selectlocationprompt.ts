@@ -1,6 +1,6 @@
 import SelectCardPrompt = require('./selectcardprompt.js');
-import type {SelectableCard, SelectionContext, SelectionState, CardCondition} from '../types/selectors.js';
-import type {CardSelectionPlayer, CardSelectionGame, CardSelectionProperties} from '../types/prompts.js';
+import type { SelectableCard, SelectionState, CardCondition } from '../types/selectors.js';
+import type { CardSelectionPlayer, CardSelectionGame, CardSelectionProperties } from '../types/prompts.js';
 
 /**
  * General purpose prompt that asks the user to select a location (also townsquare).
@@ -47,8 +47,8 @@ class SelectLocationPrompt<Card extends SelectableCard = SelectableCard,
     }
 
     defaultProperties() {
-        let cardPrompt = super.defaultProperties();
-        return Object.assign({ 
+        const cardPrompt = super.defaultProperties();
+        return Object.assign({
             cardType: ['location'],
             numCards: 1
         }, cardPrompt);
@@ -70,13 +70,15 @@ class SelectLocationPrompt<Card extends SelectableCard = SelectableCard,
 
     isTownsquareValid(propertiesOrFunc: CardCondition<Card, Context> | undefined): unknown {
         if(!propertiesOrFunc) {
-            return true;        
+            return true;
         }
         if(typeof(propertiesOrFunc) === 'function') {
             return Reflect.apply(propertiesOrFunc, undefined, [this.game.townsquare.locationCard]);
         }
         if(propertiesOrFunc.condition) {
-            if(typeof propertiesOrFunc.condition !== 'function') { throw new TypeError('Location condition must be callable'); }
+            if(typeof propertiesOrFunc.condition !== 'function') {
+                throw new TypeError('Location condition must be callable');
+            }
             return Reflect.apply(propertiesOrFunc.condition, propertiesOrFunc, [this.game.townsquare.locationCard]);
         }
         return true;

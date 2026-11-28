@@ -23,8 +23,8 @@
     "test:features": "npm run build:test && node tools/run-features.js",
     "coverage": "nyc npm run test",
     "jasmine": "cross-env JASMINE_CONFIG_PATH=./jasmine.compiled.json TOWNSQUARE_LOG_DIR=./testoutput/logs node --enable-source-maps ./node_modules/jasmine/bin/jasmine.js",
-    "lint": "eslint server/ test/server/ tools/ --ext=js --no-error-on-unmatched-pattern",
-    "lint-fix": "eslint server/ test/server/ tools/ --ext=js --no-error-on-unmatched-pattern --fix",
+    "lint": "eslint index.ts version.ts server/ test/ features/ types/ tools/ ecosystem.config.cjs eslint.config.mjs --max-warnings=0",
+    "lint-fix": "npm run lint -- --fix",
     "pack-lobby": "npm run build && node tools/package-runtime.js"
   },
   "repository": {
@@ -84,6 +84,8 @@
     "zeromq": "^6.8.0"
   },
   "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "@stylistic/eslint-plugin": "5.10.0",
     "@types/bcrypt": "5.0.2",
     "@types/bson": "1.0.11",
     "@types/config": "3.3.5",
@@ -97,10 +99,12 @@
     "@types/request": "2.48.8",
     "chai": "^4.1.2",
     "cucumber": "^4.2.1",
-    "eslint": "^6.8.0",
+    "eslint": "10.13.0",
     "faker": "^4.1.0",
+    "globals": "17.13.0",
     "jasmine": "^2.8.0",
     "nyc": "^15.1.0",
-    "typescript": "6.0.3"
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.71.2"
   }
 }

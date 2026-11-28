@@ -30,7 +30,7 @@ class MindTwist extends SpellCard {
                 this.game.resolveGameAction(GameActions.bootCard({ card: chosenTarget }), context).thenExecute(() => {
                     this.game.addMessage('{0} uses {1} to boot {2}', context.player, this, chosenTarget);
                 });
-            },
+            }
         });
         this.spellAction({
             title: 'Noon: Set influence to 1',
@@ -58,7 +58,7 @@ class MindTwist extends SpellCard {
                     ]
                 }));
                 this.game.addMessage('{0} uses {1} to set {2}\'s influence to 1 until after Sundown', context.player, this, chosenTarget);
-            },
+            }
         });
     }
 }

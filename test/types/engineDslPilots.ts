@@ -19,7 +19,9 @@ export class ShotgunPilot extends GoodsCard {
             target: {cardType: 'dude', gameAction: 'ace', cardCondition: card =>
                 card instanceof DudeCard && this.parent instanceof DudeCard && Number(card.value) <= Number(this.parent.bullets)},
             handler: context => {
-                if(!(context.target instanceof DudeCard)) { return; }
+                if(!(context.target instanceof DudeCard)) {
+                    return;
+                }
                 this.game.resolveGameAction(GameActions.aceCard({card: context.target}), context);
             }
         });
@@ -31,7 +33,9 @@ export class ReactionPilot extends DudeCard {
         this.reaction({title: 'Reaction pilot', cost: ability.costs.bootSelf(),
             when: {onCardBooted: event => event.card.controller === this.controller},
             handler: context => {
-                if(context.event.name === 'onCardBooted') { context.player.modifyGhostRock(context.event.card.ghostrock); }
+                if(context.event.name === 'onCardBooted') {
+                    context.player.modifyGhostRock(context.event.card.ghostrock);
+                }
             }
         });
     }
@@ -42,7 +46,9 @@ export class JobPilot extends ActionCard {
         this.job({title: 'Job pilot', playType: 'noon', cost: ability.costs.bootLeader(),
             target: {cardType: 'dude', cardCondition: card => card instanceof DudeCard},
             onSuccess: (job, context) => {
-                if(!context || !(job.mark instanceof DudeCard)) { return; }
+                if(!context || !(job.mark instanceof DudeCard)) {
+                    return;
+                }
                 this.game.resolveGameAction(GameActions.aceCard({card: job.mark}), context);
             }
         });
@@ -55,7 +61,9 @@ export class SpellPilot extends SpellCard {
             target: {cardType: 'dude', cardCondition: card => card instanceof DudeCard},
             onSuccess: context => {
                 const target = context.target;
-                if(!(target instanceof DudeCard) || !context.ability) { return; }
+                if(!(target instanceof DudeCard) || !context.ability) {
+                    return;
+                }
                 this.applyAbilityEffect(context.ability, dsl => ({match: target, effect: [
                     dsl.effects.modifyBullets(-1), dsl.effects.modifyInfluence(-1)
                 ]}));
@@ -87,7 +95,9 @@ export class OutfitPilot extends OutfitCard {
             cost: ability.costs.boot(card => isDudeCard(card) && card.controller === this.controller),
             handler: context => {
                 const paid = context.costs.boot;
-                if(!paid || Array.isArray(paid) || !isDudeCard(paid)) { return; }
+                if(!paid || Array.isArray(paid) || !isDudeCard(paid)) {
+                    return;
+                }
                 context.player.drawCardsToHand(Number(paid.influence) > 1 ? 3 : 2, context);
             }
         });

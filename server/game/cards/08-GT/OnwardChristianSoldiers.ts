@@ -12,7 +12,7 @@ class OnwardChristianSoldiers extends SpellCard {
             onSuccess: (context) => {
                 const resolvedAbility = requireAbility(context);
                 const posse = requireShootout(this.game).getPosseByPlayer(context.player);
-                if (posse) {
+                if(posse) {
                     this.applyAbilityEffect(resolvedAbility, ability => ({
                         match: posse.getDudes(),
                         effect: [
@@ -22,7 +22,7 @@ class OnwardChristianSoldiers extends SpellCard {
                         ]
                     }));
                 }
-            },
+            }
         });
     }
 }

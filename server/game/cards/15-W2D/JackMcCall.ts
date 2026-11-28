@@ -8,7 +8,7 @@ class JackMcCall extends DudeCard {
             title: 'Shootout: Jack McCall',
             playType: ['shootout'],
             ifCondition: context => {
-                if (!this.game.shootout) {
+                if(!this.game.shootout) {
                     return false;
                 }
                 return this.game.shootout.getPosseSize(context.player) > (findOpponent(context.player) ? this.game.shootout.getPosseSize(requireOpponent(context.player)) : 0);

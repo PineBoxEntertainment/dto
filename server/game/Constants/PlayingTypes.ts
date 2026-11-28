@@ -2,7 +2,7 @@ const PlayingTypes = {
     Play: 'play',
     Shoppin: 'shoppin',
     Ability: 'ability',
-    Technique: 'technique',   
+    Technique: 'technique',
     Combo: 'combo',
     Drop: 'drop',
     ValidityCheck: 'validityCheck',

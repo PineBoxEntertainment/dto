@@ -14,13 +14,13 @@ class EffectEngine<Game extends EffectEngineGame = EffectEngineGame> {
         this.game = game;
         this.events = new EventRegistrar<EffectEngine<Game>>(game, this);
         this.events.register([
-            'onCardMoved', 
-            'onCardTakenControl', 
-            'onCardBlankToggled', 
-            'onShootoutPhaseFinished', 
-            'onShootoutRoundFinished', 
-            'onPhaseEnded', 
-            'onAtEndOfPhase', 
+            'onCardMoved',
+            'onCardTakenControl',
+            'onCardBlankToggled',
+            'onShootoutPhaseFinished',
+            'onShootoutRoundFinished',
+            'onPhaseEnded',
+            'onAtEndOfPhase',
             'onRoundEnded',
             'onPlayWindowClosed'
         ]);
@@ -43,8 +43,8 @@ class EffectEngine<Game extends EffectEngineGame = EffectEngineGame> {
     }
 
     addSimultaneous(effects: ManagedEffect[]) {
-        let sortedEffects = sortBy(effects, effect => effect.order);
-        for(let effect of sortedEffects) {
+        const sortedEffects = sortBy(effects, effect => effect.order);
+        for(const effect of sortedEffects) {
             this.add(effect);
         }
     }
@@ -59,18 +59,18 @@ class EffectEngine<Game extends EffectEngineGame = EffectEngineGame> {
     }
 
     recalculateDirtyTargets() {
-        let dirtyCards = this.game.allCards.filter(card => card.isDirty);
+        const dirtyCards = this.game.allCards.filter(card => card.isDirty);
 
         if(dirtyCards.length === 0) {
             return;
         }
 
         this.game.queueSimpleStep(() => {
-            for(let card of dirtyCards) {
+            for(const card of dirtyCards) {
                 card.clearDirty();
             }
 
-            for(let effect of this.effects) {
+            for(const effect of this.effects) {
                 effect.clearInvalidTargets();
                 effect.addTargets(dirtyCards);
                 effect.updateAppliedTargets();
@@ -79,8 +79,8 @@ class EffectEngine<Game extends EffectEngineGame = EffectEngineGame> {
     }
 
     reapplyStateDependentEffects() {
-        let stateDependentEffects = this.effects.filter(effect => effect.isStateDependent);
-        let needsRecalc = stateDependentEffects.filter(effect => !this.effectsBeingRecalculated.includes(effect));
+        const stateDependentEffects = this.effects.filter(effect => effect.isStateDependent);
+        const needsRecalc = stateDependentEffects.filter(effect => !this.effectsBeingRecalculated.includes(effect));
 
         if(needsRecalc.length === 0) {
             return;
@@ -89,7 +89,7 @@ class EffectEngine<Game extends EffectEngineGame = EffectEngineGame> {
         this.game.queueSimpleStep(() => {
             this.effectsBeingRecalculated = this.effectsBeingRecalculated.concat(needsRecalc);
 
-            for(let effect of needsRecalc) {
+            for(const effect of needsRecalc) {
                 if(this.effects.includes(effect)) {
                     if(effect.hasEnded()) {
                         effect.cancel();
@@ -108,7 +108,7 @@ class EffectEngine<Game extends EffectEngineGame = EffectEngineGame> {
 
     onCardMoved(event: {card: EffectTarget; originalLocation: EffectLocation; parentChanged?: boolean}) {
         this.unapplyAndRemove(effect => effect.duration === 'persistent' && effect.source === event.card && (effect.location === event.originalLocation || !!event.parentChanged && effect.location !== 'any'));
-        for(let effect of this.effects) {
+        for(const effect of this.effects) {
             effect.clearInvalidTargets();
             effect.addTargets([event.card]);
             effect.updateAppliedTargets();
@@ -116,8 +116,8 @@ class EffectEngine<Game extends EffectEngineGame = EffectEngineGame> {
     }
 
     onCardTakenControl(event: {card: EffectTarget}) {
-        let card = event.card;
-        for(let effect of this.effects) {
+        const card = event.card;
+        for(const effect of this.effects) {
             effect.clearInvalidTargets();
             if(effect.duration === 'persistent' && effect.source === card) {
                 // Since the controllers have changed, explicitly cancel the
@@ -133,13 +133,13 @@ class EffectEngine<Game extends EffectEngineGame = EffectEngineGame> {
     }
 
     onCardBlankToggled(event: {card: EffectTarget; isBlank: boolean; blankType?: 'trait' | 'all'}) {
-        let { card, isBlank, blankType } = event;
-        let targets = this.getTargets();
-        let matchingEffects = this.effects.filter(effect => 
-            effect.duration === 'persistent' && 
+        const { card, isBlank, blankType } = event;
+        const targets = this.getTargets();
+        const matchingEffects = this.effects.filter(effect =>
+            effect.duration === 'persistent' &&
             effect.source === card &&
             (blankType !== 'trait' || effect.fromTrait));
-        for(let effect of matchingEffects) {
+        for(const effect of matchingEffects) {
             effect.setActive(!isBlank, targets);
         }
     }
@@ -171,9 +171,9 @@ class EffectEngine<Game extends EffectEngineGame = EffectEngineGame> {
     }
 
     activatePersistentEffects() {
-        let targets = this.getTargets();
-        let persistentEffects = this.effects.filter(effect => effect.duration === 'persistent');
-        for(let effect of persistentEffects) {
+        const targets = this.getTargets();
+        const persistentEffects = this.effects.filter(effect => effect.duration === 'persistent');
+        for(const effect of persistentEffects) {
             effect.setActive(true, targets);
         }
     }
@@ -183,9 +183,9 @@ class EffectEngine<Game extends EffectEngineGame = EffectEngineGame> {
             return;
         }
 
-        let eventNames = Object.keys(effect.until);
-        let handler = this.createCustomDurationHandler(effect);
-        for(let eventName of eventNames) {
+        const eventNames = Object.keys(effect.until);
+        const handler = this.createCustomDurationHandler(effect);
+        for(const eventName of eventNames) {
             this.customDurationEvents.push({
                 name: eventName,
                 handler: handler,
@@ -196,9 +196,9 @@ class EffectEngine<Game extends EffectEngineGame = EffectEngineGame> {
     }
 
     unregisterCustomDurationEvents(effect: ManagedEffect) {
-        let [eventsForEffect, remainingEvents] = partition(this.customDurationEvents, event => event.effect === effect);
+        const [eventsForEffect, remainingEvents] = partition(this.customDurationEvents, event => event.effect === effect);
 
-        for(let event of eventsForEffect) {
+        for(const event of eventsForEffect) {
             this.game.removeListener(event.name, event.handler);
         }
 
@@ -207,7 +207,7 @@ class EffectEngine<Game extends EffectEngineGame = EffectEngineGame> {
 
     createCustomDurationHandler(customDurationEffect: ManagedEffect): DurationHandler {
         return (event: DurationEvent, ...args: unknown[]) => {
-            let listener = customDurationEffect.until[event.name];
+            const listener = customDurationEffect.until[event.name];
             if(listener && Reflect.apply(listener, undefined, [event, ...args])) {
                 customDurationEffect.cancel();
                 this.unregisterCustomDurationEvents(customDurationEffect);
@@ -217,11 +217,11 @@ class EffectEngine<Game extends EffectEngineGame = EffectEngineGame> {
     }
 
     unapplyAndRemove(match: (effect: ManagedEffect) => boolean) {
-        var [matchingEffects, remainingEffects] = partition(this.effects, match);
+        const [matchingEffects, remainingEffects] = partition(this.effects, match);
 
         // Explicitly cancel effects in reverse order that they were applied so
         // that problems with STR reduction and burn are avoided.
-        for(let effect of matchingEffects.reverse()) {
+        for(const effect of matchingEffects.reverse()) {
             effect.cancel();
         }
 

@@ -6,8 +6,8 @@ class GroupedCardEvent<Card = unknown, Payload extends object = Record<string, n
     removeCard(card: unknown): void {
         this.cards = this.cards.filter(c => c !== card);
 
-        let primaryEvents = this.childEvents.map(event => event.getPrimaryEvent());
-        for(let event of primaryEvents) {
+        const primaryEvents = this.childEvents.map(event => event.getPrimaryEvent());
+        for(const event of primaryEvents) {
             if(event && event.card === card) {
                 event.cancel();
             }
@@ -25,7 +25,7 @@ class GroupedCardEvent<Card = unknown, Payload extends object = Record<string, n
 
         let index = 0;
 
-        for(let card of newCards) {
+        for(const card of newCards) {
             this.childEvents[index].card = card;
             ++index;
         }

@@ -28,7 +28,7 @@ class GhostlyCommunion extends SpellCard {
                     card: requireDude(this.parent),
                     targetUuid: chosenTarget.gamelocation
                 }), context);
-            },
+            }
         });
         this.spellAction({
             title: 'Shootout: Join Posse',
@@ -48,7 +48,7 @@ class GhostlyCommunion extends SpellCard {
                     ]
                 }));
                 this.game.addMessage('{0} uses {1} to move {2} and have them join the posse and make them a stud', context.player, this, this.parent);
-            },
+            }
         });
     }
 }

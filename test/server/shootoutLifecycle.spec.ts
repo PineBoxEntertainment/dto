@@ -18,7 +18,9 @@ function job(card: DrawCard, context?: StandardPlayContext) {
     return {...spyObject('job', ['unpayCosts', 'setResult', 'reset']), card, context,
         posseCondition: () => true} satisfies ShootoutJob;
 }
-function runStep(step: QueuedStep) { return (typeof step === 'function' ? step() : step).continue(); }
+function runStep(step: QueuedStep) {
+    return (typeof step === 'function' ? step() : step).continue();
+}
 import GameActions = require('../../server/game/GameActions/index.js');
 type RankedPlayer = Player & {rank: number; cardsInPlay: DudeCard[]};
 interface Fixture {

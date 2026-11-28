@@ -1,7 +1,7 @@
 import UiPrompt = require('./uiprompt.js');
 import CardSelector = require('../CardSelector.js');
 import type BaseCardSelector = require('../CardSelectors/BaseCardSelector.js');
-import type { SelectableCard, SelectionContext, SelectionState } from '../types/selectors.js';
+import type { SelectableCard, SelectionState } from '../types/selectors.js';
 import type { CardSelectionPlayer, CardSelectionGame, CardSelectionProperties, PromptInfo, SelectionVisibilityRule } from '../types/prompts.js';
 
 type Defaults<Card, Player, MenuArg> = {
@@ -89,7 +89,9 @@ class SelectCardPrompt<Card extends SelectableCard = SelectableCard,
             this.forSolo = true;
             const opponent = this.choosingPlayer.getOpponent();
             const choosingOpponent = this.game.getPlayers().find(player => player === opponent);
-            if(!choosingOpponent) { throw new TypeError('Opponent selection requires a participating player'); }
+            if(!choosingOpponent) {
+                throw new TypeError('Opponent selection requires a participating player');
+            }
             this.choosingPlayer = choosingOpponent;
             this.promptInfo = { type: 'info', message: this.game.automaton.name };
         // *****
@@ -139,7 +141,7 @@ class SelectCardPrompt<Card extends SelectableCard = SelectableCard,
     continue() {
         if(!this.isComplete()) {
             this.highlightSelectableCards();
-            let possibleCards = this.choosingPlayer.getSelectableCards();
+            const possibleCards = this.choosingPlayer.getSelectableCards();
             if(this.autoSelect && possibleCards && possibleCards.length === 1) {
                 if(!this.selectCard(possibleCards[0])) {
                     return false;
@@ -152,7 +154,7 @@ class SelectCardPrompt<Card extends SelectableCard = SelectableCard,
     }
 
     highlightSelectableCards() {
-        let selectableCards = this.game.allCards.filter(card => {
+        const selectableCards = this.game.allCards.filter(card => {
             return this.checkCardCondition(card);
         });
 
@@ -164,7 +166,7 @@ class SelectCardPrompt<Card extends SelectableCard = SelectableCard,
         }
     }
 
-    activeCondition(player: Player) {   
+    activeCondition(player: Player) {
         return player === this.choosingPlayer;
     }
 
@@ -256,14 +258,16 @@ class SelectCardPrompt<Card extends SelectableCard = SelectableCard,
     private callbackPlayer(): Player {
         if(this.forSolo) {
             const automaton = this.game.automaton;
-            if(!automaton) { throw new Error('A Solo card prompt requires its automaton'); }
+            if(!automaton) {
+                throw new Error('A Solo card prompt requires its automaton');
+            }
             return automaton;
         }
         return this.choosingPlayer;
     }
 
     fireOnSelect() {
-        let cardParam = this.selector.formatSelectParam(this.selectedCards);
+        const cardParam = this.selector.formatSelectParam(this.selectedCards);
         if(this.properties.onSelect(this.callbackPlayer(), cardParam)) {
             this.complete();
         } else {

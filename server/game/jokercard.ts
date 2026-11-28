@@ -1,4 +1,4 @@
-import type Player = require('./player.js');
+
 import DrawCard = require('./drawcard.js');
 
 class JokerCard extends DrawCard {

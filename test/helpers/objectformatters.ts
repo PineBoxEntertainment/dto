@@ -8,8 +8,8 @@ import Player = require('../../server/game/player.js');
 // Add custom toString methods for better Jasmine output
 function formatObject(...keys: string[]) {
     return function(this: object) {
-        let properties = Object.entries(this).filter(pair => keys.includes(pair[0]));
-        let formattedProperties = properties.map(([key, value]) => key + ': ' + jasmine.pp(value));
+        const properties = Object.entries(this).filter(pair => keys.includes(pair[0]));
+        const formattedProperties = properties.map(([key, value]) => key + ': ' + jasmine.pp(value));
         return this.constructor.name + '({ ' + formattedProperties.join(', ') + ' })';
     };
 }

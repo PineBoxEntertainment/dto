@@ -7,7 +7,7 @@ class RamiroMendoza extends DudeCard {
                 onDudeJoinedPosse: event => event.card === this
             },
             handler: context => {
-                if (context.player.getSpendableGhostRock() >= 1) {
+                if(context.player.getSpendableGhostRock() >= 1) {
                     this.game.promptForYesNo(context.player, {
                         title: 'Do you want to pay 1GR for Ramiro?',
                         onYes: player => {
@@ -20,8 +20,7 @@ class RamiroMendoza extends DudeCard {
                         },
                         source: this
                     });
-                }
-                else {
+                } else {
                     context.player.discardCard(this);
                     this.game.addMessage('{0} does not have 1 GR to pay to {1}, who leaves town', context.player, this);
                 }

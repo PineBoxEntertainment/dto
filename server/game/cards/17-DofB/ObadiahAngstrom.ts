@@ -22,12 +22,11 @@ class ObadiahAngstrom extends DudeCard {
             onSuccess: (job, optionalContext) => {
                 const context = requireContext(optionalContext);
                 context.player.pull((pulledCard, pulledValue, pulledSuit) => {
-                    if (['hearts', 'diams'].includes(pulledSuit.toLowerCase())) {
+                    if(['hearts', 'diams'].includes(pulledSuit.toLowerCase())) {
                         this.game.resolveGameAction(GameActions.discardCard({ card: requireCard(job.mark) }), context).thenExecute(() => {
                             this.game.addMessage('{0} uses {1} and pulls {2} to successfuly demolish {3} because pulled card was Red', context.player, this, pulledCard, job.mark);
                         });
-                    }
-                    else {
+                    } else {
                         this.game.addMessage('{0} uses {1} and pulls {2}, but because pulled card was not Red, demolition of {3} fails', context.player, this, pulledCard, job.mark);
                     }
                 });

@@ -27,12 +27,11 @@ class BioChargedNeutralizer2 extends GoodsCard {
             ],
             handler: context => {
                 const resolvedAbility = requireAbility(context);
-                if (requirePull(context).pulledSuit.toLowerCase() === 'clubs') {
+                if(requirePull(context).pulledSuit.toLowerCase() === 'clubs') {
                     this.game.resolveGameAction(GameActions.discardCard({ card: this }), context).thenExecute(() => {
                         this.game.addMessage('{0} uses {1} to pull {2} and has to discard it because it is a club', context.player, this, requirePull(context).pulledCard);
                     });
-                }
-                else {
+                } else {
                     resolvedAbility.selectAnotherTarget(context.player, context, {
                         activePromptTitle: 'Select a dude for trade',
                         waitingPromptTitle: 'Waiting for opponent to select dude',

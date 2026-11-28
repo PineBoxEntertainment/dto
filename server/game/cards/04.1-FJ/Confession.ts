@@ -32,7 +32,7 @@ class Confession extends SpellCard {
                         this.game.addMessage('{0} uses {1} to boot {2} and add bounty to {3}', context.player, this, this.parent, chosenTarget);
                     });
                 });
-            },
+            }
         });
         this.spellAction({
             title: 'Noon: Remove Bounty from a Dude and add to Stash',
@@ -59,7 +59,7 @@ class Confession extends SpellCard {
                     context.player.modifyGhostRock(1);
                     this.game.addMessage('{0} uses {1} to take 1 bounty from {2} and add it to their stash', context.player, this, chosenTarget);
                 });
-            },
+            }
         });
     }
 }

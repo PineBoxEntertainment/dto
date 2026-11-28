@@ -27,7 +27,7 @@ class Consecration extends SpellCard {
                 }));
                 this.game.addMessage('{0} uses {1} to increase {2}\'s bullets and influence by 2 and make them a stud', context.player, this, chosenTarget);
                 /* Check if this is a shootout and if so, reduce casualties */
-                if (this.game.shootout) {
+                if(this.game.shootout) {
                     this.game.resolveGameAction(GameActions.decreaseCasualties({
                         player: context.player,
                         amount: 3
@@ -35,7 +35,7 @@ class Consecration extends SpellCard {
                         this.game.addMessage('{0} also uses {1} to reduce their casualties by 3 this round', context.player, this);
                     });
                 }
-            },
+            }
         });
     }
 }

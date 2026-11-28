@@ -29,7 +29,7 @@ class SheriffEliWaters extends DudeCard {
                             onSelect: (player, card) => {
                                 const selectedCard = requireDude(card);
                                 this.game.resolveGameAction(GameActions.moveDude({ card: this, targetUuid: selectedCard.gamelocation }), context).thenExecute(() => {
-                                    if (this.game.shootout && selectedCard.getGameLocation() === requireShootout(this.game).shootoutLocation) {
+                                    if(this.game.shootout && selectedCard.getGameLocation() === requireShootout(this.game).shootoutLocation) {
                                         this.game.promptForYesNo(player, {
                                             title: `Do you want ${this.title} to join posse?`,
                                             onYes: player => {
@@ -42,8 +42,7 @@ class SheriffEliWaters extends DudeCard {
                                             },
                                             source: this
                                         });
-                                    }
-                                    else {
+                                    } else {
                                         this.game.addMessage('{0} moves {1} to {2}\'s location as a result of his trait', player, this, selectedCard);
                                     }
                                 });
@@ -58,11 +57,11 @@ class SheriffEliWaters extends DudeCard {
         });
     }
     getEliBonus() {
-        if (!this.game.shootout) {
+        if(!this.game.shootout) {
             return 0;
         }
         const oppPosse = requireShootout(this.game).getPosseByPlayer(findOpponent(this.controller));
-        if (!oppPosse) {
+        if(!oppPosse) {
             return 0;
         }
         const maxBounty = oppPosse.getDudes().reduce((max, dude) => dude.bounty > max ? dude.bounty : max, 0);

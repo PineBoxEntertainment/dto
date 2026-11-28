@@ -46,11 +46,11 @@ class WyattEarp extends DudeCard {
         });
     }
     oppShooterCondition() {
-        if (!this.game.shootout) {
+        if(!this.game.shootout) {
             return false;
         }
         const oppPosse = this.game.shootout.getPosseByPlayer(findOpponent(this.controller));
-        if (!oppPosse) {
+        if(!oppPosse) {
             return false;
         }
         return oppPosse.shooter && oppPosse.shooter.bounty > Number(oppPosse.shooter.bullets);

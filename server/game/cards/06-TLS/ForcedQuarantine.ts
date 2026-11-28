@@ -45,7 +45,7 @@ class ForcedQuarantine extends ActionCard {
                 context.player.attach(this, requireDude(job.mark), 'ability', () => {
                     this.game.addMessage('{0} uses {1} to attach it to {2}', context.player, this, job.mark);
                 });
-                if (job.leader.location === 'play area') {
+                if(job.leader.location === 'play area') {
                     this.game.addMessage('{0}\'s doctor {1}, gains 1 CP as a result of {2}', context.player, job.leader, this);
                     job.leader.modifyControl(1);
                 }

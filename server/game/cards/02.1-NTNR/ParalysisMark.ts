@@ -25,7 +25,7 @@ class ParalysisMark extends SpellCard {
                 const chosenTarget = requireDude(context.target);
                 this.game.resolveGameAction(GameActions.bootCard({ card: chosenTarget }), context);
                 this.game.addMessage('{0} uses {1} to paralyze {2}', context.player, this, chosenTarget);
-            },
+            }
         });
     }
 }

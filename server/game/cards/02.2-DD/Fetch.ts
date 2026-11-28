@@ -11,7 +11,7 @@ class Fetch extends SpellCard {
             cost: ability.costs.bootSelf(),
             difficulty: 5,
             onSuccess: (context) => {
-                if (this.game.shootout) {
+                if(this.game.shootout) {
                     this.game.resolveGameAction(GameActions.decreaseCasualties({
                         player: context.player,
                         amount: 3
@@ -27,10 +27,9 @@ class Fetch extends SpellCard {
                         cardType: ['dude', 'deed', 'goods', 'spell', 'action', 'joker'],
                         onSelect: (player, card) => {
                             const selectedCard = requireCard(card);
-                            if (player.moveCardWithContext(selectedCard, 'hand', context)) {
+                            if(player.moveCardWithContext(selectedCard, 'hand', context)) {
                                 this.game.addMessage('{0} places {1} back to their hand thanks to {2}', player, selectedCard, this);
-                            }
-                            else {
+                            } else {
                                 this.game.addMessage('{0} cannot place {1} to their hand because some effect prevents them from doing so', player, selectedCard);
                             }
                             return true;
@@ -38,7 +37,7 @@ class Fetch extends SpellCard {
                         source: this
                     });
                 }, true, event => event.player === context.player);
-            },
+            }
         });
     }
 }

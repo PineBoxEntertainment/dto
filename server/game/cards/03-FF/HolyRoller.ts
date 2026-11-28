@@ -25,7 +25,7 @@ class HolyRoller extends SpellCard {
                     effect: ability.effects.cannotBeChosenAsCasualty(this, card => requireOpponent(requireDude(card).controller).getTotalRank() - requireDude(card).controller.getTotalRank() < 3)
                 }));
                 this.game.addMessage('{0} uses {1} to give {2} +1 bullets and they cannot be chosen as casualty unless {0} loses by 3 or more ranks', context.player, this, attachedDude);
-            },
+            }
         });
     }
 }

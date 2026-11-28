@@ -9,7 +9,9 @@ interface ChoiceContext {
     source?: PromptSource | null;
 }
 function requireSource<Context extends ChoiceContext>(context: Context): asserts context is Context & {source: PromptSource} {
-    if(!context.source) { throw new TypeError('Ability choice requires a source'); }
+    if(!context.source) {
+        throw new TypeError('Ability choice requires a source');
+    }
 }
 class ChooseGameAction<Context extends ChoiceContext = ChoiceContext> extends GameAction<Context> {
     choices: AbilityChoice<Context>[];
@@ -20,7 +22,9 @@ class ChooseGameAction<Context extends ChoiceContext = ChoiceContext> extends Ga
     createChoices(definition: Record<string, (context: Context) => unknown>): AbilityChoice<Context>[] {
         return Object.entries(definition).map(([text, handler]) => ({text, handler}));
     }
-    allow() { return this.choices.length > 0; }
+    allow() {
+        return this.choices.length > 0;
+    }
     createEvent(context: Context) {
         return this.event('onChoose', {}, () => {
             if(this.choices.length === 1) {

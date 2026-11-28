@@ -49,7 +49,7 @@ class OldMargesManor extends DeedCard {
     }
     private isValidSpendingSource(spendParams: Partial<GhostRockSpend>): boolean {
         const context = spendParams.context;
-        if (!context || typeof context !== 'object') {
+        if(!context || typeof context !== 'object') {
             return false;
         }
         const source = Reflect.get(context, 'source');
@@ -57,11 +57,11 @@ class OldMargesManor extends DeedCard {
     }
     isCardAbility(spendParams: Partial<GhostRockSpend>): boolean {
         const context = spendParams.context;
-        if (!context || typeof context !== 'object') {
+        if(!context || typeof context !== 'object') {
             return false;
         }
         const ability = Reflect.get(context, 'ability');
-        if (!ability || typeof ability !== 'object') {
+        if(!ability || typeof ability !== 'object') {
             return false;
         }
         const isCardAbility = Reflect.get(ability, 'isCardAbility');

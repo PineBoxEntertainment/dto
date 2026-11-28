@@ -16,10 +16,10 @@ class FatherDiamond extends DudeCard {
             ifFailMessage: context => this.game.addMessage('{0} uses {1} but it fails because he is not at a deed {0} does not own', context.player, this),
             handler: context => {
                 const resolvedAbility = requireAbility(context);
-                if (this.game.getNumberOfPlayers() === 1) {
+                if(this.game.getNumberOfPlayers() === 1) {
                     return;
                 }
-                if (context.player.getSpendableGhostRock() >= 1) {
+                if(context.player.getSpendableGhostRock() >= 1) {
                     this.game.transferGhostRock({
                         from: context.player,
                         to: requireOpponent(context.player),
@@ -63,8 +63,7 @@ class FatherDiamond extends DudeCard {
                         },
                         source: this
                     });
-                }
-                else {
+                } else {
                     this.game.addMessage('{0} uses {1} but does not have 1 GR to pay', this.controller, this);
                 }
             }

@@ -1,10 +1,8 @@
-import {spiedGame} from '../../helpers/fixtures.js';
-import {spyMethods, type WithSpies} from '../../helpers/spies.js';
-import {eventSpy} from '../../helpers/eventSpy.js';
-import {reaction} from '../../helpers/reaction.js';
+import { spiedGame } from '../../helpers/fixtures.js';
+import { spyMethods, type WithSpies } from '../../helpers/spies.js';
+import { eventSpy } from '../../helpers/eventSpy.js';
+
 import type Game from '../../../server/game/game.js';
-import type Player from '../../../server/game/player.js';
-import type DrawCard from '../../../server/game/drawcard.js';
 
 import SimpleStep = require('../../../server/game/gamesteps/simplestep.js');
 interface Fixture {

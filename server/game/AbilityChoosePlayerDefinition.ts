@@ -9,7 +9,7 @@ class AbilityChoosePlayerDefinition<Card = unknown, Player extends ChoosingPlaye
     waitingPromptTitle: string | undefined;
     static create<Card = unknown, Player extends ChoosingPlayer<Card> = ChoosingPlayer<Card>, Context extends PlayerChoiceContext<Player, Card> = PlayerChoiceContext<Player, Card>>(properties: PlayerChoiceProperties<Player, Context>): AbilityChoosePlayerDefinition<Card, Player, Context> | null {
         if(properties.chooseOpponent) {
-            let opponentCondition = AbilityChoosePlayerDefinition.createConditionFunction(properties.chooseOpponent);
+            const opponentCondition = AbilityChoosePlayerDefinition.createConditionFunction(properties.chooseOpponent);
             return new AbilityChoosePlayerDefinition<Card, Player, Context>({
                 name: 'opponent',
                 condition: (player, context) => player !== context.choosingPlayer && opponentCondition(player, context),
@@ -59,14 +59,14 @@ class AbilityChoosePlayerDefinition<Card = unknown, Player extends ChoosingPlaye
     }
 
     resolve(context: Context) {
-        let choices = this.eligibleChoices(context);
-        let result = new AbilityChoiceSelection({
+        const choices = this.eligibleChoices(context);
+        const result = new AbilityChoiceSelection({
             name: this.name,
             choosingPlayer: context.player,
             eligibleChoices: choices
         });
 
-        let prompt = new ChoosePlayerPrompt<Card, Player>(context.game, context.player, {
+        const prompt = new ChoosePlayerPrompt<Card, Player>(context.game, context.player, {
             condition: player => choices.includes(player),
             activePromptTitle: this.activePromptTitle,
             waitingPromptTitle: this.waitingPromptTitle,

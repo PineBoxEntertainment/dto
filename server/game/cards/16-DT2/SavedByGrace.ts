@@ -34,7 +34,7 @@ class SavedByGrace extends OutfitCard {
                         args: { bootedDude: () => context.costs.boot }
                     },
                     handler: (card, searchContext) => {
-                        if (context.player.moveCardWithContext(requireCard(card), 'hand', searchContext, true)) {
+                        if(context.player.moveCardWithContext(requireCard(card), 'hand', searchContext, true)) {
                             this.game.addMessage('{0} uses {1} to put {2} in their hand', context.player, this, card);
                         }
                     }
@@ -44,7 +44,7 @@ class SavedByGrace extends OutfitCard {
                         cardCondition: card => card.controller === context.player && card.location === 'hand',
                         onSelect: (player, cardToShuffle) => {
                             const selectedCardToShuffle = requireCard(cardToShuffle);
-                            if (context.player.moveCardWithContext(selectedCardToShuffle, 'draw deck', context, true)) {
+                            if(context.player.moveCardWithContext(selectedCardToShuffle, 'draw deck', context, true)) {
                                 this.game.addMessage('{0} uses {1} to shuffle a card from their hand to deck', player, this);
                             }
                             player.shuffleDrawDeck();

@@ -112,12 +112,12 @@ class User {
     }
 
     getAvatarLink() {
-        let emailHash = this.enableGravatar ? crypto.createHash('md5').update(this.email).digest('hex') : DefaultEmailHash;
+        const emailHash = this.enableGravatar ? crypto.createHash('md5').update(this.email).digest('hex') : DefaultEmailHash;
         return `https://www.gravatar.com/avatar/${emailHash}?d=identicon`;
     }
 
     getFullDetails(): UserFullDetails {
-        let user = Object.assign({}, this.userData);
+        const user = Object.assign({}, this.userData);
 
         delete user.password;
 
@@ -126,7 +126,7 @@ class User {
     }
 
     getWireSafeDetails(): UserWireDetails {
-        let user = {
+        const user = {
             _id: this.userData._id,
             username: this.userData.username,
             email: this.userData.email,
@@ -150,7 +150,7 @@ class User {
     }
 
     getDetails(): UserDetails {
-        let user = Object.assign({}, this.userData);
+        const user = Object.assign({}, this.userData);
 
         delete user.password;
         delete user.tokens;

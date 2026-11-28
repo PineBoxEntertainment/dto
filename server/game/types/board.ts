@@ -1,4 +1,4 @@
-import type {NullController, AdjacencyEffect} from './cardText.js';
+import type { NullController, AdjacencyEffect } from './cardText.js';
 
 export interface BoardController extends NullController {name?: string}
 export interface AdjacencyLocation {
@@ -28,7 +28,7 @@ export interface BoardSpatialCard extends BoardCard {
 export interface BoardDude extends BoardSpatialCard {
     getStat(stat: string | undefined): number | null | undefined;
 }
-export interface BoardGame<Card extends BoardDude = BoardDude> {
+export interface BoardGame<_Card extends BoardDude = BoardDude> {
     shootout?: unknown;
     townsquare: AdjacencyLocation;
     findCardInPlayByUuid(uuid: string): BoardSpatialCard | null | undefined;

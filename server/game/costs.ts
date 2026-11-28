@@ -25,8 +25,8 @@ const Costs = {
      * Cost that will boot the card that initiated the ability.
      */
     bootSelf: function<Context extends CardCostContext = CardCostContext>() {
-        let action = new BootCost();
-        let unpayAction = new UnbootCost();
+        const action = new BootCost();
+        const unpayAction = new UnbootCost();
         return new SelfCost<NoInfer<Context>>(action, unpayAction);
     },
     /**
@@ -227,7 +227,7 @@ const Costs = {
                 if(context.cardToUpgrade) {
                     return true;
                 }
-                let reducedCost = context.player.getReducedCost(playingType, context.source, context);
+                const reducedCost = context.player.getReducedCost(playingType, context.source, context);
                 return context.player.getSpendableGhostRock({ playingType: playingType, context: context }) >= reducedCost;
             },
             pay: function(context) {
@@ -242,7 +242,9 @@ const Costs = {
                     player: context.player,
                     playingType: playingType,
                     context: context
-                }, grSources => { (context.usedGRSources ||= {})[context.source.uuid] = grSources; });
+                }, grSources => {
+                    (context.usedGRSources ||= {})[context.source.uuid] = grSources;
+                });
                 const reduction = context.costs.ghostrock - Number(context.source.cost);
                 if(addCostMessage && (reduction || context.source.cost)) {
                     let redText = '';
@@ -267,7 +269,9 @@ const Costs = {
                         grSource.source.modifyGhostRock(grSource.amount));
                     delete context.usedGRSources[context.source.uuid];
                 }
-                if(context.usedReducers) { delete context.usedReducers[context.source.uuid]; };
+                if(context.usedReducers) {
+                    delete context.usedReducers[context.source.uuid];
+                };
             }
         };
     },
@@ -310,7 +314,9 @@ const Costs = {
                         player: context.player,
                         source: context.source,
                         context: context
-                    }, grSources => { (context.usedGRSources ||= {})[context.source.uuid] = grSources; });
+                    }, grSources => {
+                        (context.usedGRSources ||= {})[context.source.uuid] = grSources;
+                    });
                 }
             },
             unpay: function(context) {
@@ -338,8 +344,8 @@ const Costs = {
     payXGhostRock: function<Context extends PaymentContext & XCostContext = PaymentContext & XCostContext>(minFunc: (context: Context) => number, maxFunc: (context: Context) => number, playingType: PlayingType = PlayingTypes.Play, opponentFunc?: (context: Context) => PaymentPlayer | null | undefined): PaymentCost<Context> {
         return {
             canPay: function(context) {
-                let reduction = context.player.getCostReduction(playingType, context.source, context);
-                let opponentObj = opponentFunc && opponentFunc(context);
+                const reduction = context.player.getCostReduction(playingType, context.source, context);
+                const opponentObj = opponentFunc && opponentFunc(context);
 
                 if(!opponentObj) {
                     return context.player.getSpendableGhostRock({ playingType: playingType, context: context }) >= (minFunc(context) - reduction);
@@ -347,11 +353,11 @@ const Costs = {
                 return opponentObj.getSpendableGhostRock({ playingType: playingType, context: context }) >= (minFunc(context) - reduction);
             },
             resolve: function(context, result: CardCostResolution = { resolved: false }) {
-                let reduction = context.player.getCostReduction(playingType, context.source, context);
-                let opponentObj = opponentFunc && opponentFunc(context);
-                let player = opponentObj || context.player;
-                let ghostrock = player.getSpendableGhostRock({ playingType: playingType, context: context });
-                let max = Math.min(maxFunc(context), ghostrock + reduction);
+                const reduction = context.player.getCostReduction(playingType, context.source, context);
+                const opponentObj = opponentFunc && opponentFunc(context);
+                const player = opponentObj || context.player;
+                const ghostrock = player.getSpendableGhostRock({ playingType: playingType, context: context });
+                const max = Math.min(maxFunc(context), ghostrock + reduction);
 
                 context.game.queueStep(new XValuePrompt(minFunc(context), max, context, reduction, 'Select GR payment'));
 
@@ -360,8 +366,8 @@ const Costs = {
                 return result;
             },
             pay: function(context) {
-                let opponentObj = opponentFunc && opponentFunc(context);
-                let player = opponentObj || context.player;
+                const opponentObj = opponentFunc && opponentFunc(context);
+                const player = opponentObj || context.player;
                 context.game.spendGhostRock({
                     player: player,
                     amount: Number(context.grCost),
@@ -376,12 +382,16 @@ const Costs = {
 
 function requirePaidReducers(context: PaymentContext) {
     const reducers = context.usedReducers?.[context.source.uuid];
-    if(!reducers) { throw new TypeError('Cannot refund reducers before the cost is paid'); }
+    if(!reducers) {
+        throw new TypeError('Cannot refund reducers before the cost is paid');
+    }
     return reducers;
 }
 function requirePaymentOpponent(context: PaymentContext) {
     const opponent = context.player.getOpponent();
-    if(!('ghostrock' in opponent)) { throw new TypeError('Opponent payment requires an active opponent'); }
+    if(!('ghostrock' in opponent)) {
+        throw new TypeError('Opponent payment requires an active opponent');
+    }
     return opponent;
 }
 export = Costs;

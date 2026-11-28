@@ -16,7 +16,7 @@ class AncestorsReproach extends SpellCard {
             difficulty: 8,
             onSuccess: (context) => {
                 this.summonAncestorSpirit(context);
-            },
+            }
         });
         this.spellAction({
             title: 'Cheatin\' Resolution: Summon Ancestor Spirit',
@@ -25,11 +25,11 @@ class AncestorsReproach extends SpellCard {
             difficulty: 6,
             onSuccess: (context) => {
                 this.summonAncestorSpirit(context);
-            },
+            }
         });
     }
     summonAncestorSpirit(context: ScriptContext) {
-        let ancestorspirit = context.player.placeToken('ancestor spirit', requireDude(this.parent).gamelocation);
+        const ancestorspirit = context.player.placeToken('ancestor spirit', requireDude(this.parent).gamelocation);
         this.game.resolveGameAction(GameActions.joinPosse({ card: ancestorspirit }), context).thenExecute(() => {
             this.game.addMessage('{0} uses {1} and aces {2} to bring a {3} into their posse', context.player, this, context.costs.ace, ancestorspirit);
         });

@@ -1,6 +1,6 @@
 import { requireContext, requireAbility, requireDude } from '../../types/cardScripts.js';
 import type Player = require('../../player.js');
-import type { ScriptContext, DudeScriptContext } from '../../types/cardScripts.js';
+import type { DudeScriptContext } from '../../types/cardScripts.js';
 import { isDudeCard } from '../../types/physicalCards.js';
 import type AbilityDsl = require('../../abilitydsl.js');
 import Factions = require('../../Constants/Factions.js');
@@ -21,7 +21,7 @@ class BassReeves extends DudeCard {
                 onDrawHandsRevealed: event => event.shootout && this.isParticipating() && this.controller.getOpponent().isCheatin()
             },
             handler: context => {
-                if (context.player.modifyRank(1, context)) {
+                if(context.player.modifyRank(1, context)) {
                     this.game.addMessage('{0}\'s rank is increased by 1 thanks to the {1}; Current rank is {2}', context.player, this, context.player.getTotalRank());
                 }
             }
@@ -80,7 +80,7 @@ class BassReeves extends DudeCard {
             match: this,
             effect: ability.effects.canCallOutAdjacent()
         }));
-        let eventHandler = (event: import('../../types/gameEvents.js').CardScriptEvent<'onDudeAcceptedCallOut'>) => {
+        const eventHandler = (event: import('../../types/gameEvents.js').CardScriptEvent<'onDudeAcceptedCallOut'>) => {
             this.game.resolveGameAction(GameActions.moveDude({
                 card: event.caller,
                 targetUuid: event.callee.gamelocation,
@@ -103,7 +103,7 @@ class BassReeves extends DudeCard {
     }
     getNumOfWantedDudes() {
         return this.controller.getOpponent().cardsInPlay.reduce((num, card) => {
-            if (isDudeCard(card) && card.isWanted()) {
+            if(isDudeCard(card) && card.isWanted()) {
                 return num + 1;
             }
             return num;

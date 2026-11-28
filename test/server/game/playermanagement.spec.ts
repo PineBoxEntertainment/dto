@@ -1,8 +1,8 @@
-import {game as gameFixture, player} from '../../helpers/fixtures.js';
-import {spyObject, type SpyMethods} from '../../helpers/spies.js';
+import { game as gameFixture } from '../../helpers/fixtures.js';
+import { spyObject, type SpyMethods } from '../../helpers/spies.js';
 
-import {socket} from '../../helpers/socketFixture.js';
-import {defined} from '../../helpers/assertions.js';
+import { socket } from '../../helpers/socketFixture.js';
+import { defined } from '../../helpers/assertions.js';
 
 interface Fixture {
     game: Game;

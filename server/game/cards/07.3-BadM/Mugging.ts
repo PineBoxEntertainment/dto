@@ -30,7 +30,7 @@ class Mugging extends ActionCard {
                     multiSelect: true,
                     gameAction: 'boot',
                     onSelect: (player, cards) => {
-                        if (!Array.isArray(cards)) {
+                        if(!Array.isArray(cards)) {
                             throw new TypeError('This selection requires a card collection');
                         }
                         const selectedCards = cards.map(requireCard);
@@ -52,7 +52,7 @@ class Mugging extends ActionCard {
                     multiSelect: true,
                     gameAction: 'ace',
                     onSelect: (player, cards) => {
-                        if (!Array.isArray(cards)) {
+                        if(!Array.isArray(cards)) {
                             throw new TypeError('This selection requires a card collection');
                         }
                         const selectedCards = cards.map(requireCard);

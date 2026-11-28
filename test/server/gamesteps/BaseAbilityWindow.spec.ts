@@ -10,8 +10,8 @@ import Event = require('../../../server/game/event.js');
 interface Fixture {
     gameSpy: Game;
     eventSpy: ReturnType<typeof eventSpy> & {name: string
-}; abilitySpy: ReturnType<typeof reaction>;
- window: BaseAbilityWindow; player: Player; card: DrawCard; context: WindowContext;
+    }; abilitySpy: ReturnType<typeof reaction>;
+    window: BaseAbilityWindow; player: Player; card: DrawCard; context: WindowContext;
 }
 import BaseAbilityWindow = require('../../../server/game/gamesteps/BaseAbilityWindow');
 

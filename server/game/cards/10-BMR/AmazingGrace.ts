@@ -12,13 +12,13 @@ class AmazingGrace extends SpellCard {
             cost: ability.costs.bootSelf(),
             difficulty: 6,
             onSuccess: (context) => {
-const resolvedAbility = requireAbility(context);
+                const resolvedAbility = requireAbility(context);
 
                 this.applyAbilityEffect(resolvedAbility, ability => ({
                     match: requireDude(this.parent),
                     effect: [
                         ability.effects.modifyInfluence(1),
-                        ability.effects.cannotDecreaseInfluence('opponent', context => 
+                        ability.effects.cannotDecreaseInfluence('opponent', context =>
                             context.ability && context.ability.isCardAbility())
                     ]
                 }));
@@ -34,16 +34,15 @@ const resolvedAbility = requireAbility(context);
                     match: this.game.getDudesInPlay(this.controller).filter(dude => dude !== this.parent),
                     effect: [
                         ability.effects.modifyDeedInfluence(1),
-                        ability.effects.cannotDecreaseInfluence('opponent', context => 
+                        ability.effects.cannotDecreaseInfluence('opponent', context =>
                             context.ability && context.ability.isCardAbility())
                     ]
                 }));
-                this.game.addMessage('{0} uses {1} to give {2} +1 influence and +1 influence for controlling deeds to their other dudes', 
+                this.game.addMessage('{0} uses {1} to give {2} +1 influence and +1 influence for controlling deeds to their other dudes',
                     context.player, this, this.parent);
-            },
-            });
+            }
+        });
     }
 }
-
 
 export = AmazingGrace;

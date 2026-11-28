@@ -12,12 +12,12 @@ interface Fixture {
     player2Spy: Player;
     gameSpy: WithSpies<Game, 'getPlayersInFirstPlayerOrder' | 'promptForSelect' | 'resolveAbility'>;
     eventSpy: ReturnType<typeof eventSpy> & {name: string
-};
- window: WithSpies<TriggeredAbilityWindow, 'gatherChoices' | 'resolveAbility'>;
- context1: WindowContext; context2: WindowContext; context3: WindowContext;
- abilityCard1: DrawCard; abilityCard2: DrawCard; abilityCard3: DrawCard;
- ability1Spy: ReturnType<typeof reaction>; ability2Spy: ReturnType<typeof reaction>; ability3Spy: ReturnType<typeof reaction>;
- result: boolean | undefined;
+    };
+    window: WithSpies<TriggeredAbilityWindow, 'gatherChoices' | 'resolveAbility'>;
+    context1: WindowContext; context2: WindowContext; context3: WindowContext;
+    abilityCard1: DrawCard; abilityCard2: DrawCard; abilityCard3: DrawCard;
+    ability1Spy: ReturnType<typeof reaction>; ability2Spy: ReturnType<typeof reaction>; ability3Spy: ReturnType<typeof reaction>;
+    result: boolean | undefined;
 }
 import TriggeredAbilityWindow = require('../../../server/game/gamesteps/TriggeredAbilityWindow');
 
@@ -162,7 +162,7 @@ describe('TriggeredAbilityWindow', function(this: Fixture) {
 
         describe('when the player selects a valid choice', function(this: Fixture) {
             beforeEach(function(this: Fixture) {
-                let choice = this.window.abilityChoices[1];
+                const choice = this.window.abilityChoices[1];
                 this.window.chooseAbility(choice);
             });
 

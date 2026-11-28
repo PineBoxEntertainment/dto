@@ -3,12 +3,16 @@ import type { MatchableCard, MatchingContext, CardCondition, CardMatchProperties
 
 class CardMatcher {
     private static requireAttachments(card: MatchableCard): unknown[] {
-        if(!card.attachments) { throw new TypeError('An attachment matcher requires an attachment collection'); }
+        if(!card.attachments) {
+            throw new TypeError('An attachment matcher requires an attachment collection');
+        }
         return card.attachments;
     }
     private static requirePosseState(card: MatchableCard, method: 'isInLeaderPosse' | 'isInOpposingPosse') {
         const predicate = card[method];
-        if(!predicate) { throw new TypeError('A posse matcher requires posse state'); }
+        if(!predicate) {
+            throw new TypeError('A posse matcher requires posse state');
+        }
         return predicate.call(card);
     }
 
@@ -52,7 +56,7 @@ class CardMatcher {
      * to only allowing attachments on dudes.
      */
     static createAttachmentMatcher<Card extends MatchableCard = MatchableCard, Context extends MatchingContext = MatchingContext>(properties: CardMatchProperties<Card, Context>): CardPredicate<Card, Context> {
-        let defaultedProperties = Object.assign({ type: 'dude' }, properties);
+        const defaultedProperties = Object.assign({ type: 'dude' }, properties);
         return function(card, context) {
             return (
                 CardMatcher.isMatch(card, defaultedProperties) &&
@@ -66,10 +70,14 @@ class CardMatcher {
             case 'any':
                 return true;
             case 'current':
-                if(!context) { throw new TypeError('A current-controller matcher requires a context'); }
+                if(!context) {
+                    throw new TypeError('A current-controller matcher requires a context');
+                }
                 return card.controller.equals(context.player);
             case 'opponent':
-                if(!context) { throw new TypeError('An opponent-controller matcher requires a context'); }
+                if(!context) {
+                    throw new TypeError('An opponent-controller matcher requires a context');
+                }
                 return !card.controller.equals(context.player);
         }
 
@@ -77,8 +85,8 @@ class CardMatcher {
     }
 }
 
-namespace CardMatcher {
-    // Retain the type name used by the remaining JavaScript ability JSDoc.
+declare namespace CardMatcher {
+    // Preserve the public type name alongside the CommonJS class export.
     export type CardMatcherProps<Card extends MatchableCard = MatchableCard, Context extends MatchingContext = MatchingContext> = CardMatchProperties<Card, Context>;
 }
 

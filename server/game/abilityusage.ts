@@ -22,12 +22,12 @@ class AbilityUsage {
                 this.limit = 0;
             } else {
                 this.limit = 1;
-            } 
+            }
         }
         this.useCount = 0;
         this.resetHandler = () => this.reset();
         this.eventName = 'onRoundEnded';
-        var isShootoutType = ['shootout', 'shootout:join', 'resolution'].some(type => playType.includes(type));
+        const isShootoutType = ['shootout', 'shootout:join', 'resolution'].some(type => playType.includes(type));
         if(isShootoutType && this.repeatable) {
             if(properties.isLimitForRound) {
                 this.eventName = 'onShootoutRoundFinished';

@@ -29,7 +29,7 @@ class CulpabilityScientizer extends GoodsCard {
             title: 'Culpability Scientizer',
             playType: ['noon'],
             // cannot use discard cost without additional code because then we lose information
-            // about the location 
+            // about the location
             target: {
                 activePromptTitle: 'Choose your dude',
                 cardCondition: {
@@ -53,7 +53,7 @@ class CulpabilityScientizer extends GoodsCard {
                         gameAction: 'callout',
                         onSelect: (player, card) => {
                             const selectedCard = requireDude(card);
-                            let eventHandler = () => {
+                            const eventHandler = () => {
                                 this.game.once('onPlayWindowOpened', () => {
                                     this.game.makePlayOutOfOrder(player, this, { title: 'Make shootout play' });
                                 });

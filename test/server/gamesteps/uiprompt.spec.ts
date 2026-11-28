@@ -1,17 +1,17 @@
-import {spiedGame, spiedPlayer} from '../../helpers/fixtures.js';
-import {spyMethods, type WithSpies} from '../../helpers/spies.js';
+import { spiedGame, spiedPlayer } from '../../helpers/fixtures.js';
+import { spyMethods, type WithSpies } from '../../helpers/spies.js';
 import type Game from '../../../server/game/game.js';
 import type Player from '../../../server/game/player.js';
 import type DrawCard from '../../../server/game/drawcard.js';
-import type DudeCard from '../../../server/game/dudecard.js';
-import type {PromptData} from '../../../server/game/types/prompts.js';
+
+import type { PromptData } from '../../../server/game/types/prompts.js';
 interface Fixture {
     player1: WithSpies<Player, 'setPrompt' | 'cancelPrompt'>;
     player2: WithSpies<Player, 'setPrompt' | 'cancelPrompt'>;
     game: WithSpies<Game, 'getPlayers' | 'isSolo'>;
     activePrompt: PromptData<DrawCard> & {promptId?: string
-}; waitingPrompt: PromptData<DrawCard>;
- prompt: WithSpies<UiPrompt<DrawCard, Player, Game>, 'activePrompt' | 'waitingPrompt' | 'activeCondition'>;
+    }; waitingPrompt: PromptData<DrawCard>;
+    prompt: WithSpies<UiPrompt<DrawCard, Player, Game>, 'activePrompt' | 'waitingPrompt' | 'activeCondition'>;
 }
 import UiPrompt = require('../../../server/game/gamesteps/uiprompt.js');
 

@@ -50,7 +50,7 @@ class Matcher {
         }
 
         return predicate(expected);
-    }    
+    }
 }
 
 export = Matcher;

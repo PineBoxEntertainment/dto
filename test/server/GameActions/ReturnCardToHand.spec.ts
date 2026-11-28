@@ -25,7 +25,7 @@ describe('ReturnCardToHand', function(this: Fixture) {
             this.cardSpy.allowGameAction.and.returnValue(true);
         });
 
-        for(let location of ['dead pile', 'discard pile', 'play area'] as const) {
+        for(const location of ['dead pile', 'discard pile', 'play area'] as const) {
             describe(`when the card is in ${location}`, function(this: Fixture) {
                 beforeEach(function(this: Fixture) {
                     this.cardSpy.location = location;

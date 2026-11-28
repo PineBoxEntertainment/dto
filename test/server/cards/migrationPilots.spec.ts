@@ -49,15 +49,20 @@ describe('Milestone 6 representative card compatibility', () => {
             const source = create(code);
             const dude = source instanceof DudeCard ? source : new DudeCard(player, {type_code: 'dude'});
             dude.location = source.location = 'play area'; dude.gamelocation = player.requireOutfit().uuid;
-            if(source.getType() === 'spell') { source.parent = dude; dude.attachments.push(source); }
+            if(source.getType() === 'spell') {
+                source.parent = dude; dude.attachments.push(source);
+            }
             player.cardsInPlay.push(dude); game.allCards = [...new Set([player.requireOutfit(), dude, source])];
             const selectLocation = spyOn(game, 'promptForLocation').and.callFake((promptPlayer: Player, properties: Parameters<Game['promptForLocation']>[1]) => {
                 expect(() => properties.onSelect?.(promptPlayer, game.townsquare.locationCard)).not.toThrow();
             });
             const action = source.abilities.actions[0];
             const context = action.createContext(player); context.target = dude;
-            if(action instanceof SpellAction) { action.spell.onSuccess(context); }
-            else { action.executeHandler(context); }
+            if(action instanceof SpellAction) {
+                action.spell.onSuccess(context);
+            } else {
+                action.executeHandler(context);
+            }
             game.continue();
             expect(selectLocation).toHaveBeenCalled();
         }
@@ -68,11 +73,15 @@ describe('Milestone 6 representative card compatibility', () => {
         for(const code of Object.keys(Cards)) {
             const record = data[code] || {code, type_code: 'dude' as const};
             const script = Cards[code];
-            if(!script) { throw new Error(`Missing script ${code}`); }
+            if(!script) {
+                throw new Error(`Missing script ${code}`);
+            }
             if(code === '') {
                 // DummyCard is the pre-existing non-physical empty-code placeholder.
                 const placeholder = new script(player, record);
-                if(typeof placeholder !== 'object' || placeholder === null) { throw new Error('Expected DummyCard instance'); }
+                if(typeof placeholder !== 'object' || placeholder === null) {
+                    throw new Error('Expected DummyCard instance');
+                }
                 expect(placeholder.constructor).toBe(script);
                 continue;
             }
@@ -108,7 +117,9 @@ describe('Milestone 6 representative card compatibility', () => {
         target.booted = true; soothe.parent = caster;
         caster.location = target.location = 'play area';
         const action = soothe.abilities.actions[0];
-        if(!(action instanceof SpellAction)) { throw new Error('Expected Soothe spell action'); }
+        if(!(action instanceof SpellAction)) {
+            throw new Error('Expected Soothe spell action');
+        }
         const context = action.createContext(player); context.target = target;
         expect(action.spell.difficulty).toBe(10);
         action.spell.onSuccess(context);
@@ -122,7 +133,9 @@ describe('Milestone 6 representative card compatibility', () => {
         const squirrel = create('23013');
         squirrel.location = 'play area';
         const reaction = squirrel.abilities.reactions[0];
-        if(!(reaction instanceof CardReaction)) { throw new Error('Expected grifter reaction'); }
+        if(!(reaction instanceof CardReaction)) {
+            throw new Error('Expected grifter reaction');
+        }
         expect(player.getOpponent().name).toBe('test player');
         expect(squirrel.hasKeyword('grifter')).toBe(true);
         const context = reaction.createContext(new Event('onGrifterPrompt', {}))[0];
@@ -160,12 +173,16 @@ describe('Milestone 6 representative card compatibility', () => {
     it('retains Zhu Ferocitys opposed bullet changes and remembered combo target', () => {
         const {game, player, create} = fixture();
         const technique = create('09037');
-        if(!(technique instanceof TechniqueCard)) { throw new Error('Expected technique card'); }
+        if(!(technique instanceof TechniqueCard)) {
+            throw new Error('Expected technique card');
+        }
         const performer = new DudeCard(player, {type_code: 'dude', bullets: 3});
         const target = new DudeCard(player, {type_code: 'dude', bullets: 2});
         performer.location = target.location = 'play area'; game.allCards = [performer, target, technique];
         const action = technique.abilities.actions[0];
-        if(!(action instanceof TechniqueAction)) { throw new Error('Expected technique action'); }
+        if(!(action instanceof TechniqueAction)) {
+            throw new Error('Expected technique action');
+        }
         const context = Object.assign(action.createContext(player), {
             kfDude: performer, target, pull: {pulledValue: 5, pulledSuit: 'C', pulledCard: performer}
         });

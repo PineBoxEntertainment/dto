@@ -21,12 +21,12 @@ class ArthurDingler extends DudeCard {
                     ],
                     onMenuCommand: (player, arg) => {
                         const actualAmount = Math.min(5, player.drawDeck.length);
-                        let topCards = player.drawDeck.slice(0, actualAmount);
-                        if (arg === 'discard') {
+                        const topCards = player.drawDeck.slice(0, actualAmount);
+                        if(arg === 'discard') {
                             player.discardCards(topCards, discarded => this.game.addMessage('{0} uses {1} to discard {2} from top of their deck', player, this, discarded), {}, context);
                             return true;
                         }
-                        if (arg === 'shuffle') {
+                        if(arg === 'shuffle') {
                             player.shuffleDrawDeck();
                             this.game.addMessage('{0} uses {1} to look at top 5 cards of their deck and shuffle them back', player, this);
                             return true;

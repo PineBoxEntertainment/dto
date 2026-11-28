@@ -9,7 +9,7 @@ interface Fixture {
     game: WithSpies<Game, 'promptWithMenu' | 'queueStep' | 'resolveGameAction'>;
     context: Context;
     first: SpyMethods<'canPay' | 'pay'> & {resolve?: jasmine.Spy
-}; second: SpyMethods<'canPay' | 'pay'>;
+    }; second: SpyMethods<'canPay' | 'pay'>;
 }
 import Choice = require('../../server/game/costs/choosecost');
 import XPrompt = require('../../server/game/costs/XValuePrompt');

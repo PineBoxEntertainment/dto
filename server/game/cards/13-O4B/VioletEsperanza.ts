@@ -30,12 +30,11 @@ class VioletEsperanza extends DudeCard {
             },
             handler: context => {
                 const chosenTarget = requireDude(context.target);
-                if (Number(requirePull(context).pulledValue) > Number(chosenTarget.value)) {
+                if(Number(requirePull(context).pulledValue) > Number(chosenTarget.value)) {
                     this.game.resolveGameAction(GameActions.aceCard({ card: chosenTarget }), context).thenExecute(() => {
                         this.game.addMessage('{0} uses {1} and aces {2} to ace {3}', context.player, this, context.costs.ace, chosenTarget);
                     });
-                }
-                else {
+                } else {
                     this.game.addMessage('{0} uses {1} and aces {2} in attempt to ace {3} but nothing happens', context.player, this, context.costs.ace, chosenTarget);
                 }
             }

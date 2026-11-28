@@ -11,11 +11,11 @@ class Tyxarglenak extends DudeCard {
     private canLegacyTarget(context: object): boolean {
         // This synthetic card still uses the unfinished legacy target-selection API.
         const target = Reflect.get(context, 'targetBeingResolved');
-        if (!target || typeof target !== 'object') {
+        if(!target || typeof target !== 'object') {
             return false;
         }
         const selector = Reflect.get(target, 'selector');
-        if (!selector || typeof selector !== 'object') {
+        if(!selector || typeof selector !== 'object') {
             return false;
         }
         const canTarget = Reflect.get(selector, 'canTarget');

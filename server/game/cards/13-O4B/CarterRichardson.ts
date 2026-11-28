@@ -50,7 +50,7 @@ class CarterRichardson extends DudeCard {
         });
     }
     isWantedDudeOpposing() {
-        if (!this.game.shootout) {
+        if(!this.game.shootout) {
             return false;
         }
         const oppPosse = this.game.shootout.getPosseByPlayer(findOpponent(this.controller));

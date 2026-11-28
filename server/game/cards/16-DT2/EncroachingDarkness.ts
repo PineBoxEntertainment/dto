@@ -35,14 +35,13 @@ class EncroachingDarkness extends OutfitCard {
                             match: selectedCard,
                             effect: ability.effects.modifyInfluence(-1)
                         }));
-                        if (requireDude(context.costs.boot).hasKeyword('abomination')) {
+                        if(requireDude(context.costs.boot).hasKeyword('abomination')) {
                             this.applyAbilityEffect(resolvedAbility, ability => ({
                                 match: selectedCard,
                                 effect: ability.effects.modifyBullets(-1)
                             }));
                             this.game.addMessage('{0} uses {1} and boots {2} to reduce {3}\'s influence and bullets by 1', player, this, context.costs.boot, selectedCard);
-                        }
-                        else {
+                        } else {
                             this.game.addMessage('{0} uses {1} and boots {2} to reduce {3}\'s influence by 1', player, this, context.costs.boot, selectedCard);
                         }
                         return true;

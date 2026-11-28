@@ -18,25 +18,41 @@ import ResolvedTargets = require('../../server/game/gamesteps/ResolvedTargets.js
 function fixture() {
     const trace: unknown[] = [];
     const engine = gameFixture(), player = playerFixture(engine), owner = playerFixture(engine, 'owner');
-    player.incrementCheatinResPlayed = () => { trace.push('cheatin'); };
-    player.handleTaoTechniques = (...args) => { trace.push(['tao', ...args]); };
-    owner.moveCard = (...args) => { trace.push(['move', ...args]); };
-    owner.handlePulledCard = card => { trace.push(['pull', card]); };
+    player.incrementCheatinResPlayed = () => {
+        trace.push('cheatin');
+    };
+    player.handleTaoTechniques = (...args) => {
+        trace.push(['tao', ...args]);
+    };
+    owner.moveCard = (...args) => {
+        trace.push(['move', ...args]);
+    };
+    owner.handlePulledCard = card => {
+        trace.push(['pull', card]);
+    };
     const source = Object.assign(new DudeCard(owner, {title: 'Test action', type_code: 'dude'}), {isTaoTechnique: () => false});
     source.getType = () => 'action'; source.location = 'play area'; source.hasKeyword = () => false;
     const snapshot = new DudeCard(owner, {title: 'Snapshot', type_code: 'dude'});
     spyOn(source, 'createSnapshot').and.returnValue(snapshot);
-    source.resetAbilities = () => { trace.push('reset'); };
+    source.resetAbilities = () => {
+        trace.push('reset');
+    };
     const context: Context = {player, source, targets: new ResolvedTargets<Choices, Player>(), resolutionStage: 'effect'};
     const ability: ResolverAbility<Context, DudeCard, Player, Choices> & {usage: AbilityUsage; resetKfOptions(): void} = {
         options: {}, usage: new AbilityUsage({}), abilitySourceType: 'card',
         isAction: () => true, isCardAbility: () => true, isPlayableActionAbility: () => false,
         playTypePlayed: () => 'noon', needsChoosePlayer: () => false, resolvePlayer: () => undefined,
-        resolveTargets: ctx => { trace.push(['targets', ctx.resolutionStage]); return []; },
-        resolveCosts: ctx => { trace.push(['costs', ctx.resolutionStage]); return []; },
+        resolveTargets: ctx => {
+            trace.push(['targets', ctx.resolutionStage]); return [];
+        },
+        resolveCosts: ctx => {
+            trace.push(['costs', ctx.resolutionStage]); return [];
+        },
         payCosts: (ctx, expendOnly) => trace.push(['pay', ctx.resolutionStage, expendOnly]),
         outputMessage: () => trace.push('message'), executeHandler: ctx => trace.push(['effect', ctx.resolutionStage]),
-        resetKfOptions: () => { trace.push('resetKF'); }
+        resetKfOptions: () => {
+            trace.push('resetKF');
+        }
     };
     context.ability = ability;
     const framework = {resolutionStage: 'framework'};
@@ -47,12 +63,22 @@ function fixture() {
         stack, errors, events, menus, headlineUsed: false,
         isSolo: () => false, getPlayers: () => [player],
         getPlayerByName: (name: string) => name === player.name ? player : undefined,
-        queueStep: () => { throw new Error('Unexpected queued choice step'); },
+        queueStep: () => {
+            throw new Error('Unexpected queued choice step');
+        },
         shootout: undefined as {headlineUsed?: boolean} | undefined,
-        get currentAbilityContext() { return stack[stack.length - 1]; },
-        pushAbilityContext: (ctx: unknown) => { stack.push(ctx); trace.push('push'); },
-        popAbilityContext: () => { stack.pop(); trace.push('pop'); },
-        markActionAsTaken: () => trace.push('action'), reportError: (error: unknown) => { errors.push(error); },
+        get currentAbilityContext() {
+            return stack[stack.length - 1];
+        },
+        pushAbilityContext: (ctx: unknown) => {
+            stack.push(ctx); trace.push('push');
+        },
+        popAbilityContext: () => {
+            stack.pop(); trace.push('pop');
+        },
+        markActionAsTaken: () => trace.push('action'), reportError: (error: unknown) => {
+            errors.push(error);
+        },
         raiseEvent: <Name extends keyof Events>(name: Name, params: Events[Name], handler?: (event: Event<Events[Name]> & Events[Name]) => unknown) => {
             const event = new Event(name, params).withPayload(); events.push(event); handler?.(event);
         },

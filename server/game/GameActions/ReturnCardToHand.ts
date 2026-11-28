@@ -11,7 +11,7 @@ class ReturnCardToHand extends GameAction<CardActionProperties> {
     }
 
     createEvent({ card }: CardActionProperties) {
-        let params = {
+        const params = {
             card: card
         };
         return this.event('onCardReturnedToHand', params, event => {

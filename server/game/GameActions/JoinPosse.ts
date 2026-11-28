@@ -1,6 +1,5 @@
 import type { MovementOptions, MovementProperties } from '../types/movementActions.js';
 
-
 import GameAction = require('./GameAction.js');
 import AddBounty = require('./AddBounty.js');
 import Constants = require('../Constants/index.js');
@@ -12,7 +11,7 @@ class JoinPosse extends GameAction<MovementProperties> {
     }
 
     canChangeGameState({ card, options = {} }: MovementProperties) {
-        let params = this.getDefaultOptions(options);
+        const params = this.getDefaultOptions(options);
         return (
             card.game.shootout &&
             card.getType() === 'dude' &&
@@ -22,25 +21,29 @@ class JoinPosse extends GameAction<MovementProperties> {
     }
 
     createEvent({ card, options = {}, context }: MovementProperties) {
-        let params = this.getDefaultOptions(options);
+        const params = this.getDefaultOptions(options);
         params.context = context;
-        if(!card.game.shootout) { throw new TypeError('Joining a posse requires a shootout'); }
+        if(!card.game.shootout) {
+            throw new TypeError('Joining a posse requires a shootout');
+        }
         if(card.game.shootout.isJob() && !params.needToBoot && !params.isCardEffect) {
             params.needToBoot = card.requirementsToJoinPosse(params.allowBooted).needToBoot;
         }
-        let toLeaderPosse = card.controller.equals(card.game.shootout.leaderPlayer);
+        const toLeaderPosse = card.controller.equals(card.game.shootout.leaderPlayer);
         card.game.raiseEvent('onDudeJoiningPosse', { card, leaderPosse: toLeaderPosse, options: params });
 
         return this.event('_DO_NOT_USE_', { card, leaderPosse: toLeaderPosse, options: params }, event => {
             let bootingReq = 'not-needed';
             const shootout = event.card.game.shootout;
-            if(!shootout) { throw new TypeError('Joining a posse requires a shootout'); }
+            if(!shootout) {
+                throw new TypeError('Joining a posse requires a shootout');
+            }
             if(shootout.isJob() && event.options.needToBoot && !event.card.canJoinWithoutBooting()) {
                 if(event.card.allowGameAction('boot', context, options)) {
                     bootingReq = 'do-boot';
                 } else {
                     bootingReq = 'not-met';
-                } 
+                }
             }
             if(bootingReq === 'not-needed' || bootingReq === 'do-boot') {
                 shootout.addToPosse(event.card);

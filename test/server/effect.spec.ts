@@ -33,7 +33,7 @@ interface Fixture {
 import Effect = require('../../server/game/effect.js');
 
 function createTarget(properties: Partial<Target> = {}): Target {
-    let card: Target = {...spyObject('card', ['allowGameAction', 'getGameElementType']), controller: createPlayerTarget()};
+    const card: Target = {...spyObject('card', ['allowGameAction', 'getGameElementType']), controller: createPlayerTarget()};
     defined(card.controller).equals.and.returnValue(true);
     card.allowGameAction.and.returnValue(true);
     card.getGameElementType.and.returnValue('card');
@@ -42,7 +42,7 @@ function createTarget(properties: Partial<Target> = {}): Target {
 }
 
 function createPlayerTarget(properties: Partial<PlayerTarget> = {}): PlayerTarget {
-    let player = spyObject('player', ['getGameElementType', 'equals', 'allowGameAction']);
+    const player = spyObject('player', ['getGameElementType', 'equals', 'allowGameAction']);
     player.equals.and.callFake((p: unknown) => {
         return player === p;
     });

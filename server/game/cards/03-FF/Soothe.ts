@@ -4,7 +4,7 @@ import GameActions = require('../../GameActions/index.js');
 import DudeCard = require('../../dudecard.js');
 
 class Soothe extends SpellCard {
-    static code = "05034";
+    static code = '05034';
     setupCardAbilities(ability: typeof AbilityDsl) {
         this.spellAction({
             title: 'Unboot a Dude',
@@ -22,7 +22,9 @@ class Soothe extends SpellCard {
             onSuccess: (context) => {
                 const parent = this.parent;
                 const target = context.target;
-                if(!(parent instanceof DudeCard) || !(target instanceof DudeCard)) { return; }
+                if(!(parent instanceof DudeCard) || !(target instanceof DudeCard)) {
+                    return;
+                }
                 this.game.resolveGameAction(GameActions.bootCard({ card: parent }), context).thenExecute(() => {
                     this.game.resolveGameAction(GameActions.unbootCard({ card: target }), context).thenExecute(() => {
                         this.game.addMessage('{0} uses {1} to boot {2} and unboot {3}', context.player, this, this.parent, context.target);
@@ -32,6 +34,5 @@ class Soothe extends SpellCard {
         });
     }
 }
-
 
 export = Soothe;

@@ -8,7 +8,9 @@ class TechniqueCard extends ActionCard {
         if(!card.hasKeyword('technique')) {
             return false;
         }
-        if(!card.getTaoKeywords) { throw new TypeError('A technique requires Tao keywords'); }
+        if(!card.getTaoKeywords) {
+            throw new TypeError('A technique requires Tao keywords');
+        }
         const cardTaoKeywords = card.getTaoKeywords();
         if(cardTaoKeywords.length <= 0) {
             return false;

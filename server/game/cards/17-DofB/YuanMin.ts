@@ -27,7 +27,7 @@ class YuanMin extends DudeCard {
                         format: '{player} uses {source} and searches their discard pile, but does not find a Tao Technique'
                     },
                     handler: (card, searchContext) => {
-                        if (context.player.moveCardWithContext(requireCard(card), 'hand', searchContext, true)) {
+                        if(context.player.moveCardWithContext(requireCard(card), 'hand', searchContext, true)) {
                             this.game.addMessage('{0} uses {1} and discards {2} to put {3} in their hand', context.player, this, context.costs.discardFromHand, card);
                         }
                     }

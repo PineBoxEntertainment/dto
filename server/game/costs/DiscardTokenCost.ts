@@ -14,7 +14,7 @@ class DiscardTokenCost {
     }
 
     pay(cards: CostCard[]) {
-        for(let card of cards) {
+        for(const card of cards) {
             card.modifyToken(this.token, -this.amount);
         }
     }

@@ -10,7 +10,7 @@ class RemoveFromGameCost {
     }
 
     pay(cards: CostCard[]) {
-        for(let card of cards) {
+        for(const card of cards) {
             card.owner.moveCard(card, 'out of game');
         }
     }

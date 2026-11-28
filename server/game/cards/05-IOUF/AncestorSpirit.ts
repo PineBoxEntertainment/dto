@@ -8,7 +8,7 @@ class AncestorSpirit extends DudeCard {
         this.game.onceConditional('onDudeLeftLocation', { condition: event => this.equals(event.card) }, () => this.removeFromGame());
         this.game.onceConditional('onCardLeftPlay', { condition: event => this.equals(event.card) && event.targetLocation !== 'out of game' }, () => this.removeFromGame());
         this.game.once('onRoundEnded', () => {
-            if (this.location === 'play area') {
+            if(this.location === 'play area') {
                 this.removeFromGame();
             }
         });

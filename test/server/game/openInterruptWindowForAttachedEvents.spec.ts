@@ -1,3 +1,4 @@
+import ReactionBeforeWindow = require('../../../server/game/gamesteps/ReactionBeforeWindow.js');
 import {game as gameFixture} from '../../helpers/fixtures.js';
 
 import {eventSpy} from '../../helpers/eventSpy.js';
@@ -45,7 +46,6 @@ describe('Game', function(this: Fixture) {
             });
 
             it('should open an reaction(before) window', function(this: Fixture) {
-                const ReactionBeforeWindow = require('../../../server/game/gamesteps/ReactionBeforeWindow');
                 expect(this.game.queueStep).toHaveBeenCalledWith(jasmine.any(ReactionBeforeWindow));
             });
 

@@ -14,7 +14,7 @@ class BaijiuJar extends GoodsCard {
         this.action({
             title: 'Baijiu Jar',
             playType: ['shootout'],
-            cost: [ 
+            cost: [
                 ability.costs.bootSelf(),
                 ability.costs.discardMultipleFromHand(3)
             ],
@@ -25,6 +25,5 @@ class BaijiuJar extends GoodsCard {
         });
     }
 }
-
 
 export = BaijiuJar;

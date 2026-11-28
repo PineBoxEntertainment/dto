@@ -23,17 +23,17 @@ class FlightOfTheLepus extends ActionCard {
                     multiSelect: true,
                     gameAction: card => {
                         const actions = ['removeFromPosse'];
-                        if (!card.isAtHome()) {
+                        if(!card.isAtHome()) {
                             actions.push('moveDude');
                         }
                         return actions;
                     },
                     onSelect: (player, cards) => {
-                        if (!Array.isArray(cards)) {
+                        if(!Array.isArray(cards)) {
                             throw new TypeError('Expected the selected dudes');
                         }
                         const selectedCards = cards.map(requireDude);
-                        if (this.game.shootout) {
+                        if(this.game.shootout) {
                             this.game.promptForYesNo(player, {
                                 title: 'Do you want to boot selected dudes?',
                                 onYes: player => {
@@ -43,8 +43,7 @@ class FlightOfTheLepus extends ActionCard {
                                     this.flightOfSelectedDudes(player, selectedCards, false, context);
                                 }
                             });
-                        }
-                        else {
+                        } else {
                             this.flightOfSelectedDudes(player, selectedCards, false, context);
                         }
                         return true;
@@ -60,7 +59,7 @@ class FlightOfTheLepus extends ActionCard {
             this.game.resolveGameAction(GameActions.moveDude({ card: dude, targetUuid: homeUuid }), context).thenExecute(() => {
                 this.game.resolveGameAction(GameActions.removeFromPosse({ card: dude }), context);
             });
-            if (boot) {
+            if(boot) {
                 this.game.resolveGameAction(GameActions.bootCard({ card: dude }), context);
             }
         });

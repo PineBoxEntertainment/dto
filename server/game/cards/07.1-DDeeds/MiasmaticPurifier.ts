@@ -11,9 +11,9 @@ class MiasmaticPurifier extends DeedCard {
             handler: context => {
                 const resolvedAbility = requireAbility(context);
                 context.player.pull((pulledCard, pulledValue, pulledSuit) => {
-                    if (pulledSuit === 'Clubs') {
+                    if(pulledSuit === 'Clubs') {
                         const dudesHere = this.game.getDudesAtLocation(this.gamelocation);
-                        if (dudesHere.length) {
+                        if(dudesHere.length) {
                             this.untilEndOfRound(resolvedAbility, ability => ({
                                 match: dudesHere,
                                 effect: [

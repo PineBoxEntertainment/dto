@@ -1,12 +1,12 @@
-import {spiedCard, card} from '../../helpers/fixtures.js';
-import {type WithSpies} from '../../helpers/spies.js';
+import { spiedCard } from '../../helpers/fixtures.js';
+import { type WithSpies } from '../../helpers/spies.js';
 import type DrawCard = require('../../../server/game/drawcard.js');
 
 interface Fixture {
     action: GameAction;
     cardSpy: WithSpies<DrawCard, 'allowGameAction'>;
     context: {source: DrawCard
-}; options: {isCardEffect: boolean}; props: Parameters<GameAction['allow']>[0]; canChange: jasmine.Spy; }
+    }; options: {isCardEffect: boolean}; props: Parameters<GameAction['allow']>[0]; canChange: jasmine.Spy; }
 import GameAction = require('../../../server/game/GameActions/GameAction');
 
 describe('GameAction', function(this: Fixture) {
@@ -65,7 +65,7 @@ describe('GameAction', function(this: Fixture) {
             });
 
             it('should ignore immunity if the force flag is passed', function(this: Fixture) {
-                let props = Object.assign({ force: true }, this.props);
+                const props = Object.assign({ force: true }, this.props);
                 expect(this.action.allow(props)).toBe(true);
             });
         });

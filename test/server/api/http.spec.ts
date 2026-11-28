@@ -39,7 +39,9 @@ describe('Compiled HTTP API', () => {
     let newsInsert: jasmine.Spy;
     let findUsers: jasmine.Spy;
 
-    function token(payload: object = { _id: id }) { return jwt.sign(payload, secret, { expiresIn: '5m' }); }
+    function token(payload: object = { _id: id }) {
+        return jwt.sign(payload, secret, { expiresIn: '5m' });
+    }
     async function call(url: string, method = 'GET', body?: unknown, auth?: string, raw = false) {
         const response = await fetch(origin + url, { method, signal: AbortSignal.timeout(3000),
             headers: { 'Content-Type': 'application/json', 'X-Requested-With': 'XMLHttpRequest', ...(auth ? { Authorization: 'Bearer ' + auth } : {}) },
@@ -56,32 +58,52 @@ describe('Compiled HTTP API', () => {
         findUsers = jasmine.createSpy('find').and.callFake((query: Record<string, unknown>) => {
             const username = query.username;
             const result = records.filter(record => {
-                if(query._id !== undefined && record._id?.toString() !== String(query._id)) { return false; }
-                if(typeof username === 'string' && record.username !== username) { return false; }
-                if(validation.isRecord(username) && username.$regex instanceof RegExp && !username.$regex.test(record.username)) { return false; }
-                if(validation.isRecord(query.email) && query.email.$regex instanceof RegExp && !query.email.$regex.test(record.email)) { return false; }
+                if(query._id !== undefined && record._id?.toString() !== String(query._id)) {
+                    return false;
+                }
+                if(typeof username === 'string' && record.username !== username) {
+                    return false;
+                }
+                if(validation.isRecord(username) && username.$regex instanceof RegExp && !username.$regex.test(record.username)) {
+                    return false;
+                }
+                if(validation.isRecord(query.email) && query.email.$regex instanceof RegExp && !query.email.$regex.test(record.email)) {
+                    return false;
+                }
                 return true;
             });
             return Promise.resolve(result);
         });
         const users = {
             find: findUsers,
-            insert: (record: UserData) => { record._id = new ObjectId(); records.push(record); return Promise.resolve(record); },
+            insert: (record: UserData) => {
+                record._id = new ObjectId(); records.push(record); return Promise.resolve(record);
+            },
             update: (query: { username?: string; tokens?: { $elemMatch: { _id: DatabaseId } } }, write: { $set?: Record<string, unknown>; $push?: { tokens: RefreshToken }; $pull?: { tokens: { _id: DatabaseId } } }) => {
                 const record = records.find(record => query.username ? record.username === query.username : record.tokens?.some(t => t._id.toString() === query.tokens?.$elemMatch._id.toString()));
                 if(record) {
-                    if(write.$push) { (record.tokens ||= []).push(write.$push.tokens); }
-                    if(write.$pull) { record.tokens = record.tokens?.filter(t => t._id.toString() !== write.$pull?.tokens._id.toString()); }
+                    if(write.$push) {
+                        (record.tokens ||= []).push(write.$push.tokens);
+                    }
+                    if(write.$pull) {
+                        record.tokens = record.tokens?.filter(t => t._id.toString() !== write.$pull?.tokens._id.toString());
+                    }
                     if(write.$set && query.tokens) {
                         const refresh = record.tokens?.find(t => t._id.toString() === query.tokens?.$elemMatch._id.toString());
-                        if(refresh) { refresh.ip = write.$set['tokens.$.ip'] as string; refresh.lastUsed = write.$set['tokens.$.lastUsed'] as Date; }
-                    } else if(write.$set) { Object.assign(record, write.$set); }
+                        if(refresh) {
+                            refresh.ip = write.$set['tokens.$.ip'] as string; refresh.lastUsed = write.$set['tokens.$.lastUsed'] as Date;
+                        }
+                    } else if(write.$set) {
+                        Object.assign(record, write.$set);
+                    }
                 }
                 return Promise.resolve({ ok: 1, n: 1, nModified: 1 });
             }
         };
         deck = { _id: new ObjectId(deckId), username: 'Player', name: 'Deck', outfit: { code: '01001' }, drawCards: [] };
-        deckUpdate = jasmine.createSpy('update').and.callFake((_query: object, write: { $set: Partial<DeckData> }) => { Object.assign(deck, write.$set); return Promise.resolve({ ok: 1, n: 1 }); });
+        deckUpdate = jasmine.createSpy('update').and.callFake((_query: object, write: { $set: Partial<DeckData> }) => {
+            Object.assign(deck, write.$set); return Promise.resolve({ ok: 1, n: 1 });
+        });
         deckInsert = jasmine.createSpy('insert').and.callFake((document: DeckData) => Promise.resolve({ ...document, _id: new ObjectId() }));
         newsInsert = jasmine.createSpy('insert').and.callFake((document: object) => Promise.resolve({ ...document, _id: new ObjectId() }));
         const collections: Record<string, object> = {
@@ -108,7 +130,13 @@ describe('Compiled HTTP API', () => {
         origin = 'http://127.0.0.1:' + (server.server.address() as AddressInfo).port;
     });
 
-    afterEach(async () => { if(server) { await new Promise<void>(resolve => { server.server.close(() => resolve()); server.server.closeAllConnections(); }); } });
+    afterEach(async () => {
+        if(server) {
+            await new Promise<void>(resolve => {
+                server.server.close(() => resolve()); server.server.closeAllConnections();
+            });
+        }
+    });
 
     it('preserves the login response and omits private fields', async () => {
         const result = await call('/api/account/login', 'POST', { username: 'Player', password });
@@ -120,23 +148,27 @@ describe('Compiled HTTP API', () => {
     });
 
     it('allows legacy accounts to authenticate and start a game with a selected deck', async () => {
-        records[0].permissions = {isAdmin:'true',canManageGames:'false',canManageNodes:true};
-        const login = await call('/api/account/login','POST',{username:'Player',password});
+        records[0].permissions = {isAdmin:'true', canManageGames:'false', canManageNodes:true};
+        const login = await call('/api/account/login', 'POST', {username:'Player', password});
         expect(login.body.success).toBe(true);
-        expect(userData(jwt.verify(validation.read(validation.string,login.body.token),secret))).toBe(true);
-        const checked = await call('/api/account/checkauth','POST',{},validation.read(validation.string,login.body.token));
+        expect(userData(jwt.verify(validation.read(validation.string, login.body.token), secret))).toBe(true);
+        const checked = await call('/api/account/checkauth', 'POST', {}, validation.read(validation.string, login.body.token));
         expect(checked.body.success).toBe(true);
-        const refreshed = await call('/api/account/token','POST',{token:login.body.refreshToken});
-        expect(userData(jwt.verify(validation.read(validation.string,refreshed.body.token),secret))).toBe(true);
+        const refreshed = await call('/api/account/token', 'POST', {token:login.body.refreshToken});
+        expect(userData(jwt.verify(validation.read(validation.string, refreshed.body.token), secret))).toBe(true);
         const user = await userService.getUserByUsername('Player');
-        if(!user) { throw new Error('Expected the logged-in user'); }
-        const pending = new PendingGame(user,{name:'Selected deck regression',gameType:'casual'});
-        pending.newGame('socket1',user);
-        pending.selectDeck(user.username,{...deck,outfit:{code:'01001',title:'Law Dogs',type:'Outfit',type_code:'outfit'}});
-        const packet = [Buffer.alloc(0),Buffer.from(JSON.stringify({command:'STARTGAME',arg:pending.getStartGameDetails()}))];
+        if(!user) {
+            throw new Error('Expected the logged-in user');
+        }
+        const pending = new PendingGame(user, {name:'Selected deck regression', gameType:'casual'});
+        pending.newGame('socket1', user);
+        pending.selectDeck(user.username, {...deck, outfit:{code:'01001', title:'Law Dogs', type:'Outfit', type_code:'outfit'}});
+        const packet = [Buffer.alloc(0), Buffer.from(JSON.stringify({command:'STARTGAME', arg:pending.getStartGameDetails()}))];
         const message = parseRouterMessage(packet);
         expect(message.command).toBe('STARTGAME');
-        if(message.command !== 'STARTGAME') { return; }
+        if(message.command !== 'STARTGAME') {
+            return;
+        }
         expect(message.arg.owner.permissions.isAdmin).toBe(true);
         expect(message.arg.players.Player?.user.permissions.canManageGames).toBe(false);
         expect(message.arg.players.Player?.deck?.selected).toBe(true);
@@ -198,7 +230,9 @@ describe('Compiled HTTP API', () => {
 
     it('denies access to another owner’s deck', async () => {
         deck.username = 'Other';
-        for(const method of ['GET', 'PUT', 'DELETE']) { expect((await call('/api/decks/' + deckId, method, undefined, token())).status).toBe(401); }
+        for(const method of ['GET', 'PUT', 'DELETE']) {
+            expect((await call('/api/decks/' + deckId, method, undefined, token())).status).toBe(401);
+        }
         expect(deckUpdate).not.toHaveBeenCalled();
     });
 
@@ -322,7 +356,9 @@ describe('Typed async HTTP middleware', () => {
         await Promise.resolve();
         expect(next).toHaveBeenCalledWith(failure);
         next.calls.reset();
-        util.wrapAsync(() => { throw failure; })(req, res, next);
+        util.wrapAsync(() => {
+            throw failure;
+        })(req, res, next);
         expect(next).toHaveBeenCalledWith(failure);
     });
 });

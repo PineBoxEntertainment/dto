@@ -39,12 +39,11 @@ class TeleportationDevice extends GoodsCard {
             handler: context => {
                 const resolvedPull = requirePull(context);
                 let teleMessage = '{0} uses {1} on {2}';
-                if (resolvedPull.pulledSuit.toLowerCase() === 'clubs') {
+                if(resolvedPull.pulledSuit.toLowerCase() === 'clubs') {
                     this.game.resolveGameAction(GameActions.discardCard({ card: requireDude(context.targets.getTarget('tDude')) }), context).thenExecute(() => {
                         teleMessage += ', no one knows where they ended up';
                     });
-                }
-                else {
+                } else {
                     this.game.resolveGameAction(GameActions.moveDude({
                         card: requireDude(context.targets.getTarget('tDude')),
                         targetUuid: requireBoardCard(context.targets.getTarget('tDest')).uuid

@@ -23,10 +23,9 @@ class ProfAloysiusRoe extends DudeCard {
             handler: context => {
                 const saveEventHandler = context.event.handler;
                 context.replaceHandler(event => {
-                    if (event.value) {
+                    if(event.value) {
                         event.value = Number(event.value) + Number(this.getSkillRating('mad scientist'));
-                    }
-                    else {
+                    } else {
                         event.value = this.getSkillRating('mad scientist');
                     }
                     saveEventHandler(event);

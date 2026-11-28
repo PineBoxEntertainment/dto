@@ -16,12 +16,11 @@ class GrimoiresAndMore extends DeedCard {
             handler: context => {
                 const dude = requireDude(context.event.card);
                 context.player.pull((pulledCard, pulledValue, pulledSuit) => {
-                    if ('clubs' === pulledSuit.toLowerCase()) {
+                    if('clubs' === pulledSuit.toLowerCase()) {
                         this.game.resolveGameAction(GameActions.sendHome({ card: dude, options: { needToBoot: true } }), context).thenExecute(() => {
                             this.game.addMessage('{0} uses {1} to pull {2} and has to send {3} home because it is a club', context.player, this, pulledCard, dude);
                         });
-                    }
-                    else {
+                    } else {
                         this.game.resolveGameAction(GameActions.search<typeof context>({
                             title: 'Select a Hex to attach',
                             match: { keyword: 'hex', type: 'spell' },

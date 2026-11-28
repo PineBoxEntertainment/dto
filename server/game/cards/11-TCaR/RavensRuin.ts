@@ -30,11 +30,11 @@ class RavensRuin extends SpellCard {
                     targetUuid: this.gamelocation
                 }), context);
                 const totemLocationCard = requireCard(this.locationCard);
-                if (!totemLocationCard) {
+                if(!totemLocationCard) {
                     this.game.addAlert('danger', 'No location card available when using {0} by {1}', this, context.player);
                     return;
                 }
-                if (totemLocationCard.owner !== context.player && Number(totemLocationCard.control) > 0) {
+                if(totemLocationCard.owner !== context.player && Number(totemLocationCard.control) > 0) {
                     this.game.promptForYesNo(context.player, {
                         title: `Do you want to boot ${totemLocationCard.title}?`,
                         onYes: player => {
@@ -49,7 +49,7 @@ class RavensRuin extends SpellCard {
                     });
                 }
                 this.game.addMessage('{0} uses {1} to move {2} to {3}', context.player, this, chosenTarget, totemLocationCard);
-            },
+            }
         });
     }
 }

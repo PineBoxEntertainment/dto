@@ -14,13 +14,12 @@ class NicodemusWhateley extends DudeCard {
                 condition: context => Number(context.source.influence) >= 1,
                 message: context => this.game.addMessage('{0} uses {1} to give {2} a CP', context.player, context.source, this),
                 handler: context => {
-                    if (this.control < 3) {
+                    if(this.control < 3) {
                         this.modifyControl(1);
-                        if (this.isAtHome()) {
+                        if(this.isAtHome()) {
                             this.removeAllControl();
                         }
-                    }
-                    else {
+                    } else {
                         this.game.addMessage('{0} cannot to give {1} a CP since he already has 3 or more', context.player, this);
                     }
                 }

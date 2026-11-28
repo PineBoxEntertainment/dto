@@ -20,7 +20,7 @@ class WhistleStop extends GoodsCard {
                     ]
                 }));
                 context.player.pull((pulledCard, pulledValue, pulledSuit) => {
-                    if (pulledSuit.toLowerCase() === 'clubs') {
+                    if(pulledSuit.toLowerCase() === 'clubs') {
                         this.applyAbilityEffect(resolvedAbility, ability => ({
                             targetController: 'current',
                             match: card => isDudeCard(card) && card.isParticipating() && card.controller.equals(this.controller),

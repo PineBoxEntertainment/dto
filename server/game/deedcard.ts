@@ -6,7 +6,9 @@ class DeedCard extends LocationCard {
     get controller() {
         if(this.location === 'play area' && this.gameLocationObject) {
             const controller = this.gameLocationObject.determineController();
-            if(!controller) { throw new TypeError('A deed requires a location controller'); }
+            if(!controller) {
+                throw new TypeError('A deed requires a location controller');
+            }
             this.controller = controller;
         }
         return this.controllingPlayer;

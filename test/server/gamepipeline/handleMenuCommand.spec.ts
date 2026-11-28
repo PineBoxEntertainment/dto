@@ -2,11 +2,11 @@ import BaseStep = require('../../../server/game/gamesteps/basestep.js');
 import GamePipeline = require('../../../server/game/gamepipeline.js');
 
 describe('the GamePipeline', function() {
-    var pipeline: GamePipeline;
-    var step = new BaseStep(null);
-    var player = {};
-    var arg = {};
-    var method = 'method';
+    let pipeline: GamePipeline;
+    const step = new BaseStep(null);
+    const player = {};
+    const arg = {};
+    const method = 'method';
 
     beforeEach(function() {
         pipeline = new GamePipeline();

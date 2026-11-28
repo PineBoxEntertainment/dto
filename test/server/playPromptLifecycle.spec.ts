@@ -26,7 +26,9 @@ describe('Play prompt migration compatibility', function(this: Fixture) {
     beforeEach(function(this: Fixture) {
         this.game = spyMethods(gameFixture(), ['promptForSelect', 'promptWithMenu', 'promptForValue', 'promptForSuit', 'resolveAbility']);
         this.players = [new Automaton(this.game, {username: 'first', settings: {}}), playerFixture(this.game, 'second')];
-        for(const player of this.players) { this.game.playersAndSpectators[player.name] = player; }
+        for(const player of this.players) {
+            this.game.playersAndSpectators[player.name] = player;
+        }
         this.game.isSolo = () => false;
         this.game.getPlayersInFirstPlayerOrder = () => this.players;
     });

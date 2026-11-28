@@ -27,7 +27,7 @@ class AdelaideRose extends DudeCard {
                     match: chosenTarget,
                     effect: ability.effects.modifyBullets(-1)
                 }));
-                if (requireCard(context.costs.boot).hasKeyword('experimental')) {
+                if(requireCard(context.costs.boot).hasKeyword('experimental')) {
                     resolvedAbility.selectAnotherTarget(context.player, context, {
                         activePromptTitle: 'Choose your dude',
                         cardCondition: card => isDudeCard(card) && (card.isParticipating() &&

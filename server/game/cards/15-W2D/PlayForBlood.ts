@@ -9,7 +9,7 @@ class PlayForBlood extends ActionCard {
             ifCondition: context => context.player.getTotalRank() === findOpponent(context.player)?.getTotalRank(),
             ifFailMessage: context => this.game.addMessage('{0} uses {1}, but it does not have any effect because players\' hand ranks are not tied', context.player, this),
             handler: context => {
-                if (context.player.modifyRank(1, context)) {
+                if(context.player.modifyRank(1, context)) {
                     this.game.addMessage('{0} uses {1} to increase their hand rank by 1', context.player, this);
                 }
             }

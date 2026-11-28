@@ -1,6 +1,6 @@
-import { requireContext, requireAbility, requireCard, requireDude } from '../../types/cardScripts.js';
+import { requireContext, requireAbility, requireDude } from '../../types/cardScripts.js';
 import type Player = require('../../player.js');
-import type { ScriptContext, DudeScriptContext, ScriptReactionContext } from '../../types/cardScripts.js';
+import type { DudeScriptContext } from '../../types/cardScripts.js';
 import { isDudeCard } from '../../types/physicalCards.js';
 import type AbilityDsl = require('../../abilitydsl.js');
 import DeedCard = require('../../deedcard.js');
@@ -56,7 +56,7 @@ class LiveryStables extends DeedCard {
     }
     applyBulletEffects(player: Player, amount: number) {
         let text = 'raise';
-        if (amount < 0) {
+        if(amount < 0) {
             text = 'lower';
         }
         this.applyAbilityEffect(requireAbility(requireContext(this.abilityContext)), ability => ({

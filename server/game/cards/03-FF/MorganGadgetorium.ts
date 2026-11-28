@@ -18,7 +18,7 @@ class MorganGadgetorium extends OutfitCard {
                 const eventHandler = (event: CardScriptEvent<'onPullSuccess'>) => {
                     context.player.modifyGhostRock(1);
                     let unbootText = '';
-                    if (context.event.properties.bootedToInvent) {
+                    if(context.event.properties.bootedToInvent) {
                         this.game.resolveGameAction(GameActions.unbootCard({
                             card: requireDude(event.pullingDude)
                         }), context);

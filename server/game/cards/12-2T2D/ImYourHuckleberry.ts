@@ -24,7 +24,7 @@ class ImYourHuckleberry extends ActionCard {
                     effect: ability.effects.takeControl(context.player)
                 }));
                 this.game.once('onShootoutPhaseFinished', () => {
-                    if (chosenTarget.location === 'play area') {
+                    if(chosenTarget.location === 'play area') {
                         this.game.resolveGameAction(GameActions.sendHome({ card: chosenTarget }), context).thenExecute(() => {
                             this.game.addMessage('{0} is sending {1} home booted due to {2}', context.player, chosenTarget, this);
                         });

@@ -74,10 +74,10 @@ class Effect<Target extends EffectTarget = EffectTarget, Source extends EffectSo
         this.gameAction = this.effect.gameAction || 'genericEffect';
         this.targets = [];
         this.appliedTargets = new Set();
-        this.context = { 
-            game: game, 
-            source: source, 
-            player: source.controller, 
+        this.context = {
+            game: game,
+            source: source,
+            player: source.controller,
             ability: properties.ability,
             // save the playTypePlayed to have info about what type of play (shootout, resolution etc.) created the effect
             causedByPlayType: this.buildPlayTypePlayed(properties)
@@ -91,7 +91,7 @@ class Effect<Target extends EffectTarget = EffectTarget, Source extends EffectSo
 
     static flattenProperties<Target extends EffectTarget, Source extends EffectSource, Game>(properties: EffectProperties<Target, Source, Game>) {
         if(Array.isArray(properties.effect)) {
-            let effects = flatten<EffectDefinition<Target, Source, Game>>(properties.effect);
+            const effects = flatten<EffectDefinition<Target, Source, Game>>(properties.effect);
             return effects.map(effect => Object.assign({}, properties, { effect: effect }));
         }
 
@@ -143,9 +143,9 @@ class Effect<Target extends EffectTarget = EffectTarget, Source extends EffectSo
 
         this.appliedInitialTargets = true;
 
-        let newTargets = targets.filter(target => !this.targets.includes(target) && this.isValidTarget(target));
+        const newTargets = targets.filter(target => !this.targets.includes(target) && this.isValidTarget(target));
 
-        for(let target of newTargets) {
+        for(const target of newTargets) {
             this.addAndApplyTarget(target);
         }
     }
@@ -164,7 +164,7 @@ class Effect<Target extends EffectTarget = EffectTarget, Source extends EffectSo
             return true;
         }
 
-        let gameAction = typeof this.gameAction === 'function' ? this.gameAction(target, this.context) : this.gameAction;
+        const gameAction = typeof this.gameAction === 'function' ? this.gameAction(target, this.context) : this.gameAction;
 
         return target.allowGameAction(gameAction, Object.assign(this.context, { resolutionStage: 'effect' }));
     }
@@ -192,16 +192,22 @@ class Effect<Target extends EffectTarget = EffectTarget, Source extends EffectSo
 
         if(this.targetType === 'card') {
             if(this.targetController === 'current') {
-                if(!target.controller) { throw new TypeError('Card target has no controller'); }
+                if(!target.controller) {
+                    throw new TypeError('Card target has no controller');
+                }
                 return target.controller.equals(this.source.controller);
             }
 
             if(this.targetController === 'opponent') {
-                if(!target.controller) { throw new TypeError('Card target has no controller'); }
+                if(!target.controller) {
+                    throw new TypeError('Card target has no controller');
+                }
                 return !target.controller.equals(this.source.controller);
             }
         } else if(this.targetType === 'player') {
-            if(!target.equals) { throw new TypeError('Player target has no equality method'); }
+            if(!target.equals) {
+                throw new TypeError('Player target has no equality method');
+            }
             if(this.targetController === 'current') {
                 return target.equals(this.source.controller);
             }
@@ -240,7 +246,7 @@ class Effect<Target extends EffectTarget = EffectTarget, Source extends EffectSo
     }
 
     setActive(newActive: boolean, newTargets: Target[]) {
-        let oldActive = this.active;
+        const oldActive = this.active;
 
         this.active = newActive;
 
@@ -254,7 +260,7 @@ class Effect<Target extends EffectTarget = EffectTarget, Source extends EffectSo
     }
 
     cancel() {
-        for(let target of this.appliedTargets) {
+        for(const target of this.appliedTargets) {
             this.effect.unapply(target, this.context);
         }
 
@@ -268,7 +274,7 @@ class Effect<Target extends EffectTarget = EffectTarget, Source extends EffectSo
             return;
         }
 
-        for(let target of this.targets) {
+        for(const target of this.targets) {
             if(!this.isValidTarget(target)) {
                 this.removeTarget(target);
             }
@@ -276,10 +282,10 @@ class Effect<Target extends EffectTarget = EffectTarget, Source extends EffectSo
     }
 
     updateAppliedTargets() {
-        let unappliedTargets = this.targets.filter(target => !this.appliedTargets.has(target));
-        let needsApply = unappliedTargets.filter(target => this.canApply(target));
+        const unappliedTargets = this.targets.filter(target => !this.appliedTargets.has(target));
+        const needsApply = unappliedTargets.filter(target => this.canApply(target));
 
-        for(let target of needsApply) {
+        for(const target of needsApply) {
             this.effect.apply(target, this.context);
             this.appliedTargets.add(target);
         }
@@ -287,9 +293,9 @@ class Effect<Target extends EffectTarget = EffectTarget, Source extends EffectSo
         // Gaining immunity to a persistent effect should unapply the effect,
         // but not for lasting effects.
         if(this.duration === 'persistent') {
-            let needsUnapply = [...this.appliedTargets].filter(target => !this.canApply(target));
+            const needsUnapply = [...this.appliedTargets].filter(target => !this.canApply(target));
 
-            for(let target of needsUnapply) {
+            for(const target of needsUnapply) {
                 this.effect.unapply(target, this.context);
                 this.appliedTargets.delete(target);
             }
@@ -300,11 +306,11 @@ class Effect<Target extends EffectTarget = EffectTarget, Source extends EffectSo
         if(!this.appliedTargets.has(target) && this.canApply(target)) {
             this.effect.apply(target, this.context);
             this.appliedTargets.add(target);
-            return;            
+            return;
         }
         if(this.appliedTargets.has(target) && !this.canApply(target)) {
             this.effect.unapply(target, this.context);
-            this.appliedTargets.delete(target);            
+            this.appliedTargets.delete(target);
         }
     }
 
@@ -314,7 +320,7 @@ class Effect<Target extends EffectTarget = EffectTarget, Source extends EffectSo
         }
 
         if(this.isConditional) {
-            let newCondition = this.condition(this.context);
+            const newCondition = this.condition(this.context);
 
             if(!newCondition) {
                 this.cancel();
@@ -322,8 +328,8 @@ class Effect<Target extends EffectTarget = EffectTarget, Source extends EffectSo
             }
 
             if(newCondition) {
-                let invalidTargets = this.targets.filter(target => !this.isValidTarget(target));
-                for(let target of invalidTargets) {
+                const invalidTargets = this.targets.filter(target => !this.isValidTarget(target));
+                for(const target of invalidTargets) {
                     this.removeTarget(target);
                 }
                 this.addTargets(newTargets);
@@ -331,8 +337,8 @@ class Effect<Target extends EffectTarget = EffectTarget, Source extends EffectSo
         }
 
         if(this.effect.isStateDependent) {
-            let reapplyFunc = this.createReapplyFunc();
-            for(let target of this.appliedTargets) {
+            const reapplyFunc = this.createReapplyFunc();
+            for(const target of this.appliedTargets) {
                 reapplyFunc(target);
             }
         }

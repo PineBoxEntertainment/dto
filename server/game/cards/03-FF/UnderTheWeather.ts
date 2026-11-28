@@ -17,17 +17,15 @@ class UnderTheWeather extends ActionCard {
                 const chosenTarget = requireDude(context.target);
                 const health = Number(chosenTarget.getGrit(context));
                 context.player.pull((pulledCard, pulledValue) => {
-                    if (Number(pulledValue) >= health) {
+                    if(Number(pulledValue) >= health) {
                         this.game.resolveGameAction(GameActions.bootCard({ card: chosenTarget }), context);
-                        if (Number(pulledValue) >= (health + 6)) {
+                        if(Number(pulledValue) >= (health + 6)) {
                             this.game.resolveGameAction(GameActions.sendHome({ card: chosenTarget }), context);
                             this.game.addMessage('{0} plays {1} on {2} who goes home booted', context.player, this, chosenTarget);
-                        }
-                        else {
+                        } else {
                             this.game.addMessage('{0} plays {1} on {2} who boots', context.player, this, chosenTarget);
                         }
-                    }
-                    else {
+                    } else {
                         this.game.addMessage('{0} plays {1} on {2} who shrugs it off', context.player, this, chosenTarget);
                     }
                 }, true, { context });

@@ -16,19 +16,31 @@ class PlayerPromptState<Card extends PromptCard = PromptCard> {
     selectableCards: Card[] = [];
     selectedCards: Card[] = [];
 
-    setSelectedCards(cards?: Card[] | null) { this.selectedCards = cards || []; }
-    clearSelectedCards() { this.selectedCards = []; }
-    setSelectableCards(cards?: Card[] | null) { this.selectableCards = cards || []; }
-    clearSelectableCards() { this.selectableCards = []; }
+    setSelectedCards(cards?: Card[] | null) {
+        this.selectedCards = cards || [];
+    }
+    clearSelectedCards() {
+        this.selectedCards = [];
+    }
+    setSelectableCards(cards?: Card[] | null) {
+        this.selectableCards = cards || [];
+    }
+    clearSelectableCards() {
+        this.selectableCards = [];
+    }
 
     setPromptInfo(type: string, message: string) {
         // setPrompt can replace promptInfo with undefined. Retain that lifecycle
         // constraint rather than silently manufacturing info after such a prompt.
-        if(!this.promptInfo) { throw new TypeError('Prompt info must be initialized before setting its fields'); }
+        if(!this.promptInfo) {
+            throw new TypeError('Prompt info must be initialized before setting its fields');
+        }
         this.promptInfo.type = type;
         this.promptInfo.message = message;
     }
-    clearPromptInfo() { this.promptInfo = {}; }
+    clearPromptInfo() {
+        this.promptInfo = {};
+    }
 
     setPrompt(prompt: PromptData<Card>) {
         this.selectCard = prompt.selectCard || false;

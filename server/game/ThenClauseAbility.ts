@@ -30,7 +30,9 @@ class ThenClauseAbility<Card extends SelectableCard = SelectableCard,
         this.player = properties.player;
         this.condition = properties.condition || (() => true);
     }
-    isTriggeredAbility() { return false; }
+    isTriggeredAbility() {
+        return false;
+    }
     createContext(parentContext: Parent, event: Event) {
         // Object.assign adds the same two legacy fields without changing the
         // AbilityContext prototype, preserving parent/event identity.
@@ -38,6 +40,8 @@ class ThenClauseAbility<Card extends SelectableCard = SelectableCard,
             ability: this, game: parentContext.game, player: this.player || parentContext.player, source: parentContext.source
         }), {event, parentContext});
     }
-    meetsRequirements(context: ThenContext<Card, Player, Game, Parent, Event, Name>) { return this.condition(context); }
+    meetsRequirements(context: ThenContext<Card, Player, Game, Parent, Event, Name>) {
+        return this.condition(context);
+    }
 }
 export = ThenClauseAbility;

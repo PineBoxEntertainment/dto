@@ -49,7 +49,7 @@ class SwordOfTheSpirit extends SpellCard {
                         return true;
                     }
                 });
-            },
+            }
         });
     }
 }

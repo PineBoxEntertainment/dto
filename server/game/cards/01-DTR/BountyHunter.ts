@@ -14,8 +14,8 @@ class BountyHunter extends ActionCard {
             },
             handler: context => {
                 const chosenTarget = requireDude(context.target);
-                let gunslinger = context.player.placeToken('Gunslinger', chosenTarget.gamelocation);
-                if (chosenTarget.canBeCalledOut()) {
+                const gunslinger = context.player.placeToken('Gunslinger', chosenTarget.gamelocation);
+                if(chosenTarget.canBeCalledOut()) {
                     this.game.resolveGameAction(GameActions.callOut({
                         caller: gunslinger,
                         callee: chosenTarget,
@@ -23,8 +23,7 @@ class BountyHunter extends ActionCard {
                         canReject: false
                     }), context);
                     this.game.addMessage('{0} pays for a {1} to hunt {2}.', context.player, this, chosenTarget);
-                }
-                else {
+                } else {
                     this.game.resolveGameAction(GameActions.removeFromGame({ card: gunslinger }), context);
                     this.game.addMessage('{0} pays for a {1} to hunt {2}, but they cannot be called out', context.player, this, chosenTarget);
                 }

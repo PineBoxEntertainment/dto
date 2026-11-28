@@ -18,7 +18,7 @@ class TenFootPunch extends TechniqueCard {
                     this.game.addMessage('{0} uses {1} to give {2} +1 Kung Fu rating and join them to posse', context.player, this, context.kfDude);
                 });
                 const oppPosse = requireShootout(this.game).getPosseByPlayer(findOpponent(context.player));
-                if (oppPosse && oppPosse.findInPosse(dude => Number(dude.bullets) <= Number(context.kfDude.getKungFuRating()))) {
+                if(oppPosse && oppPosse.findInPosse(dude => Number(dude.bullets) <= Number(context.kfDude.getKungFuRating()))) {
                     this.game.resolveGameAction(GameActions.revealTopCards({
                         context,
                         player: context.player,
@@ -28,7 +28,7 @@ class TenFootPunch extends TechniqueCard {
                             selectCondition: card => card instanceof TechniqueCard &&
                                 !card.isTaoTechnique(),
                             onSelect: (player, cards) => {
-                                if (!Array.isArray(cards)) {
+                                if(!Array.isArray(cards)) {
                                     throw new TypeError('This selection requires a card collection');
                                 }
                                 const selectedCards = cards.map(requireCard);
@@ -37,12 +37,11 @@ class TenFootPunch extends TechniqueCard {
                         }
                     }), context).thenExecute(event => {
                         let cardsToDiscard = event.topCards;
-                        if (event.selectedCards) {
+                        if(event.selectedCards) {
                             this.game.addMessage('{0} chooses {1} from cards revealed by {2} ' +
                                 'to put into their hand and discards rest', context.player, event.selectedCards, this);
                             cardsToDiscard = cardsToDiscard.filter(card => !requireCards(event.selectedCards).includes(card));
-                        }
-                        else {
+                        } else {
                             this.game.addMessage('{0} discards cards revealed by {1}', context.player, this);
                         }
                         context.player.discardCards(cardsToDiscard, () => true, {}, context);

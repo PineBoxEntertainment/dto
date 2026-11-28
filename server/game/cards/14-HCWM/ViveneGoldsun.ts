@@ -30,7 +30,7 @@ class ViveneGoldsun extends DudeCard {
                     participating: true,
                     condition: (card, context) => {
                         const maxValue = this.attachments.reduce<number>((maxValue, att) => {
-                            if (att.getType() !== 'goods' || !att.hasKeyword('mystical')) {
+                            if(att.getType() !== 'goods' || !att.hasKeyword('mystical')) {
                                 return maxValue;
                             }
                             return Number(att.value) > maxValue ? Number(att.value) : maxValue;
@@ -52,14 +52,14 @@ class ViveneGoldsun extends DudeCard {
         });
     }
     isUsefulMystical(card: DrawCard, context: Pick<ScriptContext, 'target'>) {
-        if (!this.game.shootout) {
+        if(!this.game.shootout) {
             return false;
         }
-        if (context.target) {
+        if(context.target) {
             return Number(card.value) > Number(requireDude(context.target).getGrit(context));
         }
         const oppPosse = this.game.shootout.getPosseByPlayer(findOpponent(this.controller));
-        if (!oppPosse) {
+        if(!oppPosse) {
             return false;
         }
         const minGrit = oppPosse.getDudes().reduce((min, dude) => Number(dude.getGrit(context)) < min ? Number(dude.getGrit(context)) : min, 999);

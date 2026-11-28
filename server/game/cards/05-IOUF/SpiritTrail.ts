@@ -13,7 +13,7 @@ class SpiritTrail extends SpellCard {
             condition: () => true,
             effect: [
                 ability.effects.additionalDynamicAdjacency(card => {
-                    if (!card.isLocationCard()) {
+                    if(!card.isLocationCard()) {
                         return false;
                     }
                     return this.game.findCardsInLocation(card.uuid, cardInLocation => ['09033', '24207'].some(code => code === cardInLocation.code) && !cardInLocation.isNotPlanted()).length;
@@ -53,7 +53,7 @@ class SpiritTrail extends SpellCard {
                         return true;
                     }
                 });
-            },
+            }
         });
     }
 }

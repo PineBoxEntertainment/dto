@@ -24,13 +24,12 @@ class AsyncoilGun extends GoodsCard {
             },
             handler: context => {
                 const chosenTarget = requireDude(context.target);
-                if (requirePull(context).pulledSuit.toLowerCase() === 'clubs') {
+                if(requirePull(context).pulledSuit.toLowerCase() === 'clubs') {
                     const saveParent = this.parent;
                     this.game.resolveGameAction(GameActions.discardCard({ card: requireDude(this.parent) }), context).thenExecute(() => {
                         this.game.addMessage('{0} uses {1} but it blows up and discards {2}', context.player, this, saveParent);
                     });
-                }
-                else {
+                } else {
                     this.game.resolveGameAction(GameActions.discardCard({ card: chosenTarget }), context).thenExecute(() => {
                         this.game.addMessage('{0} uses {1} to discard {2}', context.player, this, chosenTarget);
                     });

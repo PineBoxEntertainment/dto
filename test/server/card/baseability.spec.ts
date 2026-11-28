@@ -290,9 +290,9 @@ describe('BaseAbility', function(this: Fixture) {
 
         describe('the select prompt', function(this: Fixture) {
             beforeEach(function(this: Fixture) {
-                var results = this.ability.resolveTargets(this.context);
+                const results = this.ability.resolveTargets(this.context);
                 this.lastResult = defined(results[1]);
-                var call = this.gameSpy.promptForSelect.calls.mostRecent();
+                const call = this.gameSpy.promptForSelect.calls.mostRecent();
                 this.lastPromptProperties = call.args[1];
             });
 

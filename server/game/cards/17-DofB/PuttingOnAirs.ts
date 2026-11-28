@@ -25,7 +25,7 @@ class PuttingOnAirs extends ActionCard {
                 }));
                 const message = '{0} uses {1} to give {2} +1 influence';
                 const suffix = ' and they cannot make callouts or join the leader\'s posse';
-                if (chosenTarget.bounty) {
+                if(chosenTarget.bounty) {
                     this.game.promptForYesNo(context.player, {
                         title: `Do you want to remove bounty from ${chosenTarget.title} ?`,
                         onYes: player => {
@@ -38,8 +38,7 @@ class PuttingOnAirs extends ActionCard {
                         },
                         source: this
                     });
-                }
-                else {
+                } else {
                     this.game.addMessage(message + suffix, context.player, this, chosenTarget);
                 }
             }

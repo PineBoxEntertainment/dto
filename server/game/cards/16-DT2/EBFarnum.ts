@@ -11,7 +11,7 @@ class EBFarnum extends DudeCard {
         super(owner, cardData);
         this.game.on('onAbilityResolutionStarted', event => {
             const player = this.game.getPlayers().find(player => player === event.context.player);
-            if (player && event.ability instanceof EBShoppinAction && player.getFaction() === Factions.Entrepreneurs &&
+            if(player && event.ability instanceof EBShoppinAction && player.getFaction() === Factions.Entrepreneurs &&
                 event.context.source === this && event.ability.playTypePlayed() === 'shoppin') {
                 const shoppinAbility = event.ability;
                 this.game.promptForSelect(player, {
@@ -25,7 +25,7 @@ class EBFarnum extends DudeCard {
                     numCards: 0,
                     multiSelect: true,
                     onSelect: (player, cards) => {
-                        if (!Array.isArray(cards)) {
+                        if(!Array.isArray(cards)) {
                             throw new TypeError('This selection requires a card collection');
                         }
                         const selectedCards = cards.map(requireDude);
@@ -68,7 +68,7 @@ class EBFarnum extends DudeCard {
         });
     }
     getPlayActions(type?: string) {
-        if (type === 'shoppin') {
+        if(type === 'shoppin') {
             return [new EBShoppinAction()];
         }
         return super.getPlayActions();

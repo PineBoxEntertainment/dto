@@ -5,10 +5,9 @@ import EventRegistrar = require('./eventregistrar.js');
 import HandlerGameActionWrapper = require('./GameActions/HandlerGameActionWrapper.js');
 import PlayTypeAbility = require('./playTypeAbility.js');
 
-import type {SelectableCard} from './types/selectors.js';
-import type {AbilityCost, AbilityGameAction} from './types/abilityDefinitions.js';
-import type {ActionCard, ActionPlayer, SelfActionPlayer, ActionGame, CardActionContext, CardActionProperties, CardActionMenu} from './types/cardActions.js';
+import type { SelectableCard } from './types/selectors.js';
 
+import type { ActionCard, ActionPlayer, SelfActionPlayer, ActionGame, CardActionContext, CardActionProperties, CardActionMenu } from './types/cardActions.js';
 
 const CardTypesForShootout = ['dude', 'goods', 'spell'];
 
@@ -16,10 +15,10 @@ const CardTypesForShootout = ['dude', 'goods', 'spell'];
 /** @typedef {import('./AbilityTarget').AbilityTargetProperties} AbilityTargetProperties */
 /** @typedef {import('./AbilityContext')} AbilityContext */
 
-/** 
- * @typedef {Object} ActionAbilityProperties 
+/**
+ * @typedef {Object} ActionAbilityProperties
  * Represents an action ability provided by card text.
- * 
+ *
  * Properties:
  * @property {string} title - string that is used within the card menu associated with this action.
  * @property {string | Array.<string>} playType - string or array of strings representing the type
@@ -28,7 +27,7 @@ const CardTypesForShootout = ['dude', 'goods', 'spell'];
  *                allowed, false otherwise. It should generally be used to check
  *                if the action can modify game state (step #1 in ability
  *                resolution in the rules).
- * @property {boolean} repeatable - If the react action can be repeated. 
+ * @property {boolean} repeatable - If the react action can be repeated.
  * @property {Costs | Array.<Costs>} cost - object or array of objects representing the cost required to
  *                be paid before the action will activate. See Costs.
  * @property {AbilityTargetProperties} target - object representing card targets for the ability.
@@ -107,10 +106,10 @@ class CardAction<Card extends SelectableCard = ActionCard,
             if(CardTypesForShootout.some(type => type === this.card.getType())) {
                 return this.game.shootout.isInShootout(this.card);
             }
-        }        
+        }
         return true;
     }
-    
+
     isLocationValid(location: string | undefined) {
         return this.location.some(value => value === location);
     }
@@ -136,7 +135,9 @@ class CardAction<Card extends SelectableCard = ActionCard,
             // Re-read the live restriction for each action, as legacy callers
             // may replace it while an allowGameAction callback is running.
             const card = this.actionContext?.card;
-            if(!card) { throw new TypeError('An action restriction requires a card'); }
+            if(!card) {
+                throw new TypeError('An action restriction requires a card');
+            }
             return card.allowGameAction(gameAction, context);
         });
     }
@@ -160,7 +161,7 @@ class CardAction<Card extends SelectableCard = ActionCard,
         }
 
         if(this.card.getType() === 'action') {
-            let playingType = context.comboNumber ? PlayingTypes.Combo : PlayingTypes.Play;
+            const playingType = context.comboNumber ? PlayingTypes.Combo : PlayingTypes.Play;
             if(!context.player.isCardInPlayableLocation(this.card, playingType)) {
                 return false;
             }
@@ -206,7 +207,7 @@ class CardAction<Card extends SelectableCard = ActionCard,
 
     // Main execute function that excutes the ability. Once the targets are selected, the executeHandler is called.
     execute(player: Player) {
-        var context = this.createContext(player);
+        const context = this.createContext(player);
 
         if(!this.meetsRequirements(context)) {
             return false;
@@ -225,15 +226,15 @@ class CardAction<Card extends SelectableCard = ActionCard,
     }
 
     getMenuItem<Arg>(arg: Arg, player: Player): CardActionMenu<Arg> {
-        let context = this.createContext(player);
-        let disabled = !this.meetsRequirements(context);
-        return { 
-            text: this.title, 
-            method: 'doAction', 
-            arg: arg, 
-            triggeringPlayer: this.triggeringPlayer, 
+        const context = this.createContext(player);
+        const disabled = !this.meetsRequirements(context);
+        return {
+            text: this.title,
+            method: 'doAction',
+            arg: arg,
+            triggeringPlayer: this.triggeringPlayer,
             disabled: disabled,
-            menuIcon: context.disableIcon 
+            menuIcon: context.disableIcon
         };
     }
 
@@ -266,7 +267,7 @@ class CardAction<Card extends SelectableCard = ActionCard,
             return false;
         }
 
-        var context = this.activationContexts[this.activationContexts.length - 1];
+        const context = this.activationContexts[this.activationContexts.length - 1];
 
         if(!context || player !== context.player) {
             return false;

@@ -13,7 +13,7 @@ class AndroclesBrocklehurst extends DudeCard {
                 activePromptTitle: 'Choose dude',
                 cardCondition: { location: 'play area', controller: 'opponent', condition: card => isDudeCard(card) && (card.locationCard.owner === this.controller && card.locationCard.controller !== this.controller)
                 },
-                cardType: ['dude'],
+                cardType: ['dude']
             },
             message: context => {
                 const chosenTarget = requireDude(context.target);

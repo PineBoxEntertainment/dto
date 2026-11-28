@@ -26,23 +26,23 @@ class TurnTheOtherCheek extends SpellCard {
                 const dudesUnbooted: DudeCard[] = [];
                 requireShootout(this.game).sendHome(chosenTarget, context, { needToBoot: false }, () => dudesSentHome.push(chosenTarget));
                 requireShootout(this.game).sendHome(requireDude(this.parent), context, { needToBoot: false }, () => dudesSentHome.push(requireDude(this.parent)));
-                if (chosenTarget.booted) {
+                if(chosenTarget.booted) {
                     this.game.resolveGameAction(GameActions.unbootCard({ card: chosenTarget }), context);
                     dudesUnbooted.push(chosenTarget);
                 }
-                if (requireDude(this.parent).booted) {
+                if(requireDude(this.parent).booted) {
                     this.game.resolveGameAction(GameActions.unbootCard({ card: requireDude(this.parent) }), context);
                     dudesUnbooted.push(requireDude(this.parent));
                 }
                 this.game.queueSimpleStep(() => {
-                    if (dudesSentHome.length) {
+                    if(dudesSentHome.length) {
                         this.game.addMessage('{0} uses {1} to send {2} home', context.player, this, dudesSentHome);
                     }
-                    if (dudesUnbooted.length) {
+                    if(dudesUnbooted.length) {
                         this.game.addMessage('{0} uses {1} to unboot {2}', context.player, this, dudesUnbooted);
                     }
                 });
-            },
+            }
         });
     }
 }

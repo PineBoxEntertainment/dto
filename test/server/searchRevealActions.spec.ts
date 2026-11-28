@@ -8,8 +8,8 @@ interface Fixture {
     player: WithSpies<Player, 'shuffleDrawDeck' | 'shuffleDiscardToDrawDeck' | 'searchDrawDeck'>;
     card: DrawCard;
     game: WithSpies<Game, 'promptForSelect' | 'queueSimpleStep' | 'getArrayAsText' | 'addMessage' | 'getPlayers'> & {cardVisibility: WithSpies<Game['cardVisibility'], 'addRule' | 'removeRule'>
-};
- context: SearchContext;
+    };
+    context: SearchContext;
 }
 import Search = require('../../server/game/GameActions/Search');
 import Reveal = require('../../server/game/GameActions/RevealTopCards');

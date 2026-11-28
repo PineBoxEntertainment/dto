@@ -4,9 +4,9 @@ import ReadyPrompt = require('../readyprompt.js');
 class GrifterPrompt<Card extends RoundPromptCard = RoundPromptCard, Player extends RoundPromptPlayer<Card> = RoundPromptPlayer<Card>,
     Game extends RoundPromptGame<Card, Player> = RoundPromptGame<Card, Player>> extends ReadyPrompt<Card, Player, Game> {
     completionCondition(player: Player) {
-        return this.done || 
-            !player.cardsInPlay.some(card => 
-                card.getType() === 'dude' && 
+        return this.done ||
+            !player.cardsInPlay.some(card =>
+                card.getType() === 'dude' &&
                 card.hasKeyword('grifter') &&
                 !card.isScripted());
     }

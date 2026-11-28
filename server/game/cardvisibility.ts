@@ -15,10 +15,18 @@ class CardVisibility<Card extends VisibilityCard = VisibilityCard, Player extend
             (card, player) => this.isSoloRule(card, player)
         ];
     }
-    isVisible(card: Card, player: Player) { return this.rules.some(rule => rule(card, player)); }
-    addRule(rule: VisibilityRule<Card, Player>) { this.rules.push(rule); }
-    removeRule(rule: VisibilityRule<Card, Player>) { this.rules = this.rules.filter(existing => existing !== rule); }
-    isDrawHandRule(card: Card, player: Player) { return card.location === 'draw hand' && player.drawHandRevealed; }
+    isVisible(card: Card, player: Player) {
+        return this.rules.some(rule => rule(card, player));
+    }
+    addRule(rule: VisibilityRule<Card, Player>) {
+        this.rules.push(rule);
+    }
+    removeRule(rule: VisibilityRule<Card, Player>) {
+        this.rules = this.rules.filter(existing => existing !== rule);
+    }
+    isDrawHandRule(card: Card, player: Player) {
+        return card.location === 'draw hand' && player.drawHandRevealed;
+    }
     isPublicRule(card: Card) {
         return !card.facedown && card.location !== undefined && OpenInformationLocations.includes(card.location) &&
             (card.location !== 'play area' || this.game.currentPhase !== 'setup');

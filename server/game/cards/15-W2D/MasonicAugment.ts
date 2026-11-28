@@ -31,12 +31,11 @@ class MasonicAugment extends ActionCard {
                         ability.effects.modifyInfluence(1)
                     ]
                 }));
-                if (context.costs.savedCardsInfo?.length && !context.costs.savedCardsInfo[0].booted) {
+                if(context.costs.savedCardsInfo?.length && !context.costs.savedCardsInfo[0].booted) {
                     const spellCost = Number(requireCard(context.costs.discardFromPlay).getPrintedStat('cost'));
                     context.player.modifyGhostRock(spellCost);
                     this.game.addMessage('{0} uses {1} and discards {2} to give {3} +1 bullets and +1 influence and gains {4} GR', context.player, this, context.costs.discardFromPlay, chosenTarget, spellCost);
-                }
-                else {
+                } else {
                     this.game.addMessage('{0} uses {1} and discards {2} to give {3} +1 bullets and +1 influence', context.player, this, context.costs.discardFromPlay, chosenTarget);
                 }
             }

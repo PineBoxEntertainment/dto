@@ -21,7 +21,7 @@ class FeichiSuitcaseLee extends DudeCard {
                 this.game.resolveGameAction(GameActions.bootCard({ card: chosenTarget }), context).thenExecute(() => {
                     this.game.addMessage('{0} uses {1} to boot {2}', context.player, this, chosenTarget);
                 });
-                if (Number(this.influence) > Number(chosenTarget.influence)) {
+                if(Number(this.influence) > Number(chosenTarget.influence)) {
                     resolvedAbility.selectAnotherTarget(context.player, context, {
                         activePromptTitle: 'Choose dude to join',
                         cardCondition: { location: 'play area', controller: 'current', participating: false },
@@ -37,8 +37,7 @@ class FeichiSuitcaseLee extends DudeCard {
                         source: this,
                         context
                     });
-                }
-                else {
+                } else {
                     this.game.addMessage('{0} uses {1}, but he does not do anything because his influence is lower than {2}', context.player, this, chosenTarget);
                 }
             }

@@ -4,7 +4,9 @@ import type DrawCard = require('../drawcard.js');
 import type {EventNode, TriggeredAbilityType} from '../types/events.js';
 import type {AbilityTriggerEvent} from '../types/triggeredAbilities.js';
 import type {WindowProperties, WindowChoice, WindowAbility, WindowContext} from '../types/abilityWindows.js';
-function isNamedEvent(event: EventNode): event is EventNode & AbilityTriggerEvent {return typeof event.name === 'string';}
+function isNamedEvent(event: EventNode): event is EventNode & AbilityTriggerEvent {
+    return typeof event.name === 'string';
+}
 import uuid = require('uuid');
 
 import BaseStep = require('./basestep.js');
@@ -39,7 +41,7 @@ class BaseAbilityWindow extends BaseStep<Game, Player, DrawCard> {
     gatherChoices() {
         this.abilityChoices = [];
         this.event.emitTo(this.game, this.abilityType);
-        for(let event of this.aggregateEvents) {
+        for(const event of this.aggregateEvents) {
             event.emitTo(this.game, this.abilityType);
         }
     }
@@ -47,16 +49,16 @@ class BaseAbilityWindow extends BaseStep<Game, Player, DrawCard> {
     createAggregateEvents() {
         const needsAggregate = ['onCardDiscarded', 'onCardAced'];
 
-        let aggregates = new Map<string, EventNode[]>();
-        let concurrentEvents = this.event.getConcurrentEvents().filter(event => event.name !== undefined && needsAggregate.includes(event.name));
-        for(let event of concurrentEvents) {
-            let eventsByName = aggregates.get(event.name || '') || [];
+        const aggregates = new Map<string, EventNode[]>();
+        const concurrentEvents = this.event.getConcurrentEvents().filter(event => event.name !== undefined && needsAggregate.includes(event.name));
+        for(const event of concurrentEvents) {
+            const eventsByName = aggregates.get(event.name || '') || [];
             eventsByName.push(event);
             aggregates.set(event.name || '', eventsByName);
         }
 
-        let aggregateEvents: (Event<{events: EventNode[]}> & {events: EventNode[]})[] = [];
-        for(let [eventName, events] of aggregates) {
+        const aggregateEvents: (Event<{events: EventNode[]}> & {events: EventNode[]})[] = [];
+        for(const [eventName, events] of aggregates) {
             aggregateEvents.push(new Event(`${eventName}:aggregate`, { events }).withPayload());
         }
 
@@ -68,9 +70,9 @@ class BaseAbilityWindow extends BaseStep<Game, Player, DrawCard> {
             return;
         }
 
-        let contexts = ability.createContext(event);
+        const contexts = ability.createContext(event);
 
-        let resolvedContexts = contexts.filter(context => ability.canResolve(context));
+        const resolvedContexts = contexts.filter(context => ability.canResolve(context));
         if(!resolvedContexts || resolvedContexts.length === 0) {
             return;
         }

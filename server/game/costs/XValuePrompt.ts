@@ -24,9 +24,9 @@ class XValuePrompt<Context extends XCostContext = XCostContext> extends BaseStep
             return;
         }
 
-        let rangeArray = range(this.min, this.max + 1).reverse();
+        const rangeArray = range(this.min, this.max + 1).reverse();
 
-        let buttons = rangeArray.map(xValue => {
+        const buttons = rangeArray.map(xValue => {
             return { text: xValue.toString(), method: 'resolveCost', arg: xValue };
         });
 

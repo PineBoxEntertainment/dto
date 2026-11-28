@@ -24,13 +24,15 @@ class Message {
     }
 
     flatten(): unknown[] {
-        let messageFragments = this.format.split(/(\{\w+\})/);
-        let returnedFraments: unknown[] = [];
+        const messageFragments = this.format.split(/(\{\w+\})/);
+        const returnedFraments: unknown[] = [];
 
         for(const fragment of messageFragments) {
-            let argMatch = fragment.match(/\{(\w+)\}/);
+            const argMatch = fragment.match(/\{(\w+)\}/);
             if(argMatch) {
-                if(this.args === null || this.args === undefined) { throw new TypeError('Missing message arguments'); }
+                if(this.args === null || this.args === undefined) {
+                    throw new TypeError('Missing message arguments');
+                }
                 const arg: unknown = Reflect.get(Object(this.args), argMatch[1]);
                 if(arg || arg === 0) {
                     returnedFraments.push(this.formatArg(arg));

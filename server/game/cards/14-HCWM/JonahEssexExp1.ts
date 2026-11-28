@@ -66,7 +66,7 @@ class JonahEssexExp1 extends DudeCard {
     getNumOfHexes() {
         const arrayDiffHexes: DrawCard[] = [];
         this.controller.cardsInPlay.forEach(card => {
-            if (card.hasKeyword('hex') && !arrayDiffHexes.some(hex => hex.code === card.code)) {
+            if(card.hasKeyword('hex') && !arrayDiffHexes.some(hex => hex.code === card.code)) {
                 arrayDiffHexes.push(card);
             }
         });
