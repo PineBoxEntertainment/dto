@@ -12,6 +12,7 @@ for(const entry of ['index.js', 'version.js', 'server/index.js', 'server/gamenod
     assert(fs.existsSync(path.join(dist, entry + '.map')), `Missing source map: ${entry}`);
 }
 assert(!fs.existsSync(path.join(dist, 'test')), 'Production output must not contain tests');
+assert(!fs.existsSync(path.join(dist, 'features')), 'Production output must not contain Cucumber support code');
 
 function verifyTypedCards(directory) {
     for(const entry of fs.readdirSync(directory, { withFileTypes: true })) {

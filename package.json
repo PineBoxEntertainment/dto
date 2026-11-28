@@ -19,6 +19,7 @@
     "start": "node --enable-source-maps ./dist/index.js",
     "game": "node --enable-source-maps ./dist/server/gamenode/index.js",
     "test": "npm run build:test && npm run jasmine",
+    "test:features": "npm run build:test && node tools/run-features.js",
     "coverage": "nyc npm run test",
     "jasmine": "cross-env JASMINE_CONFIG_PATH=./jasmine.compiled.json TOWNSQUARE_LOG_DIR=./testoutput/logs node --enable-source-maps ./node_modules/jasmine/bin/jasmine.js",
     "lint": "eslint server/ test/server/ tools/ --ext=js --no-error-on-unmatched-pattern",
