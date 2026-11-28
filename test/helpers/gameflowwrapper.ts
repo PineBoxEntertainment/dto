@@ -1,62 +1,78 @@
+import type Player = require('../../server/game/player.js');
+import type DudeCard = require('../../server/game/dudecard.js');
 /* global jasmine */
 
-const range = require('lodash.range');
+import range = require('lodash.range');
 
-const Game = require('../../server/game/game.js');
-const PlayerInteractionWrapper = require('./playerinteractionwrapper.js');
-const Settings = require('../../server/settings.js');
+import Game = require('../../server/game/game.js');
+import PlayerInteractionWrapper = require('./playerinteractionwrapper.js');
+import Settings = require('../../server/settings.js');
 
 class GameFlowWrapper {
-    constructor(options) {
-        let gameRouter = jasmine.createSpyObj('gameRouter', ['gameWon', 'handleError', 'playerLeft']);
-        gameRouter.handleError.and.callFake((game, error) => {
+    game: Game;
+    allPlayers: PlayerInteractionWrapper[];
+    playerToPlayerWrapperIndex: Map<Player, PlayerInteractionWrapper>;
+    constructor(options: { numOfPlayers?: number } = {}) {
+        const gameRouter = jasmine.createSpyObj('gameRouter', ['gameWon', 'handleError', 'playerLeft', 'rematch']);
+        gameRouter.handleError.and.callFake((_game: unknown, error: unknown) => {
             throw error;
         });
-        let details = {
+        const details = {
             name: 'player1\'s game',
-            id: 12345,
+            id: '12345',
             owner: { username: 'player1' },
-            saveGameId: 12345,
+            savedGameId: '12345',
             players: this.generatePlayerDetails(options.numOfPlayers)
         };
         this.game = new Game(details, { router: gameRouter });
         this.game.started = true;
-        this.game.isLegacy = () => false;
 
         this.allPlayers = this.game.getPlayers().map(player => new PlayerInteractionWrapper(this.game, player));
-        this.playerToPlayerWrapperIndex = this.allPlayers.reduce((index, playerWrapper) => {
-            index[playerWrapper.player] = playerWrapper;
-            return index;
-        }, {});
+        this.playerToPlayerWrapperIndex = new Map(this.allPlayers.map(wrapper => [wrapper.player, wrapper]));
     }
 
-    setFirstPlayer(firstPlayerName) {
-        for(let playerWrapper of this.allPlayers) {
+    private requireShootout() {
+        if(!this.game.shootout) {
+            throw new Error('No shootout active');
+        }
+        return this.game.shootout;
+    }
+
+    private wrapperFor(player: Player | null | undefined) {
+        const wrapper = player && this.playerToPlayerWrapperIndex.get(player);
+        if(!wrapper) {
+            throw new Error('Player is not part of this fixture');
+        }
+        return wrapper;
+    }
+
+    setFirstPlayer(firstPlayerName: string) {
+        for(const playerWrapper of this.allPlayers) {
             playerWrapper.player.firstPlayer = playerWrapper.player.name === firstPlayerName;
         }
     }
 
-    generatePlayerDetails(numOfPlayers) {
-        return range(1, numOfPlayers + 1).map(i => {
-            return { id: i.toString(), user: Settings.getUserWithDefaultsSet({ username: `player${i}` }) };
-        });
+    generatePlayerDetails(numOfPlayers = 1) {
+        return Object.fromEntries(range(1, numOfPlayers + 1).map(i => {
+            return [`player${i}`, { id: i.toString(), user: Settings.getUserWithDefaultsSet({ username: `player${i}` }) }];
+        }));
     }
 
-    eachPlayerInFirstPlayerOrder(handler) {
-        let players = this.game.getPlayersInFirstPlayerOrder();
-        let playersInOrder = players.map(player => this.playerToPlayerWrapperIndex[player]);
+    eachPlayerInFirstPlayerOrder(handler: (player: PlayerInteractionWrapper) => unknown) {
+        const players = this.game.getPlayersInFirstPlayerOrder();
+        const playersInOrder = players.map(player => this.wrapperFor(player));
 
-        for(let player of playersInOrder) {
+        for(const player of playersInOrder) {
             handler(player);
         }
     }
 
-    eachPlayerInShootoutLoseWinOrder(handler) {
+    eachPlayerInShootoutLoseWinOrder(handler: (player: PlayerInteractionWrapper) => unknown) {
         this.guardCurrentPhase('shootout');
-        let players = this.game.shootout.shootoutLoseWinOrder.map(playerName => this.game.getPlayerByName(playerName));
-        let playersInOrder = players.map(player => this.playerToPlayerWrapperIndex[player]);
+        const players = this.requireShootout().shootoutLoseWinOrder.map(playerName => this.game.getPlayerByName(playerName));
+        const playersInOrder = players.map(player => this.wrapperFor(player));
 
-        for(let player of playersInOrder) {
+        for(const player of playersInOrder) {
             handler(player);
         }
     }
@@ -66,26 +82,26 @@ class GameFlowWrapper {
     }
 
     keepStartingPosse() {
-        for(let player of this.allPlayers) {
+        for(const player of this.allPlayers) {
             player.clickPrompt('Done');
         }
     }
 
     drawStartingPosse() {
-        for(let player of this.allPlayers) {
+        for(const player of this.allPlayers) {
             player.drawCardsToHand(player.startingPosse);
         }
     }
 
-    guardCurrentPhase(phase) {
+    guardCurrentPhase(phase: string) {
         if(this.game.currentPhase !== phase) {
             throw new Error(`Expected to be in the ${phase} phase but actually was ${this.game.currentPhase}`);
         }
     }
 
-    guardCurrentPlayWindow(playWindowName) {
+    guardCurrentPlayWindow(playWindowName: string) {
         if(!this.game.currentPlayWindow || this.game.currentPlayWindow.name !== playWindowName) {
-            throw new Error(`Expected to be in the ${playWindowName} play window but actually was ${this.game.currentPlayWindow.name}`);
+            throw new Error(`Expected to be in the ${playWindowName} play window but actually was ${this.game.currentPlayWindow?.name}`);
         }
     }
 
@@ -99,7 +115,7 @@ class GameFlowWrapper {
         this.eachPlayerInFirstPlayerOrder(player => player.clickPrompt('Pass'));
     }
 
-    doneHighNoonPhase(player) {
+    doneHighNoonPhase(player: PlayerInteractionWrapper) {
         this.guardCurrentPhase('high noon');
         player.clickPrompt('Done');
     }
@@ -108,7 +124,7 @@ class GameFlowWrapper {
         this.guardCurrentPhase('gambling');
         this.allPlayers.forEach(player => player.clickPrompt('Ready'));
         while(this.game.currentPlayWindow && this.game.currentPlayWindow.name === 'gambling') {
-            this.playerToPlayerWrapperIndex[this.game.currentPlayWindow.currentPlayer].clickPrompt('Pass');
+            this.wrapperFor(this.game.currentPlayWindow.currentPlayer).clickPrompt('Pass');
         }
     }
 
@@ -120,7 +136,10 @@ class GameFlowWrapper {
         if(this.game.currentPhase !== 'upkeep') {
             return;
         }
-        let promptedPlayer = this.allPlayers.find(player => player.hasPromptButton('Done'));
+        const promptedPlayer = this.allPlayers.find(player => player.hasPromptButton('Done'));
+        if(!promptedPlayer) {
+            throw new Error('No upkeep player prompted');
+        }
         promptedPlayer.clickPrompt('Done');
         this.allPlayers.forEach(player => {
             if(player.hasPromptButton('Done')) {
@@ -144,7 +163,7 @@ class GameFlowWrapper {
         });
     }
 
-    doneShootoutPlaysStep(player) {
+    doneShootoutPlaysStep(player: PlayerInteractionWrapper) {
         this.guardCurrentPhase('shootout');
         this.guardCurrentPlayWindow('shootout plays');
         player.clickPrompt('Done');
@@ -164,7 +183,7 @@ class GameFlowWrapper {
         this.eachPlayerInFirstPlayerOrder(player => player.clickPrompt('Pass'));
     }
 
-    doneShootoutResolutionStep(player) {
+    doneShootoutResolutionStep(player: PlayerInteractionWrapper) {
         this.guardCurrentPhase('shootout');
         this.guardCurrentPlayWindow('shootout resolution');
         player.clickPrompt('Done');
@@ -179,7 +198,7 @@ class GameFlowWrapper {
         });
     }
 
-    removeFromPosse(card) {
+    removeFromPosse(card: DudeCard) {
         if(this.game.shootout) {
             this.game.shootout.removeFromPosse(card);
         }
@@ -194,21 +213,21 @@ class GameFlowWrapper {
         this.completeUpkeepPhase();
     }
 
-    getPromptedPlayer(title) {
-        var promptedPlayer = this.allPlayers.find(p => p.hasPrompt(title));
+    getPromptedPlayer(title: string) {
+        const promptedPlayer = this.allPlayers.find(p => p.hasPrompt(title));
 
         if(!promptedPlayer) {
-            var promptString = this.allPlayers.map(player => player.name + ': ' + player.formatPrompt()).join('\n\n');
+            const promptString = this.allPlayers.map(player => player.name + ': ' + player.formatPrompt()).join('\n\n');
             throw new Error(`No players are being prompted with "${title}". Current prompts are:\n\n${promptString}`);
         }
 
         return promptedPlayer;
     }
 
-    selectFirstPlayer(player) {
-        var promptedPlayer = this.getPromptedPlayer('Select first player');
+    selectFirstPlayer(player: PlayerInteractionWrapper) {
+        const promptedPlayer = this.getPromptedPlayer('Select first player');
         promptedPlayer.clickPrompt(player.name);
     }
 }
 
-module.exports = GameFlowWrapper;
+export = GameFlowWrapper;

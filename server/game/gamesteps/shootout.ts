@@ -1,26 +1,63 @@
-const Phase = require('./phase.js');
-const PickYerShooterPrompt = require('./shootout/pickyershooterprompt.js');
-const ShootoutPossePrompt = require('./shootout/shootoutposseprompt.js');
-const TakeYerLumpsPrompt = require('./shootout/takeyerlumpsprompt.js');
-const SimpleStep = require('./simplestep.js');
-const RunOrGunPrompt = require('./shootout/runorgunprompt.js');
-const {ShootoutStatuses, BountyType} = require('../Constants');
-const DrawHandPrompt = require('./shootout/drawhandprompt.js');
-const ShootoutPosse = require('./shootout/shootoutposse.js');
-const GameActions = require('../GameActions/index.js');
-const ChooseYesNoPrompt = require('./ChooseYesNoPrompt.js');
-const PlayWindow = require('./playwindow.js');
-const PhaseNames = require('../Constants/PhaseNames.js');
-const NullLocation = require('../nulllocation.js');
+import type Game = require('../game.js');
+import type Player = require('../player.js');
+import type BaseCard = require('../basecard.js');
+import type DrawCard = require('../drawcard.js');
+import type DudeCard = require('../dudecard.js');
+import type TownsquareCard = require('../townsquarecard.js');
+import type {PhaseIdentifier} from '../types/phases.js';
+import type {MovementOptions} from '../types/movementActions.js';
+import type {FleeContext} from '../types/casualties.js';
+import type {QueuedStep} from '../types/pipeline.js';
+import type {ShootoutOptions, ShootoutRestriction, ShootoutLocation, ShootoutTiebreak, ShootoutEvents} from '../types/shootouts.js';
+type PosseAction = (dude: DudeCard) => unknown;
+import Phase = require('./phase.js');
+import PickYerShooterPrompt = require('./shootout/pickyershooterprompt.js');
+import ShootoutPossePrompt = require('./shootout/shootoutposseprompt.js');
+import TakeYerLumpsPrompt = require('./shootout/takeyerlumpsprompt.js');
+import SimpleStep = require('./simplestep.js');
+import RunOrGunPrompt = require('./shootout/runorgunprompt.js');
+import {ShootoutStatuses, BountyType} from '../Constants/index.js';
+import DrawHandPrompt = require('./shootout/drawhandprompt.js');
+import ShootoutPosse = require('./shootout/shootoutposse.js');
+import GameActions = require('../GameActions/index.js');
+import ChooseYesNoPrompt = require('./ChooseYesNoPrompt.js');
+import PlayWindow = require('./playwindow.js');
+import PhaseNames = require('../Constants/PhaseNames.js');
+import NullLocation = require('../nulllocation.js');
 
 // Pseudo phase which is not part of the main pipeline.
-class Shootout extends Phase {
-    constructor(game, phase, leader, mark, options = { isJob: false }) {
+class Shootout extends Phase<DrawCard, Player, Game> {
+    isInShootoutRounds = false;
+    round: number;
+    highNoonPhase: PhaseIdentifier | '';
+    options: ShootoutOptions;
+    leader: DudeCard;
+    mark: DrawCard | TownsquareCard;
+    gamelocation: string;
+    leaderPlayerName: string;
+    declare opposingPlayerName?: string;
+    leaderPosse: ShootoutPosse;
+    declare opposingPosse?: ShootoutPosse;
+    loserCasualtiesMod: number;
+    jobSuccessful: boolean | null;
+    jobUnopposed: boolean;
+    winningPlayer: Player | null | undefined;
+    headlineUsed: boolean;
+    cancelled: boolean;
+    shootoutLoseWinOrder: string[];
+    remainingSteps: QueuedStep<Player, DrawCard>[];
+    abilityRestrictions: ShootoutRestriction[];
+    declare leaderOpponentOrder?: (string | undefined)[];
+    declare winner?: Player | null;
+    declare loser?: Player | null;
+    declare useInfluence?: boolean;
+    declare controller?: undefined;
+    constructor(game: Game, phase: PhaseIdentifier | '', leader: DudeCard, mark: DrawCard | TownsquareCard, options: ShootoutOptions = { isJob: false }) {
         super(game, PhaseNames.Shootout);
         this.round = 0;
 
         // TODO: Rebrand the "shootout" to be a posse-based phase that includes both jobs and shootouts.
-        this.isInShootoutRounds = false; 
+        this.isInShootoutRounds = false;
 
         this.highNoonPhase = phase;
         this.options = options;
@@ -29,11 +66,11 @@ class Shootout extends Phase {
         this.gamelocation = mark.gamelocation;
         this.leader.shootoutStatus = ShootoutStatuses.LeaderPosse;
         this.leaderPlayerName = this.leader.controller.name;
-        this.leaderPosse = new ShootoutPosse(this, this.leaderPlayer, true);
+        this.leaderPosse = new ShootoutPosse(this, this.requireLeader(), true);
         if(!this.isJob()) {
             this.mark.shootoutStatus = ShootoutStatuses.MarkPosse;
-            this.opposingPlayerName = this.mark.controller.name;
-            this.opposingPosse = new ShootoutPosse(this, this.opposingPlayer, false);
+            this.opposingPlayerName = this.requireMarkControllerName();
+            this.opposingPosse = new ShootoutPosse(this, this.requireOpponent(), false);
         } else if(this.mark) {
             this.mark.shootoutStatus = ShootoutStatuses.CalledOut;
         }
@@ -47,7 +84,7 @@ class Shootout extends Phase {
         this.shootoutLoseWinOrder = [];
         this.remainingSteps = [];
         this.abilityRestrictions = [];
-        if(!options.isSimulation) {									  
+        if(!options.isSimulation) {
             this.initialise([
                 new SimpleStep(this.game, () => this.initialiseLeaderPosse()),
                 new SimpleStep(this.game, () => this.gatherLeaderPosse()),
@@ -61,7 +98,7 @@ class Shootout extends Phase {
     }
 
     initialiseLeaderPosse() {
-        this.queueStep(new ShootoutPossePrompt(this.game, this, this.leaderPlayer));      
+        this.queueStep(new ShootoutPossePrompt(this.game, this, this.requireLeader()));
     }
 
     initialiseOpposingPosse() {
@@ -69,16 +106,21 @@ class Shootout extends Phase {
             return;
         }
         if(!this.isJob()) {
-            this.queueStep(new ShootoutPossePrompt(this.game, this, this.opposingPlayer));
+            this.queueStep(new ShootoutPossePrompt(this.game, this, this.requireOpponent()));
         } else {
-            let opponent = this.leaderPlayer.getOpponent();
+            const opponentIdentity = this.requireLeader().getOpponent();
             if(this.game.getNumberOfPlayers() < 2) {
                 this.endShootout();
             } else {
-                if(this.game.getDudesInPlay(opponent, card => card.requirementsToJoinPosse().canJoin).length) {
+                const participatingOpponent = this.game.getPlayers().find((player: Player) => player === opponentIdentity);
+                if(!participatingOpponent) {
+                    throw new TypeError('An opposed job requires a participating opponent');
+                }
+                const opponent: Player = participatingOpponent;
+                if(this.game.getDudesInPlay(opponent, (card: DudeCard) => card.requirementsToJoinPosse().canJoin).length) {
                     this.opposingPlayerName = opponent.name;
                     if(opponent === this.game.automaton) {
-                        if(this.game.automaton.decideJobOpposing(this)) {
+                        if(this.requireAutomaton().decideJobOpposing(this)) {
                             this.handleJobOpposing(opponent, true);
                         } else {
                             this.handleJobOpposing(opponent, false);
@@ -88,11 +130,11 @@ class Shootout extends Phase {
                             title: 'Do you want to oppose?',
                             onYes: () => this.handleJobOpposing(opponent, true),
                             onNo: () => this.handleJobOpposing(opponent, false),
-                            promptInfo: { 
-                                type: 'info', 
-                                message: `Job in "${this.shootoutLocation.title}"`
+                            promptInfo: {
+                                type: 'info',
+                                message: `Job in "${this.getLocationTitle()}"`
                             },
-                            source: this.options.jobAbility.card
+                            source: this.requireJob().card
                         }));
                     }
                 } else {
@@ -103,19 +145,19 @@ class Shootout extends Phase {
         this.leaderOpponentOrder = [this.leader.controller.name, this.opposingPlayerName];
     }
 
-    handleJobOpposing(opponent, isOpposing, noDudesToOppose = false) {
+    handleJobOpposing(opponent: Player, isOpposing: boolean, noDudesToOppose = false) {
         if(isOpposing) {
             this.opposingPosse = new ShootoutPosse(this, opponent);
-            this.queueStep(new ShootoutPossePrompt(this.game, this, opponent)); 
+            this.queueStep(new ShootoutPossePrompt(this.game, this, opponent));
             this.queueStep(new SimpleStep(this, () => {
                 if(this.mark.getType() !== 'dude') {
                     this.mark.shootoutStatus = ShootoutStatuses.None;
                 }
             }));
         } else {
-            let text = noDudesToOppose ? '{0} does not have any available dudes to oppose job {1}' :
+            const text = noDudesToOppose ? '{0} does not have any available dudes to oppose job {1}' :
                 '{0} decides to not oppose job {1}';
-            this.game.addAlert('info', text, opponent, this.options.jobAbility.card);
+            this.game.addAlert('info', text, opponent, this.requireJob().card);
             this.jobUnopposed = true;
             this.endShootout();
         }
@@ -126,27 +168,27 @@ class Shootout extends Phase {
             return;
         }
         if(!this.jobUnopposed) {
-            this.game.raiseEvent('onPossesFormed', { shootout: this });
+            this.raiseShootoutEvent('onPossesFormed', { shootout: this });
         }
     }
 
-    get leaderPlayer() {
+    get leaderPlayer(): Player | null | undefined {
         if(!this.game || !this.leaderPlayerName) {
             return null;
         }
         return this.game.getPlayerByName(this.leaderPlayerName);
     }
 
-    get opposingPlayer() {
+    get opposingPlayer(): Player | null | undefined {
         if(!this.game || !this.opposingPlayerName) {
             return null;
         }
         return this.game.getPlayerByName(this.opposingPlayerName);
     }
 
-    get shootoutLocation() {
+    get shootoutLocation(): ShootoutLocation | NullLocation {
         return this.game.findLocation(this.gamelocation) || new NullLocation();
-    }   
+    }
 
     isJob() {
         return this.options.isJob;
@@ -165,11 +207,11 @@ class Shootout extends Phase {
     }
 
     resetModifiers() {
-        this.leaderPlayer.rankModifier = this.leaderPlayer.persistentRankModifier;
-        this.leaderPlayer.casualties = 0;
+        this.requireLeader().rankModifier = this.requireLeader().persistentRankModifier;
+        this.requireLeader().casualties = 0;
         if(this.opposingPlayer) {
-            this.opposingPlayer.rankModifier = this.opposingPlayer.persistentRankModifier;
-            this.opposingPlayer.casualties = 0;
+            this.requireOpponent().rankModifier = this.requireOpponent().persistentRankModifier;
+            this.requireOpponent().casualties = 0;
         }
     }
 
@@ -190,11 +232,14 @@ class Shootout extends Phase {
         ];
 
         this.round += 1;
-        this.game.raiseEvent('onShootoutRoundStarted');
+        this.raiseShootoutEvent('onShootoutRoundStarted');
         this.queueStep(new SimpleStep(this.game, () => {
             if(!this.checkEndCondition()) {
                 if(this.remainingSteps.length !== 0) {
-                    let step = this.remainingSteps.shift();
+                    const step = this.remainingSteps.shift();
+                    if(!step) {
+                        throw new TypeError('A shootout round requires its next step');
+                    }
                     this.queueStep(step);
                     return false;
                 }
@@ -208,21 +253,21 @@ class Shootout extends Phase {
     startPhase() {
         for(const player of this.game.getPlayers()) {
             player.phase = this.name;
-        }        
-        this.game.raiseEvent('onShootoutPhaseStarted', { shootout: this });
-        let phaseName = this.isJob() ? 'Job' : 'Shootout';
-        this.game.addAlert('phasestart', phaseName + ' started!');        
+        }
+        this.raiseShootoutEvent('onShootoutPhaseStarted', { shootout: this });
+        const phaseName = this.isJob() ? 'Job' : 'Shootout';
+        this.game.addAlert('phasestart', phaseName + ' started!');
     }
 
     endPhase(isCancel = false) {
-        this.game.raiseEvent('onShootoutPhaseFinished', {
-            phase: this.name, 
+        this.raiseShootoutEvent('onShootoutPhaseFinished', {
+            phase: this.name,
             shootout: this,
-            winner: this.winningPlayer 
+            winner: this.winningPlayer
         });
         this.game.currentPhase = this.highNoonPhase;
-        var attackingPlayer = this.leaderPlayer;
-        var defendingPlayer = this.opposingPlayer;
+        const attackingPlayer = this.requireLeader();
+        const defendingPlayer = this.opposingPlayer;
         attackingPlayer.phase = this.highNoonPhase;
         if(defendingPlayer) {
             defendingPlayer.phase = this.highNoonPhase;
@@ -234,28 +279,28 @@ class Shootout extends Phase {
         this.resetModifiers();
         if(this.isJob()) {
             if(this.cancelled) {
-                this.options.jobAbility.unpayCosts(this.options.jobAbility.context);
+                this.requireJob().unpayCosts(this.requireJob().context);
             } else {
-                this.game.raiseEvent('onDudesReturnAfterJob', { job: this }, event => {
+                this.raiseShootoutEvent('onDudesReturnAfterJob', { job: this }, event => {
                     event.job.actOnLeaderPosse(card => {
                         if(!card.doesNotReturnAfterJob()) {
-                            event.job.sendHome(card, { 
-                                game: this.game, player: this.leaderPlayer 
-                            }, { 
-                                isCardEffect: false, isAfterJob: true 
+                            event.job.sendHome(card, {
+                                game: this.game, player: this.requireLeader()
+                            }, {
+                                isCardEffect: false, isAfterJob: true
                             });
                         }
                     });
                 });
             }
-            this.options.jobAbility.setResult(this.jobSuccessful, this);
-            this.options.jobAbility.reset();
+            this.requireJob().setResult(this.jobSuccessful, this);
+            this.requireJob().reset();
         }
         this.queueStep(new SimpleStep(this.game, () => {
             this.game.endShootout(isCancel);
-            let phaseName = this.isJob() ? 'Job' : 'Shootout';
-            this.game.addAlert('phasestart', phaseName + ' ended!'); 
-        }));       
+            const phaseName = this.isJob() ? 'Job' : 'Shootout';
+            this.game.addAlert('phasestart', phaseName + ' ended!');
+        }));
     }
 
     endShootout(recordStatus = true) {
@@ -279,11 +324,11 @@ class Shootout extends Phase {
         }
     }
 
-    queueStep(step) {
+    queueStep(step: QueuedStep<Player, DrawCard>) {
         this.pipeline.queueStep(step);
     }
 
-    getPosseByPlayer(player) {
+    getPosseByPlayer(player: Player | null | undefined) {
         if(!player) {
             return;
         }
@@ -296,83 +341,83 @@ class Shootout extends Phase {
     }
 
     getParticipants() {
-        let dudes = this.opposingPosse ? this.opposingPosse.getDudes() : [];
+        const dudes = this.opposingPosse ? this.opposingPosse.getDudes() : [];
         return this.leaderPosse ? this.leaderPosse.getDudes().concat(dudes) : dudes;
     }
 
-    getPosseStat(player, stat) {
+    getPosseStat(player: Player | null | undefined, stat: string) {
         const posse = this.getPosseByPlayer(player);
         return posse ? posse.getTotalStat(stat) : 0;
     }
 
-    isInLeaderPosse(card) {
+    isInLeaderPosse(card: BaseCard | TownsquareCard) {
         return this.leaderPosse && this.leaderPosse.isInPosse(card);
     }
 
-    isInOpposingPosse(card) {
+    isInOpposingPosse(card: BaseCard | TownsquareCard) {
         return this.opposingPosse && this.opposingPosse.isInPosse(card);
     }
 
-    isInShootout(card) {
+    isInShootout(card: BaseCard | TownsquareCard) {
         return this.isInLeaderPosse(card) || this.isInOpposingPosse(card);
     }
 
-    isShooter(dude, checkLeader = true, checkOpposing = true) {
+    isShooter(dude: DudeCard, checkLeader = true, checkOpposing = true) {
         return (checkLeader && this.leaderPosse && this.leaderPosse.shooter && this.leaderPosse.shooter.equals(dude)) ||
-            (checkOpposing && this.opposingPosse && this.opposingPosse.shooter && this.opposingPosse.shooter.equals(dude));        
+            (checkOpposing && this.opposingPosse && this.opposingPosse.shooter && this.opposingPosse.shooter.equals(dude));
     }
 
-    getPosseSize(player) {
+    getPosseSize(player: Player) {
         const posse = this.getPosseByPlayer(player);
         return posse ? posse.posse.length : 0;
     }
 
-    belongsToLeaderPlayer(dude) {
+    belongsToLeaderPlayer(dude: DudeCard) {
         return dude.controller.name === this.leaderPlayerName;
     }
 
-    belongsToOpposingPlayer(dude) {
+    belongsToOpposingPlayer(dude: DudeCard) {
         return dude.controller.name === this.opposingPlayerName;
     }
 
     checkEndCondition() {
-        return this.cancelled || 
-            !this.leaderPosse || 
-            !this.opposingPosse || 
-            this.leaderPosse.isEmpty() || 
+        return this.cancelled ||
+            !this.leaderPosse ||
+            !this.opposingPosse ||
+            this.leaderPosse.isEmpty() ||
             this.opposingPosse.isEmpty();
     }
 
     getLeaderDrawCount() {
-        return { 
-            player: this.leaderPlayer, 
-            number: 5 + this.leaderPosse.getStudBonus(), 
-            redraw: this.leaderPosse.getDrawBonus() 
+        return {
+            player: this.requireLeader(),
+            number: 5 + Number(this.leaderPosse.getStudBonus()),
+            redraw: this.leaderPosse.getDrawBonus()
         };
     }
 
     getOpposingDrawCount() {
-        return { 
-            player: this.opposingPlayer, 
-            number: 5 + this.opposingPosse.getStudBonus(), 
-            redraw: this.opposingPosse.getDrawBonus() 
+        return {
+            player: this.requireOpponent(),
+            number: 5 + Number(this.requireOpposingPosse().getStudBonus()),
+            redraw: this.requireOpposingPosse().getDrawBonus()
         };
     }
 
-    sendHome(card, context, options = {}, callback = () => true) {
-        let updatedOptions = Object.assign(options, { fromPosse: true });
+    sendHome(card: DudeCard, context: FleeContext, options: MovementOptions = {}, callback: () => unknown = () => true): import('../types/events.js').EventNode {
+        const updatedOptions = Object.assign(options, { fromPosse: true });
         return this.game.resolveGameAction(GameActions.sendHome({ card: card, options: updatedOptions }), context).thenExecute(() => callback());
     }
 
-    addToPosse(dude) {
+    addToPosse(dude: DudeCard) {
         if(this.belongsToLeaderPlayer(dude)) {
             this.leaderPosse.addToPosse(dude);
         } else if(this.belongsToOpposingPlayer(dude)) {
-            this.opposingPosse.addToPosse(dude);
+            this.requireOpposingPosse().addToPosse(dude);
         }
     }
 
-    removeFromPosse(dude) {
+    removeFromPosse(dude: DudeCard) {
         if(this.belongsToLeaderPlayer(dude) && this.leaderPosse) {
             this.leaderPosse.removeFromPosse(dude);
         } else if(this.belongsToOpposingPlayer(dude) && this.opposingPosse) {
@@ -390,12 +435,12 @@ class Shootout extends Phase {
     gatherOpposingPosse() {
         if(!this.checkEndCondition()) {
             this.actOnOpposingPosse(dude => this.moveDudeToMark(dude));
-            this.game.raiseEvent('onShootoutPossesGathered');
+            this.raiseShootoutEvent('onShootoutPossesGathered');
         }
     }
 
-    moveDudeToMark(dude) {
-        let dudeMoveOptions = dude.getMoveOptions();
+    moveDudeToMark(dude: DudeCard) {
+        const dudeMoveOptions = dude.getMoveOptions();
         if(dudeMoveOptions.moveToPosse) {
             if(!dude.moveToShootoutLocation(dudeMoveOptions)) {
                 this.removeFromPosse(dude);
@@ -408,32 +453,32 @@ class Shootout extends Phase {
     }
 
     pickYerShooterStep() {
-        this.queueStep(new PickYerShooterPrompt(this.game, this.leaderOpponentOrder));
+        this.queueStep(new PickYerShooterPrompt(this.game, this.requirePlayerOrder()));
     }
 
-    pickShooter(dude) {
+    pickShooter(dude: DudeCard) {
         if(this.isInLeaderPosse(dude)) {
             this.leaderPosse.pickShooter(dude);
             return;
         }
         if(this.isInOpposingPosse(dude)) {
-            this.opposingPosse.pickShooter(dude);
+            this.requireOpposingPosse().pickShooter(dude);
         }
     }
 
-    actOnLeaderPosse(action, exception) {
+    actOnLeaderPosse(action: PosseAction, exception?: PosseAction) {
         if(this.leaderPosse) {
             this.leaderPosse.actOnPosse(action, exception);
         }
     }
 
-    actOnOpposingPosse(action, exception) {
+    actOnOpposingPosse(action: PosseAction, exception?: PosseAction) {
         if(this.opposingPosse) {
             this.opposingPosse.actOnPosse(action, exception);
         }
     }
 
-    actOnPlayerPosse(player, action, exception) {
+    actOnPlayerPosse(player: Player | null | undefined, action: PosseAction, exception?: PosseAction) {
         if(!player) {
             return;
         }
@@ -444,16 +489,17 @@ class Shootout extends Phase {
         }
     }
 
-    actOnAllParticipants(action) {
+    actOnAllParticipants(action: PosseAction) {
         this.actOnLeaderPosse(action);
         this.actOnOpposingPosse(action);
     }
 
-    isBreakinAndEnterin(dude, locationCard) {
+    isBreakinAndEnterin(dude: DudeCard, locationCard?: DrawCard | TownsquareCard) {
         if(this.checkEndCondition() || this.shootoutLocation.isTownSquare()) {
             return false;
         }
-        const shootoutLocCard = locationCard || this.shootoutLocation.locationCard;
+        const location = this.shootoutLocation;
+        const shootoutLocCard = locationCard || ('locationCard' in location ? location.locationCard : undefined);
         if(shootoutLocCard && (shootoutLocCard.getType() === 'outfit' || shootoutLocCard.hasKeyword('private'))) {
             return !dude.options.contains('doesNotGetBountyOnJoin') && !shootoutLocCard.owner.equals(dude.controller);
         }
@@ -464,21 +510,25 @@ class Shootout extends Phase {
         if(this.checkEndCondition() || this.shootoutLocation.isTownSquare()) {
             return;
         }
-        const locationCard = this.shootoutLocation.locationCard;
+        const location = this.shootoutLocation;
+        if(!('locationCard' in location)) {
+            throw new TypeError('Breaking and entering requires its location card');
+        }
+        const locationCard = location.locationCard;
         if(!locationCard.owner.equals(this.leaderPlayer)) {
-            this.actOnLeaderPosse(dude => this.game.resolveGameAction(GameActions.addBounty({ 
-                card: dude, 
-                reason: BountyType.breaking 
-            }), { game: this.game, card: dude }), 
+            this.actOnLeaderPosse(dude => this.game.resolveGameAction(GameActions.addBounty({
+                card: dude,
+                reason: BountyType.breaking
+            }), { game: this.game, card: dude }),
             dude => !this.isBreakinAndEnterin(dude, locationCard));
         } else {
-            this.actOnOpposingPosse(dude => this.game.resolveGameAction(GameActions.addBounty({ 
-                card: dude, 
-                reason: BountyType.breaking 
-            }), { game: this.game, card: dude }), 
+            this.actOnOpposingPosse(dude => this.game.resolveGameAction(GameActions.addBounty({
+                card: dude,
+                reason: BountyType.breaking
+            }), { game: this.game, card: dude }),
             dude => !this.isBreakinAndEnterin(dude, locationCard));
         }
-    } 
+    }
 
     draw() {
         this.queueStep(new DrawHandPrompt(this.game, [this.getLeaderDrawCount(), this.getOpposingDrawCount()]));
@@ -490,17 +540,17 @@ class Shootout extends Phase {
 
     determineWinner() {
         this.shootoutLoseWinOrder = [];
-        let opposingRank = this.opposingPlayer.getTotalRank();
-        let leaderRank = this.leaderPlayer.getTotalRank();
+        const opposingRank = this.requireOpponent().getTotalRank();
+        const leaderRank = this.requireLeader().getTotalRank();
         this.winner = this.opposingPlayer;
         this.loser = this.leaderPlayer;
         if(leaderRank === opposingRank) {
-            let tiebreakResult = this.game.resolveTiebreaker(this.leaderPlayer, this.opposingPlayer);
-            this.leaderPlayer.modifyCasualties(1);
-            this.opposingPlayer.modifyCasualties(1);
+            const tiebreakResult: ShootoutTiebreak = this.game.resolveTiebreaker(this.requireLeader(), this.requireOpponent());
+            this.requireLeader().modifyCasualties(1);
+            this.requireOpponent().modifyCasualties(1);
             if(tiebreakResult.decision === 'exact tie') {
                 this.game.addMessage('Shootout ended in an exact tie, there is no winner or loser.');
-                this.shootoutLoseWinOrder = [this.leaderPlayer.name, this.opposingPlayer.name];
+                this.shootoutLoseWinOrder = [this.requireLeader().name, this.requireOpponent().name];
                 this.winner = null;
                 this.loser = null;
                 return;
@@ -513,22 +563,22 @@ class Shootout extends Phase {
                 this.winner = this.leaderPlayer;
                 this.loser = this.opposingPlayer;
             }
-            this.loser.modifyCasualties(Math.abs(leaderRank - opposingRank));
+            this.requireLoser().modifyCasualties(Math.abs(leaderRank - opposingRank));
             this.game.addMessage('{0} is the winner of this shootout by {1} ranks.', this.winner, Math.abs(leaderRank - opposingRank));
         }
-        this.loser.modifyCasualties(this.loserCasualtiesMod);
-        this.shootoutLoseWinOrder = [this.loser.name, this.winner.name];
+        this.requireLoser().modifyCasualties(this.loserCasualtiesMod);
+        this.shootoutLoseWinOrder = [this.requireLoser().name, this.requireWinner().name];
     }
 
     casualtiesAndRunOrGun() {
-        this.game.raiseEvent('onShootoutCasualtiesStepStarted', { shootoutRound: this.round });
+        this.raiseShootoutEvent('onShootoutCasualtiesStepStarted', { shootoutRound: this.round });
         this.queueStep(new TakeYerLumpsPrompt(this.game, this.shootoutLoseWinOrder));
         this.queueStep(new RunOrGunPrompt(this.game, this.shootoutLoseWinOrder));
     }
 
     chamberAnotherRound() {
         this.queueStep(new SimpleStep(this.game, () => this.game.discardDrawHands()));
-        this.game.raiseEvent('onShootoutRoundFinished');
+        this.raiseShootoutEvent('onShootoutRoundFinished');
         this.queueStep(new SimpleStep(this.game, () => {
             if(!this.checkEndCondition()) {
                 this.game.addAlert('info', 'Both players Chamber another round and go to next round of shootout.');
@@ -538,7 +588,7 @@ class Shootout extends Phase {
             }
         }));
     }
-    
+
     recordJobStatus() {
         if(!this.isJob()) {
             return;
@@ -550,34 +600,107 @@ class Shootout extends Phase {
             this.jobSuccessful = false;
         }
     }
-	
-    allowGameAction(actionType, context) {
-        let currentAbilityContext = context || this.game.currentAbilityContext;
+
+    allowGameAction(actionType: string, context?: object) {
+        const currentAbilityContext = context || this.game.currentAbilityContext;
         return !this.abilityRestrictions.some(restriction => restriction.isMatch(actionType, currentAbilityContext, this.controller));
     }
 
-    addAbilityRestriction(restrictions) {
-        let restrArray = restrictions;
-        if(!Array.isArray(restrictions)) {
-            restrArray = [restrictions];
-        }
+    addAbilityRestriction(restrictions: ShootoutRestriction | ShootoutRestriction[]) {
+        const restrArray = Array.isArray(restrictions) ? restrictions : [restrictions];
         restrArray.forEach(r => this.abilityRestrictions.push(r));
     }
 
-    removeAbilityRestriction(restrictions) {
-        let restrArray = restrictions;
-        if(!Array.isArray(restrictions)) {
-            restrArray = [restrictions];
-        }
-        this.abilityRestrictions = this.abilityRestrictions.filter(r => !restrArray.includes(r));	 
+    removeAbilityRestriction(restrictions: ShootoutRestriction | ShootoutRestriction[]) {
+        const restrArray = Array.isArray(restrictions) ? restrictions : [restrictions];
+        this.abilityRestrictions = this.abilityRestrictions.filter(r => !restrArray.includes(r));
     }
 
-    getGameElementType() {
+    private raiseShootoutEvent<Name extends keyof ShootoutEvents>(name: Name,
+        ...args: ShootoutEvents[NoInfer<Name>] extends undefined ? [] :
+            [properties: ShootoutEvents[NoInfer<Name>], handler?: (event: ShootoutEvents[NoInfer<Name>]) => unknown]) {
+        // The public tuple above correlates event names and payloads; this adapter forwards the same tuple.
+        return Reflect.apply(this.game.raiseEvent, this.game, [name, ...args]) as import('../types/events.js').EventNode;
+    }
+
+    private requireAutomaton() {
+        if(!this.game.automaton) {
+            throw new TypeError('Solo opposition requires an automaton');
+        }
+        return this.game.automaton;
+    }
+
+    private getLocationTitle() {
+        const location = this.shootoutLocation;
+        return 'title' in location ? location.title : undefined;
+    }
+
+    private requireWinner(): Player {
+        if(!this.winner) {
+            throw new TypeError('A decided shootout requires its winner');
+        }
+        return this.winner;
+    }
+
+    private requireLoser(): Player {
+        if(!this.loser) {
+            throw new TypeError('A decided shootout requires its loser');
+        }
+        return this.loser;
+    }
+
+    private requireLeader(): Player {
+        const player = this.leaderPlayer;
+        if(!player) {
+            throw new TypeError('A shootout requires its leader player');
+        }
+        return player;
+    }
+
+    private requireOpponent(): Player {
+        const player = this.opposingPlayer;
+        if(!player) {
+            throw new TypeError('An opposed shootout requires its opposing player');
+        }
+        return player;
+    }
+
+    requireOpposingPosse() {
+        if(!this.opposingPosse) {
+            throw new TypeError('An opposed shootout requires its opposing posse');
+        }
+        return this.opposingPosse;
+    }
+
+    private requireJob() {
+        if(!this.options.jobAbility) {
+            throw new TypeError('A job requires its ability');
+        }
+        return this.options.jobAbility;
+    }
+
+    private requireMarkControllerName() {
+        const controller = this.mark.controller;
+        if(!('name' in controller) || typeof controller.name !== 'string') {
+            throw new TypeError('A callout requires a mark player');
+        }
+        return controller.name;
+    }
+
+    private requirePlayerOrder() {
+        const order = this.leaderOpponentOrder;
+        if(order && !order.every((name): name is string => typeof name === 'string')) {
+            throw new TypeError('Picking shooters requires both player names');
+        }
+        return order;
+    }
+
+    getGameElementType(): 'shootout' {
         return 'shootout';
     }
 
     getState() {
-        let playerStats = this.game.getPlayers().map(player => {
+        const playerStats = this.game.getPlayers().map(player => {
             const posse = this.getPosseByPlayer(player);
             return {
                 player: player.name,
@@ -585,9 +708,9 @@ class Shootout extends Phase {
                 studBonus: posse ? posse.getStudBonus() : 0,
                 drawBonus: posse ? posse.getDrawBonus() : 0,
                 handRank: player.getTotalRank(),
-                baseHandRank: player.getHandRank().rank,
+                baseHandRank: player.getHandRank()?.rank,
                 casualties: player.casualties,
-                cheatinResNum: player.getOpponent().isCheatin() ? player.maxAllowedCheatin - player.numCheatinPlayed : 0
+                cheatinResNum: player.getOpponent().isCheatin() ? Number(player.maxAllowedCheatin) - Number(player.numCheatinPlayed) : 0
             };
         });
         const effects = this.game.effectEngine.getAppliedEffectsOnTarget(this)
@@ -602,4 +725,4 @@ class Shootout extends Phase {
     }
 }
 
-module.exports = Shootout;
+export = Shootout;

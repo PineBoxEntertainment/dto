@@ -110,7 +110,9 @@ describe('Play prompt migration compatibility', function(this: Fixture) {
         spyOn(player, 'addDeedToLeft'); spyOn(player, 'addDeedToRight');
         this.game.automaton = player;
         const card = new DeedCard(player, {title: 'deed', type_code: 'deed'});
-        new DeedPrompt(this.game, player, card, 'ability').continue();
+        const placed = jasmine.createSpy('placed');
+        new DeedPrompt(this.game, player, card, placed, () => {}).continue();
+        expect(placed).toHaveBeenCalledTimes(1);
         expect(player.addDeedToLeft).toHaveBeenCalledWith(card);
         expect(player.addDeedToRight).not.toHaveBeenCalled();
     });

@@ -1,14 +1,17 @@
+import type { CardData } from '../../server/types/cards.js';
+import { packFile } from '../../server/scripts/data.js';
 /*eslint no-console:0 */
 
-const fs = require('fs');
-const path = require('path');
+import fs = require('fs');
+import path = require('path');
+import paths = require('../../server/paths');
 
-const {matchCardByNameAndPack} = require('./cardutil.js');
+import {matchCardByNameAndPack} from './cardutil.js';
 
-const PathToSubModulePacks = path.join(__dirname, '../../dtdb-data/packs');
+const PathToSubModulePacks = paths.resolve('dtdb-data', 'packs');
 
 const DefaultDeck = [
-    'Jackson\'s Strike', 'Jackson\'s Strike', 
+    'Jackson\'s Strike', 'Jackson\'s Strike',
     'Hustings', 'Hustings',
     'Blake Ranch', 'Blake Ranch',
     'Bunkhouse', 'Bunkhouse',
@@ -22,21 +25,25 @@ const DefaultDeck = [
     'Ambush', 'Ambush'
 ];
 
+type CardLabel = string | { name: string; count: number };
+interface DeckProperties { outfitTitle: string; legendTitle?: string; cardTitles: CardLabel[]; startingTitles: string[]; cardCodes?: string[]; addDefaultDeck?: boolean }
 class DeckBuilder {
+    cardsByCode: Record<string, CardData>;
+    cards: CardData[];
     constructor() {
         this.cardsByCode = this.loadCards(PathToSubModulePacks);
         this.cards = Object.values(this.cardsByCode);
     }
 
-    loadCards(directory) {
-        let cards = {};
+    loadCards(directory: string) {
+        const cards: Record<string, CardData> = {};
 
-        let jsonPacks = fs.readdirSync(directory).filter(file => file.endsWith('.json'));
+        const jsonPacks = fs.readdirSync(directory).filter(file => file.endsWith('.json'));
 
-        for(let file of jsonPacks) {
-            let pack = require(path.join(directory, file));
+        for(const file of jsonPacks) {
+            const pack = packFile(JSON.parse(fs.readFileSync(path.join(directory, file), 'utf8')) as unknown);
 
-            for(let card of pack.cards) {
+            for(const card of pack.cards) {
                 card.pack_code = pack.code;
                 if(card.pack_code !== 'alt') {
                     cards[card.code] = card;
@@ -47,17 +54,17 @@ class DeckBuilder {
         return cards;
     }
 
-    buildDeck(properties) {
-        let params = Object.assign({ addDefaultDeck: true }, properties);
+    buildDeck(properties: DeckProperties) {
+        const params = Object.assign({ addDefaultDeck: true }, properties);
         if(params.addDefaultDeck) {
             params.cardTitles = params.cardTitles.concat(DefaultDeck);
         }
         if(params.cardCodes) {
             params.cardTitles = params.cardTitles.concat(params.cardCodes);
         }
-        let allCards = this.createCardCounts(params.cardTitles);
-        let outfit = this.getCard(params.outfitTitle);
-        let legend = params.legendTitle ? this.getCard(params.legendTitle) : null;
+        const allCards = this.createCardCounts(params.cardTitles);
+        const outfit = this.getCard(params.outfitTitle);
+        const legend = params.legendTitle ? this.getCard(params.legendTitle) : null;
         let starting = 0;
         allCards.forEach(cardCount => {
             if(params.startingTitles.includes(cardCount.card.title)) {
@@ -74,17 +81,17 @@ class DeckBuilder {
         };
     }
 
-    createCardCounts(cardLabels) {
-        let cardCounts = {};
-        for(let label of cardLabels) {
-            let cardTitle = label;
+    createCardCounts(cardLabels: CardLabel[]) {
+        const cardCounts: Record<string, { card: CardData; count: number; starting?: number }> = {};
+        for(const label of cardLabels) {
+            let cardTitle = typeof label === 'string' ? label : label.name;
             let count = 1;
             if(typeof label !== 'string') {
                 cardTitle = label.name;
                 count = label.count;
             }
 
-            let cardData = this.getCard(cardTitle);
+            const cardData = this.getCard(cardTitle);
             if(cardCounts[cardData.code]) {
                 cardCounts[cardData.code].count += count;
             } else {
@@ -97,12 +104,12 @@ class DeckBuilder {
         return Object.values(cardCounts);
     }
 
-    getCard(codeOrLabelOrName) {
+    getCard(codeOrLabelOrName: string) {
         if(this.cardsByCode[codeOrLabelOrName]) {
             return this.cardsByCode[codeOrLabelOrName];
         }
 
-        let cardsByTitle = this.cards.filter(matchCardByNameAndPack(codeOrLabelOrName));
+        const cardsByTitle = this.cards.filter(matchCardByNameAndPack(codeOrLabelOrName));
 
         if(cardsByTitle.length === 0) {
             throw new Error(`Unable to find any card matching ${codeOrLabelOrName}`);
@@ -112,4 +119,7 @@ class DeckBuilder {
     }
 }
 
-module.exports = DeckBuilder;
+declare namespace DeckBuilder {
+    export type Properties = DeckProperties;
+}
+export = DeckBuilder;

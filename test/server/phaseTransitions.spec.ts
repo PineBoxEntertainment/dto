@@ -10,7 +10,7 @@ import Phase = require('../../server/game/gamesteps/phase.js');
 import Phases = require('../../server/game/gamesteps/Phases.js');
 import SetupPhase = require('../../server/game/gamesteps/setupphase.js');
 import GamblingPhase = require('../../server/game/gamesteps/gamblingphase.js');
-import UpkeepPhase = require('../../server/game/gamesteps/upkeepphase.js');
+import ProductionPhase = require('../../server/game/gamesteps/productionphase.js');
 import SundownPhase = require('../../server/game/gamesteps/sundownphase.js');
 import NightfallPhase = require('../../server/game/gamesteps/nightfallphase.js');
 
@@ -56,7 +56,7 @@ describe('phase sequencing and round transitions', () => {
         expect(g.raiseEvent).not.toHaveBeenCalled();
     });
     it('retains factory order, creates setup, and rejects an unknown phase', () => {
-        expect(Phases.names()).toEqual(['gambling', 'upkeep', 'highnoon', 'sundown', 'nightfall']);
+        expect(Phases.names()).toEqual(['gambling', 'production', 'upkeep', 'highnoon', 'sundown', 'nightfall']);
         const g = game(); for(const name of ['setup', ...Phases.names()] as const) {
             expect(Phases.createStep<DrawCard, Player, Game>(name, g) instanceof Phase).toBe(true);
         }
@@ -105,7 +105,7 @@ describe('phase sequencing and round transitions', () => {
         const p = player('one'); subject(GamblingPhase<DrawCard, Player, Game>, game([p])).resetModifiers(); expect(p.rankModifier).toBe(1);
     });
     it('receives production and clears the upkeep debt exactly once', () => {
-        const p = player('one', {debtor: true}); const phase = subject(UpkeepPhase<DrawCard, Player, Game>, game([p])); phase.receiveProduction();
+        const p = player('one', {debtor: true}); const phase = subject(ProductionPhase<DrawCard, Player, Game>, game([p])); phase.receiveProduction();
         expect(p.ghostrock).toBe(6); expect(p.debtor).toBe(false); phase.receiveProduction(); expect(p.ghostrock).toBe(9);
     });
     it('checks control against every opponent and resolves simultaneous winners by control', () => {

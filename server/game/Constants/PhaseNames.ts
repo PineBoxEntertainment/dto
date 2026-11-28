@@ -4,8 +4,8 @@ const PhaseNames = {
     Upkeep: 'upkeep',
     HighNoon: 'high noon',
     Sundown: 'sundown',
-    Nightfall: 'nightfall',    
+    Nightfall: 'nightfall',
     Shootout: 'shootout'
-};
+} as const;
 
-module.exports = PhaseNames;
+export = PhaseNames;

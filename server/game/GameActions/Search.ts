@@ -1,12 +1,28 @@
-const GameAction = require('./GameAction');
-const AbilityMessage = require('../AbilityMessage');
-const CardMatcher = require('../CardMatcher');
-const Shuffle = require('./Shuffle');
-const Event = require('../event');
+import type {VisibilityCard} from '../types/visibility.js';
+import type { SearchProperties, SearchContext, SearchPlayer, SearchCard } from '../types/searchActions.js';
+import type { ActionProperties, CardLocation } from '../types/gameActions.js';
+import type { AbilityMessageOutput } from '../types/abilities.js';
+import GameAction = require('./GameAction.js');
+import AbilityMessage = require('../AbilityMessage.js');
+import CardMatcher = require('../CardMatcher.js');
+import Shuffle = require('./Shuffle.js');
 
-class Search extends GameAction {
+class Search<Context extends SearchContext = SearchContext> extends GameAction<ActionProperties & {context: Context}> {
+    gameAction: SearchProperties<Context>['gameAction'];
+    match: NonNullable<SearchProperties<Context>['match']>;
+    topCards: number | undefined;
+    numToSelect: number | undefined;
+    mode: SearchProperties<Context>['mode'];
+    doNotShuffleDeck: boolean | undefined;
+    playerFunc: (context: Context) => SearchPlayer;
+    searchedPlayerFunc: (context: Context) => SearchPlayer;
+    title: string | undefined;
+    location: CardLocation | CardLocation[];
+    handler: SearchProperties<Context>['handler'];
+    message: AbilityMessageOutput<Context>;
+    cancelMessage: SearchProperties<Context>['cancelMessage'];
     constructor({ gameAction, location, match, message, cancelMessage, topCards, numToSelect, mode,
-        doNotShuffleDeck, player, searchedPlayer, title, handler }) {
+        doNotShuffleDeck, player, searchedPlayer, title, handler }: SearchProperties<Context>) {
         super('search');
         this.gameAction = gameAction;
         this.match = match || {};
@@ -26,22 +42,22 @@ class Search extends GameAction {
         if(this.handler && this.gameAction) {
             throw new Error('Search cannot have both `gameAction` and `handler` property.');
         }
-        this.message = AbilityMessage.create(message);
+        this.message = AbilityMessage.create<Context>(message);
         this.cancelMessage = cancelMessage;
     }
 
-    canChangeGameState({ context }) {
+    canChangeGameState({ context }: ActionProperties & {context: Context}) {
         const player = this.searchedPlayerFunc(context);
-        return player.drawDeck.length > 0 || this.topCards > 0;
+        return player.drawDeck.length > 0 || (this.topCards ?? 0) > 0;
     }
 
-    createEvent({ context }) {
+    createEvent({ context }: ActionProperties & {context: Context}) {
         const player = this.playerFunc(context);
         const searchedPlayer = this.searchedPlayerFunc(context);
         return this.event('onDeckSearched', { player, searchedPlayer }, event => {
             const revealFunc = this.createRevealDrawDeckCards({ choosingPlayer: event.player, searchedPlayer: event.searchedPlayer, numCards: this.topCards });
             const searchCondition = this.createSearchCondition(event.searchedPlayer);
-            const modeProps = this.numToSelect ? { mode: `${this.mode ? this.mode : 'upTo'}`, numCards: this.numToSelect } : {};
+            const modeProps: {mode?: SearchProperties<Context>['mode']; numCards?: number} = this.numToSelect ? {mode: this.mode || 'upTo', numCards: this.numToSelect} : {};
             if(this.location.includes('draw deck')) {
                 context.game.cardVisibility.addRule(revealFunc);
             }
@@ -49,7 +65,7 @@ class Search extends GameAction {
                 activePromptTitle: this.title,
                 context: context,
                 cardCondition: searchCondition,
-                onSelect: (player, result) => {
+                onSelect: (_player: SearchPlayer, result: SearchCard | SearchCard[] | undefined) => {
                     context.searchTarget = result;
                     this.message.output(context.game, context);
                     if(this.gameAction) {
@@ -57,18 +73,26 @@ class Search extends GameAction {
                     }
                     if(this.handler) {
                         let searchTargets = context.searchTarget;
-                        if(this.numToSelect === 1 && context.searchTarget.length) {
+                        if(this.numToSelect === 1 && !context.searchTarget) {
+                            throw new TypeError('Single-card search requires a selected target');
+                        }
+                        if(this.numToSelect === 1 && Array.isArray(context.searchTarget) && context.searchTarget.length) {
                             searchTargets = context.searchTarget[0];
                         }
-                        let thenEvent = new Event('onActionOnSearchedCard', { cards: searchTargets, context: context }, 
-                            event => this.handler(event.cards, event.context));
+                        const thenEvent = this.event('onActionOnSearchedCard', { cards: searchTargets, context: context },
+                            event => {
+                                if(!this.handler) {
+                                    throw new TypeError('Search handler is missing');
+                                }
+                                return this.handler(event.cards, event.context);
+                            });
                         event.thenAttachEvent(thenEvent);
                     }
                     return true;
                 },
                 onCancel: () => {
-                    let pilesMessage = context.game.getArrayAsText(this.location);
-                    let formattedCancelMessage = AbilityMessage.create(this.cancelMessage || '{player} uses {source} to search their ' + pilesMessage + ' but does not find a card');
+                    const pilesMessage = context.game.getArrayAsText(Array.isArray(this.location) ? this.location : [this.location]);
+                    const formattedCancelMessage = AbilityMessage.create<Context>(this.cancelMessage || '{player} uses {source} to search their ' + pilesMessage + ' but does not find a card');
                     formattedCancelMessage.output(context.game, context);
                     return true;
                 },
@@ -86,34 +110,34 @@ class Search extends GameAction {
         });
     }
 
-    createRevealDrawDeckCards({ choosingPlayer, searchedPlayer, numCards }) {
+    createRevealDrawDeckCards({ choosingPlayer, searchedPlayer, numCards }: {choosingPlayer: SearchPlayer; searchedPlayer: SearchPlayer; numCards?: number}) {
         if(!this.location.includes('draw deck')) {
             return () => true;
         }
         const validLocations = this.location;
         if(numCards && choosingPlayer.drawDeck.length < numCards) {
             choosingPlayer.shuffleDiscardToDrawDeck(true);
-        }        
-        return function(card, player) {
+        }
+        return function(card: VisibilityCard, player: unknown) {
             if(player !== choosingPlayer) {
                 return false;
             }
 
             if(numCards) {
-                let cards = choosingPlayer.searchDrawDeck(numCards);
-                return cards.includes(card);
+                const cards = choosingPlayer.searchDrawDeck(numCards);
+                return cards.some(candidate => candidate === card);
             }
 
-            return validLocations.includes(card.location) && card.controller.equals(searchedPlayer);
+            return card.location !== undefined && (typeof validLocations === 'string' ? validLocations.includes(card.location) : validLocations.some(location => location === card.location)) && card.controller.equals(searchedPlayer);
         };
     }
 
-    createSearchCondition(player) {
+    createSearchCondition(player: SearchPlayer) {
         const match = Object.assign({ location: this.location, controller: player }, this.match);
-        const baseMatcher = CardMatcher.createMatcher(match);
+        const baseMatcher = CardMatcher.createMatcher<SearchCard, Context>(match);
         const topCards = this.topCards ? player.searchDrawDeck(this.topCards) : [];
 
-        return (card, context) => {
+        return (card: SearchCard, context: Context) => {
             if(!baseMatcher(card, context)) {
                 return false;
             }
@@ -131,9 +155,9 @@ class Search extends GameAction {
             context.searchTarget = result;
             const isActionAllowed = this.gameAction.allow(context);
             context.searchTarget = null;
-            return isActionAllowed;
+            return !!isActionAllowed;
         };
     }
 }
 
-module.exports = Search;
+export = Search;
