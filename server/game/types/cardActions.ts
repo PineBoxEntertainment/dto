@@ -29,9 +29,9 @@ export interface ActionGame<Card extends SelectableCard, Player> extends PlayTyp
     removeListener(name: string, handler: (...args: unknown[]) => unknown): unknown;
     resolveAbility(ability: object, context: {game: ActionGame<Card, Player>; player: Player; source: Card}): void;
 }
-export type CardActionContext<Card extends ActionCard, Player extends SelfActionPlayer<Card, Player>,
-    Game extends ActionGame<Card, Player>, Name extends string> = AbilityContext<Game, Player, Card,
-        PlayTypeAbility<Card, Player, Game, Name>, Record<string, unknown>, Record<Name | 'target', Card>>;
+export type CardActionContext<Card extends SelectableCard, Player extends SelfActionPlayer<Card, Player>,
+    Game extends ActionGame<Card, Player>, Name extends string, Source extends Card & ActionCard = Card & ActionCard> = AbilityContext<Game, Player, Source,
+        PlayTypeAbility<Card, Player, Game, Name, Source>, Record<string, unknown>, Record<Name | 'target', Card>>;
 export interface ActionRestriction<Card extends SelectableCard, Context> {
     card?: Card | null;
     gameAction?: ActionNames | ((card: Card, context: Context) => ActionNames);
@@ -44,18 +44,18 @@ export interface CardActionMenu<Arg> {
     disabled: boolean;
     menuIcon: AbilityContext['disableIcon'];
 }
-export type CardActionProperties<Card extends ActionCard, Player extends SelfActionPlayer<Card, Player>,
-    Game extends ActionGame<Card, Player>, Name extends string> =
-    AbilityDefinitionProperties<Card, Player, CardActionContext<Card, Player, Game, Name>,
-        BaseAbility<Card, Player, CardActionContext<Card, Player, Game, Name>, Name>, Name> & {
+export type CardActionProperties<Card extends SelectableCard, Player extends SelfActionPlayer<Card, Player>,
+    Game extends ActionGame<Card, Player>, Name extends string, Source extends Card & ActionCard = Card & ActionCard> =
+    AbilityDefinitionProperties<Card, Player, CardActionContext<Card, Player, Game, Name, Source>,
+        BaseAbility<Card, Player, CardActionContext<Card, Player, Game, Name, Source>, Name>, Name> & {
             title?: string;
             playType?: ActionPlayType | ActionPlayType[];
             triggeringPlayer?: TriggeringPlayer;
-            condition?: (context: CardActionContext<Card, Player, Game, Name>) => unknown;
-            ifCondition?: (context: CardActionContext<Card, Player, Game, Name>) => unknown;
-            ifFailMessage?: AbilityMessageSpec<CardActionContext<Card, Player, Game, Name>>;
+            condition?: (context: CardActionContext<Card, Player, Game, Name, Source>) => unknown;
+            ifCondition?: (context: CardActionContext<Card, Player, Game, Name, Source>) => unknown;
+            ifFailMessage?: AbilityMessageSpec<CardActionContext<Card, Player, Game, Name, Source>>;
             clickToActivate?: boolean;
-            actionContext?: ActionRestriction<Card, CardActionContext<Card, Player, Game, Name>>;
+            actionContext?: ActionRestriction<Card, CardActionContext<Card, Player, Game, Name, Source>>;
             location?: string | string[];
             limit?: number;
             repeatable?: boolean;

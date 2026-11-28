@@ -14,11 +14,11 @@ const AllowedTypesForPhase: Record<string, readonly ActionPlayType[] | undefined
 };
 
 type PlayContext<Card extends SelectableCard, Player extends Omit<ChoosingPlayer<Card>, 'getOpponent'> & {getOpponent(): Player} & PlayTypePlayer<Card>,
-    Game extends PlayTypeGame<Card, Player>, Name extends string> = AbilityContext<Game, Player, Card,
-        PlayTypeAbility<Card, Player, Game, Name>, Record<string, unknown>, Record<Name | 'target', Card>>;
+    Game extends PlayTypeGame<Card, Player>, Name extends string, Source extends Card = Card> = AbilityContext<Game, Player, Source,
+        PlayTypeAbility<Card, Player, Game, Name, Source>, Record<string, unknown>, Record<Name | 'target', Card>>;
 type PlayProperties<Card extends SelectableCard, Player extends Omit<ChoosingPlayer<Card>, 'getOpponent'> & {getOpponent(): Player} & PlayTypePlayer<Card>,
-    Game extends PlayTypeGame<Card, Player>, Name extends string> = AbilityDefinitionProperties<Card, Player, PlayContext<Card, Player, Game, Name>,
-        BaseAbility<Card, Player, PlayContext<Card, Player, Game, Name>, Name>, Name> & {
+    Game extends PlayTypeGame<Card, Player>, Name extends string, Source extends Card = Card> = AbilityDefinitionProperties<Card, Player, PlayContext<Card, Player, Game, Name, Source>,
+        BaseAbility<Card, Player, PlayContext<Card, Player, Game, Name, Source>, Name>, Name> & {
             playType?: ActionPlayType | ActionPlayType[];
             triggeringPlayer?: TriggeringPlayer;
         };
@@ -28,13 +28,13 @@ interface DefaultPlayPlayer<Card> extends Omit<ChoosingPlayer<Card>, 'getOpponen
 
 class PlayTypeAbility<Card extends SelectableCard = SelectableCard,
     Player extends Omit<ChoosingPlayer<Card>, 'getOpponent'> & {getOpponent(): Player} & PlayTypePlayer<Card> = DefaultPlayPlayer<Card>,
-    Game extends PlayTypeGame<Card, Player> = PlayTypeGame<Card, Player>, Name extends string = string>
-    extends BaseAbility<Card, Player, PlayContext<Card, Player, Game, Name>, Name> {
+    Game extends PlayTypeGame<Card, Player> = PlayTypeGame<Card, Player>, Name extends string = string, Source extends Card = Card>
+    extends BaseAbility<Card, Player, PlayContext<Card, Player, Game, Name, Source>, Name> {
     game: Game;
-    card: Card;
+    card: Source;
     triggeringPlayer: TriggeringPlayer;
     playType: 'any' | ActionPlayType[];
-    constructor(game: Game, card: Card, properties: PlayProperties<Card, Player, Game, Name>) {
+    constructor(game: Game, card: Source, properties: PlayProperties<Card, Player, Game, Name, Source>) {
         super(properties);
         this.game = game;
         this.card = card;
@@ -86,7 +86,7 @@ class PlayTypeAbility<Card extends SelectableCard = SelectableCard,
         return !player.isSpectator() && player.isAllowed(this.card, this.triggeringPlayer);
     }
 
-    meetsRequirements(context: PlayContext<Card, Player, Game, Name>): boolean | Card | undefined {
+    meetsRequirements(context: PlayContext<Card, Player, Game, Name, Source>): boolean | Card | undefined {
         if(!super.meetsRequirements(context)) {
             return false;
         }
@@ -112,7 +112,7 @@ class PlayTypeAbility<Card extends SelectableCard = SelectableCard,
     }
 
     createContext(player: Player) {
-        return new AbilityContext<Game, Player, Card, this, Record<string, unknown>, Record<Name | 'target', Card>>({
+        return new AbilityContext<Game, Player, Source, this, Record<string, unknown>, Record<Name | 'target', Card>>({
             ability: this,
             game: this.game,
             player: player,

@@ -5,6 +5,7 @@ import EventRegistrar = require('./eventregistrar.js');
 import HandlerGameActionWrapper = require('./GameActions/HandlerGameActionWrapper.js');
 import PlayTypeAbility = require('./playTypeAbility.js');
 
+import type {SelectableCard} from './types/selectors.js';
 import type {AbilityCost, AbilityGameAction} from './types/abilityDefinitions.js';
 import type {ActionCard, ActionPlayer, SelfActionPlayer, ActionGame, CardActionContext, CardActionProperties, CardActionMenu} from './types/cardActions.js';
 
@@ -43,20 +44,20 @@ const CardTypesForShootout = ['dude', 'goods', 'spell'];
  *                Default is 'controller', other possible values are 'owner' or 'any'
  * @property {(context: AbilityContext) => boolean} handler
 */
-class CardAction<Card extends ActionCard = ActionCard,
+class CardAction<Card extends SelectableCard = ActionCard,
     Player extends SelfActionPlayer<Card, Player> = ActionPlayer<Card>,
-    Game extends ActionGame<Card, Player> = ActionGame<Card, Player>, Name extends string = string>
-    extends PlayTypeAbility<Card, Player, Game, Name> {
+    Game extends ActionGame<Card, Player> = ActionGame<Card, Player>, Name extends string = string, Source extends Card & ActionCard = Card & ActionCard>
+    extends PlayTypeAbility<Card, Player, Game, Name, Source> {
     title: string | undefined;
-    condition: CardActionProperties<Card, Player, Game, Name>['condition'];
-    ifCondition: CardActionProperties<Card, Player, Game, Name>['ifCondition'];
-    ifFailMessage: CardActionProperties<Card, Player, Game, Name>['ifFailMessage'];
+    condition: CardActionProperties<Card, Player, Game, Name, Source>['condition'];
+    ifCondition: CardActionProperties<Card, Player, Game, Name, Source>['ifCondition'];
+    ifFailMessage: CardActionProperties<Card, Player, Game, Name, Source>['ifFailMessage'];
     clickToActivate: boolean;
-    actionContext: CardActionProperties<Card, Player, Game, Name>['actionContext'];
+    actionContext: CardActionProperties<Card, Player, Game, Name, Source>['actionContext'];
     location: string[];
     events: EventRegistrar<{onBeginRound(): void}>;
-    activationContexts: CardActionContext<Card, Player, Game, Name>[];
-    constructor(game: Game, card: Card, properties: CardActionProperties<Card, Player, Game, Name>, isJob = false) {
+    activationContexts: CardActionContext<Card, Player, Game, Name, Source>[];
+    constructor(game: Game, card: Source, properties: CardActionProperties<Card, Player, Game, Name, Source>, isJob = false) {
         super(game, card, properties);
         this.title = properties.title;
         if(this.isCardAbility()) {
@@ -89,7 +90,7 @@ class CardAction<Card extends ActionCard = ActionCard,
             if(card.getType() !== 'spell' && !isJob && card.getType() !== 'action' && !card.hasKeyword('technique')) {
                 throw new Error('Actions must have a `gameAction` or `handler` property.');
             } else {
-                this.gameAction = new HandlerGameActionWrapper<CardActionContext<Card, Player, Game, Name>>({ handler: () => true });
+                this.gameAction = new HandlerGameActionWrapper<CardActionContext<Card, Player, Game, Name, Source>>({ handler: () => true });
             }
         }
     }
@@ -120,7 +121,7 @@ class CardAction<Card extends ActionCard = ActionCard,
         return this.isLocationValid(this.card.location);
     }
 
-    allowGameAction(context: CardActionContext<Card, Player, Game, Name>) {
+    allowGameAction(context: CardActionContext<Card, Player, Game, Name, Source>) {
         if(!this.requireGameAction().allow(context)) {
             return false;
         }
@@ -142,7 +143,7 @@ class CardAction<Card extends ActionCard = ActionCard,
         });
     }
 
-    meetsRequirements(context: CardActionContext<Card, Player, Game, Name>): boolean | Card | undefined {
+    meetsRequirements(context: CardActionContext<Card, Player, Game, Name, Source>): boolean | Card | undefined {
         if(!super.meetsRequirements(context)) {
             return false;
         }
@@ -220,7 +221,7 @@ class CardAction<Card extends ActionCard = ActionCard,
         return true;
     }
 
-    executeHandler(context: CardActionContext<Card, Player, Game, Name>) {
+    executeHandler(context: CardActionContext<Card, Player, Game, Name, Source>) {
         super.executeHandler(context);
         this.usage.increment();
     }
