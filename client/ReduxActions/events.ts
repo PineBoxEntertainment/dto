@@ -1,6 +1,6 @@
 import type { AppAction } from '../reducers/actions';
 import type { ApiRequest } from './types';
-import type { EventData } from '../contracts/data';
+import type { EventWrite } from '../contracts/api';
 export function loadEvents(): ApiRequest {
     return {
         types: ['REQUEST_EVENTS', 'RECEIVE_EVENTS'],
@@ -30,7 +30,7 @@ export function deleteEvent(eventId: string): ApiRequest {
     };
 }
 
-export function saveEvent(event: EventData): ApiRequest {
+export function saveEvent(event: EventWrite): ApiRequest {
     const str = JSON.stringify({
         event
     });

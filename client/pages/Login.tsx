@@ -1,5 +1,7 @@
+import type { RootState } from '../reducers';
+import type { BoundActions } from 'react-redux';
+import TimedComponent from '../Components/Site/TimedComponent';
 import React from 'react';
-import PropTypes from 'prop-types';
 import { connect } from 'react-redux';
 
 import Link from '../Components/Site/Link';
@@ -8,27 +10,35 @@ import Panel from '../Components/Site/Panel';
 import Form from '../Components/Form/Form';
 import * as actions from '../actions';
 
-class Login extends React.Component {
-    constructor() {
-        super();
+type OwnProps = object;
+type Props = ReturnType<typeof mapStateToProps> & BoundActions<typeof actions> & OwnProps;
+type State = object;
+class Login extends TimedComponent<Props, State> {
+    static displayName = 'Login';
+    constructor(props: Props) {
+        super(props);
 
         this.onLogin = this.onLogin.bind(this);
     }
 
-    componentWillReceiveProps(props) {
-        if(props.loggedIn) {
+    componentDidUpdate(previous: Props) {
+        if(!this.isActivePage) {
+            return;
+        }
+        const props = this.props;
+        if(props.loggedIn && !previous.loggedIn) {
             this.props.authenticateSocket();
 
             this.props.navigate('/');
         }
     }
 
-    onLogin(state) {
+    onLogin(state: import('../Components/Form/values').FormValues['login']) {
         this.props.loginAccount({ username: state.username, password: state.password });
     }
 
     render() {
-        let errorBar = this.props.apiSuccess === false ? <AlertPanel type='error' message={ this.props.apiMessage } /> : null;
+        const errorBar = this.props.apiSuccess === false ? <AlertPanel type='error' message={ this.props.apiMessage } /> : null;
 
         return (
             <div className='col-sm-6 col-sm-offset-3'>
@@ -46,22 +56,7 @@ class Login extends React.Component {
     }
 }
 
-Login.displayName = 'Login';
-Login.propTypes = {
-    apiLoading: PropTypes.bool,
-    apiMessage: PropTypes.string,
-    apiSuccess: PropTypes.bool,
-    authenticateSocket: PropTypes.func,
-    loggedIn: PropTypes.bool,
-    loggedInToken: PropTypes.string,
-    loggedInUser: PropTypes.object,
-    login: PropTypes.func,
-    loginAccount: PropTypes.func,
-    navigate: PropTypes.func,
-    socket: PropTypes.object
-};
-
-function mapStateToProps(state) {
+function mapStateToProps(state: RootState) {
     return {
         apiLoading: state.api.LOGIN_ACCOUNT ? state.api.LOGIN_ACCOUNT.loading : undefined,
         apiMessage: state.api.LOGIN_ACCOUNT ?
@@ -69,9 +64,9 @@ function mapStateToProps(state) {
         apiSuccess: state.api.LOGIN_ACCOUNT ? state.api.LOGIN_ACCOUNT.success : undefined,
         loggedIn: state.account.loggedIn,
         loggedInToken: state.auth.token,
-        loggedInUser: state.account.loggedInUser,
+        loggedInUser: state.account.user,
         socket: state.lobby.socket
     };
 }
 
-export default connect(mapStateToProps, actions)(Login);
+export default connect<ReturnType<typeof mapStateToProps>, typeof actions, OwnProps>(mapStateToProps, actions)(Login);

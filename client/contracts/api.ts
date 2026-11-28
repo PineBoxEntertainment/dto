@@ -8,6 +8,13 @@ export interface Credentials {
     password: string;
 }
 
+export interface EventWrite extends Omit<EventData, '_id' | 'name'> {
+    _id?: string;
+    name: string;
+    restricted: string[];
+    banned: string[];
+}
+
 export interface ProfileWrite {
     email: string;
     password?: string;

@@ -1,3 +1,6 @@
+import type { Key } from 'path-to-regexp';
+import type { UserDetails, UserPermissions } from './contracts/data';
+import type { GameState } from './contracts/game';
 import React from 'react';
 import toRegex from 'path-to-regexp';
 import queryString from 'query-string';
@@ -6,13 +9,17 @@ import routes from './routes';
 import NotFound from './pages/NotFound';
 import Unauthorised from './pages/Unauthorised';
 
+export interface RouteContext { pathname: string; search?: string; user?: UserDetails; currentGame?: GameState }
+export interface MatchedRouteContext extends RouteContext { params: Record<string, string | string[] | null | undefined> }
+export interface Route { path: string; permission?: keyof UserPermissions; action: (context: MatchedRouteContext) => React.ReactNode }
 class Router {
+    routes: Route[];
     constructor() {
         this.routes = routes;
     }
 
-    matchUri(path, uri) {
-        const keys = [];
+    matchUri(path: string, uri: string, search = window.location.search) {
+        const keys: Key[] = [];
         const pattern = toRegex(path, keys);
         const match = pattern.exec(uri);
 
@@ -20,38 +27,35 @@ class Router {
             return undefined;
         }
 
-        let params = {};
+        let params: MatchedRouteContext['params'] = {};
 
         for(let i = 1; i < match.length; i++) {
             params[keys[i - 1].name] = match[i] !== undefined ? match[i] : undefined;
         }
 
-        let parsedString = queryString.parse(location.search);
+        const parsedString = queryString.parse(search);
 
         params = Object.assign(params, parsedString);
 
         return params;
     }
 
-    resolvePath(context) {
+    resolvePath(context: RouteContext) {
         for(const route of this.routes) {
             const uri = context.pathname;
-            const params = this.matchUri(route.path, uri);
+            const params = this.matchUri(route.path, uri, context.search);
 
             if(!params) {
                 continue;
             }
 
+            if(route.permission && !context.user?.permissions[route.permission]) {
+                return <Unauthorised />;
+            }
             const result = route.action({ ...context, params });
-
             if(!result) {
                 continue;
             }
-
-            if(route.permission && (!context.user || !context.user.permissions[route.permission])) {
-                return <Unauthorised />;
-            }
-
             return result;
         }
 

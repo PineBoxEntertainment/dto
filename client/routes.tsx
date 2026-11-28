@@ -1,3 +1,4 @@
+import type { Route } from './Router';
 
 import React from 'react';
 import Login from './pages/Login';
@@ -26,14 +27,19 @@ import BanlistAdmin from './pages/BanlistAdmin';
 import EventsAdmin from './pages/EventsAdmin';
 import EditEvent from './pages/EventsAdmin/EditEvent';
 
-const routes = [
+function scalar(value: string | string[] | null | undefined): string | undefined {
+    return typeof value === 'string' ? value : undefined;
+}
+// The editor route wrapper is converted with the deck batch (4.3).
+const DeckEditRoute: React.ComponentType<{ deckId?: string }> = EditDeck;
+const routes: Route[] = [
     { path: '/', action: () => <Lobby key='lobby' /> },
     { path: '/about', action: () => <About key='about' /> },
-    { path: '/activation', action: context => <Activation key='activation' id={ context.params.id } token={ context.params.token } /> },
+    { path: '/activation', action: context => <Activation key='activation' id={ scalar(context.params.id) } token={ scalar(context.params.token) } /> },
     { path: '/blocklist', action: () => <BlockList key='blocklist' /> },
     { path: '/decks', action: () => <Decks key='decks' /> },
     { path: '/decks/add', action: () => <AddDeck key='adddecks' /> },
-    { path: '/decks/edit/:id([a-f\\d]{24})', action: context => <EditDeck key='editdeck' deckId={ context.params.id } /> },
+    { path: '/decks/edit/:id([a-f\\d]{24})', action: context => <DeckEditRoute key='editdeck' deckId={ scalar(context.params.id) } /> },
     { path: '/forgot', action: () => <ForgotPassword key='forgotpassword' /> },
     { path: '/how-to-play', action: () => <HowToPlay key='howtoplay' /> },
     { path: '/login', action: () => <Login key='login' /> },
@@ -42,16 +48,16 @@ const routes = [
     { path: '/play', action: context => (context.currentGame && context.currentGame.started) ? <GameBoard key='gameboard' /> : <GameLobby key='gamelobby' /> },
     { path: '/profile', action: () => <Profile key='profile' /> },
     { path: '/register', action: () => <Register key='register' /> },
-    { path: '/reset-password', action: context => <ResetPassword key='resetpassword' id={ context.params.id } token={ context.params.token } /> },
+    { path: '/reset-password', action: context => <ResetPassword key='resetpassword' id={ scalar(context.params.id) } token={ scalar(context.params.token) } /> },
     { path: '/security', action: () => <Security key='security' /> },
     { path: '/users', action: () => <UserAdmin key='useradmin' />, permission: 'canManageUsers' },
     { path: '/nodes', action: () => <NodesAdmin key='nodesadmin' />, permission: 'canManageNodes' },
     { path: '/privacy', action: () => <Privacy key='privacy' /> },
     { path: '/admin/motd', action: () => <MotdAdmin key='motdadmin' />, permission: 'canManageMotd' },
-    { path: '/banlist', action: () => <BanlistAdmin key='banlist' permission='canManageBanlist' /> },
-    { path: '/events', action: () => <EventsAdmin key='events' /> },
-    { path: '/events/add', action: () => <EditEvent key='eventsadd' /> },
-    { path: '/events/:id', action: context => <EditEvent eventId={ context.params.id } key='eventsedit' /> }
+    { path: '/banlist', permission: 'canManageBanlist', action: () => <BanlistAdmin key='banlist' /> },
+    { path: '/events', permission: 'canManageEvents', action: () => <EventsAdmin key='events' /> },
+    { path: '/events/add', permission: 'canManageEvents', action: () => <EditEvent key='eventsadd' /> },
+    { path: '/events/:id', permission: 'canManageEvents', action: context => <EditEvent eventId={ scalar(context.params.id) } key={ 'eventsedit-' + scalar(context.params.id) } /> }
 ];
 
 export default routes;

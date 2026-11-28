@@ -8,10 +8,7 @@ export default function(state: AdminState = { banlist: [] }, action: AppAction):
                 currentUser: undefined
             });
         case 'RECEIVE_FINDUSER': {
-            const user = action.response.user;
-            if(user) {
-                user.linkedAccounts = action.response.linkedAccounts;
-            }
+            const user = action.response.user ? { ...action.response.user, linkedAccounts: action.response.linkedAccounts } : undefined;
 
             return Object.assign({}, state, {
                 currentUser: user

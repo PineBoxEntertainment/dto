@@ -1,5 +1,7 @@
+import type { RootState } from '../reducers';
+import type { BoundActions } from 'react-redux';
+import TimedComponent from '../Components/Site/TimedComponent';
 import React from 'react';
-import PropTypes from 'prop-types';
 import { connect } from 'react-redux';
 
 import ApiStatus from '../Components/Site/ApiStatus';
@@ -9,9 +11,13 @@ import Link from '../Components/Site/Link';
 
 import * as actions from '../actions';
 
-export class Register extends React.Component {
-    constructor() {
-        super();
+type OwnProps = object;
+type Props = ReturnType<typeof mapStateToProps> & BoundActions<typeof actions> & OwnProps;
+type State = { successMessage?: string; enableGravatar: boolean };
+export class Register extends TimedComponent<Props, State> {
+    static displayName = 'Register';
+    constructor(props: Props) {
+        super(props);
 
         this.onRegister = this.onRegister.bind(this);
 
@@ -21,21 +27,25 @@ export class Register extends React.Component {
         };
     }
 
-    componentWillReceiveProps(props) {
-        if(props.accountRegistered) {
+    componentDidUpdate(previous: Props) {
+        if(!this.isActivePage) {
+            return;
+        }
+        const props = this.props;
+        if(props.accountRegistered && !previous.accountRegistered) {
             this.setState({ successMessage: 'Your account was successfully registered.  Please verify your account using the link in the email sent to the address you have provided.' });
 
-            setTimeout(() => {
+            this.later(() => {
                 this.props.navigate('/');
             }, 2000);
         }
     }
 
-    onRegister(state) {
+    onRegister(state: import('../Components/Form/values').FormValues['register']) {
         this.props.registerAccount({ username: state.username, password: state.password, email: state.email, enableGravatar: state.enableGravatar });
     }
 
-    onEnableGravatarChanged(event) {
+    onEnableGravatarChanged(event: React.ChangeEvent<HTMLInputElement>) {
         this.setState({ enableGravatar: event.target.checked });
     }
 
@@ -52,19 +62,7 @@ export class Register extends React.Component {
     }
 }
 
-Register.displayName = 'Register';
-Register.propTypes = {
-    accountRegistered: PropTypes.bool,
-    apiState: PropTypes.object,
-    navigate: PropTypes.func,
-    register: PropTypes.func,
-    registerAccount: PropTypes.func,
-    registeredToken: PropTypes.string,
-    registeredUser: PropTypes.object,
-    socket: PropTypes.object
-};
-
-function mapStateToProps(state) {
+function mapStateToProps(state: RootState) {
     return {
         accountRegistered: state.account.registered,
         apiState: state.api.REGISTER_ACCOUNT,
@@ -72,4 +70,4 @@ function mapStateToProps(state) {
     };
 }
 
-export default connect(mapStateToProps, actions)(Register);
+export default connect<ReturnType<typeof mapStateToProps>, typeof actions, OwnProps>(mapStateToProps, actions)(Register);

@@ -44,6 +44,12 @@ test('auth persists and removes the existing token storage keys', () => {
     expect(localStorage.getItem('refreshToken')).toBeNull();
 });
 
+test('signing in again resets the previous logout marker', () => {
+    const loggedOut = rootReducer(undefined, { type: 'ACCOUNT_LOGGEDOUT', response: {} });
+    const user = { username: 'alice', email: 'alice@example.test', settings: {}, permissions: {}, avatarLink: '', discord: {}, blockList: [] };
+    expect(rootReducer(loggedOut, { type: 'ACCOUNT_AUTH_VERIFIED', response: { user } }).account.loggedOut).toBe(false);
+});
+
 test('lobby reconnecting action changes the connection flags', () => {
     expect(lobby({ ...initialLobby, connected: true }, { type: 'LOBBY_RECONNECTING' }))
         .toMatchObject({ connecting: true, connected: false });

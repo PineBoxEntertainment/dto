@@ -1,5 +1,7 @@
+import type { RootState } from '../reducers';
+import type { BoundActions } from 'react-redux';
+import TimedComponent from '../Components/Site/TimedComponent';
 import React from 'react';
-import PropTypes from 'prop-types';
 import { connect } from 'react-redux';
 import ReCAPTCHA from 'react-google-recaptcha';
 
@@ -9,9 +11,13 @@ import Form from '../Components/Form/Form';
 
 import * as actions from '../actions';
 
-class ForgotPassword extends React.Component {
-    constructor() {
-        super();
+type OwnProps = object;
+type Props = ReturnType<typeof mapStateToProps> & BoundActions<typeof actions> & OwnProps;
+type State = { captcha: string };
+class ForgotPassword extends TimedComponent<Props, State> {
+    static displayName = 'ForgotPassword';
+    constructor(props: Props) {
+        super(props);
 
         this.state = {
             captcha: ''
@@ -20,17 +26,17 @@ class ForgotPassword extends React.Component {
         this.onSubmit = this.onSubmit.bind(this);
     }
 
-    onCaptchaChange(value) {
-        this.setState({ captcha: value });
+    onCaptchaChange(value: string | null) {
+        this.setState({ captcha: value || '' });
     }
 
-    onSubmit(state) {
+    onSubmit(state: import('../Components/Form/values').FormValues['forgotpassword']) {
         this.props.forgotPassword({ username: state.username, captcha: this.state.captcha });
     }
 
     render() {
-        let errorBar = this.props.apiSuccess === false ? <AlertPanel type='error' message={ this.props.apiMessage } /> : null;
-        let successBar = this.props.apiSuccess ? <AlertPanel type='success' message='Your request was submitted.  If the username you entered is registered with the site, an email will be sent to the address registered on the account, detailing what to do next.' /> : null;
+        const errorBar = this.props.apiSuccess === false ? <AlertPanel type='error' message={ this.props.apiMessage } /> : null;
+        const successBar = this.props.apiSuccess ? <AlertPanel type='success' message='Your request was submitted.  If the username you entered is registered with the site, an email will be sent to the address registered on the account, detailing what to do next.' /> : null;
 
         if(this.props.apiSuccess) {
             return <div className='col-sm-6 col-sm-offset-3'>{ successBar }</div>;
@@ -45,7 +51,7 @@ class ForgotPassword extends React.Component {
                         <Form name='forgotpassword' buttonClass='col-sm-offset-2 col-sm-3' buttonText='Submit' onSubmit={ this.onSubmit } apiLoading={ this.props.apiLoading }>
                             <div className='form-group'>
                                 <div className='col-sm-offset-2 col-sm-3'>
-                                    <ReCAPTCHA ref='recaptcha' sitekey='6LfqD6AaAAAAAHjKTaVofPrHAOJKL6JQQpWZd3M-' theme='dark' onChange={ this.onCaptchaChange.bind(this) } />
+                                    <ReCAPTCHA sitekey='6LfqD6AaAAAAAHjKTaVofPrHAOJKL6JQQpWZd3M-' theme='dark' onChange={ this.onCaptchaChange.bind(this) } />
                                 </div>
                             </div>
                         </Form>
@@ -55,18 +61,7 @@ class ForgotPassword extends React.Component {
     }
 }
 
-ForgotPassword.displayName = 'ForgotPassword';
-ForgotPassword.propTypes = {
-    apiLoading: PropTypes.bool,
-    apiMessage: PropTypes.string,
-    apiSuccess: PropTypes.bool,
-    forgotPassword: PropTypes.func,
-    login: PropTypes.func,
-    navigate: PropTypes.func,
-    socket: PropTypes.object
-};
-
-function mapStateToProps(state) {
+function mapStateToProps(state: RootState) {
     return {
         apiLoading: state.api.FORGOTPASSWORD_ACCOUNT ? state.api.FORGOTPASSWORD_ACCOUNT.loading : undefined,
         apiMessage: state.api.FORGOTPASSWORD_ACCOUNT ? state.api.FORGOTPASSWORD_ACCOUNT.message : undefined,
@@ -75,4 +70,4 @@ function mapStateToProps(state) {
     };
 }
 
-export default connect(mapStateToProps, actions)(ForgotPassword);
+export default connect<ReturnType<typeof mapStateToProps>, typeof actions, OwnProps>(mapStateToProps, actions)(ForgotPassword);

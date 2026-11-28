@@ -1,5 +1,7 @@
+import type { RootState } from '../reducers';
+import type { BoundActions } from 'react-redux';
+import TimedComponent from '../Components/Site/TimedComponent';
 import React from 'react';
-import PropTypes from 'prop-types';
 import { connect } from 'react-redux';
 
 import Panel from '../Components/Site/Panel';
@@ -7,13 +9,18 @@ import TextArea from '../Components/Form/TextArea';
 import RadioGroup from '../Components/Form/RadioGroup';
 import * as actions from '../actions';
 
-class MotdAdmin extends React.Component {
-    constructor(props) {
+type OwnProps = object;
+type Props = ReturnType<typeof mapStateToProps> & BoundActions<typeof actions> & OwnProps;
+type State = { motdText?: string; selectedMotdType: string };
+class MotdAdmin extends TimedComponent<Props, State> {
+    static displayName = 'MotdAdmin';
+    declare motdTypes: { value: string; label: string }[];
+    constructor(props: Props) {
         super(props);
 
         this.state = {
-            motdText: props.motd && props.motd.message,
-            selectedMotdType: props.motd ? props.motd.motdType : 'info'
+            motdText: props.motd?.message || '',
+            selectedMotdType: props.motd?.motdType || 'info'
         };
 
         this.motdTypes = [
@@ -27,19 +34,26 @@ class MotdAdmin extends React.Component {
         this.onSaveClick = this.onSaveClick.bind(this);
     }
 
-    componentWillReceiveProps(props) {
-        this.setState({ motdText: props.motd && props.motd.message, selectedMotdType: props.motd ? props.motd.motdType : 'info' });
+    componentDidUpdate(previous: Props) {
+        if(!this.isActivePage) {
+            return;
+        }
+        const props = this.props;
+        if(previous.motd === props.motd) {
+            return;
+        }
+        this.setState({ motdText: props.motd?.message || '', selectedMotdType: props.motd?.motdType || 'info' });
     }
 
-    onMotdTextChange(event) {
+    onMotdTextChange(event: React.ChangeEvent<HTMLTextAreaElement>) {
         this.setState({ motdText: event.target.value });
     }
 
-    onMotdTypeChange(value) {
+    onMotdTypeChange(value: string) {
         this.setState({ selectedMotdType: value });
     }
 
-    onSaveClick(event) {
+    onSaveClick(event: React.MouseEvent<HTMLButtonElement>) {
         event.preventDefault();
 
         this.props.sendSocketMessage('motd', { message: this.state.motdText, motdType: this.state.selectedMotdType });
@@ -60,16 +74,10 @@ class MotdAdmin extends React.Component {
     }
 }
 
-MotdAdmin.displayName = 'MotdAdmin';
-MotdAdmin.propTypes = {
-    motd: PropTypes.object,
-    sendSocketMessage: PropTypes.func
-};
-
-function mapStateToProps(state) {
+function mapStateToProps(state: RootState) {
     return {
         motd: state.lobby.motd
     };
 }
 
-export default connect(mapStateToProps, actions)(MotdAdmin);
+export default connect<ReturnType<typeof mapStateToProps>, typeof actions, OwnProps>(mapStateToProps, actions)(MotdAdmin);

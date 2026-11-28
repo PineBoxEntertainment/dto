@@ -1,5 +1,7 @@
+import type { RootState } from '../reducers';
+import type { BoundActions } from 'react-redux';
+import TimedComponent from '../Components/Site/TimedComponent';
 import React from 'react';
-import PropTypes from 'prop-types';
 import { connect } from 'react-redux';
 import moment from 'moment';
 import { toastr } from 'react-redux-toastr';
@@ -8,8 +10,12 @@ import AlertPanel from '../Components/Site/AlertPanel';
 import Panel from '../Components/Site/Panel';
 import * as actions from '../actions';
 
-class Security extends React.Component {
-    constructor(props) {
+type OwnProps = object;
+type Props = ReturnType<typeof mapStateToProps> & BoundActions<typeof actions> & OwnProps;
+type State = { detailsLoaded: boolean };
+class Security extends TimedComponent<Props, State> {
+    static displayName = 'Security';
+    constructor(props: Props) {
         super(props);
 
         this.state = {
@@ -17,7 +23,8 @@ class Security extends React.Component {
         };
     }
 
-    componentWillMount() {
+    componentDidMount() {
+        this.props.clearSessionStatus();
         if(this.props.user) {
             this.props.loadActiveSessions(this.props.user);
 
@@ -25,7 +32,14 @@ class Security extends React.Component {
         }
     }
 
-    componentWillReceiveProps(props) {
+    componentDidUpdate(previous: Props) {
+        if(!this.isActivePage) {
+            return;
+        }
+        const props = this.props;
+        if(props.sessionRemoved && !previous.sessionRemoved) {
+            this.later(() => this.props.clearSessionStatus(), 5000);
+        }
         if(!this.state.detailsLoaded && props.user) {
             this.props.loadActiveSessions(props.user);
 
@@ -33,7 +47,7 @@ class Security extends React.Component {
         }
     }
 
-    onRemoveClick(session, event) {
+    onRemoveClick(session: import('../reducers/state').Session, event: React.MouseEvent<HTMLAnchorElement>) {
         event.preventDefault();
 
         if(!this.props.user) {
@@ -42,7 +56,9 @@ class Security extends React.Component {
 
         toastr.confirm('Are you sure you want to remove this session?  It will be logged out and any games in progress may be abandonded.', {
             onOk: () => {
-                this.props.removeSession(this.props.user.username, session.id);
+                if(this.props.user) {
+                    this.props.removeSession(this.props.user.username, session.id);
+                }
             }
         });
     }
@@ -52,15 +68,12 @@ class Security extends React.Component {
         let successPanel;
 
         if(this.props.sessionRemoved) {
-            setTimeout(() => {
-                this.props.clearSessionStatus();
-            }, 5000);
             successPanel = (
                 <AlertPanel message='Session removed successfully' type={ 'success' } />
             );
         }
 
-        let sessions = this.props.sessions ? this.props.sessions.map(session => {
+        const sessions = this.props.sessions ? this.props.sessions.map(session => {
             return (
                 <tr key={ session.id }>
                     <td>{ session.ip }</td>
@@ -69,7 +82,7 @@ class Security extends React.Component {
                 </tr>
             );
         }) : null;
-        let table = (this.props.sessions && this.props.sessions.length === 0) ? <div>You have no active sessions.  This shouldn't really happen.</div> : (
+        const table = (this.props.sessions && this.props.sessions.length === 0) ? <div>You have no active sessions.  This shouldn't really happen.</div> : (
             <table className='table table-striped'>
                 <thead>
                     <tr>
@@ -106,26 +119,14 @@ class Security extends React.Component {
     }
 }
 
-Security.displayName = 'Security';
-Security.propTypes = {
-    apiError: PropTypes.string,
-    clearSessionStatus: PropTypes.func,
-    loadActiveSessions: PropTypes.func,
-    loading: PropTypes.bool,
-    removeSession: PropTypes.func,
-    sessionRemoved: PropTypes.bool,
-    sessions: PropTypes.array,
-    user: PropTypes.object
-};
-
-function mapStateToProps(state) {
+function mapStateToProps(state: RootState) {
     return {
-        apiError: state.api.message,
-        loading: state.api.loading,
+        apiError: state.api.REQUEST_SESSIONS?.message,
+        loading: state.api.REQUEST_SESSIONS?.loading,
         sessionRemoved: state.user.sessionRemoved,
         sessions: state.user.sessions,
         user: state.account.user
     };
 }
 
-export default connect(mapStateToProps, actions)(Security);
+export default connect<ReturnType<typeof mapStateToProps>, typeof actions, OwnProps>(mapStateToProps, actions)(Security);

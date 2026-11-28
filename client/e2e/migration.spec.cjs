@@ -15,16 +15,19 @@ const test = base.extend({
 test.beforeEach(async ({ context }) => {
     await context.route('**/*', route => {
         const url = new URL(route.request().url());
+        if(url.pathname.startsWith('/img/avatar/')) {
+            return route.fulfill({ contentType: 'image/png', body: Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aWTkAAAAASUVORK5CYII=', 'base64') });
+        }
         return url.hostname === '127.0.0.1' ? route.continue() : route.fulfill({ body: '', contentType: 'text/plain' });
     });
 });
 
-async function login(page) {
+async function login(page, username = 'client_e2e') {
     await page.goto('/login');
-    await page.getByLabel('Username', { exact: true }).fill('client_e2e');
+    await page.getByLabel('Username', { exact: true }).fill(username);
     await page.getByLabel('Password', { exact: true }).fill(process.env.TOWNSQUARE_E2E_PASSWORD);
     await page.getByRole('button', { name: 'Log In', exact: true }).click();
-    await expect(page.locator('.navbar')).toContainText('client_e2e');
+    await expect(page.locator('.navbar')).toContainText(username);
 }
 
 test('anonymous lobby loads with current metadata and disabled game creation', async ({ page }) => {
@@ -77,6 +80,60 @@ test('logout clears stored credentials and reconnects an anonymous lobby', async
     expect(await page.evaluate(() => [localStorage.getItem('token'), localStorage.getItem('refreshToken')])).toEqual([null, null]);
     await page.getByRole('link', { name: 'Play', exact: true }).click();
     await expect(page.getByRole('button', { name: 'New Game', exact: true })).toBeDisabled();
+});
+
+test('profile save, session listing and block-list changes work with the running server', async ({ page }) => {
+    await login(page);
+    await page.goto('/profile');
+    const email = page.getByLabel('Email Address', { exact: true });
+    await expect(email).toHaveValue('client_e2e@example.invalid');
+    await email.fill('updated-client@example.invalid');
+    await page.getByRole('button', { name: 'Save', exact: true }).click();
+    await expect(page.getByText('Profile saved successfully.', { exact: false })).toBeVisible();
+    await page.reload();
+    await expect(page.getByLabel('Email Address', { exact: true })).toHaveValue('updated-client@example.invalid');
+    await page.goto('/security');
+    await expect(page.getByText('Active Sessions', { exact: true })).toBeVisible();
+    await expect(page.locator('tbody tr').first()).toBeVisible();
+    await page.goto('/blocklist');
+    await page.getByLabel('Username', { exact: true }).fill('blocked_e2e');
+    await page.getByRole('button', { name: 'Add', exact: true }).click();
+    const blocked = page.getByRole('row').filter({ hasText: 'blocked_e2e' });
+    await expect(blocked).toBeVisible();
+    await blocked.getByRole('link').click();
+    await expect(blocked).toHaveCount(0);
+});
+
+test('protected administration routes reject a user without permissions', async ({ page }) => {
+    await login(page);
+    for(const route of ['/news', '/users', '/nodes', '/banlist', '/events', '/events/add']) {
+        await page.goto(route);
+        await expect(page.getByText('Sorry, you are not authorised to view that page.', { exact: true })).toBeVisible();
+    }
+});
+
+test('administrator can inspect users/nodes and create, edit and delete an event', async ({ page }) => {
+    await login(page, 'probe_e2e');
+    await page.goto('/nodes');
+    await expect(page.getByRole('cell', { name: 'node1', exact: true })).toBeVisible();
+    await page.goto('/users');
+    await page.getByLabel('Search for a user', { exact: true }).fill('client_e2e');
+    await page.getByRole('button', { name: 'Search', exact: true }).click();
+    await expect(page.getByText('client_e2e - User details', { exact: true })).toBeVisible();
+    await page.goto('/events/add');
+    await page.getByLabel('Event Name', { exact: true }).fill('Migration browser event');
+    await page.getByRole('button', { name: 'Save', exact: true }).click();
+    let row = page.getByRole('row').filter({ hasText: 'Migration browser event' });
+    await expect(row).toBeVisible();
+    await row.getByRole('button', { name: 'Edit', exact: true }).click();
+    await expect(page.getByRole('button', { name: 'Save', exact: true })).toHaveCount(1);
+    await expect(page.getByLabel('Event Name', { exact: true })).toHaveValue('Migration browser event');
+    await page.getByLabel('Event Name', { exact: true }).fill('Migration edited event');
+    await page.getByRole('button', { name: 'Save', exact: true }).click();
+    row = page.getByRole('row').filter({ hasText: 'Migration edited event' });
+    await expect(row).toBeVisible();
+    await row.getByRole('button', { name: 'Delete', exact: true }).click();
+    await expect(row).toHaveCount(0);
 });
 
 test('deck selection starts a real game through lobby and game sockets', async ({ page }) => {

@@ -1,5 +1,7 @@
+import type { RootState } from '../reducers';
+import type { BoundActions } from 'react-redux';
+import TimedComponent from '../Components/Site/TimedComponent';
 import React from 'react';
-import PropTypes from 'prop-types';
 import { connect } from 'react-redux';
 import moment from 'moment';
 
@@ -10,8 +12,15 @@ import ApiStatus from '../Components/Site/ApiStatus';
 
 import * as actions from '../actions';
 
-class UserAdmin extends React.Component {
-    constructor(props) {
+type OwnProps = object;
+type Props = ReturnType<typeof mapStateToProps> & BoundActions<typeof actions> & OwnProps;
+interface UserAdminState { permissions: import('../contracts/data').UserPermissions; disabled?: boolean; verified?: boolean; username: string; successMessage?: string }
+type State = UserAdminState;
+class UserAdmin extends TimedComponent<Props, State> {
+    static displayName = 'UserAdmin';
+    declare defaultPermissions: import('../contracts/data').UserPermissions;
+    declare permissions: { name: keyof import('../contracts/data').UserPermissions; label: string }[];
+    constructor(props: Props) {
         super(props);
 
         this.defaultPermissions = {
@@ -30,8 +39,8 @@ class UserAdmin extends React.Component {
 
         this.state = {
             permissions: this.props.currentUser ? (this.props.currentUser.permissions || this.defaultPermissions) : this.defaultPermissions,
-            disabled: this.props.currentUser ? this.props.currentUser.disabled : false,
-            verified: this.props.currentUser ? this.props.currentUser.verified : false,
+            disabled: !!this.props.currentUser?.disabled,
+            verified: !!this.props.currentUser?.verified,
             username: ''
         };
 
@@ -55,60 +64,63 @@ class UserAdmin extends React.Component {
         this.onFindClick = this.onFindClick.bind(this);
     }
 
-    componentWillReceiveProps(props) {
-        this.setState({
-            permissions: props.currentUser ? (props.currentUser.permissions || this.defaultPermissions) : this.defaultPermissions,
-            disabled: props.currentUser ? props.currentUser.disabled : false,
-            verified: props.currentUser ? props.currentUser.verified : false
-        });
+    componentDidUpdate(previous: Props) {
+        if(!this.isActivePage) {
+            return;
+        }
+        const props = this.props;
+        if(previous.currentUser !== props.currentUser) {
+            this.setState({
+                permissions: props.currentUser ? (props.currentUser.permissions || this.defaultPermissions) : this.defaultPermissions,
+                disabled: props.currentUser ? props.currentUser.disabled : false,
+                verified: !!props.currentUser?.verified
+            });
+        }
 
-        if(props.userSaved) {
-            setTimeout(() => {
+        if(props.userSaved && !previous.userSaved) {
+            this.later(() => {
                 props.clearUserStatus();
             }, 5000);
             this.setState({ successMessage: 'User saved successfully.' });
-        } else {
+        } else if(previous.userSaved && !props.userSaved) {
             this.setState({ successMessage: undefined });
         }
     }
 
-    onFindClick(state) {
+    onFindClick(state: import('../Components/Form/values').FormValues['userAdmin']) {
         this.props.findUser(state.username);
     }
 
-    onSaveClick(event) {
+    onSaveClick(event: React.MouseEvent<HTMLButtonElement>) {
         event.preventDefault();
 
-        this.props.currentUser.permissions = this.state.permissions;
-        this.props.currentUser.disabled = this.state.disabled;
-        this.props.currentUser.verified = this.state.verified;
-
-        this.props.saveUser(this.props.currentUser);
+        if(this.props.currentUser) {
+            this.props.saveUser({ ...this.props.currentUser, permissions: { ...this.state.permissions },
+                disabled: this.state.disabled, verified: this.state.verified });
+        }
     }
 
-    onClearClick(event) {
+    onClearClick(event: React.MouseEvent<HTMLButtonElement>) {
         event.preventDefault();
 
-        this.props.clearUserSessions(this.props.currentUser.username);
+        if(this.props.currentUser) {
+            this.props.clearUserSessions(this.props.currentUser.username);
+        }
     }
 
-    onPermissionToggle(field, event) {
-        var newState = {};
-        newState.permissions = this.state.permissions;
-
-        newState.permissions[field] = event.target.checked;
-        this.setState(newState);
+    onPermissionToggle(field: keyof import('../contracts/data').UserPermissions, event: React.ChangeEvent<HTMLInputElement>) {
+        this.setState({ permissions: { ...this.state.permissions, [field]: event.currentTarget.checked } });
     }
 
-    onDisabledChanged(event) {
+    onDisabledChanged(event: React.ChangeEvent<HTMLInputElement>) {
         this.setState({ disabled: event.target.checked });
     }
 
-    onVerifiedChanged(event) {
+    onVerifiedChanged(event: React.ChangeEvent<HTMLInputElement>) {
         this.setState({ verified: event.target.checked });
     }
 
-    onLinkedUserClick(name) {
+    onLinkedUserClick(name: string) {
         this.setState({ username: name });
 
         this.props.findUser(name);
@@ -118,9 +130,9 @@ class UserAdmin extends React.Component {
         let renderedUser = null;
 
         if(this.props.currentUser) {
-            let permissions = this.permissions.map(permission => {
+            const permissions = this.permissions.map(permission => {
                 return (<Checkbox key={ permission.name } name={ 'permissions.' + permission.name } label={ permission.label } fieldClass='col-xs-4'
-                    type='checkbox' onChange={ this.onPermissionToggle.bind(this, permission.name) } checked={ this.state.permissions[permission.name] } />);
+                    onChange={ this.onPermissionToggle.bind(this, permission.name) } checked={ this.state.permissions[permission.name] } />);
             });
 
             renderedUser = (
@@ -133,9 +145,9 @@ class UserAdmin extends React.Component {
                                 <dt>Registered:</dt><dd>{ moment(this.props.currentUser.registered).format('YYYY-MM-DD HH:MM') }</dd>
                             </dl>
 
-                            <Checkbox name={ 'disabled' } label='Disabled' fieldClass='col-xs-4' type='checkbox'
+                            <Checkbox name={ 'disabled' } label='Disabled' fieldClass='col-xs-4'
                                 onChange={ this.onDisabledChanged } checked={ this.state.disabled } />
-                            <Checkbox name={ 'verified' } label='Verified' fieldClass='col-xs-4' type='checkbox'
+                            <Checkbox name={ 'verified' } label='Verified' fieldClass='col-xs-4'
                                 onChange={ this.onVerifiedChanged } checked={ this.state.verified } />
                         </Panel>
                         { this.props.currentUser && this.props.currentUser.linkedAccounts &&
@@ -158,7 +170,7 @@ class UserAdmin extends React.Component {
                                     </thead>
                                     <tbody>
                                         { this.props.currentUser.tokens.map(token => {
-                                            return (<tr>
+                                            return (<tr key={ token._id }>
                                                 <td>{ token.ip }</td>
                                                 <td>{ moment(token.lastUsed).format('YYYY-MM-DD HH:MM') }</td>
                                             </tr>);
@@ -179,12 +191,10 @@ class UserAdmin extends React.Component {
             );
         }
 
-        if(this.props.apiState && this.props.apiState.status === 404) {
-            this.props.apiState.message = 'User was not found.';
-        }
+        const apiState = this.props.apiState?.status === 404 ? { ...this.props.apiState, message: 'User was not found.' } : this.props.apiState;
 
         return (<div className='col-sm-offset-2 col-sm-8'>
-            <ApiStatus apiState={ this.props.apiState } successMessage={ this.state.successMessage } />
+            <ApiStatus apiState={ apiState } successMessage={ this.state.successMessage } />
             <Panel title='User administration'>
                 <Form name='userAdmin' apiLoading={ this.props.apiState && this.props.apiState.loading } buttonClass='col-sm-offset-4 col-sm-3' buttonText='Search' onSubmit={ this.onFindClick } />
             </Panel>
@@ -193,30 +203,15 @@ class UserAdmin extends React.Component {
     }
 }
 
-UserAdmin.displayName = 'UserAdmin';
-UserAdmin.propTypes = {
-    apiSaveState: PropTypes.object,
-    apiState: PropTypes.object,
-    clearUserSessions: PropTypes.func,
-    clearUserStatus: PropTypes.func,
-    currentUser: PropTypes.object,
-    findUser: PropTypes.func,
-    loading: PropTypes.bool,
-    saveUser: PropTypes.func,
-    user: PropTypes.object,
-    userSaved: PropTypes.bool
-};
-
-function mapStateToProps(state) {
+function mapStateToProps(state: RootState) {
     return {
         apiSaveState: state.api.SAVE_USER,
         apiState: state.api.REQUEST_FINDUSER,
         currentUser: state.admin.currentUser,
-        loading: state.api.loading,
         user: state.account.user,
         userSaved: state.admin.userSaved
     };
 }
 
-export default connect(mapStateToProps, actions)(UserAdmin);
+export default connect<ReturnType<typeof mapStateToProps>, typeof actions, OwnProps>(mapStateToProps, actions)(UserAdmin);
 

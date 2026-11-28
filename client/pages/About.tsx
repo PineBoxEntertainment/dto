@@ -3,7 +3,7 @@ import React from 'react';
 import Panel from '../Components/Site/Panel';
 import Link from '../Components/Site/Link';
 
-class About extends React.Component {
+class About extends React.Component<object> {
     render() {
         return (
             <div className='col-xs-12 full-height'>
@@ -52,9 +52,5 @@ class About extends React.Component {
         );
     }
 }
-
-About.displayName = 'About';
-About.propTypes = {
-};
 
 export default About;

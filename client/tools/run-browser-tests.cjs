@@ -198,7 +198,8 @@ async function main() {
             NODE_CONFIG: JSON.stringify(configuration), TOWNSQUARE_ROOT: serverRoot,
             TOWNSQUARE_LOG_DIR: path.join(directory, 'application-logs'), HOST: '127.0.0.1', SERVER: 'node1' };
         const lobbyURL = `http://127.0.0.1:${lobbyPort}`;
-        launch('lobby', process.execPath, ['--enable-source-maps', 'dist/index.js'], serverRoot,
+        fs.mkdirSync(path.join(directory, 'public/img/avatar'), { recursive: true });
+        launch('lobby', process.execPath, ['--enable-source-maps', '--require', path.join(root, 'tools/e2e-server-preload.cjs'), path.join(serverRoot, 'dist/index.js')], directory,
             { ...serviceEnv, PORT: String(lobbyPort) }, directory);
         await waitFor('lobby API', async () => (await fetchLocal(`${lobbyURL}/api/cards`)).ok);
         launch('game', process.execPath, ['--enable-source-maps', 'dist/server/gamenode/index.js'], serverRoot,

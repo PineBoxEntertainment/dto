@@ -17,6 +17,7 @@ export default function(state: AccountState = {}, action: AppAction): AccountSta
         case 'ACCOUNT_LOGGEDIN':
             return Object.assign({}, state, {
                 loggedIn: true,
+                loggedOut: false,
                 user: action.response.user
             });
         case 'ACCOUNT_LOGGEDOUT':
@@ -44,6 +45,7 @@ export default function(state: AccountState = {}, action: AppAction): AccountSta
         case 'ACCOUNT_AUTH_VERIFIED':
             return Object.assign({}, state, {
                 loggedIn: true,
+                loggedOut: false,
                 user: action.response.user
             });
         case 'PROFILE_SAVED':

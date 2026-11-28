@@ -18,7 +18,9 @@ module.exports = async function seed(serverRoot, uri, password) {
             username, email: `${username}@example.invalid`, password: passwordHash,
             registered: new Date('2020-01-01'), verified: true, disabled: false,
             enableGravatar: false, settings: {}, blockList: [],
-            permissions: username === 'probe_e2e' ? { canManageNodes: true } : {}
+            permissions: username === 'probe_e2e' ? { canManageNodes: true, canManageEvents: true,
+                canEditNews: true, canManageUsers: true, canManagePermissions: true, canManageBanlist: true,
+                canManageMotd: true } : {}
         })));
         await db.collection('cards').insertMany(source.getCards());
         await db.collection('packs').insertMany(source.getPacks());

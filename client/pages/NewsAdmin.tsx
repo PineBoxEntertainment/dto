@@ -1,5 +1,7 @@
+import type { RootState } from '../reducers';
+import type { BoundActions } from 'react-redux';
+import TimedComponent from '../Components/Site/TimedComponent';
 import React from 'react';
-import PropTypes from 'prop-types';
 import {connect} from 'react-redux';
 import moment from 'moment';
 
@@ -9,8 +11,12 @@ import Panel from '../Components/Site/Panel';
 import ApiStatus from '../Components/Site/ApiStatus';
 import * as actions from '../actions';
 
-class NewsAdmin extends React.Component {
-    constructor(props) {
+type OwnProps = object;
+type Props = ReturnType<typeof mapStateToProps> & BoundActions<typeof actions> & OwnProps;
+type State = { newsText: string; currentRequest: string; successMessage?: string; editText?: string; editItemId?: string };
+class NewsAdmin extends TimedComponent<Props, State> {
+    static displayName = 'NewsAdmin';
+    constructor(props: Props) {
         super(props);
 
         this.state = {
@@ -22,65 +28,74 @@ class NewsAdmin extends React.Component {
         this.onSaveClick = this.onSaveClick.bind(this);
     }
 
-    componentWillMount() {
+    componentDidMount() {
+        this.props.clearNewsStatus();
         this.props.loadNews({ limit: 5, forceLoad: true });
     }
 
-    componentWillReceiveProps(props) {
+    componentDidUpdate(previous: Props) {
+        if(!this.isActivePage) {
+            return;
+        }
+        const props = this.props;
         let clearStatus = false;
-        if(props.newsAdded) {
+        if(props.newsAdded && !previous.newsAdded) {
             clearStatus = true;
             this.setState({ successMessage: 'News item added successfully.' });
         }
 
-        if(props.newsDeleted) {
+        if(props.newsDeleted && !previous.newsDeleted) {
             clearStatus = true;
             this.setState({ successMessage: 'News item deleted successfully.' });
         }
 
-        if(props.newsSaved) {
+        if(props.newsSaved && !previous.newsSaved) {
             clearStatus = true;
             this.setState({ successMessage: 'News item saved successfully.' });
         }
 
         if(clearStatus) {
-            setTimeout(() => {
+            this.later(() => {
                 this.props.clearNewsStatus();
                 this.setState({ successMessage: undefined });
             }, 5000);
         }
     }
 
-    onNewsTextChange(event) {
+    onNewsTextChange(event: React.ChangeEvent<HTMLTextAreaElement | HTMLInputElement>) {
         this.setState({ newsText: event.target.value });
     }
 
-    onEditTextChange(event) {
+    onEditTextChange(event: React.ChangeEvent<HTMLTextAreaElement | HTMLInputElement>) {
         this.setState({ editText: event.target.value });
     }
 
-    onAddNewsClick(state) {
+    onAddNewsClick(state: import('../Components/Form/values').FormValues['newsAdmin']) {
         this.setState({ currentRequest: 'ADD_NEWS' });
         this.props.addNews(state.newsText);
     }
 
-    onDeleteClick(id) {
+    onDeleteClick(id?: string) {
         this.setState({ currentRequest: 'DELETE_NEWS' });
-        this.props.deleteNews(id);
+        if(id) {
+            this.props.deleteNews(id);
+        }
     }
 
-    onEditClick(item) {
+    onEditClick(item: import('../contracts/data').NewsItem) {
         this.setState({ editItemId: item._id, editText: item.text });
     }
 
     onSaveClick() {
-        this.props.saveNews(this.state.editItemId, this.state.editText);
+        if(this.state.editItemId && this.state.editText !== undefined) {
+            this.props.saveNews(this.state.editItemId, this.state.editText);
+        }
         this.setState({ currentRequest: 'SAVE_NEWS', editItemId: undefined, editText: undefined });
     }
 
     render() {
         if(this.props.apiState && this.props.apiState.loading) {
-            return 'Loading news, please wait...';
+            return <div>Loading news, please wait...</div>;
         }
 
         let statusBar;
@@ -100,7 +115,7 @@ class NewsAdmin extends React.Component {
                 break;
         }
 
-        let renderedNews = this.props.news.map(newsItem => {
+        const renderedNews = this.props.news.map(newsItem => {
             return (<tr key={ newsItem._id }>
                 <td>{ moment(newsItem.datePublished).format('YYYY-MM-DD') }</td>
                 <td>{ newsItem.poster }</td>
@@ -148,32 +163,12 @@ class NewsAdmin extends React.Component {
     }
 }
 
-NewsAdmin.displayName = 'NewsAdmin';
-NewsAdmin.propTypes = {
-    addNews: PropTypes.func,
-    apiAddState: PropTypes.object,
-    apiDeleteState: PropTypes.object,
-    apiSaveState: PropTypes.object,
-    apiState: PropTypes.object,
-    clearNewsStatus: PropTypes.func,
-    deleteNews: PropTypes.func,
-    loadNews: PropTypes.func,
-    news: PropTypes.array,
-    newsAdded: PropTypes.bool,
-    newsDeleted: PropTypes.bool,
-    newsSaved: PropTypes.bool,
-    saveNews: PropTypes.func,
-    successMessage: PropTypes.string
-};
-
-function mapStateToProps(state) {
+function mapStateToProps(state: RootState) {
     return {
         apiAddState: state.api.ADD_NEWS,
         apiDeleteState: state.api.DELETE_NEWS,
         apiSaveState: state.api.SAVE_NEWS,
         apiState: state.api.REQUEST_NEWS,
-        loadNews: state.news.loadNews,
-        loading: state.api.loading,
         news: state.news.news,
         newsAdded: state.news.newsAdded,
         newsDeleted: state.news.newsDeleted,
@@ -181,4 +176,4 @@ function mapStateToProps(state) {
     };
 }
 
-export default connect(mapStateToProps, actions)(NewsAdmin);
+export default connect<ReturnType<typeof mapStateToProps>, typeof actions, OwnProps>(mapStateToProps, actions)(NewsAdmin);

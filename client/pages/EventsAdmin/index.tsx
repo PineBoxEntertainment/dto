@@ -1,12 +1,18 @@
+import type { RootState } from '../../reducers';
+import type { BoundActions } from 'react-redux';
+import TimedComponent from '../../Components/Site/TimedComponent';
 import React from 'react';
-import PropTypes from 'prop-types';
 import { connect } from 'react-redux';
 
 import Panel from '../../Components/Site/Panel';
 import * as actions from '../../actions';
 
-class EventsAdmin extends React.Component {
-    constructor(props) {
+type OwnProps = object;
+type Props = ReturnType<typeof mapStateToProps> & BoundActions<typeof actions> & OwnProps;
+type State = { currentRequest: string };
+class EventsAdmin extends TimedComponent<Props, State> {
+    static displayName = 'EventsAdmin';
+    constructor(props: Props) {
         super(props);
 
         this.state = {
@@ -14,18 +20,18 @@ class EventsAdmin extends React.Component {
         };
     }
 
-    componentWillMount() {
+    componentDidMount() {
         this.props.loadEvents();
     }
 
-    handleDeleteClick(id) {
+    handleDeleteClick(id: string) {
         this.setState({ currentRequest: 'DELETE_EVENT' });
         this.props.deleteEvent(id);
     }
 
     render() {
         if(this.props.apiState && this.props.apiState.loading) {
-            return 'Loading events, please wait...';
+            return <div>Loading events, please wait...</div>;
         }
 
         const { events, navigate } = this.props;
@@ -58,21 +64,11 @@ class EventsAdmin extends React.Component {
     }
 }
 
-EventsAdmin.displayName = 'EventsAdmin';
-EventsAdmin.propTypes = {
-    apiState: PropTypes.object,
-    deleteEvent: PropTypes.func,
-    events: PropTypes.array,
-    loadEvents: PropTypes.func,
-    navigate: PropTypes.func
-};
-
-function mapStateToProps(state) {
+function mapStateToProps(state: RootState) {
     return {
         apiState: state.api.REQUEST_EVENTS,
-        events: state.events.events,
-        loadBanlist: state.admin.loadBanlist
+        events: state.events.events
     };
 }
 
-export default connect(mapStateToProps, actions)(EventsAdmin);
+export default connect<ReturnType<typeof mapStateToProps>, typeof actions, OwnProps>(mapStateToProps, actions)(EventsAdmin);

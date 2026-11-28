@@ -1,27 +1,37 @@
+import type { RootState } from '../reducers';
+import type { BoundActions } from 'react-redux';
+import TimedComponent from '../Components/Site/TimedComponent';
 import React from 'react';
-import PropTypes from 'prop-types';
 import { connect } from 'react-redux';
 
 import ApiStatus from '../Components/Site/ApiStatus';
 
 import * as actions from '../actions';
 
-class Logout extends React.Component {
-    constructor(props) {
+type OwnProps = object;
+type Props = ReturnType<typeof mapStateToProps> & BoundActions<typeof actions> & OwnProps;
+type State = { successMessage?: string };
+class Logout extends TimedComponent<Props, State> {
+    static displayName = 'Logout';
+    constructor(props: Props) {
         super(props);
 
         this.state = {};
     }
 
-    componentWillMount() {
+    componentDidMount() {
         this.props.logout();
     }
 
-    componentWillReceiveProps(props) {
-        if(props.loggedOut) {
+    componentDidUpdate(previous: Props) {
+        if(!this.isActivePage) {
+            return;
+        }
+        const props = this.props;
+        if(props.loggedOut && !previous.loggedOut) {
             this.setState({ successMessage: 'You were successfully logged out, redirecting you shortly.' });
 
-            setTimeout(() => {
+            this.later(() => {
                 this.props.navigate('/');
             }, 2000);
         }
@@ -37,19 +47,11 @@ class Logout extends React.Component {
     }
 }
 
-Logout.displayName = 'Logout';
-Logout.propTypes = {
-    apiState: PropTypes.bool,
-    loggedOut: PropTypes.bool,
-    logout: PropTypes.func,
-    navigate: PropTypes.func
-};
-
-function mapStateToProps(state) {
+function mapStateToProps(state: RootState) {
     return {
         apiState: state.api.LOGOUT_ACCOUNT,
         loggedOut: state.account.loggedOut
     };
 }
 
-export default connect(mapStateToProps, actions)(Logout);
+export default connect<ReturnType<typeof mapStateToProps>, typeof actions, OwnProps>(mapStateToProps, actions)(Logout);

@@ -1,5 +1,7 @@
+import type { RootState } from '../reducers';
+import type { BoundActions } from 'react-redux';
+import TimedComponent from '../Components/Site/TimedComponent';
 import React from 'react';
-import PropTypes from 'prop-types';
 import { connect } from 'react-redux';
 import Slider from 'react-bootstrap-slider';
 
@@ -13,8 +15,19 @@ import GameBackgroundOption from '../Components/Profile/GameBackgroundOption';
 import * as actions from '../actions';
 import Avatar from '../Components/Site/Avatar';
 
-class Profile extends React.Component {
-    constructor(props) {
+type OwnProps = object;
+type Props = ReturnType<typeof mapStateToProps> & BoundActions<typeof actions> & OwnProps;
+interface ProfileState {
+    newPassword: string; newPasswordAgain: string; email?: string; successMessage?: string;
+    enableGravatar?: boolean; windowTimer: number; timerSettings: import('../contracts/data').TimerSettings;
+    showBgTexture: boolean; selectedBackground?: string; selectedCardSize?: string;
+}
+type State = ProfileState;
+class Profile extends TimedComponent<Props, State> {
+    static displayName = 'Profile';
+    declare backgrounds: { name: string; label: string; imageUrl: string }[];
+    declare cardSizes: { name: string; label: string }[];
+    constructor(props: Props) {
         super(props);
 
         this.handleSelectBackground = this.handleSelectBackground.bind(this);
@@ -54,78 +67,76 @@ class Profile extends React.Component {
     }
 
     componentDidMount() {
+        this.props.clearProfileStatus();
         this.updateProfile(this.props);
     }
 
-    componentWillReceiveProps(props) {
+    componentDidUpdate(previous: Props) {
+        if(!this.isActivePage) {
+            return;
+        }
+        const props = this.props;
         if(!props.user) {
             return;
         }
 
         // If we haven't previously got any user details, then the api probably just returned now, so set the initial user details
-        if(!this.state.timerSettings) {
+        if(previous.user?.username !== props.user.username) {
             this.updateProfile(props);
         }
 
-        if(props.profileSaved) {
+        if(props.profileSaved && !previous.profileSaved) {
             this.setState({
                 successMessage: 'Profile saved successfully.  Please note settings changed here may only apply at the start of your next game.'
             });
 
             this.updateProfile(props);
 
-            setTimeout(() => {
+            this.later(() => {
+                this.props.clearProfileStatus();
                 this.setState({ successMessage: undefined });
             }, 5000);
         }
     }
 
-    updateProfile(props) {
+    updateProfile(props: Props) {
         if(!props.user) {
             return;
         }
 
         this.setState({
             email: props.user.email,
-            enableGravatar: props.user.enableGravatar,
-            windowTimer: props.user.settings.windowTimer,
-            timerSettings: props.user.settings.timerSettings,
-            showBgTexture: props.user.settings.showBgTexture,
+            enableGravatar: !!props.user.enableGravatar,
+            windowTimer: props.user.settings.windowTimer ?? 10,
+            timerSettings: { ...props.user.settings.timerSettings },
+            showBgTexture: props.user.settings.showBgTexture ?? true,
             selectedBackground: props.user.settings.background,
             selectedCardSize: props.user.settings.cardSize
         });
     }
 
-    onChange(field, event) {
-        var newState = {};
-
-        newState[field] = event.target.value;
-        this.setState(newState);
-    }
-
-    onTimerSettingToggle(field, event) {
-        var newState = {};
-        newState.timerSettings = this.state.timerSettings;
-
-        newState.timerSettings[field] = event.target.checked;
-        if(!field === 'actions' && event.target.checked) {
-            newState.timerSettings.shootoutAbilities = false;
-        }
-        this.setState(newState);
+    onTimerSettingToggle(field: 'actions' | 'shootoutAbilities', event: React.ChangeEvent<HTMLInputElement>) {
+        this.setState({ timerSettings: { ...this.state.timerSettings, [field]: event.currentTarget.checked } });
     }
 
     onBGTextureToggle() {
         this.setState({ showBgTexture: !this.state.showBgTexture });
-    }    
+    }
 
-    onSaveClick(state) {
-        this.setState({ 
-            newPassword: state.newPassword, 
+    onSaveClick(state: import('../Components/Form/values').FormValues['profile']) {
+        this.setState({
+            newPassword: state.newPassword,
             email: state.email,
             successMessage: undefined
         });
 
-        document.getElementsByClassName('wrapper')[0].scrollTop = 0;
+        const wrapper = document.querySelector('.wrapper');
+        if(wrapper) {
+            wrapper.scrollTop = 0;
+        }
+        if(!this.props.user) {
+            return;
+        }
 
         this.props.saveProfile(this.props.user.username, {
             email: state.email,
@@ -141,8 +152,8 @@ class Profile extends React.Component {
         });
     }
 
-    onSlideStop(event) {
-        let value = parseInt(event.target.value);
+    onSlideStop(event: { target: { value: string | number } }) {
+        let value = parseInt(String(event.target.value), 10);
 
         if(isNaN(value)) {
             return;
@@ -159,18 +170,20 @@ class Profile extends React.Component {
         this.setState({ windowTimer: value });
     }
 
-    handleSelectBackground(background) {
+    handleSelectBackground(background: string) {
         this.setState({ selectedBackground: background });
     }
 
-    handleSelectCardSize(size) {
+    handleSelectCardSize(size: string) {
         this.setState({ selectedCardSize: size });
     }
 
-    onUpdateAvatarClick(event) {
+    onUpdateAvatarClick(event: React.MouseEvent<HTMLButtonElement>) {
         event.preventDefault();
 
-        this.props.updateAvatar(this.props.user.username);
+        if(this.props.user) {
+            this.props.updateAvatar(this.props.user.username);
+        }
     }
 
     render() {
@@ -178,13 +191,7 @@ class Profile extends React.Component {
             return <AlertPanel type='error' message='You must be logged in to update your profile' />;
         }
 
-        if(this.props.profileSaved) {
-            setTimeout(() => {
-                this.props.clearProfileStatus();
-            }, 5000);
-        }
-
-        let initialValues = { email: this.props.user.email };
+        const initialValues = { email: this.props.user.email };
 
         return (
             <div className='col-sm-8 col-sm-offset-2 profile full-height'>
@@ -194,7 +201,7 @@ class Profile extends React.Component {
                     <Form panelTitle='Profile' name='profile' initialValues={ initialValues } apiLoading={ this.props.apiState && this.props.apiState.loading } buttonClass='col-sm-offset-10 col-sm-2' buttonText='Save' onSubmit={ this.onSaveClick }>
                         <span className='col-sm-3 text-center'><Avatar username={ this.props.user.username } /></span>
                         <Checkbox name='enableGravatar' label='Enable Gravatar integration' fieldClass='col-sm-offset-1 col-sm-7'
-                            onChange={ e => this.setState({ enableGravatar: e.target.checked }) } checked={ this.state.enableGravatar } />
+                            onChange={ e => this.setState({ enableGravatar: e.target.checked }) } checked={ !!this.state.enableGravatar } />
                         <div className='col-sm-3 text-center'>Current profile picture</div>
                         <button type='button' className='btn btn-default col-sm-offset-1 col-sm-3' onClick={ this.onUpdateAvatarClick }>Update avatar</button>
                         <div className='col-sm-12 profile-inner'>
@@ -220,7 +227,7 @@ class Profile extends React.Component {
                                     <Checkbox name='timerSettings.actions' noGroup label={ 'Show timer if actions with React in deck' } fieldClass='col-sm-6'
                                         onChange={ this.onTimerSettingToggle.bind(this, 'actions') } checked={ this.state.timerSettings.actions } />
                                     <Checkbox name='timerSettings.shootoutAbilities' noGroup label={ 'Show timer for shootout and resolution abilitites' } fieldClass='col-sm-6'
-                                        onChange={ this.onTimerSettingToggle.bind(this, 'shootoutAbilities') } checked={ this.state.timerSettings.shootoutAbilities } />
+                                        onChange={ this.onTimerSettingToggle.bind(this, 'shootoutAbilities') } checked={ !!this.state.timerSettings.shootoutAbilities } />
                                 </div>
                             </Panel>
                         </div>
@@ -267,19 +274,7 @@ class Profile extends React.Component {
     }
 }
 
-Profile.displayName = 'Profile';
-Profile.propTypes = {
-    apiState: PropTypes.object,
-    clearProfileStatus: PropTypes.func,
-    profileSaved: PropTypes.bool,
-    refreshUser: PropTypes.func,
-    saveProfile: PropTypes.func,
-    socket: PropTypes.object,
-    updateAvatar: PropTypes.func,
-    user: PropTypes.object
-};
-
-function mapStateToProps(state) {
+function mapStateToProps(state: RootState) {
     return {
         apiState: state.api.SAVE_PROFILE,
         profileSaved: state.user.profileSaved,
@@ -288,4 +283,4 @@ function mapStateToProps(state) {
     };
 }
 
-export default connect(mapStateToProps, actions)(Profile);
+export default connect<ReturnType<typeof mapStateToProps>, typeof actions, OwnProps>(mapStateToProps, actions)(Profile);

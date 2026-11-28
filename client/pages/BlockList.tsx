@@ -1,5 +1,7 @@
+import type { RootState } from '../reducers';
+import type { BoundActions } from 'react-redux';
+import TimedComponent from '../Components/Site/TimedComponent';
 import React from 'react';
-import PropTypes from 'prop-types';
 import { connect } from 'react-redux';
 
 import AlertPanel from '../Components/Site/AlertPanel';
@@ -7,8 +9,12 @@ import Panel from '../Components/Site/Panel';
 import Input from '../Components/Form/Input';
 import * as actions from '../actions';
 
-class BlockList extends React.Component {
-    constructor(props) {
+type OwnProps = object;
+type Props = ReturnType<typeof mapStateToProps> & BoundActions<typeof actions> & OwnProps;
+type State = { username: string; detailsLoaded: boolean };
+class BlockList extends TimedComponent<Props, State> {
+    static displayName = 'BlockList';
+    constructor(props: Props) {
         super(props);
 
         this.state = {
@@ -17,7 +23,8 @@ class BlockList extends React.Component {
         };
     }
 
-    componentWillMount() {
+    componentDidMount() {
+        this.props.clearBlockListStatus();
         if(this.props.user) {
             this.props.loadBlockList(this.props.user);
 
@@ -25,7 +32,15 @@ class BlockList extends React.Component {
         }
     }
 
-    componentWillReceiveProps(props) {
+    componentDidUpdate(previous: Props) {
+        if(!this.isActivePage) {
+            return;
+        }
+        const props = this.props;
+        if((props.blockListAdded && !previous.blockListAdded) || (props.blockListDeleted && !previous.blockListDeleted)) {
+            this.later(() => this.props.clearBlockListStatus(), 5000);
+            this.props.authenticateSocket();
+        }
         if(!this.state.detailsLoaded && props.user) {
             this.props.loadBlockList(props.user);
 
@@ -33,47 +48,38 @@ class BlockList extends React.Component {
         }
     }
 
-    onUsernameChange(event) {
+    onUsernameChange(event: React.ChangeEvent<HTMLInputElement>) {
         this.setState({ username: event.target.value });
     }
 
-    onAddClick(event) {
+    onAddClick(event: React.MouseEvent<HTMLButtonElement>) {
         event.preventDefault();
 
-        this.props.addBlockListEntry(this.props.user, this.state.username);
+        if(this.props.user) {
+            this.props.addBlockListEntry(this.props.user, this.state.username);
+        }
     }
 
-    onRemoveClick(username, event) {
+    onRemoveClick(username: string, event: React.MouseEvent<HTMLAnchorElement>) {
         event.preventDefault();
 
-        this.props.removeBlockListEntry(this.props.user, username);
+        if(this.props.user) {
+            this.props.removeBlockListEntry(this.props.user, username);
+        }
     }
 
     render() {
         let successPanel;
 
         if(this.props.blockListAdded) {
-            setTimeout(() => {
-                this.props.clearBlockListStatus();
-            }, 5000);
-            successPanel = (
-                <AlertPanel message='Block list entry added successfully' type={ 'success' } />
-            );
-            this.props.socket.emit('authenticate', this.props.token);
+            successPanel = <AlertPanel message='Block list entry added successfully' type='success' />;
         }
-
         if(this.props.blockListDeleted) {
-            setTimeout(() => {
-                this.props.clearBlockListStatus();
-            }, 5000);
-            successPanel = (
-                <AlertPanel message='Block list entry removed successfully' type={ 'success' } />
-            );
-            this.props.socket.emit('authenticate', this.props.token);
+            successPanel = <AlertPanel message='Block list entry removed successfully' type='success' />;
         }
 
         let content;
-        let blockList = this.props.blockList.map(user => {
+        const blockList = this.props.blockList.map(user => {
             return (
                 <tr key={ user }>
                     <td>{ user }</td>
@@ -82,7 +88,7 @@ class BlockList extends React.Component {
             );
         });
 
-        let table = (this.props.blockList && this.props.blockList.length === 0) ? <div>No users currently blocked</div> : (
+        const table = (this.props.blockList && this.props.blockList.length === 0) ? <div>No users currently blocked</div> : (
             <table className='table table-striped blocklist'>
                 <thead>
                     <tr>
@@ -132,26 +138,7 @@ class BlockList extends React.Component {
     }
 }
 
-BlockList.displayName = 'BlockList';
-BlockList.propTypes = {
-    addBlockListEntry: PropTypes.func,
-    apiLoading: PropTypes.bool,
-    apiMessage: PropTypes.string,
-    apiRequestSuccess: PropTypes.bool,
-    apiSuccess: PropTypes.bool,
-    blockList: PropTypes.array,
-    blockListAdded: PropTypes.bool,
-    blockListDeleted: PropTypes.bool,
-    clearBlockListStatus: PropTypes.func,
-    loadBlockList: PropTypes.func,
-    loading: PropTypes.bool,
-    removeBlockListEntry: PropTypes.func,
-    socket: PropTypes.object,
-    token: PropTypes.string,
-    user: PropTypes.object
-};
-
-function mapStateToProps(state) {
+function mapStateToProps(state: RootState) {
     return {
         apiLoading: state.api.REQUEST_BLOCKLIST ? state.api.REQUEST_BLOCKLIST.loading : undefined,
         apiMessage: state.api.ADD_BLOCKLIST ? state.api.ADD_BLOCKLIST.message : undefined,
@@ -161,9 +148,9 @@ function mapStateToProps(state) {
         blockListAdded: state.user.blockListAdded,
         blockListDeleted: state.user.blockListDeleted,
         socket: state.lobby.socket,
-        token: state.account.token,
+        token: state.auth.token,
         user: state.account.user
     };
 }
 
-export default connect(mapStateToProps, actions)(BlockList);
+export default connect<ReturnType<typeof mapStateToProps>, typeof actions, OwnProps>(mapStateToProps, actions)(BlockList);

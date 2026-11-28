@@ -1,5 +1,7 @@
+import type { RootState } from '../reducers';
+import type { BoundActions } from 'react-redux';
+import TimedComponent from '../Components/Site/TimedComponent';
 import React from 'react';
-import PropTypes from 'prop-types';
 import { connect } from 'react-redux';
 import moment from 'moment';
 
@@ -8,8 +10,12 @@ import Panel from '../Components/Site/Panel';
 import ApiStatus from '../Components/Site/ApiStatus';
 import * as actions from '../actions';
 
-class BanlistAdmin extends React.Component {
-    constructor(props) {
+type OwnProps = object;
+type Props = ReturnType<typeof mapStateToProps> & BoundActions<typeof actions> & OwnProps;
+type State = { ip: string; currentRequest: string; successMessage?: string };
+class BanlistAdmin extends TimedComponent<Props, State> {
+    static displayName = 'BanlistAdmin';
+    constructor(props: Props) {
         super(props);
 
         this.state = {
@@ -20,47 +26,54 @@ class BanlistAdmin extends React.Component {
         this.onAddBanlistClick = this.onAddBanlistClick.bind(this);
     }
 
-    componentWillMount() {
+    componentDidMount() {
+        this.props.clearbanlistStatus();
         this.props.loadBanlist();
     }
 
-    componentWillReceiveProps(props) {
+    componentDidUpdate(previous: Props) {
+        if(!this.isActivePage) {
+            return;
+        }
+        const props = this.props;
         let clearStatus = false;
-        if(props.banListAdded) {
+        if(props.banlistAdded && !previous.banlistAdded) {
             clearStatus = true;
             this.setState({ successMessage: 'Banlist item added successfully.' });
         }
 
-        if(props.banListDeleted) {
+        if(props.banlistDeleted && !previous.banlistDeleted) {
             clearStatus = true;
             this.setState({ successMessage: 'Banlist item deleted successfully.' });
         }
 
         if(clearStatus) {
-            setTimeout(() => {
-                this.props.clearBanlistStatus();
+            this.later(() => {
+                this.props.clearbanlistStatus();
                 this.setState({ successMessage: undefined });
             }, 5000);
         }
     }
 
-    onIpTextChange(event) {
+    onIpTextChange(event: React.ChangeEvent<HTMLTextAreaElement | HTMLInputElement>) {
         this.setState({ ip: event.target.value });
     }
 
-    onAddBanlistClick(state) {
+    onAddBanlistClick(state: import('../Components/Form/values').FormValues['banlistAdmin']) {
         this.setState({ currentRequest: 'ADD_BANLIST' });
         this.props.addBanlist(state.ip);
     }
 
-    onDeleteClick(id) {
+    onDeleteClick(id?: string) {
         this.setState({ currentRequest: 'DELETE_BANLIST' });
-        this.props.deleteBanlist(id);
+        if(id) {
+            this.props.deleteBanlist(id);
+        }
     }
 
     render() {
         if(this.props.apiState && this.props.apiState.loading) {
-            return 'Loading banlist, please wait...';
+            return <div>Loading banlist, please wait...</div>;
         }
 
         let statusBar;
@@ -77,7 +90,7 @@ class BanlistAdmin extends React.Component {
                 break;
         }
 
-        let renderedBanlist = this.props.banlist.map(entry => {
+        const renderedBanlist = this.props.banlist.map(entry => {
             return (<tr key={ entry._id }>
                 <td>{ entry.ip }</td>
                 <td>{ moment(entry.added).format('YYYY-MM-DD') }</td>
@@ -114,32 +127,15 @@ class BanlistAdmin extends React.Component {
     }
 }
 
-BanlistAdmin.displayName = 'BanlistAdmin';
-BanlistAdmin.propTypes = {
-    addBanlist: PropTypes.func,
-    apiAddState: PropTypes.object,
-    apiDeleteState: PropTypes.object,
-    apiState: PropTypes.object,
-    banListAdded: PropTypes.bool,
-    banListDeleted: PropTypes.bool,
-    banlist: PropTypes.array,
-    clearBanlistStatus: PropTypes.func,
-    deleteBanlist: PropTypes.func,
-    loadBanlist: PropTypes.func,
-    successMessage: PropTypes.string
-};
-
-function mapStateToProps(state) {
+function mapStateToProps(state: RootState) {
     return {
         apiAddState: state.api.ADD_BANLIST,
         apiDeleteState: state.api.DELETE_BANLIST,
         apiState: state.api.REQUEST_BANLIST,
         banlistAdded: state.admin.banlistAdded,
         banlistDeleted: state.admin.banlistDeleted,
-        banlist: state.admin.banlist,
-        loadBanlist: state.admin.loadBanlist,
-        loading: state.api.loading
+        banlist: state.admin.banlist
     };
 }
 
-export default connect(mapStateToProps, actions)(BanlistAdmin);
+export default connect<ReturnType<typeof mapStateToProps>, typeof actions, OwnProps>(mapStateToProps, actions)(BanlistAdmin);

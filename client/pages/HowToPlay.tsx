@@ -3,7 +3,7 @@ import React from 'react';
 import Link from '../Components/Site/Link';
 import Panel from '../Components/Site/Panel';
 
-class HowToPlay extends React.Component {
+class HowToPlay extends React.Component<object> {
     render() {
         return (
             <div className='col-xs-12'>
@@ -47,7 +47,7 @@ class HowToPlay extends React.Component {
                     </div>
                     <div className='htp-topic'>
                         <h3 className='htp-title' id='interactions'>Usage of Unscripted Cards</h3>
-                        <p>There is still a great number of cards that are not scripted and therefore these have to be resolved using <a href='#commands'>Manual Commands</a>. An unscripted card can be identified by the peeking skull on the bottom of the card: <img style={ { width: '20px', height: '22px', 'padding-bottom': '5px' } } src='/img/tokens/scripted_skull.png' /></p>
+                        <p>There is still a great number of cards that are not scripted and therefore these have to be resolved using <a href='#commands'>Manual Commands</a>. An unscripted card can be identified by the peeking skull on the bottom of the card: <img style={ { width: '20px', height: '22px', paddingBottom: '5px' } } src='/img/tokens/scripted_skull.png' /></p>
                         <p>To use an unscripted card, follow these steps:</p>
                         <ul>
                             <li>type '/use' command and select card, or drag action card into the 'being played' pile</li>
@@ -133,9 +133,5 @@ class HowToPlay extends React.Component {
         );
     }
 }
-
-HowToPlay.displayName = 'How To Play';
-HowToPlay.propTypes = {
-};
 
 export default HowToPlay;
