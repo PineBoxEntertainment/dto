@@ -1,17 +1,19 @@
+import type { CostCard, CardCostContext } from '../types/cardCosts.js';
 class PlaceInDeadPileFromHandCost {
+    name: 'placeInDeadPileFromHand';
     constructor() {
         this.name = 'placeInDeadPileFromHand';
     }
 
-    isEligible(card) {
+    isEligible(card: CostCard) {
         return card.location === 'hand';
     }
 
-    pay(cards, context) {
+    pay(cards: CostCard[], context: CardCostContext) {
         for(let card of cards) {
             context.player.moveCard(card, 'dead pile');
         }
     }
 }
 
-module.exports = PlaceInDeadPileFromHandCost;
+export = PlaceInDeadPileFromHandCost;

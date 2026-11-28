@@ -1,17 +1,19 @@
+import type { CostCard, CardCostContext } from '../types/cardCosts.js';
 class ReturnToHandCost {
+    name: 'returnToHand';
     constructor() {
         this.name = 'returnToHand';
     }
 
-    isEligible(card) {
+    isEligible(card: CostCard) {
         return card.location === 'play area';
     }
 
-    pay(cards, context) {
+    pay(cards: CostCard[], context: CardCostContext) {
         for(let card of cards) {
             context.player.returnCardToHand(card);
         }
     }
 }
 
-module.exports = ReturnToHandCost;
+export = ReturnToHandCost;

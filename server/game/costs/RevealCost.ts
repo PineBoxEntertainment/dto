@@ -1,15 +1,17 @@
+import type { CostCard, CardCostContext } from '../types/cardCosts.js';
 class RevealCost {
+    name: 'reveal';
     constructor() {
         this.name = 'reveal';
     }
 
-    isEligible(card) {
+    isEligible(card: CostCard) {
         return card.location === 'hand';
     }
 
-    pay(cards, context) {
+    pay(cards: CostCard[], context: CardCostContext) {
         context.game.addMessage('{0} reveals {1} from their hand', context.player, cards);
     }
 }
 
-module.exports = RevealCost;
+export = RevealCost;

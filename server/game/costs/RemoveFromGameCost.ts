@@ -1,17 +1,19 @@
+import type { CostCard } from '../types/cardCosts.js';
 class RemoveFromGameCost {
+    name: 'removeFromGame';
     constructor() {
         this.name = 'removeFromGame';
     }
 
-    isEligible(card) {
+    isEligible(card: CostCard) {
         return card.location !== 'out of game';
     }
 
-    pay(cards) {
+    pay(cards: CostCard[]) {
         for(let card of cards) {
             card.owner.moveCard(card, 'out of game');
         }
     }
 }
 
-module.exports = RemoveFromGameCost;
+export = RemoveFromGameCost;
