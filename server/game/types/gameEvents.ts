@@ -10,6 +10,10 @@ import type {ShootoutEvents} from './shootouts.js';
 import type {PhaseIdentifier} from './phases.js';
 import type PlayWindow = require('../gamesteps/playwindow.js');
 import type Game = require('../game.js');
+import type DudeCard = require('../dudecard.js');
+import type {BountyCollector} from './gameActions.js';
+import type {MovementOptions} from './movementActions.js';
+import type {PullContext} from './core.js';
 
 export interface EventAbility {
     isAction(): boolean;
@@ -38,6 +42,15 @@ export interface GameEventPayloads extends EventPayloads<DrawCard, Player, Actio
     onPlayWindowOpened: {playWindow: PlayWindow<DrawCard, Player, Game>};
     onPlayWindowClosed: {playWindow: PlayWindow<DrawCard, Player, Game>};
     onSetupFinished: Record<never, never>;
+    onDrawHandsRevealed: {shootout: Shootout | null};
+    onBountyCollected: {card: DudeCard; collector: BountyCollector | undefined};
+    onDudeJoiningPosse: {card: DudeCard; leaderPosse: boolean | null | undefined; options: MovementOptions};
+    onDudeJoinedPosse: {card: DudeCard; leaderPosse: boolean | null | undefined; options: MovementOptions};
+    onTakenCasualties: {player: Player | null | undefined; shootout: Shootout; casualtiesTaken: DrawCard[]};
+    onPullSuccess: {source?: DrawCard; pullingDude?: DudeCard | null; player: Player; context?: PullContext;
+        pulledCard: DrawCard; pulledValue: DrawCard['value']; pulledSuit: DrawCard['suit'];
+        difficulty?: number | null; pullBonus: number};
+    onShooterPicked: {card: DudeCard; player: Player};
 }
 export type GameEventName = keyof GameEventPayloads;
 export type GameEvent<Name extends GameEventName = GameEventName> = {

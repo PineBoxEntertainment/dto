@@ -14,7 +14,7 @@ import type BaseAbility = require('../baseability.js');
 export interface AbilityTriggerEvent {name: string; cancelled: boolean; cancel(): void}
 export interface HandlerReplacingEvent<Event> {replaceHandler(handler: (event: Event) => unknown): void}
 export type TriggerEventAtName<Event extends AbilityTriggerEvent, Name extends Event['name']> = Event extends unknown ? Name extends Event['name'] ? Event & {name: Name} : never : never;
-export type TriggerConditions<Event extends AbilityTriggerEvent> = {[Name in Event['name']]?: (event: TriggerEventAtName<Event, Name>) => boolean};
+export type TriggerConditions<Event extends AbilityTriggerEvent> = {[Name in Event['name']]?: (event: TriggerEventAtName<Event, Name>) => unknown};
 export interface ReactionCard<Player = unknown> extends DrawCard {}
 export interface TraitReactionCard<Player = unknown> extends ReactionCard<Player> {isTraitBlank(): boolean}
 export type ReactionPlayer<Card> = CorePlayer;

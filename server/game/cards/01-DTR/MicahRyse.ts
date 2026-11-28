@@ -1,8 +1,10 @@
-const DudeCard = require('../../dudecard.js');
-const GameActions = require('../../GameActions/index.js');
-
+import { requireBoardCard } from '../../types/cardScripts.js';
+import type AbilityDsl = require('../../abilitydsl.js');
+import DudeCard = require('../../dudecard.js');
+import GameActions = require('../../GameActions/index.js');
 class MicahRyse extends DudeCard {
-    setupCardAbilities(ability) {
+    static code = '01005';
+    setupCardAbilities(ability: typeof AbilityDsl) {
         this.action({
             title: 'Micah Ryse',
             playType: ['noon'],
@@ -17,19 +19,17 @@ class MicahRyse extends DudeCard {
                     waitingPromptTitle: 'Waiting for opponent to select location for Mycah',
                     cardCondition: { location: 'play area' },
                     onSelect: (player, location) => {
-                        this.game.resolveGameAction(GameActions.moveDude({ 
-                            card: this, 
-                            targetUuid: location.uuid
-                        }), context);   
-                        this.game.addMessage('{0} uses {1} to move him to {2}', player, this, location);                                 
+                        const selectedLocation = requireBoardCard(location);
+                        this.game.resolveGameAction(GameActions.moveDude({
+                            card: this,
+                            targetUuid: selectedLocation.uuid
+                        }), context);
+                        this.game.addMessage('{0} uses {1} to move him to {2}', player, this, selectedLocation);
                         return true;
                     }
-                });                
+                });
             }
-        });    
+        });
     }
 }
-
-MicahRyse.code = '01005';
-
-module.exports = MicahRyse;
+export = MicahRyse;

@@ -62,6 +62,22 @@ describe('Engine DSL milestone exit pilots', () => {
         expect(count).toBe(0);
     });
 
+    it('retains a named conditional listener until its condition succeeds once', () => {
+        const {game, card} = fixture();
+        let calls = 0;
+        let resolved: DrawCard | undefined;
+        game.onceConditional('onCardBooted', {condition: event => event.card.booted}, event => {
+            calls++; resolved = event.card;
+        });
+        Event.create('onCardBooted', {card}).emitTo(game);
+        expect(calls).toBe(0);
+        card.booted = true;
+        Event.create('onCardBooted', {card}).emitTo(game);
+        Event.create('onCardBooted', {card}).emitTo(game);
+        expect(calls).toBe(1);
+        expect(resolved).toBe(card);
+    });
+
     it('keeps spending queries distinct from actual payments', () => {
         const {player, card} = fixture();
         let query: Partial<GhostRockSpend> | undefined;

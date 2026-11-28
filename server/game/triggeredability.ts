@@ -17,7 +17,7 @@ class TriggeredAbility<Card extends SelectableCard = ReactionCard,
     extends BaseAbility<Card, Player, ReactionContext<Card, Player, Game, Event, Name, Source>, Name> {
     game: Game;
     card: Source;
-    when: Record<string, ((event: never) => boolean) | undefined> | undefined;
+    when: Record<string, ((event: never) => unknown) | undefined> | undefined;
     playerFunc: (player: Player) => boolean | null | undefined;
     eventType: TriggeredAbilityType;
     location: string[];
@@ -201,7 +201,7 @@ class TriggeredAbility<Card extends SelectableCard = ReactionCard,
             this.events = null;
         }
     }
-    requireWhen(): Record<string, ((event: never) => boolean) | undefined> {
+    requireWhen(): Record<string, ((event: never) => unknown) | undefined> {
         if(!this.when) { throw new TypeError('A triggered ability requires trigger conditions'); }
         return this.when;
     }

@@ -29,6 +29,39 @@ function fixture() {
 }
 
 describe('Milestone 6 representative card compatibility', () => {
+    it('allows Mustang to move its rider into Town Square', () => {
+        const {game, player, create} = fixture();
+        const mustang = create('01086');
+        const dude = new DudeCard(player, {type_code: 'dude'});
+        dude.location = mustang.location = 'play area'; dude.gamelocation = player.requireOutfit().uuid;
+        mustang.parent = dude; dude.attachments.push(mustang);
+        player.cardsInPlay.push(dude); game.allCards = [player.requireOutfit(), dude, mustang];
+        const action = mustang.abilities.actions[0];
+        const context = action.createContext(player); context.target = game.townsquare.locationCard;
+        expect(() => action.executeHandler(context)).not.toThrow();
+        game.continue();
+        expect(dude.gamelocation).toBe('townsquare');
+    });
+
+    it('accepts Town Square location selections for Micah Ryse, Railroad Station and Shadow Walk', () => {
+        for(const code of ['01005', '01079', '01102']) {
+            const {game, player, create} = fixture();
+            const source = create(code);
+            const dude = source instanceof DudeCard ? source : new DudeCard(player, {type_code: 'dude'});
+            dude.location = source.location = 'play area'; dude.gamelocation = player.requireOutfit().uuid;
+            if(source.getType() === 'spell') { source.parent = dude; dude.attachments.push(source); }
+            player.cardsInPlay.push(dude); game.allCards = [...new Set([player.requireOutfit(), dude, source])];
+            const selectLocation = spyOn(game, 'promptForLocation').and.callFake((promptPlayer: Player, properties: Parameters<Game['promptForLocation']>[1]) => {
+                expect(() => properties.onSelect?.(promptPlayer, game.townsquare.locationCard)).not.toThrow();
+            });
+            const action = source.abilities.actions[0];
+            const context = action.createContext(player); context.target = dude;
+            if(action instanceof SpellAction) { action.spell.onSuccess(context); }
+            else { action.executeHandler(context); }
+            game.continue();
+            expect(selectLocation).toHaveBeenCalled();
+        }
+    });
     it('constructs every registered implementation with pack data or the two legacy placeholder records', () => {
         const {player} = fixture();
         const deck = new Deck({});

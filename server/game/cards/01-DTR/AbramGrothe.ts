@@ -1,7 +1,8 @@
-const DudeCard = require('../../dudecard.js');
-
+import type AbilityDsl = require('../../abilitydsl.js');
+import DudeCard = require('../../dudecard.js');
 class AbramGrothe extends DudeCard {
-    setupCardAbilities(ability) {
+    static code = '01023';
+    setupCardAbilities(ability: typeof AbilityDsl) {
         this.job({
             title: 'Abram Grothe',
             playType: 'noon',
@@ -11,18 +12,17 @@ class AbramGrothe extends DudeCard {
                 cardCondition: card => card.location === 'play area' && card.hasKeyword('holy ground'),
                 cardType: ['deed']
             },
-            message: context => 
-                this.game.addMessage('{0} uses {1} to lead a job to discard all Abominations and wanted dudes at {2}', context.player, this, context.target),
+            message: context => this.game.addMessage('{0} uses {1} to lead a job to discard all Abominations and wanted dudes at {2}', context.player, this, context.target),
             onSuccess: (job, context) => {
                 const dudes = this.game.getDudesAtLocation(job.mark.gamelocation).filter(dude => dude.isWanted() || dude.hasKeyword('abomination'));
-                if(dudes.length) {
+                if (dudes.length) {
+                    if (!context) {
+                        throw new TypeError('Abram Grothe requires the job context');
+                    }
                     context.player.discardCards(dudes, () => true, {}, context);
                 }
             }
         });
     }
 }
-
-AbramGrothe.code = '01023';
-
-module.exports = AbramGrothe;
+export = AbramGrothe;

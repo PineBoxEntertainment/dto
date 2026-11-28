@@ -1,6 +1,8 @@
-const ActionCard = require('../../actioncard.js');
-
+import { requireDude, requireAbility } from '../../types/cardScripts.js';
+import ActionCard = require('../../actioncard.js');
+import type { GameEvent } from '../../types/gameEvents.js';
 class PinnedDown extends ActionCard {
+    static code = '01124';
     setupCardAbilities() {
         this.action({
             title: 'Pinned Down',
@@ -13,16 +15,18 @@ class PinnedDown extends ActionCard {
             },
             message: context => this.game.addMessage('{0} uses {1} to suppress {2}', context.player, this, context.target),
             handler: context => {
-                this.applyAbilityEffect(context.ability, ability => ({
-                    match: context.target,
+                const chosenTarget = requireDude(context.target);
+                const resolvedAbility = requireAbility(context);
+                this.applyAbilityEffect(resolvedAbility, ability => ({
+                    match: chosenTarget,
                     effect: [
                         ability.effects.selectAsFirstCasualty(this)
                     ]
                 }));
-                let eventHandler = event => {
-                    if(event.card === context.target) {
-                        this.applyAbilityEffect(context.ability, ability => ({
-                            match: context.target,
+                let eventHandler = (event: GameEvent<'onShooterPicked'>) => {
+                    if (event.card === chosenTarget) {
+                        this.applyAbilityEffect(resolvedAbility, ability => ({
+                            match: chosenTarget,
                             effect: [
                                 ability.effects.modifyBullets(-3)
                             ]
@@ -35,7 +39,4 @@ class PinnedDown extends ActionCard {
         });
     }
 }
-
-PinnedDown.code = '01124';
-
-module.exports = PinnedDown;
+export = PinnedDown;

@@ -112,6 +112,8 @@ export type SourceIsTyped = Assert<IsTyped<ActionContext['source']>>;
 export type PlayerIsTyped = Assert<IsTyped<ActionContext['player']>>;
 export type CostHistoryIsTyped = Assert<IsTyped<ReturnType<ActionContext['getCostValuesFor']>[number]>>;
 export type ReactionPayloadIsTyped = Assert<IsTyped<CardScriptEvent<'onCardBooted'>['card']>>;
+export type PossePayloadIsTyped = Assert<IsTyped<CardScriptEvent<'onDudeJoinedPosse'>['card']>>;
+export type PullPayloadIsTyped = Assert<IsTyped<CardScriptEvent<'onPullSuccess'>['pulledCard']>>;
 
 export function rejectInvalidDefinitions(card: GoodsCard, game: Game) {
     // @ts-expect-error Card cost factories cannot accept player values as card costs.

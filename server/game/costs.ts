@@ -32,87 +32,87 @@ const Costs = {
     /**
      * Cost that will boot the parent card the current card is attached to.
      */
-    bootParent: <Context extends CardCostContext = CardCostContext>() => CostBuilders.boot.parent<Context>(),
+    bootParent: <Context extends CardCostContext = CardCostContext>() => CostBuilders.boot.parent<NoInfer<Context>>(),
     /**
      * Cost that boots a specific card passed into the function
      */
-    bootSpecific: <Context extends CardCostContext = CardCostContext>(cardFunc: (context: Context) => CostCard) => CostBuilders.boot.specific<Context>(cardFunc),
+    bootSpecific: <Context extends CardCostContext = CardCostContext>(cardFunc: (context: Context) => CostCard) => CostBuilders.boot.specific<NoInfer<Context>>(cardFunc),
     /**
      * Cost that requires booting a card that matches the passed condition
      * predicate function.
      */
-    boot: <Context extends CardCostContext = CardCostContext>(condition: CardCondition<CostCard, Context>, gameAction?: SelectorGameAction<CostCard, Context>) => CostBuilders.boot.select<Context>(condition, null, gameAction),
+    boot: <Context extends CardCostContext = CardCostContext>(condition: CardCondition<CostCard, Context>, gameAction?: SelectorGameAction<CostCard, Context>) => CostBuilders.boot.select<NoInfer<Context>>(condition, null, gameAction),
     /**
      * Cost that requires booting a certain number of cards that match the
      * passed condition predicate function.
      */
-    bootMultiple: <Context extends CardCostContext = CardCostContext>(amount: number, condition: CardCondition<CostCard, Context>) => CostBuilders.boot.selectMultiple<Context>(amount, condition),
+    bootMultiple: <Context extends CardCostContext = CardCostContext>(amount: number, condition: CardCondition<CostCard, Context>) => CostBuilders.boot.selectMultiple<NoInfer<Context>>(amount, condition),
     /**
      * Cost that requires booting a card that will lead a job and matches the passed condition
      * predicate function.
      */
-    bootLeader: <Context extends CardCostContext = CardCostContext>(condition: CardCondition<CostCard, Context> = () => true) => CostBuilders.bootLeader.select<Context>(condition, 'dude'),
+    bootLeader: <Context extends CardCostContext = CardCostContext>(condition: CardCondition<CostCard, Context> = () => true) => CostBuilders.bootLeader.select<NoInfer<Context>>(condition, 'dude'),
     /**
      * Cost that requires booting any number of cards that match the
      * passed condition predicate function.
      */
-    bootAny: <Context extends CardCostContext = CardCostContext>(condition: CardPredicate<CostCard, Context>, zeroAllowed?: boolean) => CostBuilders.boot.selectAny<Context>(condition, zeroAllowed),
+    bootAny: <Context extends CardCostContext = CardCostContext>(condition: CardPredicate<CostCard, Context>, zeroAllowed?: boolean) => CostBuilders.boot.selectAny<NoInfer<Context>>(condition, zeroAllowed),
     /**
      * Cost that will ace the card that initiated the ability.
      */
-    aceSelf: <Context extends CardCostContext = CardCostContext>() => CostBuilders.ace.self<Context>(),
+    aceSelf: <Context extends CardCostContext = CardCostContext>() => CostBuilders.ace.self<NoInfer<Context>>(),
     /**
      * Cost that will ace the parent card the current card is attached to.
      */
-    aceParent: <Context extends CardCostContext = CardCostContext>() => CostBuilders.ace.parent<Context>(),
+    aceParent: <Context extends CardCostContext = CardCostContext>() => CostBuilders.ace.parent<NoInfer<Context>>(),
     /**
      * Cost that requires acing a card that matches the passed condition
      * predicate function.
      */
-    ace: <Context extends CardCostContext = CardCostContext>(condition: CardCondition<CostCard, Context>) => CostBuilders.ace.select<Context>(condition),
+    ace: <Context extends CardCostContext = CardCostContext>(condition: CardCondition<CostCard, Context>) => CostBuilders.ace.select<NoInfer<Context>>(condition),
     /**
      * Cost that will put into play the card that initiated the ability.
      */
-    putSelfIntoPlay: <Context extends CardCostContext = CardCostContext>() => CostBuilders.putIntoPlay.self<Context>(),
+    putSelfIntoPlay: <Context extends CardCostContext = CardCostContext>() => CostBuilders.putIntoPlay.self<NoInfer<Context>>(),
     /**
      * Cost that will remove from game the card that initiated the ability.
      */
-    removeSelfFromGame: <Context extends CardCostContext = CardCostContext>() => CostBuilders.removeFromGame.self<Context>(),
+    removeSelfFromGame: <Context extends CardCostContext = CardCostContext>() => CostBuilders.removeFromGame.self<NoInfer<Context>>(),
     /**
      * Cost that requires you return a card matching the condition to the
      * player's hand.
      */
-    returnToHand: <Context extends CardCostContext = CardCostContext>(condition: CardCondition<CostCard, Context>) => CostBuilders.returnToHand.select<Context>(condition),
+    returnToHand: <Context extends CardCostContext = CardCostContext>(condition: CardCondition<CostCard, Context>) => CostBuilders.returnToHand.select<NoInfer<Context>>(condition),
     /**
      * Cost that will return to hand the card that initiated the ability.
      */
-    returnSelfToHand: <Context extends CardCostContext = CardCostContext>() => CostBuilders.returnToHand.self<Context>(),
+    returnSelfToHand: <Context extends CardCostContext = CardCostContext>() => CostBuilders.returnToHand.self<NoInfer<Context>>(),
     /**
      * Cost that will place in the dead pile from hand the card that initiated the ability.
      */
-    placeSelfInDeadPileFromHand: <Context extends CardCostContext = CardCostContext>() => CostBuilders.placeInDeadPileFromHand.self<Context>(),
+    placeSelfInDeadPileFromHand: <Context extends CardCostContext = CardCostContext>() => CostBuilders.placeInDeadPileFromHand.self<NoInfer<Context>>(),
     /**
      * Cost that reveals a specific card passed into the function
      */
-    revealSpecific: <Context extends CardCostContext = CardCostContext>(cardFunc: (context: Context) => CostCard) => CostBuilders.reveal.specific<Context>(cardFunc),
+    revealSpecific: <Context extends CardCostContext = CardCostContext>(cardFunc: (context: Context) => CostCard) => CostBuilders.reveal.specific<NoInfer<Context>>(cardFunc),
     /**
      * Cost that requires revealing a certain number of cards in hand that match
      * the passed condition predicate function.
      */
-    revealCards: <Context extends CardCostContext = CardCostContext>(number: number, condition: CardCondition<CostCard, Context>) => CostBuilders.reveal.selectMultiple<Context>(number, condition),
+    revealCards: <Context extends CardCostContext = CardCostContext>(number: number, condition: CardCondition<CostCard, Context>) => CostBuilders.reveal.selectMultiple<NoInfer<Context>>(number, condition),
     /**
      * Cost that will unboot the card that initiated the ability.
      */
-    unbootSelf: <Context extends CardCostContext = CardCostContext>() => CostBuilders.unboot.self<Context>(),
+    unbootSelf: <Context extends CardCostContext = CardCostContext>() => CostBuilders.unboot.self<NoInfer<Context>>(),
     /**
      * Cost that will unboot the parent card the current card is attached to.
      */
-    unbootParent: <Context extends CardCostContext = CardCostContext>() => CostBuilders.unboot.parent<Context>(),
+    unbootParent: <Context extends CardCostContext = CardCostContext>() => CostBuilders.unboot.parent<NoInfer<Context>>(),
     /**
      * Cost that requires unbooting a card that matches the passed condition
      * predicate function.
      */
-    unboot: <Context extends CardCostContext = CardCostContext>(condition: CardCondition<CostCard, Context>) => CostBuilders.unboot.select<Context>(condition),
+    unboot: <Context extends CardCostContext = CardCostContext>(condition: CardCondition<CostCard, Context>) => CostBuilders.unboot.select<NoInfer<Context>>(condition),
     /**
      * This cost will not boot the Kung Fu dude as it is selected later when targets are
      * selected. It just makes sure there are available unbooted KF dudes and updates
@@ -169,17 +169,17 @@ const Costs = {
     /**
      * Cost that requires discarding from hand the card that initiated the ability.
      */
-    discardSelfFromHand: <Context extends CardCostContext = CardCostContext>() => CostBuilders.discardFromHand.self<Context>(),
+    discardSelfFromHand: <Context extends CardCostContext = CardCostContext>() => CostBuilders.discardFromHand.self<NoInfer<Context>>(),
     /**
      * Cost that requires discarding a card from hand matching the passed
      * condition predicate function.
      */
-    discardFromHand: <Context extends CardCostContext = CardCostContext>(condition: CardCondition<CostCard, Context>) => CostBuilders.discardFromHand.select<Context>(condition),
+    discardFromHand: <Context extends CardCostContext = CardCostContext>(condition: CardCondition<CostCard, Context>) => CostBuilders.discardFromHand.select<NoInfer<Context>>(condition),
     /**
      * Cost that requires discarding multiple cards from hand matching the passed
      * condition predicate function.
      */
-    discardMultipleFromHand: <Context extends CardCostContext = CardCostContext>(number: number, condition: CardCondition<CostCard, Context>) => CostBuilders.discardFromHand.selectMultiple<Context>(number, condition),
+    discardMultipleFromHand: <Context extends CardCostContext = CardCostContext>(number: number, condition: CardCondition<CostCard, Context>) => CostBuilders.discardFromHand.selectMultiple<NoInfer<Context>>(number, condition),
     /**
      * Cost that requires discarding the top card from the draw deck.
      */
@@ -188,20 +188,20 @@ const Costs = {
      * Cost that requires discarding a card from play matching the passed
      * condition predicate function.
      */
-    discardFromPlay: <Context extends CardCostContext = CardCostContext>(condition: CardCondition<CostCard, Context>) => CostBuilders.discardFromPlay.select<Context>(condition),
+    discardFromPlay: <Context extends CardCostContext = CardCostContext>(condition: CardCondition<CostCard, Context>) => CostBuilders.discardFromPlay.select<NoInfer<Context>>(condition),
     /**
      * Cost that will discard the card that initiated the ability.
      */
-    discardSelf: <Context extends CardCostContext = CardCostContext>() => CostBuilders.discardFromPlay.self<Context>(),
+    discardSelf: <Context extends CardCostContext = CardCostContext>() => CostBuilders.discardFromPlay.self<NoInfer<Context>>(),
     /**
      * Cost that requires raising bounty on a card that matches the passed condition
      * predicate function.
      */
-    raiseBounty: <Context extends CardCostContext = CardCostContext>(condition: CardCondition<CostCard, Context>, gameAction?: SelectorGameAction<CostCard, Context>) => CostBuilders.raiseBounty.select<Context>(condition, 'dude', gameAction),
+    raiseBounty: <Context extends CardCostContext = CardCostContext>(condition: CardCondition<CostCard, Context>, gameAction?: SelectorGameAction<CostCard, Context>) => CostBuilders.raiseBounty.select<NoInfer<Context>>(condition, 'dude', gameAction),
     /**
      * Cost that will raise bounty on the card that initiated the ability.
      */
-    raiseBountySelf: <Context extends CardCostContext = CardCostContext>() => CostBuilders.raiseBounty.self<Context>(),
+    raiseBountySelf: <Context extends CardCostContext = CardCostContext>() => CostBuilders.raiseBounty.self<NoInfer<Context>>(),
     /**
      * Cost that will pay the reduceable gold cost associated with an event card
      * and place it in discard.
@@ -215,7 +215,7 @@ const Costs = {
     /**
      * Cost that will discard a fixed amount of a passed type token from the current card.
      */
-    discardTokenFromSelf: <Context extends CardCostContext = CardCostContext>(type: string, amount?: number) => CostBuilders.discardToken(type, amount).self<Context>(),
+    discardTokenFromSelf: <Context extends CardCostContext = CardCostContext>(type: string, amount?: number) => CostBuilders.discardToken(type, amount).self<NoInfer<Context>>(),
     /**
      * Cost that will pay the printed ghostrock cost on the card minus any active
      * reducer effects the play has activated. Upon playing the card, all
