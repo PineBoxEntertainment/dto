@@ -15,7 +15,7 @@ class LawrenceBlackwood extends DudeCard {
                 const resolvedAbility = requireAbility(context);
                 this.applyAbilityEffect(resolvedAbility, ability => ({
                     until: {
-                        onDudeMoved: event => Reflect.get(event, 'card') === this
+                        onDudeMoved: event => event.card === this
                     },
                     match: this,
                     effect: [

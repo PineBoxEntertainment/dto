@@ -1,0 +1,46 @@
+import type Player = require('../../../server/game/player.js');
+import Game = require('../../../server/game/game.js');
+import DudeCard = require('../../../server/game/dudecard.js');
+import SpellAction = require('../../../server/game/spellaction.js');
+import BackWays = require('../../../server/game/cards/02.1-NTNR/BackWays.js');
+import Forget = require('../../../server/game/cards/02.1-NTNR/Forget.js');
+
+function fixture() {
+    const game = new Game({id: 'expansion-cards', name: 'Expansion cards', owner: {username: 'Alice'}, players: {
+        Alice: {id: 'alice', user: {username: 'Alice', settings: {}}}
+    }});
+    const [player] = game.getPlayers(); player.deck = {outfit: {title: 'Home', wealth: 5, production: 1}}; player.initialise();
+    const dude = new DudeCard(player, {type_code: 'dude', title: 'Target', bullets: 2, rank: 4, influence: 1});
+    dude.location = 'play area'; dude.gamelocation = player.requireOutfit().uuid;
+    player.cardsInPlay.push(dude); game.allCards = [player.requireOutfit(), dude];
+    return {game, player, dude};
+}
+
+describe('Converted expansion card continuations', () => {
+    it('moves a wanted dude through Back Ways into Town Square', () => {
+        const {game, player, dude} = fixture(); dude.increaseBounty(1);
+        const card = new BackWays(player, {type_code: 'action'}), action = card.abilities.actions[0];
+        spyOn(game, 'promptForLocation').and.callFake((promptPlayer: Player, properties: Parameters<Game['promptForLocation']>[1]) => {
+            properties.onSelect?.(promptPlayer, game.townsquare.locationCard);
+        });
+        action.executeHandler(Object.assign(action.createContext(player), {target: dude})); game.continue();
+        expect(dude.gamelocation).toBe('townsquare');
+    });
+    it('blanks only the selected printed ability through Forgets deferred choice', () => {
+        const {game, player, dude} = fixture();
+        dude.action({title: 'First', playType: 'noon', handler: () => true});
+        dude.action({title: 'Second', playType: 'noon', handler: () => true});
+        const first = dude.abilities.actions.find(action => action.title === 'First'), second = dude.abilities.actions.find(action => action.title === 'Second');
+        if(!first || !second) { throw new Error('Expected printed actions'); }
+        const card = new Forget(player, {type_code: 'spell'}), action = card.abilities.actions[0];
+        card.location = 'play area'; game.allCards.push(card);
+        if(!(action instanceof SpellAction)) { throw new Error('Expected spell action'); }
+        spyOn(game, 'promptWithMenu').and.stub();
+        const context = Object.assign(action.createContext(player), {target: dude});
+        action.spell.onSuccess(context); card.blankAbility(player, 'Second');
+        expect(first.cannotBeUsed).toBe(false);
+        expect(second.cannotBeUsed).toBe(true);
+        game.effectEngine.onRoundEnded();
+        expect(second.cannotBeUsed).toBe(false);
+    });
+});

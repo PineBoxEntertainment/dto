@@ -1,7 +1,9 @@
-const DeedCard = require('../../deedcard.js');
-
+import { requireDude, requireAbility } from '../../types/cardScripts.js';
+import type AbilityDsl = require('../../abilitydsl.js');
+import DeedCard = require('../../deedcard.js');
 class TownCouncil extends DeedCard {
-    setupCardAbilities(ability) {
+    static code = '02011';
+    setupCardAbilities(ability: typeof AbilityDsl) {
         this.reaction({
             title: 'Town Council',
             when: {
@@ -13,25 +15,22 @@ class TownCouncil extends DeedCard {
                 cardCondition: { location: 'play area', controller: 'current' },
                 cardType: ['dude']
             },
-            message: context => 
-                this.game.addMessage('{0} uses {1} to give {2} +3 influence until after next Noon play', 
-                    context.player, this, context.target),
+            message: context => this.game.addMessage('{0} uses {1} to give {2} +3 influence until after next Noon play', context.player, this, context.target),
             handler: context => {
-                this.lastingEffect(context.ability, ability => ({
+                const chosenTarget = requireDude(context.target);
+                const resolvedAbility = requireAbility(context);
+                this.lastingEffect(resolvedAbility, ability => ({
                     until: {
                         onAbilityResolutionFinished: event => event.ability &&
                             (event.ability.playTypePlayed() === 'noon' ||
-                            event.ability.abilitySourceType === 'game'),
+                                event.ability.abilitySourceType === 'game'),
                         onPassAction: () => true
                     },
-                    match: context.target,
+                    match: chosenTarget,
                     effect: ability.effects.modifyInfluence(3)
                 }));
             }
         });
     }
 }
-
-TownCouncil.code = '02011';
-
-module.exports = TownCouncil;
+export = TownCouncil;

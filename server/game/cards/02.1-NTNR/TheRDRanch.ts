@@ -1,8 +1,9 @@
-const DeedCard = require('../../deedcard.js');
-const GameActions = require('../../GameActions/index.js');
-
+import type AbilityDsl = require('../../abilitydsl.js');
+import DeedCard = require('../../deedcard.js');
+import GameActions = require('../../GameActions/index.js');
 class TheRDRanch extends DeedCard {
-    setupCardAbilities(ability) {
+    static code = '02012';
+    setupCardAbilities(ability: typeof AbilityDsl) {
         this.action({
             title: 'The R&D Ranch',
             playType: ['noon'],
@@ -11,9 +12,9 @@ class TheRDRanch extends DeedCard {
             handler: context => {
                 context.player.modifyGhostRock(2);
                 context.player.pull((pulledCard, pulledValue, pulledSuit) => {
-                    if(pulledSuit === 'Clubs') {
+                    if (pulledSuit === 'Clubs') {
                         const dudesHere = this.game.getDudesAtLocation(this.gamelocation);
-                        if(dudesHere.length) {
+                        if (dudesHere.length) {
                             context.player.discardCards(dudesHere);
                         }
                         this.game.resolveGameAction(GameActions.discardCard({ card: this }), context);
@@ -24,7 +25,4 @@ class TheRDRanch extends DeedCard {
         });
     }
 }
-
-TheRDRanch.code = '02012';
-
-module.exports = TheRDRanch;
+export = TheRDRanch;

@@ -208,7 +208,7 @@ class EffectEngine<Game extends EffectEngineGame = EffectEngineGame> {
     createCustomDurationHandler(customDurationEffect: ManagedEffect): DurationHandler {
         return (event: DurationEvent, ...args: unknown[]) => {
             let listener = customDurationEffect.until[event.name];
-            if(listener && listener(event, ...args)) {
+            if(listener && Reflect.apply(listener, undefined, [event, ...args])) {
                 customDurationEffect.cancel();
                 this.unregisterCustomDurationEvents(customDurationEffect);
                 this.effects = this.effects.filter(effect => effect !== customDurationEffect);

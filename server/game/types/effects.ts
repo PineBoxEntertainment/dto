@@ -20,6 +20,8 @@ export interface EffectTarget {
     allowGameAction?(name: string, context: object): boolean;
 }
 export interface DurationEvent { name: string }
+export type StoredDurationHandlers = Record<string, ((event: never, ...args: unknown[]) => unknown) | undefined>;
+export type NamedDurationHandlers = {[Name in import('./gameEvents.js').GameEventName]?: (event: import('./gameEvents.js').GameEvent<Name>, ...args: unknown[]) => unknown};
 export type DurationHandler = (event: DurationEvent, ...args: unknown[]) => unknown;
 export interface EffectContext<Source extends EffectSource = EffectSource, Game = unknown> {
     game: Game;
@@ -43,7 +45,7 @@ export type NestedEffects<Target extends EffectTarget, Source extends EffectSour
 export interface EffectProperties<Target extends EffectTarget = EffectTarget, Source extends EffectSource = EffectSource, Game = unknown> {
     match?: Target | Target[] | ((target: Target, context: EffectContext<Source, Game>) => unknown);
     duration: EffectDuration;
-    until?: Record<string, DurationHandler | undefined>;
+    until?: NamedDurationHandlers & StoredDurationHandlers;
     phase?: EffectPhase;
     condition?: (context: EffectContext<Source, Game>) => unknown;
     location?: EffectLocation;
@@ -64,7 +66,7 @@ export interface ManagedEffect {
     fromTrait: boolean;
     readonly order: number;
     isStateDependent: boolean | undefined;
-    until: Record<string, DurationHandler | undefined>;
+    until: StoredDurationHandlers;
     isInActiveLocation(): boolean;
     hasEnded(): boolean;
     addTargets(targets: EffectTarget[]): void;

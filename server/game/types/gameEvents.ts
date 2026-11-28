@@ -16,6 +16,7 @@ import type {MovementOptions} from './movementActions.js';
 import type {PullContext} from './core.js';
 
 export interface EventAbility {
+    abilitySourceType?: string;
     isAction(): boolean;
     isCardAbility(): boolean;
     playTypePlayed(): AbilityPlayType | undefined;
@@ -41,6 +42,8 @@ export interface GameEventPayloads extends EventPayloads<DrawCard, Player, Actio
     onTimeExpired: Record<never, never>;
     onPlayWindowOpened: {playWindow: PlayWindow<DrawCard, Player, Game>};
     onPlayWindowClosed: {playWindow: PlayWindow<DrawCard, Player, Game>};
+    onLowballWinnerDetermined: {winner: Player};
+    onPassAction: {playWindow: PlayWindow<DrawCard, Player, Game>; player?: Player | null};
     onSetupFinished: Record<never, never>;
     onDrawHandsRevealed: {shootout: Shootout | null};
     onBountyCollected: {card: DudeCard; collector: BountyCollector | undefined};

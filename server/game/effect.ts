@@ -1,6 +1,6 @@
 import ArrayHelpers = require('../Array.js');
 const { flatten } = ArrayHelpers;
-import type { EffectTarget, EffectSource, EffectProperties, EffectDefinition, EffectContext, EffectDuration, EffectLocation, EffectPhase, DurationHandler } from './types/effects.js';
+import type { EffectTarget, EffectSource, EffectProperties, EffectDefinition, EffectContext, EffectDuration, EffectLocation, EffectPhase, StoredDurationHandlers } from './types/effects.js';
 
 /**
  * Represents a card based effect applied to one or more targets.
@@ -41,7 +41,7 @@ class Effect<Target extends EffectTarget = EffectTarget, Source extends EffectSo
     source: Source;
     match: Target | Target[] | ((target: Target, context: EffectContext<Source, Game>) => unknown);
     duration: EffectDuration;
-    until: Record<string, DurationHandler | undefined>;
+    until: StoredDurationHandlers;
     phase: EffectPhase | undefined;
     condition: (context: EffectContext<Source, Game>) => unknown;
     location: EffectLocation;
