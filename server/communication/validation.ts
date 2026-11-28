@@ -62,7 +62,7 @@ const eventFields = {
     restricted: v.optional(v.array(v.string)), restrictedFrom: optString, restrictedUpTo: optString,
     banned: v.optional(v.array(v.string)), isPt: optBoolean, official: optBoolean, defaultRestrictedList: optString
 };
-const event = v.object<Serialized<EventData>>(eventFields);
+const event = v.object<Serialized<EventData>>({ ...eventFields, useDefaultRestrictedList: optBoolean });
 const restrictedList = v.object<Serialized<RestrictedListData>>({ ...eventFields, name: v.string });
 const restrictedValidation = v.object<Serialized<RestrictedListValidation>>({
     name: v.string, valid: v.boolean, restrictedRules: v.boolean, noBannedCards: v.boolean,
@@ -117,7 +117,7 @@ export const gameSummary = v.object<GameSummaryDto>({
 const score: Guard<SavedGameDto['soloScore']> = (value): value is SavedGameDto['soloScore'] => value === undefined || v.number(value)
     || v.object({ totalCost: v.number, ghostRock: v.number, aboveCP: optNumber, aboveInf: optNumber, oppDead: v.number,
         myDead: v.number, numOfDays: v.number, finalScore: v.number })(value);
-const savedGame = v.object<SavedGameDto>({
+export const savedGame = v.object<SavedGameDto>({
     id: optString, gameId: v.string, startedAt: optString, finishedAt: optString, gameType: optString, eventName: optString,
     players: v.array(v.object({ name: v.string, outfit: v.string, legend: optString, standaloneDeckId: optString })),
     winner: optString, winReason: optString, soloScore: score

@@ -1,32 +1,77 @@
-const socketio = require('socket.io');
-const Socket = require('./socket.js');
-const jwt = require('jsonwebtoken');
-const _ = require('underscore');
-const moment = require('moment');
-const { validateDeck, formatDeckAsFullCards } = require('townsquare-deck-helper');
+import { Server as SocketIOServer } from 'socket.io';
+import type { Server as HttpServer } from 'node:http';
+import type { IMonkManager } from 'monk';
+import type { SocketIoSocket, SocketIoServer, NewGameRequest, SocketRequest } from './types/socket.js';
+import type { Serialized, GameNode, GameSummaryDto, SavedGameDto } from './types/protocol.js';
+import type { UserData, UserSummary } from './types/user.js';
+import type { LobbyMessageData, MotdWrite } from './types/services.js';
+import type { RestrictedListData } from './types/cards.js';
+import type ConfigService = require('./services/ConfigService.js');
+import type MessageService = require('./services/MessageService.js');
+import type UserService = require('./services/UserService.js');
+import { requiredConfig } from './api/http.js';
+import { jwtUserId } from './api/validation.js';
+import { userData } from './communication/validation.js';
+import { serialize } from './communication/serialize.js';
+import Socket = require('./socket.js');
+import jwt = require('jsonwebtoken');
+import moment = require('moment');
+import { validateDeck, formatDeckAsFullCards } from 'townsquare-deck-helper';
 
-const logger = require('./log.js');
-const version = moment(require('../version.js'));
-const PendingGame = require('./pendinggame.js');
-const GameRouter = require('./gamerouter.js');
-const ServiceFactory = require('./services/ServiceFactory');
-const DeckService = require('./services/DeckService.js');
-const CardService = require('./services/CardService.js');
-const EventService = require('./services/EventService.js');
-const User = require('./models/User');
-const { sortBy } = require('./Array');
+import logger = require('./log.js');
+const version = moment(require('../version.js').releaseDate);
+import PendingGame = require('./pendinggame.js');
+import GameRouter = require('./gamerouter.js');
+import ServiceFactory = require('./services/ServiceFactory');
+import DeckService = require('./services/DeckService.js');
+import CardService = require('./services/CardService.js');
+import EventService = require('./services/EventService.js');
+import User = require('./models/User');
+import ArrayHelpers = require('./Array.js');
 
+type AuthenticatedSocket = Socket & { user: User };
+interface LobbyOptions {
+    db?: IMonkManager;
+    configService?: ConfigService;
+    messageService?: MessageService;
+    deckService?: DeckService;
+    cardService?: CardService;
+    eventService?: EventService;
+    userService?: UserService;
+    router?: GameRouter;
+    io?: SocketIoServer;
+}
 class Lobby {
-    constructor(server, options = {}) {
+    sockets: Record<string, Socket>;
+    users: Record<string, User>;
+    games: Record<string, PendingGame>;
+    readonly configService;
+    readonly messageService;
+    readonly deckService;
+    readonly cardService;
+    readonly eventService;
+    readonly userService;
+    readonly router;
+    readonly io: SocketIoServer;
+    private readonly timer;
+    private readonly ownsRouter: boolean;
+    private readonly ownsIo: boolean;
+    constructor(server: HttpServer, options: LobbyOptions = {}) {
+        this.ownsRouter = !options.router;
+        this.ownsIo = !options.io;
+        const database = () => {
+            if(!options.db) { throw new Error('Lobby database must be provided unless services are injected'); }
+            return options.db;
+        };
         this.sockets = {};
         this.users = {};
         this.games = {};
         this.configService = options.configService || ServiceFactory.configService();
-        this.messageService = options.messageService || ServiceFactory.messageService(options.db);
-        this.deckService = options.deckService || new DeckService(options.db);
-        this.cardService = options.cardService || new CardService(options.db);
-        this.eventService = options.eventService || new EventService(options.db);
-        this.userService = options.userService || ServiceFactory.userService(options.db, this.configService);
+        this.messageService = options.messageService || ServiceFactory.messageService(database());
+        this.deckService = options.deckService || new DeckService(database());
+        this.cardService = options.cardService || new CardService(database());
+        this.eventService = options.eventService || new EventService(database());
+        this.userService = options.userService || ServiceFactory.userService(database(), this.configService);
         this.router = options.router || new GameRouter();
 
         this.router.on('onGameClosed', this.onGameClosed.bind(this));
@@ -38,8 +83,7 @@ class Lobby {
 
         this.userService.on('onBlocklistChanged', this.onBlocklistChanged.bind(this));
 
-        this.io = options.io || socketio(server, { perMessageDeflate: false });
-        this.io.eio.pingTimeout = 30000;
+        this.io = options.io || new SocketIOServer(server, { perMessageDeflate: false, pingTimeout: 30000 });
         this.io.use(this.handshake.bind(this));
         this.io.on('connection', this.onConnection.bind(this));
 
@@ -47,7 +91,7 @@ class Lobby {
             this.io.emit('removemessage', messageId);
         });
 
-        setInterval(() => this.clearStalePendingGames(), 60 * 1000);
+        this.timer = setInterval(() => this.clearStalePendingGames(), 60 * 1000);
     }
 
     // External methods
@@ -55,11 +99,11 @@ class Lobby {
         return this.router.getNodeStatus();
     }
 
-    disableNode(nodeName) {
+    disableNode(nodeName: string) {
         return this.router.disableNode(nodeName);
     }
 
-    enableNode(nodeName) {
+    enableNode(nodeName: string) {
         return this.router.enableNode(nodeName);
     }
 
@@ -103,7 +147,7 @@ class Lobby {
     }
 
     // Helpers
-    findGameForUser(user) {
+    findGameForUser(user: string) {
         return Object.values(this.games).find(game => {
             if(game.spectators[user]) {
                 return true;
@@ -124,36 +168,35 @@ class Lobby {
             return user.getShortSummary();
         });
 
-        userList = sortBy(userList, user => {
-            return user.name.toLowerCase();
-        });
+        userList = ArrayHelpers.sortBy(userList, user => user.name.toLowerCase());
 
         return userList;
     }
 
-    handshake(ioSocket, next) {
-        let versionInfo = undefined;
+    handshake(ioSocket: SocketIoSocket, next: (error?: Error) => void) {
+        let versionInfo: moment.Moment | undefined;
 
-        if(ioSocket.handshake.query.token && ioSocket.handshake.query.token !== 'undefined') {
-            jwt.verify(ioSocket.handshake.query.token, this.configService.getValue('secret'), (err, user) => {
-                if(err) {
+        if(typeof ioSocket.handshake.query.token === 'string' && ioSocket.handshake.query.token !== 'undefined') {
+            jwt.verify(ioSocket.handshake.query.token, requiredConfig(this.configService, 'secret'), (err, user: unknown) => {
+                const userId = jwtUserId(user);
+                if(err || !userId) {
                     ioSocket.emit('authfailed');
                     return;
                 }
 
-                this.userService.getUserById(user._id).then(dbUser => {
+                this.userService.getUserById(userId).then(dbUser => {
                     let socket = this.sockets[ioSocket.id];
                     if(!socket) {
-                        logger.error('Tried to authenticate socket but could not find it', dbUser.username);
+                        logger.error('Tried to authenticate socket but could not find it');
                         return;
                     }
 
-                    if(dbUser.disabled) {
+                    if(!dbUser || dbUser.disabled) {
                         ioSocket.disconnect();
                         return;
                     }
 
-                    ioSocket.request.user = dbUser.getWireSafeDetails();
+                    (ioSocket.request as SocketRequest).user = dbUser.getWireSafeDetails();
                     socket.user = dbUser;
                     this.users[dbUser.username] = socket.user;
 
@@ -164,11 +207,11 @@ class Lobby {
             });
         }
 
-        if(ioSocket.handshake.query.version) {
+        if(typeof ioSocket.handshake.query.version === 'string') {
             versionInfo = moment(ioSocket.handshake.query.version);
         }
 
-        if(!versionInfo || versionInfo < version.releaseDate) {
+        if(!versionInfo || !versionInfo.isValid() || versionInfo.isBefore(version)) {
             ioSocket.emit('banner', 'Your client version is out of date, please refresh or clear your cache to get the latest version');
         }
 
@@ -176,28 +219,29 @@ class Lobby {
     }
 
     // Actions
-    mapGamesToGameSummaries(games) {
-        return _.chain(games)
-            .map(game => game.getSummary())
-            .sortBy('createdAt')
-            .sortBy('started')
-            .reverse()
-            .value();
+    mapGamesToGameSummaries(games: PendingGame[]) {
+        return games.map(game => serialize(game.getSummary()))
+            // Preserve underscore's ordering: absent started first after reverse,
+            // followed by true and false; newest creation first within each group.
+            .sort((a, b) => this.startedSortRank(b.started) - this.startedSortRank(a.started)
+                || b.createdAt.localeCompare(a.createdAt));
     }
 
-    sendUserListFilteredWithBlockList(socket, userList) {
-        let filteredUsers = userList;
+    private startedSortRank(started?: boolean) { return started === undefined ? 2 : Number(started); }
 
-        if(socket.user) {
-            filteredUsers = userList.filter(user => {
-                return !socket.user.hasUserBlocked(user);
+    sendUserListFilteredWithBlockList(socket: Socket, userList: UserSummary[]) {
+        let filteredUsers = userList;
+        const user = socket.user;
+        if(user) {
+            filteredUsers = userList.filter(otherUser => {
+                return !user.hasUserBlocked(otherUser);
             });
         }
 
         socket.send('users', filteredUsers);
     }
 
-    broadcastUserMessage(user, message) {
+    broadcastUserMessage(user: User, message: 'newuser' | 'userleft') {
         for(let socket of Object.values(this.sockets)) {
             if(socket.user === user || (socket.user && socket.user.hasUserBlocked(user))) {
                 continue;
@@ -207,7 +251,7 @@ class Lobby {
         }
     }
 
-    broadcastGameMessage(message, games) {
+    broadcastGameMessage(message: 'newgame' | 'updategame' | 'removegame', games: PendingGame | PendingGame[]) {
         if(!Array.isArray(games)) {
             games = [games];
         }
@@ -218,14 +262,14 @@ class Lobby {
             }
 
             let filteredGames = Object.values(games).filter(game => game.isVisibleFor(socket.user));
-            let gameSummaries = filteredGames.map(game => game.getSummary());
+            let gameSummaries = filteredGames.map(game => serialize(game.getSummary()));
 
             socket.send(message, gameSummaries);
         }
     }
 
-    broadcastGameList(socket) {
-        let sockets = {};
+    broadcastGameList(socket?: Socket) {
+        let sockets: Record<string, Socket> = {};
 
         if(socket) {
             sockets[socket.id] = socket;
@@ -248,7 +292,7 @@ class Lobby {
         }
     }
 
-    sendGameState(game) {
+    sendGameState(game: PendingGame) {
         if(game.started) {
             return;
         }
@@ -263,7 +307,7 @@ class Lobby {
         }
     }
 
-    clearGamesForNode(nodeName) {
+    clearGamesForNode(nodeName: string) {
         for(let game of Object.values(this.games)) {
             if(game.node && game.node.identity === nodeName) {
                 delete this.games[game.id];
@@ -275,7 +319,7 @@ class Lobby {
 
     clearStalePendingGames() {
         const timeout = 15 * 60 * 1000;
-        let staleGames = Object.values(this.games).filter(game => !game.started && Date.now() - game.createdAt > timeout);
+        let staleGames = Object.values(this.games).filter(game => !game.started && Date.now() - game.createdAt.getTime() > timeout);
 
         for(let game of staleGames) {
             logger.info('closed pending game', game.id, 'due to inactivity');
@@ -287,25 +331,26 @@ class Lobby {
         }
     }
 
-    sendFilteredMessages(socket) {
+    sendFilteredMessages(socket: Socket) {
         this.messageService.getLastMessages().then(messages => {
             let messagesToSend = this.filterMessages(messages, socket);
             socket.send('lobbymessages', messagesToSend.reverse());
-        });
+        }).catch(err => logger.error(err));
     }
 
-    filterMessages(messages, socket) {
-        if(!socket.user) {
+    filterMessages(messages: LobbyMessageData[], socket: Socket) {
+        const user = socket.user;
+        if(!user) {
             return messages;
         }
 
         return messages.filter(message => {
-            return !socket.user.hasUserBlocked(message.user);
+            return !user.hasUserBlocked(message.user);
         });
     }
 
     // Events
-    onConnection(ioSocket) {
+    onConnection(ioSocket: SocketIoSocket) {
         let socket = new Socket(ioSocket, { configService: this.configService });
 
         socket.registerEvent('lobbychat', this.onLobbyChat.bind(this));
@@ -357,7 +402,7 @@ class Lobby {
         }
     }
 
-    doPostAuth(socket) {
+    doPostAuth(socket: Socket) {
         let user = socket.user;
 
         if(!user) {
@@ -374,12 +419,14 @@ class Lobby {
         }
     }
 
-    onAuthenticated(socket, user) {
+    onAuthenticated(socket: Socket, user: Serialized<UserData>) {
         if(socket.user) {
             return;
         }
 
-        this.userService.getUserById(user._id).then(dbUser => {
+        if(!user._id) { return; }
+        return this.userService.getUserById(user._id).then(dbUser => {
+            if(!dbUser || dbUser.disabled || this.sockets[socket.id] !== socket) { return; }
             this.users[dbUser.username] = dbUser;
             socket.user = dbUser;
 
@@ -389,8 +436,8 @@ class Lobby {
         });
     }
 
-    onSocketDisconnected(socket, reason) {
-        if(!socket) {
+    onSocketDisconnected(socket: Socket, reason: string) {
+        if(!socket || this.sockets[socket.id] !== socket) {
             return;
         }
 
@@ -402,7 +449,9 @@ class Lobby {
 
         this.broadcastUserMessage(socket.user, 'userleft');
 
-        delete this.users[socket.user.username];
+        if(!Object.values(this.sockets).some(other => other.user?.username === socket.user?.username)) {
+            delete this.users[socket.user.username];
+        }
 
         logger.info(`user '${socket.user.username}' disconnected from the lobby: ${reason}`);
 
@@ -422,14 +471,14 @@ class Lobby {
         }
     }
 
-    onNewGame(socket, gameDetails) {
+    onNewGame(socket: AuthenticatedSocket, gameDetails: NewGameRequest) {
         let existingGame = this.findGameForUser(socket.user.username);
         if(existingGame) {
             return;
         }
 
         if(gameDetails.quickJoin) {
-            let sortedGames = sortBy(Object.values(this.games), game => game.createdAt);
+            let sortedGames = ArrayHelpers.sortBy(Object.values(this.games), game => game.createdAt);
             let gameToJoin = sortedGames.find(game => !game.started && game.gameType === gameDetails.gameType && Object.values(game.players).length < 2 && !game.password);
 
             if(gameToJoin) {
@@ -450,10 +499,12 @@ class Lobby {
             }
         }
 
-        const restrictedListsResult = this.cardService.getRestrictedList();
-        const eventResult = gameDetails.eventId === 'none' ? Promise.resolve({ _id: 'none' }) : this.eventService.getEventById(gameDetails.eventId);
+        const restrictedListsResult = this.cardService.getRestrictedList().then(lists => lists.filter(
+            (list): list is RestrictedListData => typeof list.name === 'string'));
+        const eventResult = gameDetails.eventId === 'none' ? Promise.resolve<import('./types/cards.js').EventData>({ _id: 'none' }) : this.eventService.getEventById(gameDetails.eventId);
 
         return Promise.all([eventResult, restrictedListsResult]).then(([event, restrictedLists]) => {
+            if(!event) { logger.warn('Requested game event was not found'); return; }
             const defaultRestrictedList = restrictedLists[0];
             let restrictedList;
 
@@ -480,7 +531,7 @@ class Lobby {
         });
     }
 
-    onJoinGame(socket, gameId, password) {
+    onJoinGame(socket: AuthenticatedSocket, gameId: string, password?: string | null) {
         let existingGame = this.findGameForUser(socket.user.username);
         if(existingGame) {
             return;
@@ -503,7 +554,7 @@ class Lobby {
         this.broadcastGameMessage('updategame', game);
     }
 
-    onStartGame(socket, gameId) {
+    onStartGame(socket: AuthenticatedSocket, gameId: string) {
         let game = this.games[gameId];
 
         if(!game || game.started) {
@@ -512,7 +563,7 @@ class Lobby {
 
         if(Object.values(game.getPlayers()).some(player => {
             return !player.deck;
-        })) {
+        }) || (game.gameType === 'solo' && !game.soloPlayer?.deck)) {
             return;
         }
 
@@ -542,8 +593,13 @@ class Lobby {
         }
     }
 
-    sendHandoff(socket, gameNode, gameId) {
-        let authToken = jwt.sign(socket.user.getWireSafeDetails(), this.configService.getValue('secret'), { expiresIn: '5m' });
+    sendHandoff(socket: Socket, gameNode: GameNode | undefined, gameId: string) {
+        if(!socket.user || !gameNode) { return; }
+        // A browser reload creates a new lobby connection. Keep the participant
+        // tied to that socket so rematches and later handoffs reach the user.
+        const participant = this.games[gameId]?.getPlayerOrSpectator(socket.user.username);
+        if(participant) { participant.id = socket.id; }
+        let authToken = jwt.sign(socket.user.getWireSafeDetails(), requiredConfig(this.configService, 'secret'), { expiresIn: '5m' });
 
         socket.send('handoff', {
             address: gameNode.address,
@@ -555,7 +611,7 @@ class Lobby {
         });
     }
 
-    onWatchGame(socket, gameId, password) {
+    onWatchGame(socket: AuthenticatedSocket, gameId: string, password?: string | null) {
         let existingGame = this.findGameForUser(socket.user.username);
         if(existingGame) {
             return;
@@ -583,7 +639,7 @@ class Lobby {
         }
     }
 
-    onLeaveGame(socket) {
+    onLeaveGame(socket: AuthenticatedSocket) {
         let game = this.findGameForUser(socket.user.username);
         if(!game) {
             return;
@@ -602,7 +658,7 @@ class Lobby {
         }
     }
 
-    onPendingGameChat(socket, message) {
+    onPendingGameChat(socket: AuthenticatedSocket, message: string) {
         let game = this.findGameForUser(socket.user.username);
         if(!game) {
             return;
@@ -612,8 +668,8 @@ class Lobby {
         this.sendGameState(game);
     }
 
-    async onLobbyChat(socket, message) {
-        if(Date.now() - socket.user.registered < this.configService.getValue('minLobbyChatTime') * 1000) {
+    async onLobbyChat(socket: AuthenticatedSocket, message: string) {
+        if(Date.now() - Number(socket.user.registered) < Number(this.configService.getValue('minLobbyChatTime')) * 1000) {
             socket.send('nochat');
             return;
         }
@@ -629,7 +685,7 @@ class Lobby {
         }
     }
 
-    onSelectDeck(socket, gameId, deckId, forSolo) {
+    onSelectDeck(socket: AuthenticatedSocket, gameId: string, deckId: string, forSolo?: boolean | null) {
         let game = this.games[gameId];
         if(!game) {
             return Promise.reject('Game not found');
@@ -638,6 +694,7 @@ class Lobby {
         return Promise.all([this.cardService.getAllCards(), this.cardService.getAllPacks(), this.deckService.getById(deckId)])
             .then(results => {
                 let [cards, packs, deck] = results;
+                if(!cards || !packs || !deck) { throw new Error('Deck or card data was not found'); }
                 let formattedDeck = formatDeckAsFullCards(deck, { cards: cards });
 
                 formattedDeck.status = validateDeck(formattedDeck, { packs: packs, restrictedLists: [game.restrictedList], includeExtendedStatus: false });
@@ -653,7 +710,7 @@ class Lobby {
             });
     }
 
-    onConnectFailed(socket) {
+    onConnectFailed(socket: AuthenticatedSocket) {
         let game = this.findGameForUser(socket.user.username);
         if(!game) {
             return;
@@ -663,7 +720,7 @@ class Lobby {
         this.router.notifyFailedConnect(game, socket.user.username);
     }
 
-    onRemoveGame(socket, gameId) {
+    onRemoveGame(socket: AuthenticatedSocket, gameId: string) {
         if(!socket.user.permissions.canManageGames) {
             return;
         }
@@ -682,7 +739,7 @@ class Lobby {
         }
     }
 
-    onGetNodeStatus(socket) {
+    onGetNodeStatus(socket: AuthenticatedSocket) {
         if(!socket.user.permissions.canManageNodes) {
             return;
         }
@@ -690,7 +747,7 @@ class Lobby {
         socket.send('nodestatus', this.router.getNodeStatus());
     }
 
-    onToggleNode(socket, node) {
+    onToggleNode(socket: AuthenticatedSocket, node: string) {
         if(!socket.user.permissions.canManageNodes) {
             return;
         }
@@ -700,7 +757,7 @@ class Lobby {
         socket.send('nodestatus', this.router.getNodeStatus());
     }
 
-    onRestartNode(socket, node) {
+    onRestartNode(socket: AuthenticatedSocket, node: string) {
         if(!socket.user.permissions.canManageNodes) {
             return;
         }
@@ -710,15 +767,14 @@ class Lobby {
         socket.send('nodestatus', this.router.getNodeStatus());
     }
 
-    onMotdChange(socket, motd) {
+    onMotdChange(socket: AuthenticatedSocket, motd?: MotdWrite | null) {
         if(!socket.user.permissions.canManageMotd) {
             return;
         }
 
-        let newMotd = motd && motd.message ? {
+        let newMotd: MotdWrite = motd && motd.message ? {
             message: motd.message,
             motdType: motd.motdType,
-            type: 'motd',
             user: socket.user.getShortSummary(),
             time: new Date()
         } : {};
@@ -731,7 +787,7 @@ class Lobby {
     }
 
     // router Events
-    onGameClosed(gameId) {
+    onGameClosed(gameId: string) {
         let game = this.games[gameId];
 
         if(!game) {
@@ -742,7 +798,7 @@ class Lobby {
         this.broadcastGameMessage('removegame', game);
     }
 
-    onGameRematch(oldGame) {
+    onGameRematch(oldGame: SavedGameDto) {
         let gameId = oldGame.gameId;
         let game = this.games[gameId];
 
@@ -754,6 +810,7 @@ class Lobby {
         this.broadcastGameMessage('removegame', game);
 
         let newGame = new PendingGame(game.owner, {
+            name: game.name,
             event: game.event,
             restrictedList: game.restrictedList,
             spectators: game.allowSpectators,
@@ -770,7 +827,7 @@ class Lobby {
             return;
         }
 
-        let socket = this.sockets[owner.id]; if(!socket) {
+        let socket = this.sockets[owner.id]; if(!socket || !socket.isAuthenticated() || !owner.deck?._id) {
             logger.error('Tried to rematch but the owner\'s socket has gone away');
             return;
         }
@@ -781,24 +838,27 @@ class Lobby {
         socket.joinChannel(newGame.id);
         this.sendGameState(newGame);
 
-        let promises = [this.onSelectDeck(socket, newGame.id, owner.deck._id)];
+        let promises = [this.onSelectDeck(socket, newGame.id, owner.deck._id.toString())];
+        if(game.soloPlayer?.deck?._id) {
+            promises.push(this.onSelectDeck(socket, newGame.id, game.soloPlayer.deck._id.toString(), true));
+        }
 
         for(let player of Object.values(game.getPlayers()).filter(player => player.name !== newGame.owner.username)) {
             let socket = this.sockets[player.id];
 
-            if(!socket) {
+            if(!socket || !socket.isAuthenticated() || !player.deck?._id) {
                 logger.warn(`Tried to add ${player.name} to a rematch but couldn't find their socket`);
                 continue;
             }
 
             newGame.join(socket.id, player.user);
-            promises.push(this.onSelectDeck(socket, newGame.id, player.deck._id));
+            promises.push(this.onSelectDeck(socket, newGame.id, player.deck._id.toString()));
         }
 
         for(let spectator of game.getSpectators()) {
             let socket = this.sockets[spectator.id];
 
-            if(!socket) {
+            if(!socket || !socket.isAuthenticated()) {
                 logger.warn(`Tried to add ${spectator.name} to spectate a rematch but couldn't find their socket`);
                 continue;
             }
@@ -809,14 +869,15 @@ class Lobby {
         // Set the password after everyone has joined, so we don't need to worry about overriding the password, or storing it unencrypted/hashed
         newGame.password = game.password;
 
-        Promise.all(promises).then(() => {
+        const ready = Promise.all(promises).then(() => {
             this.onStartGame(socket, newGame.id);
-        });
+        }).catch(err => logger.error(err));
 
         this.broadcastGameMessage('newgame', newGame);
+        return ready;
     }
 
-    onPlayerLeft(gameId, player) {
+    onPlayerLeft(gameId: string, player: string) {
         let game = this.games[gameId];
 
         if(!game) {
@@ -833,7 +894,7 @@ class Lobby {
         }
     }
 
-    onClearSessions(socket, username) {
+    onClearSessions(socket: AuthenticatedSocket, username: string) {
         this.userService.clearUserSessions(username).then(success => {
             if(!success) {
                 logger.error(`Failed to clear sessions for user ${username}`, username);
@@ -862,79 +923,80 @@ class Lobby {
         });
     }
 
-    onBlocklistChanged(user) {
+    onBlocklistChanged(user: Pick<UserData, 'username' | 'blockList'>) {
         let updatedUser = this.users[user.username];
 
         if(!updatedUser) {
             return;
         }
 
-        updatedUser.blockList = user.blockList;
+        updatedUser.blockList = user.blockList || [];
     }
 
-    onWorkerTimedOut(nodeName) {
+    onWorkerTimedOut(nodeName: string) {
         this.clearGamesForNode(nodeName);
     }
 
-    onWorkerStarted(nodeName) {
-        Promise.all([this.cardService.getAllCards(), this.cardService.getAllPacks(), this.cardService.getRestrictedList()])
+    onWorkerStarted(nodeName: string) {
+        return Promise.all([this.cardService.getAllCards(), this.cardService.getAllPacks(), this.cardService.getRestrictedList()])
             .then(results => {
                 let [cards, packs, restrictedList] = results;
-                this.router.sendCommand(nodeName, 'CARDDATA', { cardData: cards, packData: packs, restrictedListData: restrictedList });
-            });
+                if(!cards || !packs) { throw new Error('Worker card data was not found'); }
+                const lists = restrictedList.filter((list): list is RestrictedListData => typeof list.name === 'string');
+                this.router.sendCommand(nodeName, 'CARDDATA', serialize({ cardData: cards, packData: packs, restrictedListData: lists }));
+            }).catch(err => logger.error(err));
     }
 
-    onNodeReconnected(nodeName, games) {
-        for(let game of Object.values(games)) {
-            let owner = game.players[game.owner];
-
-            if(!owner) {
-                logger.error('Got a game where the owner wasn\'t a player', game.owner);
-                continue;
+    async onNodeReconnected(nodeName: string, games: GameSummaryDto[]) {
+        const node = this.router.workers[nodeName];
+        if(!node) { return; }
+        try {
+            for(const game of games) {
+                const owner = game.players[game.owner];
+                if(!owner || !userData(owner.user)) {
+                    logger.error('Got a game without owner user data', game.owner);
+                    continue;
+                }
+                const syncGame = new PendingGame(new User(owner.user), {
+                    name: game.name, spectators: game.allowSpectators, event: game.event,
+                    restrictedList: game.restrictedList, gameType: game.gameType, showHand: game.showHand,
+                    useGameTimeLimit: game.useGameTimeLimit, gameTimeLimit: game.gameTimeLimit
+                });
+                syncGame.id = game.id;
+                syncGame.node = node;
+                syncGame.createdAt = new Date(game.startedAt || game.createdAt);
+                syncGame.started = game.started;
+                syncGame.password = game.password;
+                for(const player of Object.values(game.players)) {
+                    const user = userData(player.user) ? new User(player.user) : await this.userService.getUserByUsername(player.name);
+                    if(!user) { continue; }
+                    syncGame.players[player.name] = {
+                        id: player.lobbyId || player.id, name: player.name, left: player.left,
+                        owner: game.owner === player.name, user,
+                        outfit: player.outfit ? { cardData: { code: player.outfit } } : undefined,
+                        legend: player.legend ? { cardData: { code: player.legend } } : undefined
+                    };
+                }
+                // Worker summaries deliberately omit spectator credentials.
+                for(const player of game.spectators) {
+                    const user = await this.userService.getUserByUsername(player.name);
+                    if(user) { syncGame.addSpectator(player.lobbyId || player.id, user); }
+                }
+                this.games[syncGame.id] = syncGame;
             }
-
-            let syncGame = new PendingGame(new User(owner.user), { spectators: game.allowSpectators, name: game.name, event: game.event });
-            syncGame.id = game.id;
-            syncGame.node = this.router.workers[nodeName];
-            syncGame.createdAt = game.startedAt;
-            syncGame.started = game.started;
-            syncGame.gameType = game.gameType;
-            syncGame.password = game.password;
-
-            for(let player of Object.values(game.players)) {
-                syncGame.players[player.name] = {
-                    id: player.id,
-                    name: player.name,
-                    owner: game.owner === player.name,
-                    outfit: { cardData: { code: player.outfit } },
-                    legend: { cardData: { code: player.legend } },
-                    user: new User(player.user)
-                };
+            for(const game of Object.values(this.games)) {
+                if(game.node?.identity === nodeName && !games.some(nodeGame => nodeGame.id === game.id)) {
+                    delete this.games[game.id];
+                }
             }
+            this.broadcastGameList();
+        } catch(err) { logger.error(err); }
+    }
 
-            for(let player of Object.values(game.spectators)) {
-                syncGame.spectators[player.name] = {
-                    id: player.id,
-                    name: player.name,
-                    user: new User(player.user)
-                };
-            }
-
-            this.games[syncGame.id] = syncGame;
-        }
-
-        for(let game of Object.values(this.games)) {
-            if(game.node && game.node.identity === nodeName && Object.values(games).find(nodeGame => {
-                return nodeGame.id === game.id;
-            })) {
-                this.games[game.id] = game;
-            } else if(game.node && game.node.identity === nodeName) {
-                delete this.games[game.id];
-            }
-        }
-
-        this.broadcastGameList();
+    close() {
+        clearInterval(this.timer);
+        if(this.ownsRouter) { this.router.close(); }
+        if(this.ownsIo) { this.io.close(); }
     }
 }
-
-module.exports = Lobby;
+export = Lobby;

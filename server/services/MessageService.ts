@@ -23,7 +23,9 @@ class MessageService extends EventEmitter<{ messageDeleted: [DatabaseId] }> {
     }
 
     getLastMessages() {
-        return this.messages.find({ type: { $ne: 'motd' } }, { limit: 100, sort: { time: -1 } });
+        return this.messages.find({ type: { $ne: 'motd' } }, { limit: 100, sort: { time: -1 } })
+            .then(messages => messages.filter((message): message is typeof message & LobbyMessageData =>
+                typeof message.message === 'string' && !!message.user));
     }
 
     removeMessage(messageId: DatabaseId) {

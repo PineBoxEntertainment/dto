@@ -7,7 +7,7 @@ type Inserted<T> = T & { _id: DatabaseId };
 // for arrays. Its implementation returns MongoDB's ops array for insertMany.
 // Correct only that overload; keep the remaining bundled collection APIs.
 export type Collection<T extends object> = Omit<ICollection<T>, 'insert'> & {
-    insert(document: T): Promise<Inserted<T>>;
+    insert<Document extends T>(document: Document): Promise<Inserted<Document>>;
     insert(documents: T[]): Promise<Inserted<T>[]>;
 };
 

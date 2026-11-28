@@ -60,7 +60,7 @@ class Socket extends EventEmitter<SocketEvents> {
         try { void Promise.resolve(callback(this, ...args)).catch(err => this.reportError(err, args)); }
         catch(err) { this.reportError(err, args); }
     }
-    private isAuthenticated(): this is AuthenticatedSocket { return this.user !== undefined; }
+    isAuthenticated(): this is AuthenticatedSocket { return this.user !== undefined; }
     private getConfig<Key extends keyof ApplicationConfig>(key: Key): ApplicationConfig[Key] {
         return this.configService?.getValue(key) ?? this.config?.[key];
     }

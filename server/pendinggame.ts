@@ -1,16 +1,42 @@
-const uuid = require('uuid');
-const _ = require('underscore');
-const crypto = require('crypto');
-
-const logger = require('./log.js');
-const GameChat = require('./game/gamechat.js');
+import { v1 as uuid } from 'uuid';
+import crypto = require('node:crypto');
+import logger = require('./log.js');
+import GameChat = require('./game/gamechat.js');
+import type User = require('./models/User.js');
+import type { PendingGameDetails, PendingParticipant, PendingAutomaton } from './types/pendinggame.js';
+import type { CardReference, EventData, RestrictedListData } from './types/cards.js';
+import type { DeckData } from './types/deck.js';
+import type { UserDetails } from './types/user.js';
+import type { GameNode, PlayerSummaryDto, ChatMessageDto } from './types/protocol.js';
 
 class PendingGame {
-    constructor(owner, details) {
+    owner: User;
+    players: Record<string, PendingParticipant>;
+    spectators: Record<string, PendingParticipant>;
+    id: string;
+    name: string;
+    event: EventData;
+    restrictedList?: RestrictedListData;
+    allowSpectators?: boolean;
+    showHand?: boolean;
+    gameType?: string;
+    createdAt: Date;
+    gameChat: {
+        messages: (Omit<ChatMessageDto, 'date'> & { date: Date })[];
+        addMessage(message: string, ...args: unknown[]): void;
+    };
+    useGameTimeLimit?: boolean;
+    gameTimeLimit?: number | string;
+    soloPlayer?: PendingAutomaton;
+    password?: string;
+    node?: GameNode;
+    started?: boolean;
+    rematch?: boolean;
+    constructor(owner: User, details: PendingGameDetails) {
         this.owner = owner;
         this.players = {};
         this.spectators = {};
-        this.id = uuid.v1();
+        this.id = uuid();
         this.name = details.name;
         this.event = details.event || { _id: 'none' };
         this.restrictedList = details.restrictedList;
@@ -36,16 +62,17 @@ class PendingGame {
         return Object.values(this.spectators);
     }
 
-    getPlayerOrSpectator(playerName) {
+    getPlayerOrSpectator(playerName: string): PendingParticipant | undefined {
         return this.getPlayersAndSpectators()[playerName];
     }
 
-    getPlayerByName(playerName) {
+    getPlayerByName(playerName: string): PendingParticipant | undefined {
         return this.players[playerName];
     }
 
     getSaveState() {
-        var players = _.map(this.getPlayers(), player => {
+        var players = Object.values(this.getPlayers()).map( player => {
+            if(!player.outfit?.cardData.title) { throw new Error('Cannot save a pending game without outfit data'); }
             return {
                 legend: player.legend ? player.legend.cardData.title : undefined,
                 outfit: player.outfit.cardData.title,
@@ -62,28 +89,26 @@ class PendingGame {
     }
 
     // Helpers
-    setupOutfit(player, outfit) {
-        player.outfit = {};
-        player.outfit.cardData = outfit;
+    setupOutfit(player: PendingParticipant | PendingAutomaton, outfit: CardReference) {
+        player.outfit = { cardData: outfit };
         player.outfit.cardData.code = outfit.code;
         player.outfit.cardData.type_code = 'outfit';
     }
 
-    setupLegend(player, legend) {
+    setupLegend(player: PendingParticipant | PendingAutomaton, legend?: CardReference | null) {
         if(!legend) {
             return;
         }
 
-        player.legend = {};
-        player.legend.cardData = legend;
+        player.legend = { cardData: legend };
     }
 
     // Actions
-    addMessage() {
-        this.gameChat.addMessage(...arguments);
+    addMessage(message: string, ...args: unknown[]) {
+        this.gameChat.addMessage(message, ...args);
     }
 
-    addPlayer(id, user) {
+    addPlayer(id: string, user: User) {
         if(!user) {
             logger.error('Tried to add a player to a game that did not have a user object');
             return;
@@ -98,7 +123,7 @@ class PendingGame {
     }
 
     addSoloPlayer() {
-        let user = {
+        let user: PendingAutomaton['user'] = {
             username: 'POST-A-TRON',
             settings: {},
             forSoloPlayer: true
@@ -110,7 +135,7 @@ class PendingGame {
         };
     }
 
-    addSpectator(id, user) {
+    addSpectator(id: string, user: User) {
         this.spectators[user.username] = {
             id: id,
             name: user.username,
@@ -118,7 +143,7 @@ class PendingGame {
         };
     }
 
-    newGame(id, user, password) {
+    newGame(id: string, user: User, password?: string) {
         if(password) {
             this.password = crypto.createHash('md5').update(password).digest('hex');
         }
@@ -129,12 +154,12 @@ class PendingGame {
         }
     }
 
-    isUserBlocked(user) {
-        return _.contains(this.owner.blockList, user.username.toLowerCase());
+    isUserBlocked(user: User) {
+        return this.owner.blockList.includes(user.username.toLowerCase());
     }
 
-    join(id, user, password) {
-        if(_.size(this.players) === 2 || this.started) {
+    join(id: string, user: User, password?: string | null) {
+        if(Object.keys(this.players).length === 2 || this.started) {
             return;
         }
 
@@ -143,7 +168,7 @@ class PendingGame {
         }
 
         if(this.password) {
-            if(crypto.createHash('md5').update(password).digest('hex') !== this.password) {
+            if(!password || crypto.createHash('md5').update(password).digest('hex') !== this.password) {
                 return 'Incorrect game password';
             }
         }
@@ -152,11 +177,10 @@ class PendingGame {
         this.addMessage('{0} has joined the game', user.username);
     }
 
-    watch(id, user, password, callback) {
+    watch(id: string, user: User, password?: string | null, callback?: (error: Error) => void) {
         if(!this.allowSpectators) {
-            callback(new Error('Join not permitted'));
-
-            return;
+            callback?.(new Error('Join not permitted'));
+            return 'Join not permitted';
         }
 
         if(this.isUserBlocked(user)) {
@@ -164,7 +188,7 @@ class PendingGame {
         }
 
         if(this.password) {
-            if(crypto.createHash('md5').update(password).digest('hex') !== this.password) {
+            if(!password || crypto.createHash('md5').update(password).digest('hex') !== this.password) {
                 return 'Incorrect game password';
             }
         }
@@ -173,7 +197,7 @@ class PendingGame {
         this.addMessage('{0} has joined the game as a spectator', user.username);
     }
 
-    leave(playerName) {
+    leave(playerName: string) {
         var player = this.getPlayerOrSpectator(playerName);
         if(!player) {
             return;
@@ -198,7 +222,7 @@ class PendingGame {
         }
     }
 
-    disconnect(playerName) {
+    disconnect(playerName: string) {
         var player = this.getPlayerOrSpectator(playerName);
         if(!player) {
             return;
@@ -219,7 +243,7 @@ class PendingGame {
         }
     }
 
-    chat(playerName, message) {
+    chat(playerName: string, message: string) {
         var player = this.getPlayerOrSpectator(playerName);
         if(!player) {
             return;
@@ -230,8 +254,8 @@ class PendingGame {
         this.addMessage('{0} {1}', player, message);
     }
 
-    selectDeck(playerName, deck, forSolo) {
-        var player = this.getPlayerByName(playerName);
+    selectDeck(playerName: string, deck: DeckData, forSolo?: boolean | null) {
+        var player: PendingParticipant | PendingAutomaton | undefined = this.getPlayerByName(playerName);
         if(forSolo) {
             player = this.soloPlayer;
         }
@@ -252,10 +276,10 @@ class PendingGame {
 
     // interrogators
     isEmpty() {
-        return !_.any(this.getPlayersAndSpectators(), player => this.hasActivePlayer(player.name));
+        return !Object.values(this.getPlayersAndSpectators()).some( player => this.hasActivePlayer(player.name));
     }
 
-    isOwner(playerName) {
+    isOwner(playerName: string) {
         var player = this.players[playerName];
 
         if(!player || !player.owner) {
@@ -265,9 +289,9 @@ class PendingGame {
         return true;
     }
 
-    removeAndResetOwner(playerName) {
+    removeAndResetOwner(playerName: string) {
         if(this.isOwner(playerName)) {
-            let otherPlayer = _.find(this.players, player => player.name !== playerName);
+            let otherPlayer = Object.values(this.players).find( player => player.name !== playerName);
             if(otherPlayer) {
                 this.owner = otherPlayer.user;
                 otherPlayer.owner = true;
@@ -275,7 +299,7 @@ class PendingGame {
         }
     }
 
-    isVisibleFor(user) {
+    isVisibleFor(user?: User) {
         if(!user) {
             return true;
         }
@@ -284,16 +308,16 @@ class PendingGame {
         return !this.owner.hasUserBlocked(user) && !user.hasUserBlocked(this.owner) && players.every(player => !player.user.hasUserBlocked(user));
     }
 
-    hasActivePlayer(playerName) {
-        return this.players[playerName] && !this.players[playerName].left && !this.players[playerName].disconnected || this.spectators[playerName];
+    hasActivePlayer(playerName: string) {
+        return this.players[playerName] && !this.players[playerName].left && !this.players[playerName].disconnected || !!this.spectators[playerName];
     }
 
     // Summary
-    getSummary(activePlayer) {
-        var playerSummaries = {};
-        var playersInGame = _.filter(this.players, player => !player.left);
+    getSummary(activePlayer?: string) {
+        var playerSummaries: Record<string, PlayerSummaryDto> = {};
+        var playersInGame = Object.values(this.players).filter( player => !player.left);
 
-        _.each(playersInGame, player => {
+        playersInGame.forEach( player => {
             var deck = undefined;
 
             if(activePlayer === player.name && player.deck) {
@@ -313,7 +337,7 @@ class PendingGame {
                 name: player.name,
                 owner: player.owner,
                 role: player.user.role,
-                settings: player.user.settings
+                settings: undefined
             };
         });
 
@@ -333,7 +357,7 @@ class PendingGame {
             showHand: this.showHand,
             soloPlayer: this.soloPlayer,
             started: this.started,
-            spectators: _.map(this.spectators, spectator => {
+            spectators: Object.values(this.spectators).map( spectator => {
                 return {
                     id: spectator.id,
                     name: spectator.name,
@@ -346,7 +370,7 @@ class PendingGame {
     }
 
     getStartGameDetails() {
-        const players = {};
+        const players: Record<string, Omit<PendingParticipant, 'user'> & { user: UserDetails }> = {};
 
         for(let playerDetails of Object.values(this.players)) {
             const {name, user, ...rest} = playerDetails;
@@ -357,7 +381,7 @@ class PendingGame {
             };
         }
 
-        const spectators = {};
+        const spectators: Record<string, Omit<PendingParticipant, 'user'> & { user: UserDetails }> = {};
         for(let spectatorDetails of Object.values(this.spectators)) {
             const {name, user, ...rest} = spectatorDetails;
             spectators[name] = {
@@ -375,6 +399,8 @@ class PendingGame {
             id: this.id,
             name: this.name,
             owner: this.owner.getDetails(),
+            password: this.password,
+            rematch: this.rematch,
             players,
             restrictedList: this.restrictedList,
             showHand: this.showHand,
@@ -386,4 +412,4 @@ class PendingGame {
     }
 }
 
-module.exports = PendingGame;
+export = PendingGame;

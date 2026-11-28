@@ -3,7 +3,7 @@
 declare module 'raven' {
     import type { RequestHandler, ErrorRequestHandler } from 'express';
     interface Client {
-        config(dsn?: string, options?: { release?: string }): Client;
+        config(dsn?: string, options?: { release?: string; environment?: string }): Client;
         install(): Client;
         requestHandler(): RequestHandler;
         errorHandler(): ErrorRequestHandler;

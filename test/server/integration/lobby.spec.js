@@ -29,6 +29,10 @@ describe('lobby', function() {
         this.lobby.sockets[this.socketSpy.id] = this.socketSpy;
     });
 
+    afterEach(function() {
+        this.lobby.close();
+    });
+
     describe('onNewGame', function() {
         describe('when called once', function() {
             beforeEach(function(done) {

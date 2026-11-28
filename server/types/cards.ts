@@ -84,4 +84,5 @@ export interface RestrictedListData {
 // A game without a configured event uses only { _id: 'none' }.
 export interface EventData extends Partial<RestrictedListData> {
     _id: DatabaseId;
+    useDefaultRestrictedList?: boolean;
 }

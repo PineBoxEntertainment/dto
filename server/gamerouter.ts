@@ -25,8 +25,7 @@ interface RoutableGame {
     id: string;
     node?: GameNode;
     getSaveState(): SavedGameData;
-    // PendingGame is still JavaScript. Validate its serialized snapshot rather
-    // than pretending its mutable engine/model fields are already checked.
+    // Accept a local snapshot; serialize and validate before transmitting it.
     getStartGameDetails(): unknown;
 }
 interface RouterOptions {
