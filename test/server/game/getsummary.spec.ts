@@ -1,22 +1,27 @@
-const Game = require('../../../server/game/game.js');
-const Player = require('../../../server/game/player.js');
-const Spectator = require('../../../server/game/spectator.js');
+import {game as gameFixture, player} from '../../helpers/fixtures.js';
+
+import {defined} from '../../helpers/assertions.js';
+
+import Game = require('../../../server/game/game.js');
+import Player = require('../../../server/game/player.js');
+import Spectator = require('../../../server/game/spectator.js');
 
 describe('the Game', () => {
-    var game = {};
+    var game = gameFixture({name: 'Test Game'});
     var player1 = new Player('1', { username: 'Player 1', settings: {} }, true, game);
     var player2 = new Player('2', { username: 'Player 2', settings: {} }, false, game);
-    var spectator = new Spectator('3', 'Spectator 1');
+    var spectator = new Spectator('3', {username: 'Spectator 1', settings: {}});
 
     beforeEach(() => {
-        var gameService = jasmine.createSpyObj('gameService', ['save']);
-        game = new Game({ name: 'Test Game', owner: {} }, { gameService: gameService });
+        game = gameFixture({name: 'Test Game'});
+        player1 = new Player('1', {username: 'Player 1', settings: {}}, true, game);
+        player2 = new Player('2', {username: 'Player 2', settings: {}}, false, game);
     });
 
     describe('getSummary function', () => {
         describe('when there are no players', () => {
             it('should return basic empty state', () => {
-                var state = game.getSummary('');
+                var state = defined(game.getSummary(''));
 
                 expect(state.name).toBe('Test Game');
                 expect(state.started).toBe(false);
@@ -30,7 +35,7 @@ describe('the Game', () => {
             });
 
             it('should return basic state for the player', () => {
-                var state = game.getSummary('');
+                var state = defined(game.getSummary(''));
 
                 expect(state.started).toBe(false);
                 expect(Object.values(state.players).length).toBe(1);
@@ -43,7 +48,7 @@ describe('the Game', () => {
                 });
 
                 it('should return basic state for both players', () => {
-                    var state = game.getSummary('');
+                    var state = defined(game.getSummary(''));
 
                     expect(state.started).toBe(false);
                     expect(Object.values(state.players).length).toBe(2);
@@ -62,7 +67,7 @@ describe('the Game', () => {
 
             describe('who is the current player', () => {
                 it('should return a summary of their deck', () => {
-                    var state = game.getSummary(player1.name);
+                    var state = defined(game.getSummary(player1.name));
 
                     expect(state.players[player1.name].deck.name).toBe('Test Deck');
                 });
@@ -70,9 +75,9 @@ describe('the Game', () => {
 
             describe('who is not the current player', () => {
                 it('should show that the player has a deck but no details', () => {
-                    var state = game.getSummary(player2.name);
+                    var state = defined(game.getSummary(player2.name));
 
-                    expect(state.players[player1.name].deck).not.toBe(undefined);
+                    expect(state.players[player1.name].deck).toBeDefined();
                     expect(state.players[player2.name].deck.name).toBe(undefined);
                 });
             });
@@ -86,9 +91,9 @@ describe('the Game', () => {
             });
 
             it('should show the specators to any player', () => {
-                var state = game.getSummary('any');
+                var state = defined(game.getSummary('any'));
 
-                expect(state.spectators).not.toBe(undefined);
+                expect(state.spectators).toBeDefined();
                 expect(state.spectators.length).toBe(1);
                 expect(state.spectators[0].name).toBe(spectator.name);
             });

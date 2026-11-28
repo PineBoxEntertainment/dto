@@ -1,12 +1,12 @@
 import Game = require('../../server/game/game.js');
 import Player = require('../../server/game/player.js');
 import DrawCard = require('../../server/game/drawcard.js');
-import type {CoreGameDetails} from '../../server/game/types/core.js';
+import type {CoreGameDetails, CoreGameOptions} from '../../server/game/types/core.js';
 import type {EngineCardData} from '../../server/game/types/physicalCards.js';
 import {spyMethods, type MethodKeys} from './spies.js';
 
-export function game(details: Partial<CoreGameDetails> = {}) {
-    return new Game({id: 'fixture', name: 'Test game', owner: {username: 'Player'}, ...details});
+export function game(details: Partial<CoreGameDetails> = {}, options: CoreGameOptions = {}) {
+    return new Game({id: 'fixture', name: 'Test game', owner: {username: 'Player'}, ...details}, options);
 }
 export function player(currentGame = game(), name = 'Player') {
     return new Player(name.toLowerCase(), {username: name, settings: {}}, true, currentGame);
