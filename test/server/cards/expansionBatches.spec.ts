@@ -1,4 +1,12 @@
 import AmazingGrace = require('../../../server/game/cards/10-BMR/AmazingGrace.js');
+import AnyPortInAStorm = require('../../../server/game/cards/17-DofB/AnyPortInAStorm.js');
+import DebtOfBlood = require('../../../server/game/cards/17-DofB/DebtOfBlood.js');
+import DispatchOffice = require('../../../server/game/cards/17-DofB/DispatchOffice.js');
+import LiveryStables = require('../../../server/game/cards/17-DofB/LiveryStables.js');
+import OneEyedJacksAreWild = require('../../../server/game/cards/17-DofB/OneEyedJacksAreWild.js');
+import CoinneachKenCarn = require('../../../server/game/cards/17-DofB/CoinneachKenCarn.js');
+import AgentMoquin = require('../../../server/game/cards/17-DofB/AgentMoquin.js');
+import HandResult = require('../../../server/game/handresult.js');
 import LayOnHands2 = require('../../../server/game/cards/16-DT2/LayOnHands2.js');
 import SpellBeforeReaction = require('../../../server/game/spellbeforereaction.js');
 import Shortcut = require('../../../server/game/cards/16-DT2/Shortcut.js');
@@ -103,6 +111,57 @@ function shootoutFixture() {
 }
 
 describe('Converted expansion card continuations', () => {
+    it('Blood redirects Any Ports sent-home event and attaches posse removal', () => {
+        const {game, player, dude} = shootoutFixture(), card = new AnyPortInAStorm(player, {type_code: 'action'}), destination = new DeedCard(player, {type_code: 'deed'});
+        destination.location = 'play area'; player.ghostrock = 0;
+        const move = spyOn(player, 'moveDude').and.stub(), original = jasmine.createSpy('original handler');
+        spyOn(game, 'promptForLocation').and.callFake((promptPlayer: Player, properties: Parameters<Game['promptForLocation']>[1]) => {properties.onSelect?.(promptPlayer, destination);});
+        const options = {reason: 'fleeing', context: {player}}, event = new Event('onDudeSentHome', {card: dude, options}, original).withPayload(), reaction = card.abilities.reactions[0];
+        reaction.executeHandler(reaction.createContext(event)[0]); game.continue(); event.executeHandler(); game.continue();
+        expect(move).toHaveBeenCalledWith(dude, destination.uuid, options); expect(original).not.toHaveBeenCalled(); expect(event.attachedEvents.some(event => event.name === 'onDudeLeftPosse')).toBe(true);
+    });
+    it('Blood keeps distinct ace and discard round trackers and clears them together', () => {
+        const {game, player, dude} = shootoutFixture(), card = new DebtOfBlood(player, {type_code: 'action'}), shootoutAction = card.abilities.actions[0], noonAction = card.abilities.actions[1];
+        expect(shootoutAction.ifCondition?.(shootoutAction.createContext(player))).toBe(false); expect(noonAction.ifCondition?.(noonAction.createContext(player))).toBe(false);
+        game.emit('onCardDiscarded', new Event('onCardDiscarded', {card: dude, isCasualty: true}).withPayload());
+        expect(shootoutAction.ifCondition?.(shootoutAction.createContext(player))).toBe(true); expect(noonAction.ifCondition?.(noonAction.createContext(player))).toBe(false);
+        game.emit('onCardAced', new Event('onCardAced', {card: dude, isCasualty: true}).withPayload()); expect(noonAction.ifCondition?.(noonAction.createContext(player))).toBe(true);
+        game.emit('onRoundEnded', new Event('onRoundEnded', {}).withPayload()); expect(shootoutAction.ifCondition?.(shootoutAction.createContext(player))).toBe(false); expect(noonAction.ifCondition?.(noonAction.createContext(player))).toBe(false);
+    });
+    it('Blood preserves Dispatch Offices deferred bounty choices', () => {
+        for(const choice of ['raise', 'lower'] as const) {
+            const {game, player, dude} = fixture(); dude.increaseBounty(2);
+            const card = new DispatchOffice(player, {type_code: 'deed'}), reaction = card.abilities.reactions[0]; spyOn(game, 'promptWithMenu').and.stub();
+            const event = new Event('onCardBountyAdded', {card: dude, bounty: 1, maxAmount: 99, reason: 'b&e'}).withPayload();
+            reaction.executeHandler(reaction.createContext(event)[0]); game.continue(); card[choice](player); game.continue(); expect(dude.bounty).toBe(choice === 'raise' ? 3 : 1);
+        }
+    });
+    it('Blood preserves both Livery Stables bullet choices and shootout expiry', () => {
+        for(const choice of ['raise', 'lower'] as const) {
+            const {game, player, dude} = shootoutFixture(), card = new LiveryStables(player, {type_code: 'deed'}), action = card.abilities.actions[0]; spyOn(game, 'promptWithMenu').and.stub();
+            action.executeHandler(Object.assign(action.createContext(player), {target: dude})); game.continue(); card[choice](player); expect(dude.bullets).toBe(choice === 'raise' ? 3 : 1);
+            game.effectEngine.onShootoutPhaseFinished(); expect(dude.bullets).toBe(2);
+        }
+    });
+    it('Blood retains One-eyed Jacks card through both value and suit menus', () => {
+        const {game, player} = fixture(), target = new DudeCard(player, {type_code: 'dude', rank: 4, suit: 'Clubs'}); target.location = 'draw hand'; player.drawHand = [target]; game.allCards.push(target);
+        player.handResult = new HandResult(); player.handResult.handRank = {...player.handResult.handRank, cheatin: true};
+        const card = new OneEyedJacksAreWild(player, {type_code: 'action'}), action = card.abilities.actions[0]; spyOn(game, 'promptForValue').and.stub(); spyOn(game, 'promptForSuit').and.stub(); spyOn(player, 'determineHandResult').and.stub();
+        action.executeHandler(Object.assign(action.createContext(player), {target})); game.continue(); card.chooseValue(player, 11); card.chooseSuit(player, 'Hearts');
+        expect(target.value).toBe(11); expect(target.suit).toBe('Hearts'); expect(player.getHandRank()?.cheatin).toBe(false);
+        game.effectEngine.onShootoutRoundFinished(); expect(target.value).toBe(4); expect(target.suit).toBe('Clubs');
+    });
+    it('Blood retains Kens existing primary-faction counting for dual-faction dudes', () => {
+        const {player} = fixture(), card = new CoinneachKenCarn(player, {type_code: 'dude'});
+        player.cardsInPlay = [new DudeCard(player, {type_code: 'dude', gang_code: ['lawdogs', 'outlaws']}), new DudeCard(player, {type_code: 'dude', gang_code: ['lawdogs', '1stpeoples']}), new DudeCard(player, {type_code: 'dude', gang_code: 'neutral'})];
+        expect(card.factionsCheck()).toBe(1);
+    });
+    it('Blood cancels the incoming free shootout action through Agent Moquin', () => {
+        const {game, player, opponent} = shootoutFixture(), card = new AgentMoquin(player, {type_code: 'dude'}), incoming = new ThirstForBlood(opponent, {type_code: 'action', cost: 0});
+        const ability = incoming.abilities.actions[0], reaction = card.abilities.reactions[0], cancel = spyOn(ability, 'cancel').and.callThrough();
+        const event = new Event('onAbilityResolutionStarted', {ability, context: {player: opponent, source: incoming}}).withPayload();
+        reaction.executeHandler(reaction.createContext(event)[0]); game.continue(); expect(cancel).toHaveBeenCalledWith(true); expect(ability.cancelled).toBe(true);
+    });
     it('Weird West resumes the captured ace or discard handler when Lay on Hands cannot send home', () => {
         for(const name of ['onCardAced', 'onCardDiscarded']) {
             const {game, player, dude} = fixture(), victim = new DudeCard(player, {type_code: 'dude'}); victim.location = 'play area'; victim.gamelocation = 'townsquare'; game.allCards.push(victim);

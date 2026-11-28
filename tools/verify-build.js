@@ -13,6 +13,18 @@ for(const entry of ['index.js', 'version.js', 'server/index.js', 'server/gamenod
 }
 assert(!fs.existsSync(path.join(dist, 'test')), 'Production output must not contain tests');
 
+function verifyTypedCards(directory) {
+    for(const entry of fs.readdirSync(directory, { withFileTypes: true })) {
+        const filename = path.join(directory, entry.name);
+        if(entry.isDirectory()) {
+            verifyTypedCards(filename);
+        } else {
+            assert(!entry.name.endsWith('.js'), `Production card sources must be TypeScript: ${filename}`);
+        }
+    }
+}
+verifyTypedCards(path.join(root, 'server/game/cards'));
+
 function registrySummary(cards) {
     return Object.fromEntries(Object.entries(cards).map(([code, card]) => [code, card.name]));
 }

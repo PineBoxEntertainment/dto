@@ -2,7 +2,7 @@ import { findOpponent, requireDude } from '../../types/cardScripts.js';
 import { isDudeCard } from '../../types/physicalCards.js';
 import type AbilityDsl = require('../../abilitydsl.js');
 import Factions = require('../../Constants/Factions.js');
-const { ShootoutStatuses } = require('../../Constants/index.js');
+import {ShootoutStatuses} from '../../Constants/index.js';
 import DudeCard = require('../../dudecard.js');
 import GameActions = require('../../GameActions/index.js');
 class WyattEarp extends DudeCard {

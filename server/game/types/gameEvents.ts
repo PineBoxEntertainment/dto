@@ -81,6 +81,7 @@ export interface GameEventPayloads extends EventPayloads<DrawCard, Player, Actio
     onShooterPicked: {card: DudeCard; player: Player};
     onDudeBecomesStud: {card: DudeCard};
     onGhostRockTransferred: {source: DrawCard | Player; target: DrawCard | Player; amount: number};
+    onCasualtyChosen: {player: Player; shootout: Shootout; card: DrawCard; type: import('./casualties.js').CasualtyType};
 }
 export type EmptyGameEventName = {[Name in GameEventName]: keyof GameEventPayloads[Name] extends never ? Name : never}[GameEventName];
 export type GameEventName = keyof GameEventPayloads;

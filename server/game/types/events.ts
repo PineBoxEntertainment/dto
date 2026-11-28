@@ -28,6 +28,7 @@ export interface EventNode {
     getConcurrentEvents(): EventNode[];
     getPrimaryEvent(): EventNode | undefined;
     thenExecute(handler: EventHandler): this;
+    thenAttachEvent?(event: EventNode): void;
     toString(): string;
     isNull?(): boolean;
 }
