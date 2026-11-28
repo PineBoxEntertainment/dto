@@ -1,10 +1,25 @@
 import Game = require('../../server/game/game.js');
 import Player = require('../../server/game/player.js');
+import DrawCard = require('../../server/game/drawcard.js');
 import type {CoreGameDetails} from '../../server/game/types/core.js';
+import type {EngineCardData} from '../../server/game/types/physicalCards.js';
+import {spyMethods, type MethodKeys} from './spies.js';
 
 export function game(details: Partial<CoreGameDetails> = {}) {
     return new Game({id: 'fixture', name: 'Test game', owner: {username: 'Player'}, ...details});
 }
 export function player(currentGame = game(), name = 'Player') {
     return new Player(name.toLowerCase(), {username: name, settings: {}}, true, currentGame);
+}
+export function card(owner = player(), data: EngineCardData = {}) {
+    return new DrawCard(owner, {code: 'fixture', title: 'Fixture card', type_code: 'dude', ...data});
+}
+export function spiedCard<const Keys extends MethodKeys<DrawCard>>(methods: readonly Keys[]) {
+    return spyMethods(card(), methods);
+}
+export function spiedPlayer<const Keys extends MethodKeys<Player>>(methods: readonly Keys[]) {
+    return spyMethods(player(), methods);
+}
+export function spiedGame<const Keys extends MethodKeys<Game>>(methods: readonly Keys[]) {
+    return spyMethods(game(), methods);
 }
