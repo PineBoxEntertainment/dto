@@ -1,3 +1,4 @@
+import type PlayerInteractionWrapper = require('./playerinteractionwrapper.js');
 const Hands = {
     HighCard: ['Circle M Ranch', 'Ambush', 'Shotgun', 'Buffalo Rifle', 'Pistol Whip'],
     TwoOfKind: ['Hustings', 'Ambush', 'Shotgun', 'Buffalo Rifle', 'Pistol Whip'],
@@ -6,7 +7,7 @@ const Hands = {
     Straight: ['Mustang', 'Ambush', 'Roan', 'Circle M Ranch', 'Blake Ranch'],
     Flush: ['Hustings', 'Circle M Ranch', 'Circle M Ranch', 'Jackson\'s Strike', 'Blake Ranch'],
     FullHouse: ['Mustang', 'Jackson\'s Strike', 'Bad Company', 'Buffalo Rifle', 'Pistol Whip'],
-    getHand: (player, handRank) => {
+    getHand: (player: PlayerInteractionWrapper, handRank: string[]) => {
         let drawHand = [];
         drawHand.push(player.filterCardsByName(handRank[0])[0]);
         drawHand.push(player.filterCardsByName(handRank[1])[0]);
@@ -17,4 +18,4 @@ const Hands = {
     }
 };
 
-module.exports = Hands;
+export = Hands;

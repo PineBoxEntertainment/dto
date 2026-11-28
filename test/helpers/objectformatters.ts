@@ -1,13 +1,13 @@
 /* global jasmine */
 /* eslint camelcase: 0, no-invalid-this: 0 */
 
-const BaseCard = require('../../server/game/basecard.js');
-const Game = require('../../server/game/game.js');
-const Player = require('../../server/game/player.js');
+import BaseCard = require('../../server/game/basecard.js');
+import Game = require('../../server/game/game.js');
+import Player = require('../../server/game/player.js');
 
 // Add custom toString methods for better Jasmine output
-function formatObject(...keys) {
-    return function() {
+function formatObject(...keys: string[]) {
+    return function(this: object) {
         let properties = Object.entries(this).filter(pair => keys.includes(pair[0]));
         let formattedProperties = properties.map(([key, value]) => key + ': ' + jasmine.pp(value));
         return this.constructor.name + '({ ' + formattedProperties.join(', ') + ' })';

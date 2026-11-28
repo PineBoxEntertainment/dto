@@ -1,17 +1,18 @@
+import type { CardData } from '../../server/types/cards.js';
 const CardUtil = {
-    matchCardByNameAndPack(labelOrName) {
+    matchCardByNameAndPack(labelOrName: string) {
         var title = labelOrName;
-        var pack;
+        var pack: string | undefined;
         var match = labelOrName.match(/^(.*)\s\((.*)\)$/);
         if(match) {
             title = match[1];
             pack = match[2];
         }
 
-        return function(cardData) {
+        return function(cardData: Partial<Pick<CardData, 'title' | 'pack_code'>>) {
             return cardData.title === title && (!pack || cardData.pack_code === pack);
         };
     }
 };
 
-module.exports = CardUtil;
+export = CardUtil;

@@ -1,16 +1,23 @@
-const uuid = require('uuid');
+import type Game = require('../../server/game/game.js');
+import type Player = require('../../server/game/player.js');
+import type DrawCard = require('../../server/game/drawcard.js');
+import type DeckBuilder = require('./DeckBuilder.js');
+import Socket = require('../../server/socket.js');
+import uuid = require('uuid');
 
-const { matchCardByNameAndPack } = require('./cardutil.js');
-const { detectBinary } = require('../../server/util');
+import { matchCardByNameAndPack } from './cardutil.js';
+import { detectBinary } from '../../server/util.js';
+import type TownsquareCard = require('../../server/game/townsquarecard.js');
 
 class PlayerInteractionWrapper {
-    constructor(game, player) {
+    startingPosse = 0;
+    constructor(readonly game: Game, readonly player: Player) {
         this.game = game;
         this.player = player;
 
         player.noTimer = true;
         player.user = {
-            settings: {}
+            username: player.name, settings: {}
         };
     }
 
@@ -41,11 +48,11 @@ class PlayerInteractionWrapper {
         return prompt.menuTitle + '\n' + buttons.join('\n');
     }
 
-    findCardByName(name, location = 'any') {
+    findCardByName(name: string, location = 'any') {
         return this.filterCardsByName(name, location)[0];
     }
 
-    filterCardsByName(name, location = 'any') {
+    filterCardsByName(name: string, location = 'any') {
         let matchFunc = matchCardByNameAndPack(name);
         let cards = this.game.allCards.filter(card => 
             card.controller.equals(this.player) && 
@@ -61,19 +68,19 @@ class PlayerInteractionWrapper {
         return cards;
     }
 
-    drawCardsToHand(num) {
+    drawCardsToHand(num: number) {
         for(let i = 0; i < num; i++) {
-            if(this.player.drawDeck.size > 0) {
+            if(this.player.drawDeck.length > 0) {
                 this.dragCard(this.player.drawDeck[0], 'hand');
             }  
         }
     }
 
-    findCard(condition) {
+    findCard(condition: (card: DrawCard) => boolean) {
         return this.filterCards(condition)[0];
     }
 
-    filterCards(condition) {
+    filterCards(condition: (card: DrawCard) => boolean) {
         let cards = this.game.allCards.filter(card => card.controller.equals(this.player) && condition(card));
 
         if(cards.length === 0) {
@@ -83,22 +90,22 @@ class PlayerInteractionWrapper {
         return cards;
     }
 
-    hasPromptButton(buttonText) {
+    hasPromptButton(buttonText: string) {
         let buttons = this.player.currentPrompt().buttons;
         return buttons.find(button => button.text === buttonText);
     }
 
-    hasPrompt(title) {
+    hasPrompt(title: string) {
         var currentPrompt = this.player.currentPrompt();
         return !!currentPrompt && currentPrompt.menuTitle.toLowerCase() === title.toLowerCase();
     }
 
-    selectDeck(deck) {
+    selectDeck(deck: ReturnType<DeckBuilder['buildDeck']>) {
         this.game.selectDeck(this.player.name, deck);
         this.startingPosse = deck.starting;
     }
 
-    nameTrait(trait) {
+    nameTrait(trait: string) {
         let currentPrompt = this.player.currentPrompt();
         let traitControl = currentPrompt.controls.find(control => control.type === 'trait-name');
 
@@ -111,9 +118,9 @@ class PlayerInteractionWrapper {
         this.checkUnserializableGameState();
     }
 
-    clickPrompt(text) {
+    clickPrompt(text: string) {
         let currentPrompt = this.player.currentPrompt();
-        let promptButton = currentPrompt.buttons.find(button => button.text.toLowerCase() === text.toLowerCase());
+        let promptButton = currentPrompt.buttons.find(button => String(button.text).toLowerCase() === text.toLowerCase());
 
         if(!promptButton) {
             throw new Error(`Couldn't click on "${text}" for ${this.player.name}. Current prompt is:\n${this.formatPrompt()}`);
@@ -128,7 +135,7 @@ class PlayerInteractionWrapper {
         this.checkUnserializableGameState();
     }
 
-    clickCard(card, location = 'any') {
+    clickCard(card: DrawCard | TownsquareCard | string, location = 'any') {
         if(typeof (card) === 'string') {
             card = this.findCardByName(card, location);
         }
@@ -138,12 +145,12 @@ class PlayerInteractionWrapper {
         this.checkUnserializableGameState();
     }
 
-    clickMenu(card, menuText) {
+    clickMenu(card: DrawCard | string, menuText: string) {
         if(typeof (card) === 'string') {
             card = this.findCardByName(card);
         }
 
-        var items = card.getMenu(this.player).filter(item => item.text === menuText);
+        var items = (card.getMenu(this.player) || []).filter(item => item.text === menuText);
 
         if(items.length === 0) {
             throw new Error(`Card ${card.title} does not have a menu item "${menuText}"`);
@@ -154,7 +161,7 @@ class PlayerInteractionWrapper {
         this.checkUnserializableGameState();
     }
 
-    triggerAbility(cardOrCardName) {
+    triggerAbility(cardOrCardName: DrawCard | string) {
         if(!this.game.hasOpenReactionWindow()) {
             throw new Error(`Couldn't trigger ability for ${this.name}. Not in an ability window. Current prompt is:\n${this.formatPrompt()}`);
         }
@@ -186,24 +193,24 @@ class PlayerInteractionWrapper {
     
     startPosse() {
         this.player.hand.forEach(card => {
-            this.dragCard(card, 'play area', this.outfit.uuid);
+            this.dragCard(card, 'play area', this.player.requireOutfit().uuid);
         });
 
         this.player.posse = true;
         this.player.readyToStart = true;
     }
 
-    moveDude(dude, locationUuid) {
+    moveDude(dude: DrawCard, locationUuid: string) {
         this.dragCard(dude, 'play area', locationUuid);
     }
 
-    dragCard(card, targetLocation, gameLocation) {
+    dragCard(card: DrawCard, targetLocation: string, gameLocation?: string) {
         this.game.drop(this.player.name, card.uuid, targetLocation, gameLocation);
         this.game.continue();
         this.checkUnserializableGameState();
     }
 
-    sendChat(text) {
+    sendChat(text: string) {
         this.game.chat(this.player.name, text);
         this.game.continue();
         this.checkUnserializableGameState();
@@ -211,14 +218,14 @@ class PlayerInteractionWrapper {
 
     // TODO M2 keep this, probably change later for hands discard
     discardToReserve() {
-        let needsDiscard = this.player.hand.length - this.player.getTotalReserve();
+        let needsDiscard = this.player.hand.length - this.player.handSize;
         for(let i = 0; i < needsDiscard; ++i) {
             this.clickCard(this.player.hand[i]);
         }
         this.clickPrompt('Done');
     }
 
-    prepareHand(cards) {
+    prepareHand(cards?: DrawCard[]) {
         while(!this.hasPromptButton('Draw 5 Cards')) {
             this.clickPrompt(' - Cards');
         }
@@ -237,11 +244,11 @@ class PlayerInteractionWrapper {
     }
 
     reconnect() {
-        let newSocket = { id: uuid.v1() };
+        const newSocket = new Socket({ id: uuid.v1(), request: {}, on() {}, emit() {} } as unknown as ConstructorParameters<typeof Socket>[0]);
         this.game.reconnect(newSocket, this.player.name);
     }
 
-    mockShuffle(func) {
+    mockShuffle(func: Player['shuffleArray']) {
         this.player.shuffleArray = func;
     }
 
@@ -255,4 +262,4 @@ class PlayerInteractionWrapper {
     }
 }
 
-module.exports = PlayerInteractionWrapper;
+export = PlayerInteractionWrapper;
