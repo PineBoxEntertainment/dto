@@ -1,9 +1,19 @@
-const DrawCard = require('./drawcard.js');
+import type DudeCard = require('./dudecard.js');
+import type Game = require('./game.js');
+import Locations = require('./gamelocation.js');
+import type {AdjacencyLocation, BoardController} from './types/board.js';
+import type Player = require('./player.js');
+import type {EngineCardData} from './types/physicalCards.js';
+import DrawCard = require('./drawcard.js');
 
 const AllowedConditionTypes = ['adjacent', 'prevent'];
 
 class LocationCard extends DrawCard {
-    constructor(owner, cardData) {
+    gameLocationObject: Locations.GameLocation<DudeCard, Game, LocationCard> | null;
+    defaultAdjacencyEffects: {location: AdjacencyLocation; source: unknown; type: string}[];
+    declare productionToBeReceivedBy?: BoardController;
+
+    constructor(owner: Player, cardData: EngineCardData) {
         super(owner, cardData);
         this.gameLocationObject = null;
         this.defaultAdjacencyEffects = [];
@@ -18,14 +28,14 @@ class LocationCard extends DrawCard {
         this.gameLocationObject = null;
     }
 
-    receiveProduction(player) {
+    receiveProduction(player: Player) {
         if(this.owner.equals(player) || player.equals(this.productionToBeReceivedBy)) {
             return this.production;
         }
         return 0;
     }
 
-    addAdjacencyLocation(location, source, type) {
+    addAdjacencyLocation(location: AdjacencyLocation, source: unknown, type: string) {
         if(!AllowedConditionTypes.includes(type)) {
             return;
         }
@@ -40,7 +50,7 @@ class LocationCard extends DrawCard {
         }
     }
 
-    removeAdjacencyLocation(location, source, type) {
+    removeAdjacencyLocation(location: AdjacencyLocation, source: unknown, type: string) {
         if(!AllowedConditionTypes.includes(type)) {
             return;
         }
@@ -52,21 +62,22 @@ class LocationCard extends DrawCard {
         }
     }
 
-    addAdjacencyLocations(locations, source, type) {
+    addAdjacencyLocations(locations: AdjacencyLocation[], source: unknown, type: string) {
         if(!AllowedConditionTypes.includes(type)) {
             return;
         }
         locations.forEach(affectedLocation => this.addAdjacencyLocation(affectedLocation, source, type));
     }
 
-    removeAdjacency(location, source, type) {
+    removeAdjacency(location: AdjacencyLocation, source: unknown, type: string) {
         if(!AllowedConditionTypes.includes(type)) {
             return;
         }
+        if(!this.gameLocationObject) { throw new TypeError('Cannot detach adjacency before creating a location'); }
         this.gameLocationObject.removeAdjacency(location, source, type);
     }
 
-    removeAdjacencyLocations(locations, source, type) {
+    removeAdjacencyLocations(locations: AdjacencyLocation[], source: unknown, type: string) {
         if(!AllowedConditionTypes.includes(type)) {
             return;
         }
@@ -77,7 +88,7 @@ class LocationCard extends DrawCard {
         if(!this.gameLocationObject) {
             return [];
         }
-        let adjacentLocations = this.game.filterCardsInPlay(card => card.isLocationCard() && this.isAdjacent(card.uuid)).
+        let adjacentLocations = this.game.filterCardsInPlay((card: DrawCard) => card.isLocationCard() && this.isAdjacent(card.uuid)).
             map(card => card.getGameLocation());
         if(this.isAdjacent(this.game.townsquare.uuid)) {
             adjacentLocations.concat(this.game.townsquare);
@@ -85,14 +96,14 @@ class LocationCard extends DrawCard {
         return adjacentLocations;
     }
 
-    addKeyword(keyword) {
+    addKeyword(keyword: string) {
         super.addKeyword(keyword);
         if(keyword === 'rowdy') {
             this.controlDeterminator = 'bullets';
         }
     }
 
-    removeKeyword(keyword) {
+    removeKeyword(keyword: string) {
         super.removeKeyword(keyword);
         if(!this.hasKeyword('rowdy')) {
             this.controlDeterminator = 'influence:deed';
@@ -104,4 +115,4 @@ class LocationCard extends DrawCard {
     }
 }
 
-module.exports = LocationCard;
+export = LocationCard;

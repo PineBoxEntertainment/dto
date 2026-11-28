@@ -4,12 +4,15 @@ import KeywordsProperty = require('./PropertyTypes/KeywordsProperty.js');
 import ReferenceCountedSetProperty = require('./PropertyTypes/ReferenceCountedSetProperty.js');
 import Constants = require('./Constants/index.js');
 import type Game = require('./game.js');
+import type Player = require('./player.js');
 import type { EngineCardData, NumericStat, PrintedNumber } from './types/physicalCards.js';
 const {Tokens} = Constants;
 
 /** Printed data and mutable stats shared by physical cards. */
 abstract class CardState extends NullCard {
-    abstract game: Game;
+    game: Game;
+    owner: Player;
+    controllingPlayer: Player;
     declare keywords: KeywordsProperty;
     uuid: string;
     code: string | undefined;
@@ -41,8 +44,11 @@ abstract class CardState extends NullCard {
     declare new: boolean;
     declare isDirty: boolean;
 
-    constructor(public cardData: EngineCardData) {
+    constructor(owner: Player, public cardData: EngineCardData) {
         super();
+        this.owner = owner;
+        this.controllingPlayer = owner;
+        this.game = owner.game;
         this.uuid = uuid.v1();
         this.code = cardData.code;
         this.title = cardData.title;

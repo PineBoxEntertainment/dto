@@ -26,18 +26,12 @@ const SpellJobAction = require('./spelljobaction');
 
 class BaseCard extends CardState {
     constructor(owner, cardData) {
-        super(cardData);
-        /** @type {Player} */
-        this.owner = owner;
-        /** @type {Player} */
-        this.controllingPlayer = owner;
-        /** @type {Game} */
-        this.game = this.owner.game;
-        this.cardData = cardData;
+        super(owner, cardData);
 
         this.eventsForRegistration = [];
 
         this.abilityRestrictions = [];
+        /** @type {import('./eventregistrar')<BaseCard>} */
         this.events = new EventRegistrar(this.game, this);
 
         this.abilities = { actions: [], reactions: [], persistentEffects: [], playActions: [] };

@@ -205,7 +205,14 @@ class TownSquare<Dude extends BoardDude = BoardDude, Game extends BoardGame<Dude
     }
 }
 
-export = {
-    GameLocation: GameLocation,
-    TownSquare: TownSquare
-};
+type LocationInstance<Dude extends BoardDude, Game extends BoardGame<Dude>, Card extends BoardCard> = GameLocation<Dude, Game, Card>;
+type SquareInstance<Dude extends BoardDude, Game extends BoardGame<Dude>> = TownSquare<Dude, Game>;
+const Constructors = {GameLocation, TownSquare};
+namespace Locations {
+    export const GameLocation = Constructors.GameLocation;
+    export type GameLocation<Dude extends BoardDude = BoardDude, Game extends BoardGame<Dude> = BoardGame<Dude>, Card extends BoardCard = BoardCard> = LocationInstance<Dude, Game, Card>;
+    export const TownSquare = Constructors.TownSquare;
+    export type TownSquare<Dude extends BoardDude = BoardDude, Game extends BoardGame<Dude> = BoardGame<Dude>> = SquareInstance<Dude, Game>;
+}
+
+export = Locations;

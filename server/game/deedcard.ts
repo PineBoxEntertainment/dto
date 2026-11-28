@@ -1,14 +1,18 @@
-const LocationCard = require('./locationcard.js');
+import type DrawCard = require('./drawcard.js');
+import type Player = require('./player.js');
+import LocationCard = require('./locationcard.js');
 
 class DeedCard extends LocationCard {
     get controller() {
         if(this.location === 'play area' && this.gameLocationObject) {
-            this.controller = this.gameLocationObject.determineController();
+            const controller = this.gameLocationObject.determineController();
+            if(!controller) { throw new TypeError('A deed requires a location controller'); }
+            this.controller = controller;
         }
         return this.controllingPlayer;
     }
 
-    set controller(controller) {
+    set controller(controller: Player) {
         this.controllingPlayer = controller;
     }
 
@@ -44,7 +48,7 @@ class DeedCard extends LocationCard {
         return keywordWords.slice(1).join('');
     }
 
-    isSameStreet(card) {
+    isSameStreet(card: DrawCard) {
         if(this.isOutOfTown()) {
             return false;
         }
@@ -54,8 +58,8 @@ class DeedCard extends LocationCard {
         if(card.getType() === 'outfit' && this.owner.equals(card.owner)) {
             return true;
         }
-        return this.owner.locations.some(location => location.uuid === card.uuid);
+        return this.owner.locations.some((location: {uuid: string}) => location.uuid === card.uuid);
     }
 }
 
-module.exports = DeedCard;
+export = DeedCard;

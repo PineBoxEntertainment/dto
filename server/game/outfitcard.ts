@@ -1,4 +1,4 @@
-const LocationCard = require('./locationcard.js');
+import LocationCard = require('./locationcard.js');
 
 class OutfitCard extends LocationCard {
     get controller() {
@@ -18,4 +18,4 @@ class OutfitCard extends LocationCard {
     }
 }
 
-module.exports = OutfitCard;
+export = OutfitCard;

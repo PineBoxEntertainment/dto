@@ -1,8 +1,16 @@
-const AbilityDsl = require('./abilitydsl.js');
-const DrawCard = require('./drawcard.js');
+import type DudeCard = require('./dudecard.js');
+import type Player = require('./player.js');
+import type {EngineCardData} from './types/physicalCards.js';
+import AbilityDsl = require('./abilitydsl.js');
+import DrawCard = require('./drawcard.js');
 
+interface AttachmentBonuses {useMeleeEffect?: boolean; providesBullets?: boolean; providesStudBonus?: boolean}
 class HeartsCard extends DrawCard {
-    constructor(owner, cardData, options = {}) {
+    traded: boolean;
+    canTrade: boolean;
+    resetHandler: () => void;
+
+    constructor(owner: Player, cardData: EngineCardData, options: AttachmentBonuses = {}) {
         super(owner, cardData);
         this.traded = false;
         this.canTrade = true;
@@ -40,11 +48,11 @@ class HeartsCard extends DrawCard {
     }
 
     meleeWeaponCondition() {
-        return this.game.shootout && this.game.shootout.getParticipants().some(dude => {
+        return this.game.shootout && this.game.shootout.getParticipants().some((dude: DudeCard) => {
             if(dude.controller.equals(this.controller)) {
                 return false;
             }
-            let nonMeleeUnbootedWeapon = dude.attachments.filter(att => att.hasKeyword('weapon') && !att.hasKeyword('melee') && !att.booted);
+            let nonMeleeUnbootedWeapon = dude.attachments.filter((att: DrawCard) => att.hasKeyword('weapon') && !att.hasKeyword('melee') && !att.booted);
             return nonMeleeUnbootedWeapon && nonMeleeUnbootedWeapon.length > 0;
         });
     }
@@ -100,4 +108,4 @@ class HeartsCard extends DrawCard {
     }
 }
 
-module.exports = HeartsCard;
+export = HeartsCard;

@@ -1,11 +1,12 @@
-const DrawCard = require('./drawcard.js');
+import type Player = require('./player.js');
+import DrawCard = require('./drawcard.js');
 
 class JokerCard extends DrawCard {
     get value() {
         return null;
     }
 
-    set value(amount) {
+    set value(_amount: number | null | undefined) {
     }
 
     getMenu() {
@@ -13,4 +14,4 @@ class JokerCard extends DrawCard {
     }
 }
 
-module.exports = JokerCard;
+export = JokerCard;

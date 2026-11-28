@@ -1,10 +1,13 @@
-const ActionCard = require('./actioncard.js');
+import type DrawCard = require('./drawcard.js');
+import type TechniqueAction = require('./techniqueaction.js');
+import ActionCard = require('./actioncard.js');
 
 class TechniqueCard extends ActionCard {
-    isSameTao(card) {
-        if(!card.getType() === 'action' || !card.hasKeyword('technique')) {
+    isSameTao(card: DrawCard & {getTaoKeywords?(): string[]}) {
+        if(!card.hasKeyword('technique')) {
             return false;
         }
+        if(!card.getTaoKeywords) { throw new TypeError('A technique requires Tao keywords'); }
         const cardTaoKeywords = card.getTaoKeywords();
         if(cardTaoKeywords.length <= 0) {
             return false;
@@ -24,9 +27,9 @@ class TechniqueCard extends ActionCard {
         return this.findKeywords(keyword => keyword.toLowerCase().startsWith('tao of'));
     }
 
-    getComboAbility() {
-        return this.abilities.actions.find(action => action.combo);
+    getComboAbility(): TechniqueAction | undefined {
+        return this.abilities.actions.find((action: TechniqueAction) => action.combo);
     }
 }
 
-module.exports = TechniqueCard;
+export = TechniqueCard;

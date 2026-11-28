@@ -1,15 +1,34 @@
-// TODO M2 test taking control of deeds
-xdescribe('take control of deeds', function() {
-    integration(function() {
-        describe('some test', function() {
-            beforeEach(function() {
-
-            });
-
-            it('should do something', function() {
-
-            });
+describe('Deed control from occupants', function() {
+    integration({numOfPlayers: 2}, function() {
+        beforeEach(function() {
+            this.player1.selectDeck(this.buildDeck({outfitTitle: 'Law Dogs',
+                cardTitles: ['Law Dogs', 'Tommy Harden', 'General Store'], startingTitles: ['Tommy Harden']}));
+            this.player2.selectDeck(this.buildDeck({outfitTitle: 'The Sloane Gang',
+                cardTitles: ['The Sloane Gang', 'Barton Everest'], startingTitles: ['Barton Everest']}));
+            this.startGame();
+            this.skipToHighNoonPhase();
+            this.deed = this.player1.findCardByName('General Store');
+            this.tommy = this.player1.findCardByName('Tommy Harden', 'play area');
+            this.barton = this.player2.findCardByName('Barton Everest', 'play area');
+            this.player1.dragCard(this.deed, 'hand');
+            this.player1.dragCard(this.deed, 'play area');
+            this.player1.clickPrompt('No');
+            this.player1.clickPrompt('Left');
         });
-        // and various other combinations
+
+        it('gives the deed to an opposing occupant and returns it to its owner on a tie', function() {
+            expect(this.deed.controller).toBe(this.player1.player);
+            this.player2.moveDude(this.barton, this.deed.uuid);
+            expect(this.deed.controller).toBe(this.player2.player);
+            this.player1.moveDude(this.tommy, this.deed.uuid);
+            expect(this.deed.controller).toBe(this.player1.player);
+            this.player1.moveDude(this.tommy, this.player1.player.outfit.uuid);
+            expect(this.deed.controller).toBe(this.player2.player);
+            // The opposing dude booted to move across streets; unboot it
+            // before attempting another normal move.
+            this.barton.toggleUnBoot(this.player2.player);
+            this.player2.moveDude(this.barton, this.player2.player.outfit.uuid);
+            expect(this.deed.controller).toBe(this.player1.player);
+        });
     });
 });
