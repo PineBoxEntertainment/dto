@@ -1,21 +1,19 @@
+
+import type { DeckStatus as Validation } from '../../contracts/data';
 import React from 'react';
-import PropTypes from 'prop-types';
 import classNames from 'classnames';
 
 import {deckStatusLabel} from './DeckHelper';
 
-export default function DeckStatusLabel({className, status}) {
+interface Props { className?: string; status?: Partial<Validation> }
+export default function DeckStatusLabel({className, status}: Props) {
     const text = status ? deckStatusLabel(status) : 'Loading...';
+    status = status || {};
     const restrictionsFollowed = status.restrictedRules && status.noUnreleasedCards;
-    let fullClassName = classNames(className, 'label', {
+    const fullClassName = classNames(className, 'label', {
         'label-danger': !status.basicRules || !status.noBannedCards,
         'label-warning': status.basicRules && status.noBannedCards && !restrictionsFollowed,
         'label-success': status.basicRules && status.noBannedCards && restrictionsFollowed
     });
     return <span className={ fullClassName }>{ text }</span>;
 }
-
-DeckStatusLabel.propTypes = {
-    className: PropTypes.string,
-    status: PropTypes.object
-};

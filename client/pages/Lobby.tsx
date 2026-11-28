@@ -1,5 +1,8 @@
+import type { UserSummary } from '../contracts/data';
+import type { RootState } from '../reducers';
+import type { BoundActions } from 'react-redux';
+import TimedComponent from '../Components/Site/TimedComponent';
 import React from 'react';
-import PropTypes from 'prop-types';
 import { connect } from 'react-redux';
 import { toastr } from 'react-redux-toastr';
 import WidgetBot from '@widgetbot/react-embed';
@@ -15,9 +18,14 @@ import { getMessageWithLinks } from '../util';
 
 import * as actions from '../actions';
 
-class Lobby extends React.Component {
-    constructor() {
-        super();
+type OwnProps = object;
+type State = { message: string; chatType: 'discord' | 'lobby' };
+type Props = ReturnType<typeof mapStateToProps> & BoundActions<typeof actions> & OwnProps;
+class Lobby extends TimedComponent<Props, State> {
+    static displayName = 'Lobby';
+    private message = React.createRef<Typeahead<UserSummary>>();
+    constructor(props: Props) {
+        super(props);
 
         this.onChange = this.onChange.bind(this);
         this.onKeyPress = this.onKeyPress.bind(this);
@@ -36,19 +44,21 @@ class Lobby extends React.Component {
         this.checkChatError(this.props);
     }
 
-    componentWillReceiveProps(props) {
-        this.checkChatError(props);
+    componentDidUpdate(previous: Props) {
+        if(this.props.lobbyError && !previous.lobbyError) {
+            this.checkChatError(this.props);
+        }
     }
 
-    handleChatTypeClick(chatType) {
+    handleChatTypeClick(chatType: 'discord' | 'lobby') {
         this.setState({ chatType: chatType });
     }
 
-    checkChatError(props) {
+    checkChatError(props: Props) {
         if(props.lobbyError) {
             toastr.error('New users are limited from chatting in the lobby, try again later');
 
-            setTimeout(() => {
+            this.later(() => {
                 this.props.clearChatStatus();
             }, 5000);
         }
@@ -59,38 +69,39 @@ class Lobby extends React.Component {
             return;
         }
 
-        this.props.socket.emit('lobbychat', this.state.message);
+        this.props.socket?.emit('lobbychat', this.state.message);
 
         this.setState({ message: '' });
     }
 
-    onKeyPress(event) {
+    onKeyPress(event: React.KeyboardEvent<HTMLInputElement>) {
         if(event.key === 'Enter') {
             this.sendMessage();
 
-            this.refs.message.clear();
+            this.message.current?.clear();
 
             event.preventDefault();
         }
     }
 
-    onSendClick(event) {
+    onSendClick(event: React.FormEvent<HTMLFormElement>) {
         event.preventDefault();
 
         this.sendMessage();
     }
 
-    onChange(value) {
+    onChange(value: string) {
         this.setState({ message: value });
     }
 
-    onRemoveMessageClick(messageId) {
+    onRemoveMessageClick(messageId: string) {
         this.props.removeLobbyMessage(messageId);
     }
 
     render() {
-        let isLoggedIn = !!this.props.user;
-        let placeholder = isLoggedIn ? 'Enter a message...' : 'You must be logged in to send lobby chat messages';
+        const user = this.props.user;
+        const isLoggedIn = !!user;
+        const placeholder = isLoggedIn ? 'Enter a message...' : 'You must be logged in to send lobby chat messages';
 
         let newsStatus = null;
 
@@ -116,7 +127,7 @@ class Lobby extends React.Component {
                 </div>
                 { this.props.motd && this.props.motd.message &&
                     <div className='col-sm-offset-1 col-sm-10 banner'>
-                        <AlertPanel type={ this.props.motd.motdType }>
+                        <AlertPanel type={ this.props.motd.motdType === 'error' || this.props.motd.motdType === 'warning' || this.props.motd.motdType === 'success' ? this.props.motd.motdType : 'info' }>
                             { getMessageWithLinks(this.props.motd.message) }
                         </AlertPanel>
                     </div>
@@ -131,28 +142,28 @@ class Lobby extends React.Component {
                     </Panel>
                 </div>
                 <div className='col-sm-offset-1 btn-group col-xs-12'>
-                    { isLoggedIn && this.props.user.discord.server &&
+                    { isLoggedIn && user?.discord.server &&
                         <div>
-                            <button 
+                            <button
                                 className={ 'btn btn-' + (this.state.chatType === 'lobby' ? 'secondary' : 'primary') }
                                 onClick={ this.handleChatTypeClick.bind(this, 'lobby') }>Lobby</button>
-                            <button 
-                                className={ 'btn btn-' + (this.state.chatType === 'discord' ? 'secondary' : 'primary') } 
+                            <button
+                                className={ 'btn btn-' + (this.state.chatType === 'discord' ? 'secondary' : 'primary') }
                                 onClick={ this.handleChatTypeClick.bind(this, 'discord') }>Discord</button>
                         </div>
                     }
-                </div> 
-                { (!this.state.chatType || this.state.chatType === 'discord') && isLoggedIn && this.props.user.discord.server &&
+                </div>
+                { (!this.state.chatType || this.state.chatType === 'discord') && isLoggedIn && user?.discord.server &&
                     <WidgetBot
-                        server={ this.props.user.discord.server }
-                        channel={ this.props.user.discord.channel }
+                        server={ user?.discord.server }
+                        channel={ user?.discord.channel }
                         className='col-sm-offset-1 col-sm-10 chat-container discord'
-                        username={ this.props.user.username + ' [doomtown.online]' }
-                        avatar={ this.props.user.avatarLink + '&s=48' }
+                        username={ user?.username + ' [doomtown.online]' }
+                        avatar={ user?.avatarLink + '&s=48' }
                     />
                 }
-                                   
-                { (this.state.chatType === 'lobby' || !isLoggedIn || !this.props.user.discord.server) && 
+
+                { (this.state.chatType === 'lobby' || !isLoggedIn || !user?.discord.server) &&
                 <div className='col-sm-offset-1 col-sm-10 chat-container'>
                     <Panel title={ `Lobby Chat (${this.props.users.length} online)` }>
                         <div>
@@ -164,7 +175,7 @@ class Lobby extends React.Component {
                     <form className='form form-hozitontal chat-box-container' onSubmit={ event => this.onSendClick(event) }>
                         <div className='form-group'>
                             <div className='chat-box'>
-                                <Typeahead id='lobby-chat' disabled={ !isLoggedIn } ref='message' value={ this.state.message } 
+                                <Typeahead<UserSummary> ref={ this.message } id='lobby-chat' disabled={ !isLoggedIn } value={ this.state.message }
                                     placeholder={ placeholder } labelKey={ 'name' } onKeyDown={ this.onKeyPress }
                                     options={ this.props.users } onInputChange={ this.onChange } autoFocus
                                     dropup emptyLabel={ '' }
@@ -177,29 +188,9 @@ class Lobby extends React.Component {
     }
 }
 
-Lobby.displayName = 'Lobby';
-Lobby.propTypes = {
-    bannerNotice: PropTypes.string,
-    clearChatStatus: PropTypes.func,
-    fetchNews: PropTypes.func,
-    loadNews: PropTypes.func,
-    loading: PropTypes.bool,
-    lobbyError: PropTypes.string,
-    messages: PropTypes.array,
-    motd: PropTypes.object,
-    news: PropTypes.array,
-    newsLoading: PropTypes.bool,
-    newsSuccess: PropTypes.bool,
-    removeLobbyMessage: PropTypes.func,
-    socket: PropTypes.object,
-    user: PropTypes.object,
-    users: PropTypes.array
-};
-
-function mapStateToProps(state) {
+function mapStateToProps(state: RootState) {
     return {
         bannerNotice: state.lobby.notice,
-        loading: state.api.loading,
         lobbyError: state.lobby.lobbyError,
         messages: state.lobby.messages,
         motd: state.lobby.motd,
@@ -212,4 +203,4 @@ function mapStateToProps(state) {
     };
 }
 
-export default connect(mapStateToProps, actions, null)(Lobby);
+export default connect<ReturnType<typeof mapStateToProps>, typeof actions, OwnProps>(mapStateToProps, actions)(Lobby);

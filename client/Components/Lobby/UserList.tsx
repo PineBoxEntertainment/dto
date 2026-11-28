@@ -1,9 +1,10 @@
+interface Props { users?: import('../../contracts/data').UserSummary[] }
+type State = object;
 import * as React from 'react';
-import PropTypes from 'prop-types';
 
 import Avatar from '../Site/Avatar';
 
-class UserList extends React.Component {
+class UserList extends React.Component<Props, State> {
     render() {
         if(!this.props.users) {
             return <div>Userlist loading...</div>;
@@ -23,10 +24,5 @@ class UserList extends React.Component {
         </div>);
     }
 }
-
-UserList.displayName = 'UserList';
-UserList.propTypes = {
-    users: PropTypes.array
-};
 
 export default UserList;

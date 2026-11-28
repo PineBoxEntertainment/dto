@@ -1,11 +1,12 @@
+interface Props { loading?: boolean; apiError?: string; decks?: import('../../reducers/state').EditableDeck[]; standaloneDecks?: import('../../reducers/state').EditableDeck[]; id?: string; isSolo?: boolean; onDeckSelected?: (deck: import('../../reducers/state').EditableDeck) => void }
+type State = object;
 import React from 'react';
-import PropTypes from 'prop-types';
 
 import AlertPanel from '../Site/AlertPanel';
 import DeckList from '../Decks/DeckList';
 import Modal from '../Site/Modal';
 
-class SelectDeckModal extends React.Component {
+class SelectDeckModal extends React.Component<Props, State> {
     render() {
         let decks;
 
@@ -21,10 +22,10 @@ class SelectDeckModal extends React.Component {
                     { this.props.standaloneDecks && this.props.standaloneDecks.length !== 0 && (
                         <div>
                             <h3 className='deck-list-header'>Or choose a standalone deck:</h3>
-                            <DeckList 
-                                className='deck-list-popup' 
-                                decks={ this.props.standaloneDecks } 
-                                onSelectDeck={ this.props.onDeckSelected } 
+                            <DeckList
+                                className='deck-list-popup'
+                                decks={ this.props.standaloneDecks }
+                                onSelectDeck={ this.props.onDeckSelected }
                                 isSolo={ this.props.isSolo } />
                         </div>)
                     }
@@ -38,16 +39,5 @@ class SelectDeckModal extends React.Component {
             </Modal>);
     }
 }
-
-SelectDeckModal.displayName = 'SelectDeckModal';
-SelectDeckModal.propTypes = {
-    apiError: PropTypes.string,
-    decks: PropTypes.array,
-    id: PropTypes.string,
-    isSolo: PropTypes.bool,
-    loading: PropTypes.bool,
-    onDeckSelected: PropTypes.func,
-    standaloneDecks: PropTypes.array
-};
 
 export default SelectDeckModal;

@@ -52,7 +52,7 @@ const pack = object({ _id: string, code: string, name: string, number, cyclenumb
     available: string, known: number, total: number, url: string, isPt: boolean }, ['code', 'name']);
 const restrictedProperties = { _id: string, name: string, date: string, issuer: string, cardSet: string,
     version: string, restricted: strings, restrictedFrom: string, restrictedUpTo: string, banned: strings,
-    isPt: boolean, official: boolean, defaultRestrictedList: string };
+    isPt: boolean, official: boolean, defaultRestrictedList: string, useDefaultRestrictedList: boolean, default: boolean };
 const restricted = object(restrictedProperties, ['_id', 'name']);
 const event = object({ ...restrictedProperties, useDefaultRestrictedList: boolean }, ['_id']);
 const restrictedValidation = object({ name: string, valid: boolean, restrictedRules: boolean, noBannedCards: boolean,

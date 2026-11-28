@@ -12,7 +12,7 @@ const test = base.extend({
     }, { auto: true }]
 });
 
-test.beforeEach(async ({ context }) => {
+async function stubExternal(context) {
     await context.route('**/*', route => {
         const url = new URL(route.request().url());
         if(url.pathname.startsWith('/img/avatar/')) {
@@ -20,7 +20,8 @@ test.beforeEach(async ({ context }) => {
         }
         return url.hostname === '127.0.0.1' ? route.continue() : route.fulfill({ body: '', contentType: 'text/plain' });
     });
-});
+}
+test.beforeEach(async ({ context }) => stubExternal(context));
 
 async function login(page, username = 'client_e2e') {
     await page.goto('/login');
@@ -109,6 +110,74 @@ test('protected administration routes reject a user without permissions', async 
     for(const route of ['/news', '/users', '/nodes', '/banlist', '/events', '/events/add']) {
         await page.goto(route);
         await expect(page.getByText('Sorry, you are not authorised to view that page.', { exact: true })).toBeVisible();
+    }
+});
+
+test('deck import, rename and deletion preserve the saved deck identity', async ({ page }) => {
+    await login(page);
+    const catalogue = await (await page.request.get('/api/cards')).json();
+    const card = Object.values(catalogue.cards).find(card => card.type_code === 'dude' && card.pack_code);
+    await page.getByRole('link', { name: 'Decks', exact: true }).click();
+    await page.getByRole('link', { name: 'New Deck', exact: true }).click();
+    await page.getByLabel('Deck Name', { exact: true }).fill('Migration imported deck');
+    await page.getByLabel('Cards', { exact: true }).fill(`1 ${card.title} (${card.pack_code})\n2 ${card.title} (${card.pack_code})`);
+    await page.getByRole('button', { name: 'Save', exact: true }).first().click();
+    let row = page.locator('.deck-row').filter({ hasText: 'Migration imported deck' });
+    await expect(row).toBeVisible();
+    await row.click();
+    await page.getByRole('button', { name: 'Edit', exact: true }).click();
+    await expect(page.getByLabel('Deck Name', { exact: true })).toHaveValue('Migration imported deck');
+    const editURL = page.url();
+    await page.getByLabel('Deck Name', { exact: true }).fill('Migration renamed deck');
+    await page.getByRole('button', { name: 'Save', exact: true }).first().click();
+    row = page.locator('.deck-row').filter({ hasText: 'Migration renamed deck' });
+    await expect(row).toHaveCount(1);
+    await expect(page.locator('.deck-row').filter({ hasText: 'Migration imported deck' })).toHaveCount(0);
+    await row.click();
+    await page.getByRole('button', { name: 'Edit', exact: true }).click();
+    await expect(page).toHaveURL(editURL);
+    await page.getByRole('button', { name: 'Cancel', exact: true }).first().click();
+    await expect(page.locator('.deck-row').filter({ hasText: 'Migration renamed deck' })).toBeVisible();
+    await page.getByRole('button', { name: 'Delete', exact: true }).click();
+    await page.getByRole('button', { name: 'Confirm', exact: true }).click();
+    await expect(page.locator('.deck-row').filter({ hasText: 'Migration renamed deck' })).toHaveCount(0);
+});
+
+test('lobby chat and password-protected joining work for two local users', async ({ page, browser }) => {
+    await login(page);
+    const message = page.getByPlaceholder('Enter a message...', { exact: true });
+    await message.fill('Migration lobby chat');
+    await message.press('Enter');
+    await expect(page.locator('.lobby-messages')).toContainText('Migration lobby chat');
+    await page.getByRole('link', { name: 'Play', exact: true }).click();
+    await page.getByRole('button', { name: 'New Game', exact: true }).click();
+    await page.getByPlaceholder('Game Name').fill('Migration password game');
+    await page.locator('#pendingGameModal').getByLabel('Password', { exact: true }).fill('local-game-secret');
+    await page.getByRole('button', { name: 'Start', exact: true }).click();
+    const guestContext = await browser.newContext();
+    await stubExternal(guestContext);
+    const guest = await guestContext.newPage();
+    const errors = [];
+    guest.on('pageerror', error => errors.push(error.message));
+    try {
+        await guest.goto(new URL('/login', page.url()).href);
+        await guest.getByLabel('Username', { exact: true }).fill('probe_e2e');
+        await guest.getByLabel('Password', { exact: true }).fill(process.env.TOWNSQUARE_E2E_PASSWORD);
+        await guest.getByRole('button', { name: 'Log In', exact: true }).click();
+        await expect(guest.locator('.navbar')).toContainText('probe_e2e');
+        await guest.getByRole('link', { name: 'Play', exact: true }).click();
+        await guest.locator('.game-row').filter({ hasText: 'Migration password game' }).getByRole('button', { name: 'Join', exact: true }).click();
+        await guest.getByLabel('Enter the password', { exact: true }).fill('incorrect');
+        await guest.locator('#pendingGameModal').getByRole('button', { name: 'Join', exact: true }).click();
+        await expect(guest.locator('#pendingGameModal .alert')).toBeVisible();
+        await guest.getByLabel('Enter the password', { exact: true }).fill('local-game-secret');
+        await guest.locator('#pendingGameModal').getByRole('button', { name: 'Join', exact: true }).click();
+        await expect(guest.locator('#pendingGameModal .player-row')).toHaveCount(2);
+        await guest.locator('#pendingGameModal').getByRole('button', { name: 'Leave', exact: true }).click();
+        await page.locator('#pendingGameModal').getByRole('button', { name: 'Leave', exact: true }).click();
+        expect(errors).toEqual([]);
+    } finally {
+        await guestContext.close();
     }
 });
 

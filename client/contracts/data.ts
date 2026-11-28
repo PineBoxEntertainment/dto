@@ -127,6 +127,8 @@ export interface RestrictedList {
     isPt?: boolean;
     official?: boolean;
     defaultRestrictedList?: string;
+    useDefaultRestrictedList?: boolean;
+    default?: boolean;
 }
 
 export interface EventData extends Partial<RestrictedList> {

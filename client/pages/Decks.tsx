@@ -1,5 +1,8 @@
+import type { EditableDeck } from '../reducers/state';
+import type { RootState } from '../reducers';
+import type { BoundActions } from 'react-redux';
+import TimedComponent from '../Components/Site/TimedComponent';
 import React from 'react';
-import PropTypes from 'prop-types';
 import { connect } from 'react-redux';
 
 import AlertPanel from '../Components/Site/AlertPanel';
@@ -10,24 +13,34 @@ import ViewDeck from '../Components/Decks/ViewDeck';
 import * as actions from '../actions';
 import RestrictedListDropdown from '../Components/Decks/RestrictedListDropdown';
 
-class Decks extends React.Component {
-    constructor() {
-        super();
+type OwnProps = object;
+type State = object;
+type Props = ReturnType<typeof mapStateToProps> & BoundActions<typeof actions> & OwnProps;
+class Decks extends TimedComponent<Props, State> {
+    static displayName = 'Decks';
+    constructor(props: Props) {
+        super(props);
 
         this.handleEditDeck = this.handleEditDeck.bind(this);
         this.handleDeleteDeck = this.handleDeleteDeck.bind(this);
     }
 
-    componentWillMount() {
+    componentDidMount() {
         this.props.loadDecks();
         this.props.loadStandaloneDecks();
     }
 
-    handleEditDeck(deck) {
+    componentDidUpdate(previous: Props) {
+        if(this.props.deckDeleted && !previous.deckDeleted) {
+            this.later(() => this.props.clearDeckStatus(), 5000);
+        }
+    }
+
+    handleEditDeck(deck: EditableDeck) {
         this.props.navigate(`/decks/edit/${deck._id}`);
     }
 
-    handleDeleteDeck(deck) {
+    handleDeleteDeck(deck: EditableDeck) {
         this.props.deleteDeck(deck);
     }
 
@@ -37,9 +50,6 @@ class Decks extends React.Component {
         let successPanel = null;
 
         if(this.props.deckDeleted) {
-            setTimeout(() => {
-                this.props.clearDeckStatus();
-            }, 5000);
             successPanel = (
                 <AlertPanel message='Deck deleted successfully' type={ 'success' } />
             );
@@ -60,10 +70,10 @@ class Decks extends React.Component {
                             <Link className='btn btn-primary' href='/decks/add'>New Deck</Link>
                             <p/>
                             <div>
-                                <RestrictedListDropdown 
-                                    currentRestrictedList={ this.props.currentRestrictedList } 
-                                    restrictedLists={ this.props.restrictedLists } 
-                                    setCurrentRestrictedList={ this.props.setCurrentRestrictedList } 
+                                <RestrictedListDropdown
+                                    currentRestrictedList={ this.props.currentRestrictedList }
+                                    restrictedLists={ this.props.restrictedLists }
+                                    setCurrentRestrictedList={ this.props.setCurrentRestrictedList }
                                     user={ this.props.user } />
                             </div>
                             <DeckList className='deck-list' activeDeck={ this.props.selectedDeck } decks={ this.props.decks } onSelectDeck={ this.props.selectDeck } />
@@ -82,30 +92,7 @@ class Decks extends React.Component {
     }
 }
 
-Decks.displayName = 'Decks';
-Decks.propTypes = {
-    apiLoading: PropTypes.bool,
-    apiMessage: PropTypes.string,
-    apiSuccess: PropTypes.bool,
-    cards: PropTypes.object,
-    clearDeckStatus: PropTypes.func,
-    currentRestrictedList: PropTypes.object,
-    deckDeleted: PropTypes.bool,
-    decks: PropTypes.array,
-    deleteDeck: PropTypes.func,
-    loadDecks: PropTypes.func,
-    loadStandaloneDecks: PropTypes.func,
-    loading: PropTypes.bool,
-    navigate: PropTypes.func,
-    restrictedLists: PropTypes.array,
-    selectDeck: PropTypes.func,
-    selectedDeck: PropTypes.object,
-    setCurrentRestrictedList: PropTypes.func,
-    standaloneDecks: PropTypes.array,
-    user: PropTypes.object
-};
-
-function mapStateToProps(state) {
+function mapStateToProps(state: RootState) {
     return {
         apiLoading: state.api.REQUEST_DECKS ? state.api.REQUEST_DECKS.loading : undefined,
         apiMessage: state.api.REQUEST_DECKS ? state.api.REQUEST_DECKS.message : undefined,
@@ -114,7 +101,6 @@ function mapStateToProps(state) {
         currentRestrictedList: state.cards.currentRestrictedList,
         deckDeleted: state.cards.deckDeleted,
         decks: state.cards.decks,
-        loading: state.api.loading,
         restrictedLists: state.cards.restrictedList,
         selectedDeck: state.cards.selectedDeck,
         standaloneDecks: state.cards.standaloneDecks,
@@ -122,4 +108,4 @@ function mapStateToProps(state) {
     };
 }
 
-export default connect(mapStateToProps, actions)(Decks);
+export default connect<ReturnType<typeof mapStateToProps>, typeof actions, OwnProps>(mapStateToProps, actions)(Decks);

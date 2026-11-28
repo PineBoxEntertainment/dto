@@ -1,9 +1,12 @@
-import React from 'react';
-import PropTypes from 'prop-types';
 
-class DeckStatusSummary extends React.Component {
+import type { DeckStatus as Validation } from '../../contracts/data';
+import React from 'react';
+
+interface Props { status: Partial<Validation> }
+type State = object;
+class DeckStatusSummary extends React.Component<Props, State> {
     render() {
-        let { basicRules, noUnreleasedCards, restrictedLists } = this.props.status;
+        const { basicRules, noUnreleasedCards, restrictedLists } = this.props.status;
         const restrictedListItems = (restrictedLists || []).map(rl => [
             // Not sure if we really need restricted rules. Keeping here for future
             { title: `${rl.name} restricted list`, value: rl.restrictedRules },
@@ -26,9 +29,5 @@ class DeckStatusSummary extends React.Component {
             </ul>);
     }
 }
-
-DeckStatusSummary.propTypes = {
-    status: PropTypes.object.isRequired
-};
 
 export default DeckStatusSummary;

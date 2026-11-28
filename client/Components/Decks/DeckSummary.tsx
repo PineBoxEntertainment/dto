@@ -1,29 +1,31 @@
+import type { EditableDeck } from '../../reducers/state';
+import type { CardData, CardReference } from '../../contracts/data';
 import React from 'react';
-import PropTypes from 'prop-types';
 import classNames from 'classnames';
-import _ from 'underscore';
 
 import DeckStatus from './DeckStatus';
 import AltCard from '../GameBoard/AltCard';
 
-class DeckSummary extends React.Component {
-    constructor() {
-        super();
+interface Props { cards?: Record<string, CardData>; deck?: EditableDeck }
+type State = { cardToShow?: CardReference };
+class DeckSummary extends React.Component<Props, State> {
+    constructor(props: Props) {
+        super(props);
 
         this.onCardMouseOut = this.onCardMouseOut.bind(this);
         this.onCardMouseOver = this.onCardMouseOver.bind(this);
 
         this.state = {
-            cardToShow: ''
+            cardToShow: undefined
         };
     }
 
-    onCardMouseOver(event) {
-        let cardToDisplay = Object.values(this.props.deck.drawCards).filter(card => {
-            return event.target.innerText === card.card.title;
+    onCardMouseOver(event: React.MouseEvent<HTMLSpanElement>) {
+        const cardToDisplay = Object.values(this.props.deck?.drawCards || []).filter(card => {
+            return event.currentTarget.textContent === card.card.title;
         });
 
-        this.setState({ cardToShow: cardToDisplay[0].card });
+        this.setState({ cardToShow: cardToDisplay[0]?.card || this.props.deck?.legend || undefined });
     }
 
     onCardMouseOut() {
@@ -31,20 +33,21 @@ class DeckSummary extends React.Component {
     }
 
     getCardsToRender() {
-        let cardsToRender = [];
-        let groupedCards = {};
-        let combinedCards = this.props.deck.drawCards;
+        const cardsToRender = [];
+        const groupedCards: Record<string, EditableDeck['drawCards']> = {};
+        const combinedCards = this.props.deck?.drawCards || [];
 
-        _.each(combinedCards, (card) => {
-            if(!groupedCards[card.card.type]) {
-                groupedCards[card.card.type] = [card];
+        for(const card of combinedCards) {
+            const type = card.card.type || card.card.type_code || 'Card';
+            if(!groupedCards[type]) {
+                groupedCards[type] = [card];
             } else {
-                groupedCards[card.card.type].push(card);
+                groupedCards[type].push(card);
             }
-        });
+        }
 
         for(const [key, cardList] of Object.entries(groupedCards)) {
-            let cards = [];
+            const cards = [];
             let count = 0;
             let index = 0;
 
@@ -52,7 +55,7 @@ class DeckSummary extends React.Component {
                 let cardClassName = 'card-link';
                 if(card.starting) {
                     cardClassName += ' starting';
-                } 
+                }
                 cards.push(
                     <div key={ `${card.card.code}${index++}` }>
                         <span>{ card.count + 'x ' }</span>
@@ -60,7 +63,7 @@ class DeckSummary extends React.Component {
                             { card.card.title }
                         </span>
                     </div>);
-                count += parseInt(card.count);
+                count += card.count;
             }
 
             cardsToRender.push(
@@ -78,7 +81,7 @@ class DeckSummary extends React.Component {
             return <div>Waiting for selected deck...</div>;
         }
 
-        let cardsToRender = this.getCardsToRender();
+        const cardsToRender = this.getCardsToRender();
 
         return (
             <div className='deck-summary col-xs-12'>
@@ -88,31 +91,25 @@ class DeckSummary extends React.Component {
                         <AltCard card={ this.state.cardToShow } />
                     </div> : null }
                 <div className='decklist'>
-                    <div className='col-xs-2 col-sm-3 no-x-padding'>{ this.props.deck.outfit ? <img className='img-responsive' src={ '/img/cards/' + this.props.deck.outfit.code + '.jpg' } /> : null }</div>
+                    <div className='col-xs-2 col-sm-3 no-x-padding'>{ this.props.deck.outfit ? <img className='img-responsive' src={ '/img/cards/' + this.props.deck.outfit?.code + '.jpg' } /> : null }</div>
                     <div className='col-xs-8 col-sm-6'>
                         <div className='info-row row'><span>Outfit:</span>{ this.props.deck.outfit ? <span className={ 'pull-right' }>{ this.props.deck.outfit.title }</span> : null }</div>
-                        <div className='info-row row' ref='legend'><span>Legend:</span> { this.props.deck.legend && this.props.deck.legend.title ? <span className='pull-right card-link' onMouseOver={ this.onCardMouseOver }
+                        <div className='info-row row' ><span>Legend:</span> { this.props.deck.legend && this.props.deck.legend.title ? <span className='pull-right card-link' onMouseOver={ this.onCardMouseOver }
                             onMouseOut={ this.onCardMouseOut }>{ this.props.deck.legend.title }</span> : <span>None</span> }</div>
-                        <div className='info-row row' ref='drawCount'><span>Draw deck:</span><span className='pull-right'>{ this.props.deck.status.drawCount } cards</span></div>
+                        <div className='info-row row' ><span>Draw deck:</span><span className='pull-right'>{ this.props.deck.status?.drawCount } cards</span></div>
                         <div className='info-row row'><span>Validity:</span>
-                            <DeckStatus className='pull-right' status={ this.props.deck.status } />
+                            <DeckStatus className='pull-right' status={ this.props.deck.status || {} } />
                         </div>
                     </div>
-                    <div className='col-xs-2 col-sm-3 no-x-padding'>{ this.props.deck.legend && this.props.deck.legend.code ? <img className='img-responsive' src={ '/img/cards/' + this.props.deck.legend.code + '.jpg' } /> : null }</div>
+                    <div className='col-xs-2 col-sm-3 no-x-padding'>{ this.props.deck.legend && this.props.deck.legend?.code ? <img className='img-responsive' src={ '/img/cards/' + this.props.deck.legend?.code + '.jpg' } /> : null }</div>
                 </div>
                 <div className='col-xs-12 no-x-padding'>
                     <div className='cards'>
                         { cardsToRender }
                     </div>
-                </div>					
+                </div>
             </div>);
     }
 }
-
-DeckSummary.displayName = 'DeckSummary';
-DeckSummary.propTypes = {
-    cards: PropTypes.object,
-    deck: PropTypes.object
-};
 
 export default DeckSummary;

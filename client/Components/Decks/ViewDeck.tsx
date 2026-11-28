@@ -1,30 +1,33 @@
+import type { EditableDeck } from '../../reducers/state';
+import type { CardData } from '../../contracts/data';
 import React from 'react';
-import PropTypes from 'prop-types';
 
 import ConfirmedButton from '../Form/ConfirmedButton';
 import DeckSummary from './DeckSummary';
 import Panel from '../Site/Panel';
 
-class ViewDeck extends React.Component {
-    constructor() {
-        super();
+interface Props { cards?: Record<string, CardData>; deck: EditableDeck; onEditDeck: (deck: EditableDeck) => void; onDeleteDeck: (deck: EditableDeck) => void }
+type State = object;
+class ViewDeck extends React.Component<Props, State> {
+    constructor(props: Props) {
+        super(props);
 
         this.handleDeleteClick = this.handleDeleteClick.bind(this);
         this.handleEditClick = this.handleEditClick.bind(this);
     }
 
-    handleEditClick(event) {
+    handleEditClick(event: React.MouseEvent<HTMLButtonElement>) {
         event.preventDefault();
         this.props.onEditDeck(this.props.deck);
     }
 
-    handleDeleteClick(event) {
+    handleDeleteClick(event: React.MouseEvent<HTMLButtonElement>) {
         event.preventDefault();
         this.props.onDeleteDeck(this.props.deck);
     }
 
     render() {
-        let { deck, cards } = this.props;
+        const { deck, cards } = this.props;
 
         return (
             <div className='col-sm-7'>
@@ -33,20 +36,13 @@ class ViewDeck extends React.Component {
                         <div className='btn-group col-xs-12'>
                             <button className='btn btn-primary' onClick={ this.handleEditClick }>Edit</button>
                             <ConfirmedButton onClick={ this.handleDeleteClick }>Delete</ConfirmedButton>
-                        </div> 
-                        : null 
+                        </div>
+                        : null
                     }
                     <DeckSummary deck={ deck } cards={ cards } />
                 </Panel>
             </div>);
     }
 }
-
-ViewDeck.propTypes = {
-    cards: PropTypes.object,
-    deck: PropTypes.object.isRequired,
-    onDeleteDeck: PropTypes.func.isRequired,
-    onEditDeck: PropTypes.func.isRequired
-};
 
 export default ViewDeck;

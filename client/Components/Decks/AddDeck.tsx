@@ -1,5 +1,8 @@
+import type { EditableDeck } from '../../reducers/state';
+import type { RootState } from '../../reducers';
+import type { BoundActions } from 'react-redux';
+import TimedComponent from '../../Components/Site/TimedComponent';
 import React from 'react';
-import PropTypes from 'prop-types';
 import { connect } from 'react-redux';
 
 import DeckSummary from './DeckSummary';
@@ -8,9 +11,13 @@ import AlertPanel from '../Site/AlertPanel';
 import Panel from '../Site/Panel';
 import * as actions from '../../actions';
 
-export class AddDeck extends React.Component {
-    constructor() {
-        super();
+interface OwnProps { deckId?: string }
+interface State { deck?: EditableDeck; error?: string; outfit?: object }
+type Props = ReturnType<typeof mapStateToProps> & BoundActions<typeof actions> & OwnProps;
+export class AddDeck extends TimedComponent<Props, State> {
+    static displayName = 'AddDeck';
+    constructor(props: Props) {
+        super(props);
 
         this.state = {
             error: '',
@@ -22,33 +29,41 @@ export class AddDeck extends React.Component {
         this.onDeckUpdated = this.onDeckUpdated.bind(this);
     }
 
-    componentWillMount() {
+    componentDidMount() {
         this.props.addDeck();
     }
 
-    componentWillUpdate(props) {
-        if(props.deckSaved) {
+    componentDidUpdate(previous: Props) {
+        if(!this.isActivePage) {
+            return;
+        }
+        const props = this.props;
+
+        if(props.deckSaved && !previous.deckSaved) {
+            this.props.loadDecks();
             this.props.navigate('/decks');
 
             return;
         }
     }
 
-    onAddDeck(deck) {
-        this.props.saveDeck(deck);
+    onAddDeck(deck: EditableDeck) {
+        if(deck.outfit) {
+            this.props.saveDeck({ ...deck, outfit: deck.outfit });
+        }
     }
 
-    onDeckUpdated(deck) {
+    onDeckUpdated(deck: EditableDeck) {
         this.setState({ deck: deck });
     }
 
     render() {
         let content;
 
-        if(this.props.loading) {
+        if(!this.props.cards) {
             content = <div>Loading decks from the server...</div>;
-        } else if(this.props.apiError) {
-            content = <AlertPanel type='error' message={ this.props.apiError } />;
+        } else if(this.props.apiMessage) {
+            content = <AlertPanel type='error' message={ this.props.apiMessage } />;
         } else {
             content = (
                 <div>
@@ -69,29 +84,15 @@ export class AddDeck extends React.Component {
     }
 }
 
-AddDeck.displayName = 'AddDeck';
-AddDeck.propTypes = {
-    addDeck: PropTypes.func,
-    apiError: PropTypes.string,
-    cards: PropTypes.object,
-    deckSaved: PropTypes.bool,
-    legends: PropTypes.object,
-    loading: PropTypes.bool,
-    navigate: PropTypes.func,
-    outfits: PropTypes.object,							  
-    saveDeck: PropTypes.func
-};
-
-function mapStateToProps(state) {
+function mapStateToProps(state: RootState) {
     return {
-        apiError: state.api.message,
+        apiMessage: state.api.SAVE_DECK?.message,
         cards: state.cards.cards,
         deckSaved: state.cards.deckSaved,
         legends: state.cards.legends,
-        loading: state.api.loading,
-        outfits: state.cards.outfits,									 
+        outfits: state.cards.outfits,
         socket: state.lobby.socket
     };
 }
 
-export default connect(mapStateToProps, actions)(AddDeck);
+export default connect<ReturnType<typeof mapStateToProps>, typeof actions, OwnProps>(mapStateToProps, actions)(AddDeck);

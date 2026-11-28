@@ -1,5 +1,10 @@
+import { matchesFilter } from './filters';
+import type { GameFilter } from './filters';
+import type { GameSummary } from '../../contracts/game';
+import type { RootState } from '../../reducers';
+import type { BoundActions } from 'react-redux';
+import TimedComponent from '../../Components/Site/TimedComponent';
 import React from 'react';
-import PropTypes from 'prop-types';
 import { connect } from 'react-redux';
 import { toastr } from 'react-redux-toastr';
 
@@ -7,42 +12,46 @@ import AlertPanel from '../Site/AlertPanel';
 import Game from './Game';
 import * as actions from '../../actions';
 
-class GameList extends React.Component {
-    joinGame(game) {
+interface OwnProps { games: GameSummary[]; gameFilter: GameFilter }
+type State = object;
+type Props = ReturnType<typeof mapStateToProps> & BoundActions<typeof actions> & OwnProps;
+class GameList extends TimedComponent<Props, State> {
+    static displayName = 'GameList';
+    joinGame(game: GameSummary) {
         if(!this.props.user) {
             toastr.error('Please login before trying to join a game');
             return;
         }
 
         if(game.needsPassword) {
-            this.props.joinPasswordGame(game, 'Join');
+            this.props.joinPasswordGame(game, 'join');
         } else {
-            this.props.socket.emit('joingame', game.id);
+            this.props.socket?.emit('joingame', game.id);
         }
     }
 
-    canWatch(game) {
-        return !this.props.currentGame && game.allowSpectators;
+    canWatch(game: GameSummary) {
+        return !this.props.currentGame && !!game.allowSpectators;
     }
 
-    watchGame(game) {
+    watchGame(game: GameSummary) {
         if(!this.props.user) {
             toastr.error('Please login before trying to watch a game');
             return;
         }
 
         if(game.needsPassword) {
-            this.props.joinPasswordGame(game, 'Watch');
+            this.props.joinPasswordGame(game, 'watch');
         } else {
-            this.props.socket.emit('watchgame', game.id);
+            this.props.socket?.emit('watchgame', game.id);
         }
     }
 
-    removeGame(game) {
-        this.props.socket.emit('removegame', game.id);
+    removeGame(game: GameSummary) {
+        this.props.socket?.emit('removegame', game.id);
     }
 
-    canJoin(game) {
+    canJoin(game: GameSummary) {
         if(this.props.currentGame || game.started || game.full) {
             return false;
         }
@@ -50,19 +59,15 @@ class GameList extends React.Component {
         return true;
     }
 
-    getGames(games) {
-        let gamesToReturn = [];
+    getGames(games: GameSummary[]) {
+        const gamesToReturn = [];
 
         for(const game of games) {
-            if(this.props.gameFilter.showOnlyNewGames && game.started) {
+            if(!matchesFilter(game, this.props.gameFilter)) {
                 continue;
             }
 
-            if(!this.props.gameFilter[game.gameType]) {
-                continue;
-            }
-
-            let isAdmin = this.props.user && this.props.user.permissions.canManageGames;
+            const isAdmin = this.props.user && this.props.user.permissions.canManageGames;
 
             gamesToReturn.push((
                 <Game key={ game.id }
@@ -76,14 +81,11 @@ class GameList extends React.Component {
             ));
         }
 
-        return (
-            <div>
-                { gamesToReturn }
-            </div>);
+        return gamesToReturn;
     }
 
     render() {
-        let gameList = this.getGames(this.props.games);
+        const gameList = this.getGames(this.props.games);
 
         if(gameList.length === 0) {
             return (<div className='game-list col-xs-12'>
@@ -98,18 +100,7 @@ class GameList extends React.Component {
     }
 }
 
-GameList.displayName = 'GameList';
-GameList.propTypes = {
-    currentGame: PropTypes.object,
-    gameFilter: PropTypes.object,
-    games: PropTypes.array,
-    joinPasswordGame: PropTypes.func,
-    showNodes: PropTypes.bool,
-    socket: PropTypes.object,
-    user: PropTypes.object
-};
-
-function mapStateToProps(state) {
+function mapStateToProps(state: RootState) {
     return {
         currentGame: state.lobby.currentGame,
         socket: state.lobby.socket,
@@ -117,4 +108,4 @@ function mapStateToProps(state) {
     };
 }
 
-export default connect(mapStateToProps, actions)(GameList);
+export default connect<ReturnType<typeof mapStateToProps>, typeof actions, OwnProps>(mapStateToProps, actions)(GameList);

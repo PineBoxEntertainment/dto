@@ -21,6 +21,7 @@ export interface GameSummary {
     createdAt: string;
     startedAt?: string;
     started?: boolean;
+    full?: boolean;
     gameType?: string;
     allowSpectators?: boolean;
     showHand?: boolean;

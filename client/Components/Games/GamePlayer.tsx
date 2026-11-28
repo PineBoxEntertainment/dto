@@ -1,11 +1,11 @@
+interface Props { player: import('../../contracts/game').PlayerSummary; firstPlayer?: boolean }
 import React from 'react';
-import PropTypes from 'prop-types';
 import classNames from 'classnames';
 
 import Avatar from '../Site/Avatar';
 
-function GamePlayer(props) {
-    let classes = classNames('game-player-row', {
+function GamePlayer(props: Props) {
+    const classes = classNames('game-player-row', {
         'first-player': props.firstPlayer,
         'other-player': !props.firstPlayer
     });
@@ -38,11 +38,5 @@ function GamePlayer(props) {
         </div>
     </div>);
 }
-
-GamePlayer.displayName = 'GamePlayer';
-GamePlayer.propTypes = {
-    firstPlayer: PropTypes.bool,
-    player: PropTypes.object
-};
 
 export default GamePlayer;

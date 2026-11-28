@@ -1,12 +1,14 @@
+import type { LobbyMessage } from '../../contracts/data';
 import React from 'react';
-import PropTypes from 'prop-types';
 import moment from 'moment';
-import $ from 'jquery';
 
 import Avatar from '../Site/Avatar';
 
-class LobbyChat extends React.Component {
-    constructor(props) {
+interface Props { messages: LobbyMessage[]; isModerator?: boolean; onRemoveMessageClick?: (id: string) => void }
+type State = { canScroll: boolean };
+class LobbyChat extends React.Component<Props, State> {
+    private messages = React.createRef<HTMLDivElement>();
+    constructor(props: Props) {
         super(props);
 
         this.onScroll = this.onScroll.bind(this);
@@ -17,44 +19,43 @@ class LobbyChat extends React.Component {
     }
 
     componentDidMount() {
-        $(this.refs.messages).scrollTop(999999);
+        if(this.messages.current) {
+            this.messages.current.scrollTop = 999999;
+        }
     }
 
     componentDidUpdate() {
         if(this.state.canScroll) {
-            $(this.refs.messages).scrollTop(999999);
+            if(this.messages.current) {
+                this.messages.current.scrollTop = 999999;
+            }
         }
     }
 
     onScroll() {
-        let messages = this.refs.messages;
-
-        setTimeout(() => {
-            if(messages.scrollTop >= messages.scrollHeight - messages.offsetHeight - 20) {
-                this.setState({ canScroll: true });
-            } else {
-                this.setState({ canScroll: false });
-            }
-        }, 500);
+        const messages = this.messages.current;
+        if(messages) {
+            this.setState({ canScroll: messages.scrollTop >= messages.scrollHeight - messages.offsetHeight - 20 });
+        }
     }
 
-    onRemoveMessageClick(messageId, event) {
+    onRemoveMessageClick(messageId: string | undefined, event: React.MouseEvent<HTMLAnchorElement>) {
         event.preventDefault();
 
-        if(this.props.onRemoveMessageClick) {
+        if(messageId && this.props.onRemoveMessageClick) {
             this.props.onRemoveMessageClick(messageId);
         }
     }
 
     getMessages() {
-        const groupedMessages = {};
+        const groupedMessages: Record<string, LobbyMessage[]> = {};
         let index = 0;
         const today = moment();
         const yesterday = moment().add(-1, 'days');
         let lastUser;
         let currentGroup = 0;
 
-        for(let message of this.props.messages) {
+        for(const message of this.props.messages) {
             if(!message.user) {
                 return undefined;
             }
@@ -106,7 +107,7 @@ class LobbyChat extends React.Component {
                 </div>);
             });
 
-            let userClass = 'username' + (firstMessage.user.role ? ` ${firstMessage.user.role}-role` : '');
+            const userClass = 'username' + (firstMessage.user.role ? ` ${firstMessage.user.role}-role` : '');
 
             return (
                 <div key={ timestamp + firstMessage.user.username + (index++).toString() }>
@@ -124,17 +125,10 @@ class LobbyChat extends React.Component {
             return <div>There are no messages at the moment.</div>;
         }
 
-        return (<div className='lobby-messages' ref='messages' onScroll={ this.onScroll }>
+        return (<div className='lobby-messages' ref={ this.messages } onScroll={ this.onScroll }>
             { this.getMessages() }
         </div>);
     }
 }
-
-LobbyChat.displayName = 'LobbyChat';
-LobbyChat.propTypes = {
-    isModerator: PropTypes.bool,
-    messages: PropTypes.array,
-    onRemoveMessageClick: PropTypes.func
-};
 
 export default LobbyChat;

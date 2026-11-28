@@ -1,18 +1,18 @@
+interface Props { game: import('../../contracts/game').GameSummary; isAdmin?: boolean; onJoinGame?: () => void; onWatchGame?: () => void; onRemoveGame?: () => void; showJoinButton?: boolean; showWatchButton?: boolean }
 import React from 'react';
-import PropTypes from 'prop-types';
 import classNames from 'classnames';
 import moment from 'moment';
 
 import GamePlayer from './GamePlayer';
 import { createGameTitle } from './GameHelper';
 
-function Game(props) {
-    let game = props.game;
+function Game(props: Props) {
+    const game = props.game;
 
-    let getPlayers = function(game) {
+    const getPlayers = function(game: Props['game']) {
         let firstPlayer = true;
-        let players = Object.values(game.players).map(player => {
-            let row = <GamePlayer key={ player.name } player={ player } firstPlayer={ firstPlayer } />;
+        const players = Object.values(game.players).map(player => {
+            const row = <GamePlayer key={ player.name } player={ player } firstPlayer={ firstPlayer } />;
 
             firstPlayer = false;
 
@@ -22,23 +22,23 @@ function Game(props) {
         if(players.length === 1) {
             if(props.showJoinButton) {
                 players.push(
-                    <div key={ players[0].name } className={ 'game-player-row other-player' }>
+                    <div key={ 'other-player' } className={ 'game-player-row other-player' }>
                         <div className='game-outfit-row other-player'>
                             <button className='btn btn-primary gamelist-button img-responsive' onClick={ props.onJoinGame }>Join</button>
                         </div>
                     </div>);
             } else {
-                players.push(<div key={ players[0].name } className='game-outfit-row other-player' />);
+                players.push(<div key={ 'other-player' } className='game-outfit-row other-player' />);
             }
         }
 
         return players;
     };
 
-    let players = getPlayers(game);
+    const players = getPlayers(game);
 
-    let rowClass = classNames('game-row', {
-        [game.node]: game.node && props.isAdmin
+    const rowClass = classNames('game-row', {
+        [game.node || '']: !!game.node && props.isAdmin
     });
 
     let timeDifference = moment().diff(moment(game.createdAt));
@@ -46,9 +46,9 @@ function Game(props) {
         timeDifference = 0;
     }
 
-    let formattedTime = moment.utc(timeDifference).format('HH:mm');
+    const formattedTime = moment.utc(timeDifference).format('HH:mm');
 
-    const title = createGameTitle(game.name, game.event.name, game.restrictedList.cardSet);
+    const title = createGameTitle(game.name, game.event?.name, game.restrictedList?.cardSet);
 
     return (<div key={ game.id }>
         <hr />
@@ -79,16 +79,5 @@ function Game(props) {
     </div>);
 
 }
-
-Game.displayName = 'Game';
-Game.propTypes = {
-    game: PropTypes.object,
-    isAdmin: PropTypes.bool,
-    onJoinGame: PropTypes.func,
-    onRemoveGame: PropTypes.func,
-    onWatchGame: PropTypes.func,
-    showJoinButton: PropTypes.bool,
-    showWatchButton: PropTypes.bool
-};
 
 export default Game;

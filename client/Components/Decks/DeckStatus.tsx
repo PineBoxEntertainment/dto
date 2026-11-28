@@ -1,16 +1,19 @@
+
+import type { DeckStatus as Validation } from '../../contracts/data';
 import React from 'react';
-import PropTypes from 'prop-types';
 import classNames from 'classnames';
 import {deckStatusLabel} from './DeckHelper';
 
 import DeckStatusSummary from './DeckStatusSummary';
 import StatusPopOver from './StatusPopOver';
 
-class DeckStatus extends React.Component {
+interface Props { className?: string; status?: Partial<Validation> }
+type State = object;
+class DeckStatus extends React.Component<Props, State> {
     render() {
-        let { status } = this.props;
+        const status = this.props.status || {};
         const restrictionsFollowed = status.restrictedRules && status.noUnreleasedCards;
-        let className = classNames('deck-status', this.props.className, {
+        const className = classNames('deck-status', this.props.className, {
             'invalid': !status.basicRules || !status.noBannedCards,
             'casual-play': status.basicRules && status.noBannedCards && !restrictionsFollowed,
             'valid': status.basicRules && status.noBannedCards && restrictionsFollowed
@@ -31,10 +34,5 @@ class DeckStatus extends React.Component {
             </span>);
     }
 }
-
-DeckStatus.propTypes = {
-    className: PropTypes.string,
-    status: PropTypes.object.isRequired
-};
 
 export default DeckStatus;

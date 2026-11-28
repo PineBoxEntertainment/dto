@@ -1,5 +1,8 @@
+import type { EditableDeck } from '../../reducers/state';
+import type { RootState } from '../../reducers';
+import type { BoundActions } from 'react-redux';
+import TimedComponent from '../../Components/Site/TimedComponent';
 import React from 'react';
-import PropTypes from 'prop-types';
 import { connect } from 'react-redux';
 
 import DeckSummary from './DeckSummary';
@@ -8,8 +11,12 @@ import AlertPanel from '../Site/AlertPanel';
 import Panel from '../Site/Panel';
 import * as actions from '../../actions';
 
-class EditDeck extends React.Component {
-    constructor(props) {
+interface OwnProps { deckId?: string }
+interface State { deck?: EditableDeck; error?: string; outfit?: object }
+type Props = ReturnType<typeof mapStateToProps> & BoundActions<typeof actions> & OwnProps;
+class EditDeck extends TimedComponent<Props, State> {
+    static displayName = 'EditDeck';
+    constructor(props: Props) {
         super(props);
 
         this.state = props.deck ? { deck: props.deck } : {};
@@ -25,23 +32,29 @@ class EditDeck extends React.Component {
         }
     }
 
-    componentWillReceiveProps(props) {
-        this.setState({ deck: props.deck });
-    }
-
-    componentWillUpdate(props) {
-        if(props.deckSaved) {
+    componentDidUpdate(previous: Props) {
+        if(!this.isActivePage) {
+            return;
+        }
+        const props = this.props;
+        if(previous.deck !== props.deck) {
+            this.setState({ deck: props.deck });
+        }
+        if(props.deckSaved && !previous.deckSaved) {
+            this.props.loadDecks();
             this.props.navigate('/decks');
 
             return;
         }
     }
 
-    onEditDeck(deck) {
-        this.props.saveDeck(deck);
+    onEditDeck(deck: EditableDeck) {
+        if(deck.outfit) {
+            this.props.saveDeck({ ...deck, outfit: deck.outfit });
+        }
     }
 
-    onDeckUpdated(deck) {
+    onDeckUpdated(deck: EditableDeck) {
         this.setState({ deck: deck });
     }
 
@@ -74,40 +87,16 @@ class EditDeck extends React.Component {
     }
 }
 
-EditDeck.displayName = 'EditDeck';
-EditDeck.propTypes = {
-    agendas: PropTypes.object,
-    apiLoading: PropTypes.bool,
-    apiMessage: PropTypes.string,
-    apiSuccess: PropTypes.bool,
-    banners: PropTypes.array,
-    cards: PropTypes.object,
-    deck: PropTypes.object,
-    deckId: PropTypes.string,
-    deckSaved: PropTypes.bool,
-    factions: PropTypes.object,
-    loadDeck: PropTypes.func,
-    navigate: PropTypes.func,
-    packs: PropTypes.array,
-    saveDeck: PropTypes.func,
-    setUrl: PropTypes.func
-};
-
-function mapStateToProps(state) {
+function mapStateToProps(state: RootState) {
     return {
         apiLoading: state.api.REQUEST_DECK ? state.api.REQUEST_DECK.loading : undefined,
         apiMessage: state.api.REQUEST_DECK ? state.api.REQUEST_DECK.message : undefined,
         apiSuccess: state.api.REQUEST_DECK ? state.api.REQUEST_DECK.success : undefined,
-        agendas: state.cards.agendas,
-        apiError: state.api.message,
-        banners: state.cards.banners,
         cards: state.cards.cards,
         deck: state.cards.selectedDeck,
         deckSaved: state.cards.deckSaved,
-        factions: state.cards.factions,
-        loading: state.api.loading,
         socket: state.lobby.socket
     };
 }
 
-export default connect(mapStateToProps, actions)(EditDeck);
+export default connect<ReturnType<typeof mapStateToProps>, typeof actions, OwnProps>(mapStateToProps, actions)(EditDeck);

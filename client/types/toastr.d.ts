@@ -6,5 +6,5 @@ declare module 'react-redux-toastr' {
         confirm?: { id: string; show: boolean; message: unknown; options: Record<string, unknown> } | null;
     }
     export const reducer: import('redux').Reducer<ToastrState, import('redux').Action<string>>;
-    export const toastr: { confirm(message: string, options: { onOk: () => void }): void };
+    export const toastr: { confirm(message: string, options: { onOk: () => void }): void; error(message: string): void };
 }

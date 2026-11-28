@@ -1,5 +1,8 @@
+import type { RestrictedList } from '../../contracts/data';
+import type { RootState } from '../../reducers';
+import type { BoundActions } from 'react-redux';
+import TimedComponent from '../../Components/Site/TimedComponent';
 import React from 'react';
-import PropTypes from 'prop-types';
 import { connect } from 'react-redux';
 
 import Panel from '../Site/Panel';
@@ -10,8 +13,13 @@ import { cardSetLabel } from '../Decks/DeckHelper';
 
 const GameNameMaxLength = 64;
 
-class NewGame extends React.Component {
-    constructor(props) {
+interface OwnProps { defaultGameName?: string; quickJoin?: boolean }
+interface State { selectedMode: string; eventId: string; restrictedListId?: string; spectators: boolean;
+    showHand: boolean; selectedGameType: string; password: string; useGameTimeLimit: boolean; gameTimeLimit: number | string; gameName: string }
+type Props = ReturnType<typeof mapStateToProps> & BoundActions<typeof actions> & OwnProps;
+class NewGame extends TimedComponent<Props, State> {
+    static displayName = 'NewGame';
+    constructor(props: Props) {
         super(props);
 
         this.onCancelClick = this.onCancelClick.bind(this);
@@ -28,6 +36,7 @@ class NewGame extends React.Component {
         const defaultRestrictedList = availableRestrictedLists.find(rl => rl.default) || availableRestrictedLists[0];
 
         this.state = {
+            gameName: props.defaultGameName || '',
             selectedMode: `none:${defaultRestrictedList && defaultRestrictedList._id}`,
             eventId: 'none',
             restrictedListId: defaultRestrictedList && defaultRestrictedList._id,
@@ -40,22 +49,31 @@ class NewGame extends React.Component {
         };
     }
 
-    componentWillMount() {
+    componentDidMount() {
         this.props.loadEvents();
-        this.setState({ gameName: this.props.defaultGameName });
+        this.setState({ gameName: this.props.defaultGameName || '' });
     }
 
-    onCancelClick(event) {
+    componentDidUpdate() {
+        if(!this.state.restrictedListId && this.state.eventId === 'none') {
+            const list = this.filterAvailableRls(this.props.restrictedLists)[0];
+            if(list) {
+                this.setState({ restrictedListId: list._id, selectedMode: 'none:' + list._id });
+            }
+        }
+    }
+
+    onCancelClick(event: React.MouseEvent<HTMLButtonElement>) {
         event.preventDefault();
 
         this.props.cancelNewGame();
     }
 
-    onNameChange(event) {
+    onNameChange(event: React.ChangeEvent<HTMLInputElement>) {
         this.setState({ gameName: event.target.value });
     }
 
-    onEventChange(event) {
+    onEventChange(event: React.ChangeEvent<HTMLSelectElement>) {
         const selectedValues = event.target.value.split(':');
         const eventId = selectedValues[0] || 'none';
         const restrictedListId = selectedValues[1] || '';
@@ -63,22 +81,22 @@ class NewGame extends React.Component {
         this.setState({ eventId, restrictedListId, selectedMode: event.target.value });
     }
 
-    onPasswordChange(event) {
+    onPasswordChange(event: React.ChangeEvent<HTMLInputElement>) {
         this.setState({ password: event.target.value });
     }
 
-    onSpectatorsClick(event) {
+    onSpectatorsClick(event: React.ChangeEvent<HTMLInputElement>) {
         this.setState({ spectators: event.target.checked });
     }
 
-    onShowHandClick(event) {
+    onShowHandClick(event: React.ChangeEvent<HTMLInputElement>) {
         this.setState({ showHand: event.target.checked });
     }
 
-    onSubmitClick(event) {
+    onSubmitClick(event: React.MouseEvent<HTMLButtonElement>) {
         event.preventDefault();
 
-        this.props.socket.emit('newgame', {
+        this.props.socket?.emit('newgame', {
             name: this.state.gameName,
             eventId: this.state.eventId,
             restrictedListId: this.state.restrictedListId,
@@ -92,19 +110,19 @@ class NewGame extends React.Component {
         });
     }
 
-    onRadioChange(gameType) {
+    onRadioChange(gameType: string) {
         this.setState({ selectedGameType: gameType });
     }
 
-    onUseGameTimeLimitClick(event) {
+    onUseGameTimeLimitClick(event: React.ChangeEvent<HTMLInputElement>) {
         this.setState({ useGameTimeLimit: event.target.checked });
     }
 
-    onGameTimeLimitChange(event) {
+    onGameTimeLimitChange(event: React.ChangeEvent<HTMLInputElement>) {
         this.setState({ gameTimeLimit: event.target.value });
     }
 
-    isGameTypeSelected(gameType) {
+    isGameTypeSelected(gameType: string) {
         return this.state.selectedGameType === gameType;
     }
 
@@ -156,15 +174,15 @@ class NewGame extends React.Component {
                     <label className='radio-inline'>
                         <input type='radio' onChange={ this.onRadioChange.bind(this, 'solo') } checked={ this.isGameTypeSelected('solo') } />
                         Solo
-                    </label>                    
+                    </label>
                 </div>
             </div>);
     }
 
-    filterAvailableRls(restrictedLists) {
-        let availRls = restrictedLists.filter(rl => rl.official);
-        if(!this.props.user.permissions.isContributor) {
-            availRls = restrictedLists.filter(rl => !rl.isPt);
+    filterAvailableRls(restrictedLists: RestrictedList[] | undefined) {
+        let availRls = (restrictedLists || []).filter(rl => rl.official);
+        if(!this.props.user?.permissions.isContributor) {
+            availRls = (restrictedLists || []).filter(rl => !rl.isPt);
         }
         return availRls;
     }
@@ -175,11 +193,11 @@ class NewGame extends React.Component {
         return (
             <div className='row'>
                 <div className='col-sm-8'>
-                    <label htmlFor='gameName'>Mode</label>
-                    <select className='form-control' value={ this.state.selectedMode } onChange={ this.onEventChange }>
-                        { this.filterAvailableRls(restrictedLists).map(rl => 
-                            (<option value={ `none:${rl._id}` }>{ `${cardSetLabel(rl.cardSet)}` }</option>)) }
-                        { events.map(event => (<option value={ event._id }>{ event.name }</option>)) }
+                    <label htmlFor='gameMode'>Mode</label>
+                    <select id='gameMode' className='form-control' value={ this.state.selectedMode } onChange={ this.onEventChange }>
+                        { this.filterAvailableRls(restrictedLists).map(rl =>
+                            (<option key={ rl._id } value={ `none:${rl._id}` }>{ `${cardSetLabel(rl.cardSet)}` }</option>)) }
+                        { events.map(event => (<option key={ event._id } value={ event._id }>{ event.name }</option>)) }
                     </select>
                 </div>
             </div>
@@ -187,7 +205,7 @@ class NewGame extends React.Component {
     }
 
     render() {
-        let charsLeft = GameNameMaxLength - this.state.gameName.length;
+        const charsLeft = GameNameMaxLength - this.state.gameName.length;
         let content;
 
         if(!this.props.events) {
@@ -206,7 +224,7 @@ class NewGame extends React.Component {
                     <div className='col-sm-8'>
                         <label htmlFor='gameName'>Name</label>
                         <label className='game-name-char-limit'>{ charsLeft >= 0 ? charsLeft : 0 }</label>
-                        <input className='form-control' placeholder='Game Name' type='text' onChange={ this.onNameChange } value={ this.state.gameName } maxLength={ GameNameMaxLength } />
+                        <input className='form-control' id='gameName' placeholder='Game Name' type='text' onChange={ this.onNameChange } value={ this.state.gameName } maxLength={ GameNameMaxLength } />
                     </div>
                 </div>
                 <p/>
@@ -215,8 +233,8 @@ class NewGame extends React.Component {
                 { this.getGameTypeOptions() }
                 <div className='row game-password'>
                     <div className='col-sm-8'>
-                        <label>Password</label>
-                        <input className='form-control' type='password' onChange={ this.onPasswordChange } value={ this.state.password } />
+                        <label htmlFor='gamePassword'>Password</label>
+                        <input id='gamePassword' className='form-control' type='password' onChange={ this.onPasswordChange } value={ this.state.password } />
                     </div>
                 </div>
             </div>);
@@ -241,19 +259,7 @@ class NewGame extends React.Component {
     }
 }
 
-NewGame.displayName = 'NewGame';
-NewGame.propTypes = {
-    cancelNewGame: PropTypes.func,
-    defaultGameName: PropTypes.string,
-    events: PropTypes.array,
-    loadEvents: PropTypes.func,
-    quickJoin: PropTypes.bool,
-    restrictedLists: PropTypes.array,
-    socket: PropTypes.object,
-    user: PropTypes.object
-};
-
-function mapStateToProps(state) {
+function mapStateToProps(state: RootState) {
     return {
         events: state.events.events,
         restrictedLists: state.cards.restrictedList,
@@ -262,4 +268,4 @@ function mapStateToProps(state) {
     };
 }
 
-export default connect(mapStateToProps, actions)(NewGame);
+export default connect<ReturnType<typeof mapStateToProps>, typeof actions, OwnProps>(mapStateToProps, actions)(NewGame);

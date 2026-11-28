@@ -8,3 +8,9 @@ declare module 'townsquare-deck-helper' {
     export function formatDeckAsShortCards(deck: Omit<Deck, 'status'>): Deck;
     export function validateDeck(deck: Omit<Deck, 'status'>, options: { packs: PackData[]; restrictedLists: RestrictedList[] }): DeckStatus;
 }
+declare module 'townsquare-deck-helper/lib/RestrictedList' {
+    export default class RestrictedList {
+        constructor(rules: import('../contracts/data').RestrictedList);
+        isCardRestricted(card: import('../contracts/data').CardReference): boolean;
+    }
+}

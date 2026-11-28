@@ -5,6 +5,7 @@ declare module 'jquery' {
         validate(): Validator;
         valid(): boolean;
         modal(action: 'show' | 'hide'): this;
+        popover(action?: 'destroy'): this;
         on(event: string, callback: (event: Event) => void): this;
         off(event: string, callback: (event: Event) => void): this;
         scrollTop(): number;

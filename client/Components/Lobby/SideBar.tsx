@@ -1,9 +1,10 @@
+interface Props { children?: React.ReactNode }
+type State = { expanded: boolean };
 import React from 'react';
-import PropTypes from 'prop-types';
 import { CSSTransitionGroup } from 'react-transition-group';
 
-class SideBar extends React.Component {
-    constructor(props) {
+class SideBar extends React.Component<Props, State> {
+    constructor(props: Props) {
         super(props);
 
         this.state = {
@@ -13,12 +14,13 @@ class SideBar extends React.Component {
         this.onBurgerClick = this.onBurgerClick.bind(this);
     }
 
-    onBurgerClick() {
+    onBurgerClick(event: React.MouseEvent<HTMLAnchorElement>) {
+        event.preventDefault();
         this.setState({ expanded: !this.state.expanded });
     }
 
     render() {
-        let component = this.state.expanded ? (
+        const component = this.state.expanded ? (
             <div className='sidebar expanded' key='sidebar-expanded'>
                 <div>
                     <a href='#' className='btn pull-right' onClick={ this.onBurgerClick }>
@@ -40,10 +42,5 @@ class SideBar extends React.Component {
         </CSSTransitionGroup>);
     }
 }
-
-SideBar.displayName = 'SideBar';
-SideBar.propTypes = {
-    children: PropTypes.node
-};
 
 export default SideBar;

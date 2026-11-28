@@ -30,8 +30,6 @@ import EditEvent from './pages/EventsAdmin/EditEvent';
 function scalar(value: string | string[] | null | undefined): string | undefined {
     return typeof value === 'string' ? value : undefined;
 }
-// The editor route wrapper is converted with the deck batch (4.3).
-const DeckEditRoute: React.ComponentType<{ deckId?: string }> = EditDeck;
 const routes: Route[] = [
     { path: '/', action: () => <Lobby key='lobby' /> },
     { path: '/about', action: () => <About key='about' /> },
@@ -39,7 +37,7 @@ const routes: Route[] = [
     { path: '/blocklist', action: () => <BlockList key='blocklist' /> },
     { path: '/decks', action: () => <Decks key='decks' /> },
     { path: '/decks/add', action: () => <AddDeck key='adddecks' /> },
-    { path: '/decks/edit/:id([a-f\\d]{24})', action: context => <DeckEditRoute key='editdeck' deckId={ scalar(context.params.id) } /> },
+    { path: '/decks/edit/:id([a-f\\d]{24})', action: context => <EditDeck key='editdeck' deckId={ scalar(context.params.id) } /> },
     { path: '/forgot', action: () => <ForgotPassword key='forgotpassword' /> },
     { path: '/how-to-play', action: () => <HowToPlay key='howtoplay' /> },
     { path: '/login', action: () => <Login key='login' /> },

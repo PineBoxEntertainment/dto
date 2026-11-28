@@ -1,11 +1,14 @@
+import type { EditableDeck } from '../../reducers/state';
+
 import React from 'react';
-import PropTypes from 'prop-types';
 
 import DeckRow from './DeckRow';
 
-class DeckList extends React.Component {
+interface Props { activeDeck?: EditableDeck; className?: string; decks?: EditableDeck[]; isSolo?: boolean; standaloneDecks?: boolean; onSelectDeck?: (deck: EditableDeck) => void }
+type State = object;
+class DeckList extends React.Component<Props, State> {
     render() {
-        let { activeDeck, className, decks, onSelectDeck } = this.props;
+        const { activeDeck, className, decks, onSelectDeck } = this.props;
         let availableDecks = decks || [];
         availableDecks = availableDecks.filter(deck => {
             const isSoloDeck = deck.standaloneDeckId && deck.standaloneDeckId.endsWith('Solo');
@@ -25,14 +28,5 @@ class DeckList extends React.Component {
             </div>);
     }
 }
-
-DeckList.propTypes = {
-    activeDeck: PropTypes.object,
-    className: PropTypes.string,
-    decks: PropTypes.array,
-    isSolo: PropTypes.bool,
-    onSelectDeck: PropTypes.func,
-    standaloneDecks: PropTypes.bool
-};
 
 export default DeckList;
