@@ -1,8 +1,8 @@
-const Message = require('../../server/game/Message');
-const GameChat = require('../../server/game/gamechat');
-const Spectator = require('../../server/game/spectator');
-const AnonymousSpectator = require('../../server/game/anonymousspectator');
-const Formatter = require('../../server/game/PlainTextGameChatFormatter');
+import Message = require('../../server/game/Message');
+import GameChat = require('../../server/game/gamechat');
+import Spectator = require('../../server/game/spectator');
+import AnonymousSpectator = require('../../server/game/anonymousspectator');
+import Formatter = require('../../server/game/PlainTextGameChatFormatter');
 
 describe('Chat fragments and spectator state', function() {
     it('formats named arguments, nested messages, zero values, and omitted falsy values', function() {
@@ -21,7 +21,9 @@ describe('Chat fragments and spectator state', function() {
         const object = {toString: () => 'custom text'};
         const chat = new GameChat();
         chat.addMessage('Object: {0}', object);
-        expect(chat.messages[0].message[1]).toBe(object);
+        const message = chat.messages[0].message;
+        if(!Array.isArray(message)) { throw new Error('Expected chat fragments'); }
+        expect(message[1]).toBe(object);
         expect(new Formatter(chat).format()).toMatch(/Object: custom text$/);
     });
 

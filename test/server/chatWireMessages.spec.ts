@@ -1,11 +1,11 @@
-const GameChat = require('../../server/game/gamechat');
+import GameChat = require('../../server/game/gamechat');
 
 describe('Chat message wire boundary', function() {
     it('returns the original storage and native dates after validating fragments', function() {
         const chat = new GameChat();
         chat.addChatMessage('{0} {1}', {name: 'Alice', user: {role: 'admin'}}, 'Hello');
         chat.addAlert('info', 'Round {0}', 1);
-        expect(chat.getWireMessages()).toBe(chat.messages);
+        expect(chat.getWireMessages() === chat.messages).toBe(true);
         expect(chat.getWireMessages()[0].date instanceof Date).toBe(true);
     });
 

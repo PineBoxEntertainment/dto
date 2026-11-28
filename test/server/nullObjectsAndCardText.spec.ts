@@ -1,9 +1,17 @@
-const NullCard = require('../../server/game/nullcard');
-const NullLocation = require('../../server/game/nulllocation');
-const CardTextDefinition = require('../../server/game/CardTextDefinition');
+import {spyObject, type SpyMethods} from '../helpers/spies.js';
+type Action = SpyMethods<'isEventListeningLocation' | 'registerEvents' | 'unregisterEvents'>;
+interface Fixture {
+    first: Action; second: Action; unrelated: Action;
+    card: {location: string; abilities: {actions: Action[]}; action: jasmine.Spy};
+    definition: CardTextDefinition<{title: string}, Action>;
+    properties: {title: string};
+}
+import NullCard = require('../../server/game/nullcard');
+import NullLocation = require('../../server/game/nulllocation');
+import CardTextDefinition = require('../../server/game/CardTextDefinition');
 
-describe('Null engine objects', function() {
-    it('keeps null-card predicates, missing stats, and owner/controller identity behavior', function() {
+describe('Null engine objects', function(this: Fixture) {
+    it('keeps null-card predicates, missing stats, and owner/controller identity behavior', function(this: Fixture) {
         const card = new NullCard();
         expect(card.owner.id).toBe('game');
         expect(card.owner.equals(card.owner)).toBe(false);
@@ -18,7 +26,7 @@ describe('Null engine objects', function() {
         expect(card.adjacentLocations()).toEqual([]);
     });
 
-    it('keeps null locations empty and ignores occupant conditions', function() {
+    it('keeps null locations empty and ignores occupant conditions', function(this: Fixture) {
         const location = new NullLocation();
         const condition = jasmine.createSpy('condition');
         expect(location.adjacencyMap.size).toBe(0);
@@ -31,15 +39,15 @@ describe('Null engine objects', function() {
     });
 });
 
-describe('Reusable card-text definitions', function() {
-    beforeEach(function() {
-        this.first = jasmine.createSpyObj('first', ['isEventListeningLocation', 'registerEvents', 'unregisterEvents']);
-        this.second = jasmine.createSpyObj('second', ['isEventListeningLocation', 'registerEvents', 'unregisterEvents']);
+describe('Reusable card-text definitions', function(this: Fixture) {
+    beforeEach(function(this: Fixture) {
+        this.first = spyObject('first', ['isEventListeningLocation', 'registerEvents', 'unregisterEvents']);
+        this.second = spyObject('second', ['isEventListeningLocation', 'registerEvents', 'unregisterEvents']);
         this.first.isEventListeningLocation.and.returnValue(true);
         this.second.isEventListeningLocation.and.returnValue(false);
-        this.unrelated = {};
+        this.unrelated = spyObject('unrelated', ['isEventListeningLocation', 'registerEvents', 'unregisterEvents']);
         this.card = {location: 'play area', abilities: {actions: [this.unrelated]}, action: jasmine.createSpy('action')};
-        this.card.action.and.callFake(definition => {
+        this.card.action.and.callFake((definition: {title: string}) => {
             const action = definition.title === 'First' ? this.first : this.second;
             this.card.abilities.actions.push(action);
             return action;
@@ -50,7 +58,7 @@ describe('Reusable card-text definitions', function() {
         this.definition.action({title: 'Second'});
     });
 
-    it('retains definition references and registers only actions listening in the current location', function() {
+    it('retains definition references and registers only actions listening in the current location', function(this: Fixture) {
         this.definition.apply(this.card);
         expect(this.card.action.calls.first().args[0]).toBe(this.properties);
         expect(this.definition.actions).toEqual([this.first, this.second]);
@@ -59,7 +67,7 @@ describe('Reusable card-text definitions', function() {
         expect(this.second.registerEvents).not.toHaveBeenCalled();
     });
 
-    it('removes applied actions while retaining definitions, stored action history, and unrelated abilities', function() {
+    it('removes applied actions while retaining definitions, stored action history, and unrelated abilities', function(this: Fixture) {
         this.definition.apply(this.card);
         this.definition.unapply(this.card);
         expect(this.card.abilities.actions).toEqual([this.unrelated]);
@@ -71,7 +79,7 @@ describe('Reusable card-text definitions', function() {
         expect(this.definition.actionDefinitions[0]).toBe(this.properties);
     });
 
-    it('retains the existing failure when action definitions do not return an action, after invoking every definition', function() {
+    it('retains the existing failure when action definitions do not return an action, after invoking every definition', function(this: Fixture) {
         this.card.action.and.returnValue(undefined);
         expect(() => this.definition.apply(this.card)).toThrowError(TypeError);
         expect(this.card.action.calls.count()).toBe(2);
