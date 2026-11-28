@@ -325,7 +325,13 @@ class BaseAbility<Card extends SelectableCard = SelectableCard,
             return true;
         };
         properties.onSelect = updatedOnSelect;
-        if(properties.gameAction) {
+        if(typeof properties.gameAction === 'function') {
+            const gameAction = properties.gameAction;
+            properties.gameAction = (card, selectionContext) => {
+                const actions = gameAction(card, selectionContext);
+                return [...(Array.isArray(actions) ? actions : [actions]), 'target'];
+            };
+        } else if(properties.gameAction) {
             if(!Array.isArray(properties.gameAction)) {
                 properties.gameAction = [properties.gameAction];
             }

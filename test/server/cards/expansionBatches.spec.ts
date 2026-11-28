@@ -1,4 +1,13 @@
 import AmazingGrace = require('../../../server/game/cards/10-BMR/AmazingGrace.js');
+import LayOnHands2 = require('../../../server/game/cards/16-DT2/LayOnHands2.js');
+import SpellBeforeReaction = require('../../../server/game/spellbeforereaction.js');
+import Shortcut = require('../../../server/game/cards/16-DT2/Shortcut.js');
+import ThirstForBlood = require('../../../server/game/cards/16-DT2/ThirstForBlood.js');
+import SeeThroughSpectacles = require('../../../server/game/cards/16-DT2/SeeThroughSpectacles.js');
+import SeamusOToole = require('../../../server/game/cards/16-DT2/SeamusOToole.js');
+import MarielLewis2 = require('../../../server/game/cards/16-DT2/MarielLewis2.js');
+import EBFarnum = require('../../../server/game/cards/16-DT2/EBFarnum.js');
+import Factions = require('../../../server/game/Constants/Factions.js');
 import FallenStar = require('../../../server/game/cards/15-W2D/FallenStar.js');
 import MantisPinch = require('../../../server/game/cards/15-W2D/MantisPinch.js');
 import HuangLi = require('../../../server/game/cards/15-W2D/HuangLi.js');
@@ -94,6 +103,63 @@ function shootoutFixture() {
 }
 
 describe('Converted expansion card continuations', () => {
+    it('Weird West resumes the captured ace or discard handler when Lay on Hands cannot send home', () => {
+        for(const name of ['onCardAced', 'onCardDiscarded']) {
+            const {game, player, dude} = fixture(), victim = new DudeCard(player, {type_code: 'dude'}); victim.location = 'play area'; victim.gamelocation = 'townsquare'; game.allCards.push(victim);
+            spyOn(victim, 'allowGameAction').and.returnValue(false);
+            const card = new LayOnHands2(player, {type_code: 'spell'}); card.parent = dude; card.location = 'play area';
+            const reaction = card.abilities.reactions[0]; if(!(reaction instanceof SpellBeforeReaction)) {throw new Error('Expected spell before reaction');}
+            const original = jasmine.createSpy('original handler'), event = new Event(name, {card: victim}, original).withPayload();
+            reaction.spell.onSuccess(reaction.createContext(event)[0]); game.continue(); event.executeHandler(); game.continue(); expect(original).toHaveBeenCalledTimes(1);
+        }
+    });
+    it('Weird West moves Shortcuts named dude into the named Town Square destination', () => {
+        const {game, player, dude} = fixture(), card = new Shortcut(player, {type_code: 'action'}), action = card.abilities.actions[0], context = action.createContext(player);
+        Reflect.set(context.targets, 'dudeToMove', dude); Reflect.set(context.targets, 'destination', game.townsquare.locationCard);
+        action.executeHandler(context); game.continue(); expect(dude.gamelocation).toBe('townsquare');
+    });
+    it('Weird West preserves all Thirst for Blood deferred choices and influence expiry', () => {
+        for(const choice of ['makeStud', 'giveBullets', 'gainBoth']) {
+            const {game, player, dude} = shootoutFixture(), card = new ThirstForBlood(player, {type_code: 'action'}), action = card.abilities.actions[0];
+            spyOn(game, 'promptWithMenu').and.stub(); action.executeHandler(Object.assign(action.createContext(player), {target: dude})); game.continue(); card.applyTfBEffects(player, choice); game.continue();
+            expect(dude.bullets).toBe(choice === 'makeStud' ? 2 : 4); expect(dude.isStud()).toBe(choice !== 'giveBullets'); expect(dude.bounty).toBe(choice === 'gainBoth' ? 1 : 0); expect(dude.influence).toBe(0);
+            game.effectEngine.onPhaseEnded({phase: 'sundown'}); expect(dude.influence).toBe(1);
+        }
+    });
+    it('Weird West retains Spectacles selected draw-hand card through the value menu', () => {
+        const {game, player} = fixture(), dude = new DudeCard(player, {type_code: 'dude', rank: 4, suit: 'Hearts'}); dude.location = 'draw hand'; player.drawHand = [dude]; game.allCards.push(dude);
+        const card = new SeeThroughSpectacles(player, {type_code: 'goods'}), action = card.abilities.actions[0]; spyOn(game, 'promptForValue').and.stub(); spyOn(player, 'determineHandResult').and.stub();
+        action.executeHandler(Object.assign(action.createContext(player), {target: dude})); game.continue(); card.chooseValue(player, 9); expect(dude.value).toBe(9);
+        game.effectEngine.onShootoutRoundFinished(); expect(dude.value).toBe(4);
+    });
+    it('Weird West sums Farnums booted shopping payments by influence', () => {
+        const {game, player, dude} = fixture(), card = new EBFarnum(player, {type_code: 'dude'});
+        spyOn(player, 'getFaction').and.returnValue(Factions.Entrepreneurs);
+        const action = card.getPlayActions('shoppin')[0];
+        spyOn(game, 'promptForSelect').and.callFake((promptPlayer: Player, properties: Parameters<Game['promptForSelect']>[1]) => {properties.onSelect?.(promptPlayer, [dude]);});
+        game.emit('onAbilityResolutionStarted', new Event('onAbilityResolutionStarted', {ability: action, context: {player, source: card}}).withPayload()); game.continue();
+        expect(dude.booted).toBe(true); expect(Reflect.get(action, 'reduceAmount')).toBe(1);
+    });
+    it('Weird West honors Mariels dynamic follow-up action checks for each card', () => {
+        const {game, player, dude, opposingDude} = shootoutFixture(), card = new MarielLewis2(player, {type_code: 'dude'});
+        card.location = 'play area'; card.gamelocation = opposingDude.gamelocation; const action = card.abilities.actions.find(action => action.title === 'Mariel Lewis'); if(!action) {throw new Error('Expected Mariel action');}
+        let checked = false;
+        spyOn(game, 'promptForSelect').and.callFake((_player: Player, properties: Parameters<Game['promptForSelect']>[1]) => {
+            if(typeof properties.gameAction !== 'function') {throw new Error('Expected dynamic target action checks');}
+            expect(properties.gameAction(opposingDude, undefined)).toEqual(['removeFromPosse', 'target']);
+            opposingDude.gamelocation = 'townsquare'; expect(properties.gameAction(opposingDude, undefined)).toEqual(['removeFromPosse', 'moveDude', 'target']); checked = true;
+        });
+        action.executeHandler(action.createContext(player)); game.continue(); expect(checked).toBe(true);
+    });
+    it('Weird West passes the selected weapon ID after the player to Seamus menu handler', () => {
+        const {game, player, dude} = shootoutFixture(), card = new SeamusOToole(player, {type_code: 'dude'});
+        const weapons = ['First', 'Second'].map(title => new GoodsCard(player, {type_code: 'goods', title, bullets: 1, keywords: 'Gadget • Weapon'}));
+        for(const weapon of weapons) {weapon.parent = dude; weapon.location = 'play area'; dude.attachments.push(weapon); game.allCards.push(weapon);}
+        const action = card.abilities.actions.find(action => action.title === "Shootout: Seamus O'Toole"); if(!action) {throw new Error('Expected Seamus action');}
+        const context = Object.assign(action.createContext(player), {target: dude}); context.pull = {pulledValue: 4, pulledSuit: 'Hearts', pulledCard: dude};
+        spyOn(game, 'promptWithMenu').and.stub(); action.executeHandler(context); game.continue(); card.giveBullets(player, weapons[1].uuid);
+        expect(weapons[0].bullets).toBe(1); expect(weapons[1].bullets).toBe(3);
+    });
     it('Deadwood redirects Fallen Stars named selection and resumes the original handler', () => {
         const {game, player, dude, opponent} = shootoutFixture();
         const redirect = new DudeCard(player, {type_code: 'dude'}); redirect.location = 'play area'; game.allCards.push(redirect);

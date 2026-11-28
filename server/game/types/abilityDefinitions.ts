@@ -45,7 +45,7 @@ export interface AbilityDefinitionProperties<Card extends SelectableCard, Player
 type WithoutRedirectCallbacks<Props> = Props extends unknown ? Omit<Props, 'onSelect' | 'gameAction'> : never;
 export type RedirectTargetProperties<Card extends SelectableCard, Player, Context extends SelectionContext<Card>, Value> =
     WithoutRedirectCallbacks<CardSelectionProperties<Card, Player, Context | undefined>> & {
-        gameAction?: string | string[];
+        gameAction?: string | string[] | ((card: Card, context: Context | undefined) => import('./selectors.js').ActionNames);
         onSelect(player: Player, cards: Value): unknown;
     };
 export interface RedirectTargetEvent<Player, Value, Properties> {
