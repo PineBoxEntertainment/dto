@@ -1,28 +1,49 @@
-const BaseAbility = require('../../server/game/baseability.js');
-const PlayTypeAbility = require('../../server/game/playTypeAbility.js');
+import type Game from '../../server/game/game.js';
+import type Player from '../../server/game/player.js';
+import type DrawCard from '../../server/game/drawcard.js';
+import type {PlayTarget, StandardPlayContext} from '../../server/game/types/standardPlay.js';
+import type {AbilityCost, AbilityGameAction, RedirectTargetProperties, RedirectTargetEvent} from '../../server/game/types/abilityDefinitions.js';
+import type {TargetValue} from '../../server/game/types/abilities.js';
+
+import AbilityTarget = require('../../server/game/AbilityTarget.js');
+import PlayWindow = require('../../server/game/gamesteps/playwindow.js');
+import Event = require('../../server/game/event.js');
+import {game as gameFixture, player as playerFixture, card as cardFixture} from '../helpers/fixtures.js';
+import {actionContext} from '../helpers/actionContext.js';
+import {spyMethods, spyObject} from '../helpers/spies.js';
+import {defined} from '../helpers/assertions.js';
+type Context = StandardPlayContext;
+type RedirectProperties = RedirectTargetProperties<PlayTarget, Player, Context, TargetValue<PlayTarget>>;
+type RedirectPayload = RedirectTargetEvent<Player, TargetValue<PlayTarget>, RedirectProperties>;
+import BaseAbility = require('../../server/game/baseability.js');
+import PlayTypeAbility = require('../../server/game/playTypeAbility.js');
 
 function fixture() {
-    const stack = [{ resolutionStage: 'framework' }];
-    const game = { stack, allCards: [], windowName: 'high noon', currentPlayWindow: {},
-        pushAbilityContext: context => stack.push(context), popAbilityContext: () => stack.pop(),
-        getCurrentPlayWindowName: () => game.windowName, addMessage: () => {}, addAlert: () => {},
-        getPlayers: () => [player], getPlayersInFirstPlayerOrder: () => [player],
-        promptForSelect: (player, properties) => {
-            game.prompt = {player, properties}; 
-        },
-        raiseEvent: (name, params, handler) => {
-            game.event = {name, params}; handler(params); 
-        },
-        resolveGameAction: (action, context) => {
-            game.action = action;
-            game.runHandler = () => action.createEvent(context).executeHandler();
-            return { thenExecute: handler => {
-                game.complete = handler; 
-            } };
-        } };
-    const player = { isSpectator: () => false, isAllowed: () => true };
-    const source = { title: 'Test card' };
-    const context = { game, player, source, resolutionStage: 'effect' };
+    const original = spyMethods(gameFixture(), ['promptForSelect', 'raiseEvent', 'resolveGameAction']);
+    const game = Object.assign(original, {
+        stack: original.abilityContextStack, windowName: 'high noon',
+        prompt: undefined as {player: Player; properties: RedirectProperties} | undefined,
+        redirectEvent: undefined as {name: string; params: RedirectPayload} | undefined,
+        runHandler: (): void => { throw new Error('No action queued'); },
+        complete: (): void => { throw new Error('No completion queued'); }
+    });
+    const player = spyMethods(playerFixture(game), ['isAllowed']); player.isAllowed.and.returnValue(true);
+    const source = cardFixture(player, {title: 'Test card'});
+    game.playersAndSpectators[player.name] = player;
+    game.currentPlayWindow = new PlayWindow<DrawCard, Player, Game>(game, 'high noon', 'Act');
+    game.getCurrentPlayWindowName = () => game.windowName;
+    const context = actionContext(game, player, source); context.resolutionStage = 'effect';
+    game.promptForSelect.and.callFake((player: Player, properties: RedirectProperties) => { game.prompt = {player, properties}; });
+    game.raiseEvent.and.callFake((name: string, params: RedirectPayload, handler: (event: RedirectPayload) => unknown) => {
+        game.redirectEvent = {name, params}; handler(new Event(name, params).withPayload());
+    });
+    game.resolveGameAction.and.callFake((action: AbilityGameAction<Context>, context: Context) => {
+        const event = action.createEvent(context);
+        game.runHandler = () => { event.executeHandler(); };
+        const pending = new Event('completion', {});
+        pending.thenExecute = handler => { game.complete = () => { handler(pending); }; return pending; };
+        return pending;
+    });
     return {game, context, player, source};
 }
 
@@ -30,7 +51,7 @@ describe('ability definition lifecycle', () => {
     it('restores the original stage and stack after a cost check throws', () => {
         const {game, context} = fixture();
         const error = new Error('cost failed');
-        const ability = new BaseAbility({cost: { canPay: () => {
+        const ability = new BaseAbility<PlayTarget, Player, Context>({cost: { pay: () => {}, canPay: () => {
             expect(context.resolutionStage).toBe('cost');
             expect(game.stack[1]).toBe(context);
             throw error;
@@ -44,7 +65,7 @@ describe('ability definition lifecycle', () => {
         const {game, context} = fixture();
         context.resolutionStage = 'target';
         const result = {};
-        const ability = new BaseAbility({});
+        const ability = new BaseAbility<PlayTarget, Player, Context>({});
         expect(ability.executeWithTemporaryContext(context, 'cost', () => result)).toBe(result);
         expect(context.resolutionStage).toBe('target');
         expect(game.stack.length).toBe(1);
@@ -54,11 +75,12 @@ describe('ability definition lifecycle', () => {
         const {game, context} = fixture();
         context.resolutionStage = 'target';
         const error = new Error('target failed');
-        const ability = new BaseAbility({});
-        ability.targets = [{canResolve: ctx => {
-            expect(ctx.resolutionStage).toBe('effect');
-            throw error;
-        }}];
+        const ability = new BaseAbility<PlayTarget, Player, Context>({});
+        const target = AbilityTarget.create<PlayTarget, Player, Context>('target', {});
+        spyOn(target, 'canResolve').and.callFake((ctx: Context) => {
+            expect(ctx.resolutionStage).toBe('effect'); throw error;
+        });
+        ability.targets = [target];
         expect(() => ability.canResolveTargets(context)).toThrow(error);
         expect(context.resolutionStage).toBe('target');
         expect(game.stack.length).toBe(1);
@@ -66,10 +88,10 @@ describe('ability definition lifecycle', () => {
 
     it('skips selected costs during availability, resolution, and payment', () => {
         const {context} = fixture();
-        const skipped = jasmine.createSpyObj('skipped', ['canPay', 'resolve', 'pay']);
-        const paid = jasmine.createSpyObj('paid', ['canPay', 'pay']);
+        const skipped = spyObject('skipped', ['canPay', 'resolve', 'pay']);
+        const paid = spyObject('paid', ['canPay', 'pay']);
         paid.canPay.and.returnValue(true);
-        const ability = new BaseAbility({cost: [skipped, paid], options: {skipCost: cost => cost === skipped}});
+        const ability = new BaseAbility<PlayTarget, Player, Context>({cost: [skipped, paid], options: {skipCost: cost => cost === skipped}});
         expect(ability.canPayCosts(context)).toBe(true);
         expect(ability.resolveCosts(context)).toEqual([{resolved: true, value: true}, {resolved: true, value: true}]);
         ability.payCosts(context);
@@ -84,7 +106,7 @@ describe('ability definition lifecycle', () => {
         const action = { name: 'expendAction', canPay: () => true, pay: jasmine.createSpy('action pay') };
         const other = { name: 'boot', canPay: () => true, pay: jasmine.createSpy('boot pay'),
             canUnpay: () => true, unpay: jasmine.createSpy('unpay') };
-        const ability = new BaseAbility({cost: [action, other]});
+        const ability = new BaseAbility<PlayTarget, Player, Context>({cost: [action, other]});
         ability.payCosts(context, true);
         expect(action.pay).toHaveBeenCalledWith(context);
         expect(other.pay).not.toHaveBeenCalled();
@@ -101,7 +123,7 @@ describe('ability definition lifecycle', () => {
         const originalSkip = () => false;
         const currentCallback = jasmine.createSpy('current callback');
         const handler = jasmine.createSpy('handler');
-        const ability = new BaseAbility({handler, options: {callback: originalCallback, skipCost: originalSkip}});
+        const ability = new BaseAbility<PlayTarget, Player, Context>({handler, options: {callback: originalCallback, skipCost: originalSkip}});
         ability.options.callback = currentCallback;
         ability.options.skipCost = () => true;
         ability.options.comboNumber = 2;
@@ -118,8 +140,8 @@ describe('ability definition lifecycle', () => {
     });
 
     it('keeps the cost array identity and normalizes special target shorthand', () => {
-        const costs = [];
-        const ability = new BaseAbility({cost: costs, target: 'townsquare'});
+        const costs: AbilityCost<Context>[] = [];
+        const ability = new BaseAbility<PlayTarget, Player, Context>({cost: costs, target: 'townsquare'});
         expect(ability.cost).toBe(costs);
         expect(ability.targets[0].name).toBe('target');
         expect(ability.targets[0].autoSelect).toBe(true);
@@ -128,12 +150,12 @@ describe('ability definition lifecycle', () => {
 
     it('rejects conflicting game-action choices and retains choice-handler context', () => {
         const {game, context} = fixture();
-        const action = {allow: () => true};
+        const action = {allow: () => true, createEvent: () => new Event('action', {})};
         for(const choice of [{target: {}}, {targets: {}}, {choosePlayer: true}, {chooseOpponent: true}]) {
-            expect(() => new BaseAbility(Object.assign({gameAction: action}, choice))).toThrowError('Cannot use gameAction with abilities with choices');
+            expect(() => new BaseAbility<PlayTarget, Player, Context>(Object.assign({gameAction: action}, choice))).toThrowError('Cannot use gameAction with abilities with choices');
         }
         const handler = jasmine.createSpy('choice');
-        const ability = new BaseAbility({choices: {First: handler}});
+        const ability = new BaseAbility<PlayTarget, Player, Context>({choices: {First: handler}});
         ability.executeHandler(context);
         game.runHandler();
         expect(handler).toHaveBeenCalledWith(context);
@@ -141,7 +163,7 @@ describe('ability definition lifecycle', () => {
 
     it('short-circuits unmet requirements before inspecting a missing game action', () => {
         const {context} = fixture();
-        const ability = new BaseAbility({});
+        const ability = new BaseAbility<PlayTarget, Player, Context>({});
         ability.cannotBeUsed = true;
         expect(ability.canResolve(context)).toBe(false);
         ability.cannotBeUsed = false;
@@ -151,36 +173,36 @@ describe('ability definition lifecycle', () => {
     it('retains single-card redirection identity and mutates the prompt action list', () => {
         const {game, context, player, source} = fixture();
         const onSelect = jasmine.createSpy('select');
-        const actions = ['boot'];
-        const properties = {gameAction: actions, onSelect};
-        const ability = new BaseAbility({});
+        const actions: string[] = ['boot'];
+        const properties: RedirectProperties = {gameAction: actions, onSelect};
+        const ability = new BaseAbility<PlayTarget, Player, Context>({});
         ability.selectAnotherTarget(player, context, properties);
-        expect(game.prompt.properties).toBe(properties);
+        expect(defined(game.prompt).properties).toBe(properties);
         expect(actions).toEqual(['boot', 'target']);
-        expect(properties.onSelect(player, source)).toBe(true);
-        expect(game.event.params.cards).toBe(source);
-        expect(game.event.params.properties).toBe(properties);
+        expect(defined(properties.onSelect)(player, source)).toBe(true);
+        expect(defined(game.redirectEvent).params.cards).toBe(source);
+        expect(defined(game.redirectEvent).params.properties).toBe(properties);
         expect(onSelect).toHaveBeenCalledWith(player, source);
     });
 
     it('retains array redirection identity and uses replacement values from the event', () => {
         const {game, context, player, source} = fixture();
         const onSelect = jasmine.createSpy('select');
-        const properties = {gameAction: 'boot', onSelect};
-        const ability = new BaseAbility({});
+        const properties: RedirectProperties = {gameAction: 'boot', onSelect};
+        const ability = new BaseAbility<PlayTarget, Player, Context>({});
         ability.selectAnotherTarget(player, context, properties);
         const cards = [source];
-        const replacement = [];
-        game.raiseEvent = (name, params, handler) => {
-            expect(params.cards).toBe(cards); handler({player, cards: replacement}); 
-        };
-        properties.onSelect(player, cards);
+        const replacement: PlayTarget[] = [];
+        game.raiseEvent.and.callFake((name: string, params: RedirectPayload, handler: (event: RedirectPayload) => unknown) => {
+            expect(params.cards).toBe(cards); handler(new Event(name, {ability: params.ability, player, cards: replacement, properties: params.properties}).withPayload());
+        });
+        defined(properties.onSelect)(player, cards);
         expect(properties.gameAction).toEqual(['boot', 'target']);
         expect(onSelect).toHaveBeenCalledWith(player, replacement);
     });
 
     it('consumes usage only when cancellation requests it and resets usage independently', () => {
-        const ability = new BaseAbility({});
+        const ability = new BaseAbility<PlayTarget, Player, Context>({});
         ability.cancel();
         expect(ability.cancelled).toBe(true);
         expect(ability.cancelReason).toBeUndefined();
@@ -196,8 +218,8 @@ describe('ability definition lifecycle', () => {
 describe('play-type ability lifecycle', () => {
     it('matches the active play window and preserves play-type precedence', () => {
         const {game, source, context} = fixture();
-        const ability = new PlayTypeAbility(game, source, {playType: ['noon', 'shootout', 'shootout:join', 'resolution', 'cheatin resolution']});
-        for(const [window, cause] of [['high noon', 'noon'], ['shootout plays', 'shootout'], ['shootout resolution', 'resolution'], ['gambling', 'cheatin resolution']]) {
+        const ability = new PlayTypeAbility<PlayTarget, Player, Game, string, DrawCard>(game, source, {playType: ['noon', 'shootout', 'shootout:join', 'resolution', 'cheatin resolution']});
+        for(const [window, cause] of [['high noon', 'noon'], ['shootout plays', 'shootout'], ['shootout resolution', 'resolution'], ['gambling', 'cheatin resolution']] as const) {
             game.windowName = window;
             expect(ability.meetsRequirements(context)).toBe(true);
             expect(ability.playTypePlayed()).toBe(cause);
@@ -209,7 +231,7 @@ describe('play-type ability lifecycle', () => {
 
     it('preserves the initiating cause across a change of play window', () => {
         const {game, source} = fixture();
-        const ability = new PlayTypeAbility(game, source, {playType: ['shootout', 'resolution']});
+        const ability = new PlayTypeAbility<PlayTarget, Player, Game, string, DrawCard>(game, source, {playType: ['shootout', 'resolution']});
         game.windowName = 'shootout resolution';
         expect(ability.playTypePlayed({causedByPlayType: 'shootout'})).toBe('shootout');
         expect(ability.playTypePlayed()).toBe('resolution');
@@ -218,17 +240,17 @@ describe('play-type ability lifecycle', () => {
     it('preserves omitted, explicit-any, empty, and invalid play-type behavior', () => {
         const {game, source, context} = fixture();
         game.currentPlayWindow = null;
-        expect(new PlayTypeAbility(game, source, {}).meetsRequirements(context)).toBe(true);
-        game.currentPlayWindow = {};
-        expect(new PlayTypeAbility(game, source, {playType: 'any'}).meetsRequirements(context)).toBe(false);
-        expect(new PlayTypeAbility(game, source, {playType: []}).meetsRequirements(context)).toBe(false);
-        expect(() => new PlayTypeAbility(game, source, {playType: 'invalid'})).toThrowError('\'invalid\' is not a valid \'playType\' property');
+        expect(new PlayTypeAbility<PlayTarget, Player, Game, string, DrawCard>(game, source, {}).meetsRequirements(context)).toBe(true);
+        game.currentPlayWindow = new PlayWindow<DrawCard, Player, Game>(game, 'high noon', 'Act');
+        expect(new PlayTypeAbility<PlayTarget, Player, Game, string, DrawCard>(game, source, {playType: 'any'}).meetsRequirements(context)).toBe(false);
+        expect(new PlayTypeAbility<PlayTarget, Player, Game, string, DrawCard>(game, source, {playType: []}).meetsRequirements(context)).toBe(false);
+        expect(() => Reflect.construct(PlayTypeAbility, [game, source, {playType: 'invalid'}])).toThrowError('\'invalid\' is not a valid \'playType\' property');
     });
 
     it('checks spectator, triggering-player permissions, and missing play windows', () => {
         const {game, source, context, player} = fixture();
-        const ability = new PlayTypeAbility(game, source, {playType: 'noon', triggeringPlayer: 'owner'});
-        player.isAllowed = jasmine.createSpy('allowed').and.returnValue(true);
+        const ability = new PlayTypeAbility<PlayTarget, Player, Game, string, DrawCard>(game, source, {playType: 'noon', triggeringPlayer: 'owner'});
+        player.isAllowed.and.returnValue(true);
         expect(ability.meetsRequirements(context)).toBe(true);
         expect(player.isAllowed).toHaveBeenCalledWith(source, 'owner');
         player.isSpectator = () => true;
@@ -243,7 +265,7 @@ describe('play-type ability lifecycle', () => {
 
     it('creates contexts retaining identities, combo number, and mutable target storage', () => {
         const {game, source, player} = fixture();
-        const ability = new PlayTypeAbility(game, source, {options: {comboNumber: 2}});
+        const ability = new PlayTypeAbility<PlayTarget, Player, Game, string, DrawCard>(game, source, {options: {comboNumber: 2}});
         // resetOptions copies only skipCost/callback from defaults. Combo state
         // is populated on the mutable options object by the activation path.
         expect(ability.options.comboNumber).toBeUndefined();
