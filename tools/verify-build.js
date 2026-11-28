@@ -4,6 +4,8 @@ const fs = require('fs');
 const path = require('path');
 const os = require('os');
 const { execFileSync, spawnSync } = require('child_process');
+const { builtinModules } = require('module');
+const ts = require('typescript');
 
 const root = path.resolve(__dirname, '..');
 const checkSource = require('./check-source.js');
@@ -15,6 +17,34 @@ for(const entry of ['index.js', 'version.js', 'server/index.js', 'server/gamenod
 }
 assert(!fs.existsSync(path.join(dist, 'test')), 'Production output must not contain tests');
 assert(!fs.existsSync(path.join(dist, 'features')), 'Production output must not contain Cucumber support code');
+
+// A development install can hide runtime imports supplied only by dev packages.
+// Require every external package used by emitted application code to be direct
+// production metadata so npm ci --omit=dev has the same application surface.
+const dependencies = require('../package.json').dependencies;
+function verifyRuntimeImports(directory) {
+    for(const entry of fs.readdirSync(directory, { withFileTypes: true })) {
+        const filename = path.join(directory, entry.name);
+        if(entry.isDirectory()) {
+            verifyRuntimeImports(filename);
+        } else if(entry.name.endsWith('.js')) {
+            const source = ts.createSourceFile(filename, fs.readFileSync(filename, 'utf8'), ts.ScriptTarget.Latest, true, ts.ScriptKind.JS);
+            function visit(node) {
+                if(ts.isCallExpression(node) && ts.isIdentifier(node.expression) && node.expression.text === 'require' &&
+                    node.arguments.length === 1 && ts.isStringLiteral(node.arguments[0])) {
+                    const name = node.arguments[0].text;
+                    if(!name.startsWith('.') && !name.startsWith('node:') && !builtinModules.includes(name)) {
+                        const packageName = name.split('/').slice(0, name.startsWith('@') ? 2 : 1).join('/');
+                        assert(Object.hasOwn(dependencies, packageName), `Undeclared runtime dependency '${packageName}' in ${filename}`);
+                    }
+                }
+                ts.forEachChild(node, visit);
+            }
+            visit(source);
+        }
+    }
+}
+verifyRuntimeImports(dist);
 
 function registrySummary(cards) {
     return Object.fromEntries(Object.entries(cards).map(([code, card]) => [code, card.name]));
@@ -49,6 +79,13 @@ if(path.dirname(path.resolve(fixture)) !== path.resolve(os.tmpdir()) || !path.ba
     throw new Error('Invalid build fixture directory');
 }
 try {
+    const imports = path.join(fixture, 'runtime-imports');
+    fs.mkdirSync(imports);
+    fs.writeFileSync(path.join(imports, 'entry.js'), 'require(\'node:fs\'); require(\'fs/promises\'); require(\'lodash\');');
+    verifyRuntimeImports(imports);
+    fs.writeFileSync(path.join(imports, 'entry.js'), 'require(\'undeclared-build-fixture\');');
+    assert.throws(() => verifyRuntimeImports(imports), /Undeclared runtime dependency/);
+
     fs.writeFileSync(path.join(fixture, 'value.ts'), 'export const value: number = 42;\nexport function fail(): never { throw new Error(\'source-map fixture\'); }');
     fs.writeFileSync(path.join(fixture, 'consumer.ts'), 'import { value } from \'./value.js\'; export = value;');
     fs.writeFileSync(path.join(fixture, 'tsconfig.json'), JSON.stringify({
