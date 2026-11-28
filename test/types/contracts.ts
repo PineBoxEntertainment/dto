@@ -15,6 +15,10 @@ import type { HttpRequest, HttpResponse, AuthenticatedRequest } from '../../serv
 import { read, deckBody } from '../../server/api/validation.js';
 import { wrapAuthenticated } from '../../server/api/http.js';
 import { httpRequest } from '../../server/util.js';
+import type Socket = require('../../server/socket.js');
+import type GameRouter = require('../../server/gamerouter.js');
+import type ZmqSocket = require('../../server/gamenode/zmqsocket.js');
+import type { SocketIoSocket } from '../../server/types/socket.js';
 
 type Assert<T extends true> = T;
 type IsTyped<T> = 0 extends (1 & T) ? false : true;
@@ -31,6 +35,42 @@ export type CardReadMayFail = Assert<undefined extends Awaited<ReturnType<CardSe
 export type FactoryUserServiceIsTyped = Assert<IsTyped<ReturnType<typeof ServiceFactory.userService>>>;
 export type HttpBodiesAreUnknown = Assert<unknown extends HttpRequest['body'] ? IsTyped<HttpRequest['body']> : false>;
 export type AuthenticatedUserIsTyped = Assert<IsTyped<AuthenticatedRequest['user']>>;
+export type WorkerIdentityIsTyped = Assert<IsTyped<ZmqSocket['socket']['identity']>>;
+export type SocketIoUserEventsAreTyped = Assert<IsTyped<Parameters<SocketIoSocket['emit']>[0]>>;
+
+export function verifyTransportContracts(socket: Socket, router: GameRouter, worker: ZmqSocket): void {
+    socket.registerEvent('selectdeck', (authenticated, gameId, deckId, forSolo) => {
+        const name: string = authenticated.user.username;
+        const solo: boolean | null | undefined = forSolo;
+        void [name, gameId, deckId, solo];
+    });
+    socket.send('passworderror', 'Wrong password');
+    router.sendCommand('node1', 'CLOSEGAME', { gameId: 'game1' });
+    worker.send('GAMECLOSED', { game: 'game1' });
+    worker.send('PONG');
+    // @ts-expect-error Unknown client events cannot be registered.
+    socket.registerEvent('unknown', () => undefined);
+    // @ts-expect-error Outgoing client events keep their argument types.
+    socket.send('passworderror', 42);
+    // @ts-expect-error Missing outbound event arguments are rejected.
+    socket.send('nodestatus');
+    // @ts-expect-error Node commands and their payloads must correspond.
+    router.sendCommand('node1', 'CLOSEGAME', { username: 'Alice' });
+    // @ts-expect-error Payload-free heartbeats cannot take arbitrary payloads.
+    router.sendCommand('node1', 'PING', {});
+    // @ts-expect-error Commands cannot be sent in the opposite direction.
+    worker.send('STARTGAME', {});
+    // @ts-expect-error Worker IDs cannot be numeric or untyped.
+    worker.socket.identity = 42;
+    // @ts-expect-error Worker events preserve command-specific payload types.
+    worker.emit('onStartGame', { id: 'incomplete' });
+    // @ts-expect-error Raw Socket.IO emit calls use the application event map.
+    socket.socket.emit('misspelled', 'value');
+    // @ts-expect-error Game commands cannot invoke arbitrary engine methods.
+    socket.socket.emit('game', 'initialise');
+    // @ts-expect-error Game event tuples preserve per-command argument types.
+    socket.socket.emit('game', 'cardClicked', 42);
+}
 
 export function verifyHttpContracts(req: HttpRequest, res: HttpResponse): void {
     // @ts-expect-error Incoming bodies must be validated before accessing fields.

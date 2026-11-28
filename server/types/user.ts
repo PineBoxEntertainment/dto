@@ -83,6 +83,13 @@ export interface UserData extends UserPreferences {
     discord?: { server?: string; channel?: string };
 }
 
+// Historical MongoDB records contain string-valued permission flags. Keep
+// this storage format separate from the boolean permissions used at runtime.
+export type StoredUserPermissions = { [Key in keyof UserPermissions]?: boolean | 'true' | 'false' };
+export type StoredUserData = Omit<UserData, 'permissions'> & {
+    permissions?: StoredUserPermissions | LegacyPermissions | null;
+};
+
 export type UserFullDetails = DefaultedUser<Omit<UserData, 'password'>> & { avatarLink: string };
 export type UserDetails = DefaultedUser<Omit<UserData, 'password' | 'tokens'>> & { role: UserRole; avatarLink: string };
 export type UserWireDetails = DefaultedUser<Pick<UserData,

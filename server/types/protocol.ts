@@ -62,7 +62,7 @@ export interface GameSummaryDto {
     messages?: ChatMessageDto[];
     soloPlayer?: SoloPlayerDto;
     useGameTimeLimit?: boolean;
-    gameTimeLimit?: number;
+    gameTimeLimit?: number | string;
 }
 
 export interface SoloPlayerDto {
@@ -97,7 +97,7 @@ export interface StartGameDto {
     players: Record<string, StartPlayerDto>;
     spectators: Record<string, StartPlayerDto>;
     useGameTimeLimit?: boolean;
-    gameTimeLimit?: number;
+    gameTimeLimit?: number | string;
     rematch?: boolean;
     password?: string;
 }
@@ -163,3 +163,33 @@ export type CommandMessage<Payloads> = {
 }[keyof Payloads];
 export type RouterToNodeMessage = CommandMessage<RouterToNodePayloads>;
 export type NodeToRouterMessage = CommandMessage<NodeToRouterPayloads>;
+
+// Tuple unions keep a command paired with its wire payload, including
+// argument-free heartbeats.
+export type CommandArguments<Payloads> = {
+    [Command in keyof Payloads]: undefined extends Payloads[Command]
+        ? [command: Command, arg?: Payloads[Command]]
+        : [command: Command, arg: Payloads[Command]]
+}[keyof Payloads];
+export type RouterCommandArguments = CommandArguments<RouterToNodePayloads>;
+export type WorkerCommandArguments = CommandArguments<NodeToRouterPayloads>;
+
+export interface GameNode {
+    identity: string;
+    maxGames?: number;
+    numGames: number;
+    address: string;
+    port: number | string;
+    protocol: 'http' | 'https';
+    version: string;
+    disabled?: boolean;
+    disconnected?: boolean;
+    lastMessage?: number;
+    pingSent?: number;
+}
+export interface GameNodeStatus {
+    name: string;
+    numGames: number;
+    status: 'active' | 'disabled' | 'disconnected';
+    version: string;
+}

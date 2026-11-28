@@ -53,7 +53,9 @@ describe('ZmqSocket transport', function() {
     });
 
     it('dispatches the game payload from a multipart STARTGAME', function(done) {
-        const game = { id: 'test-game', players: ['Alice', 'Bob'] };
+        const User = require('../../../server/models/User');
+        const game = { id: 'test-game', name: 'Test game', createdAt: new Date().toISOString(),
+            owner: new User({ username: 'Alice', email: 'alice@example.com' }).getDetails(), players: {}, spectators: {} };
         this.client.once('onStartGame', actual => {
             expect(actual).toEqual(game);
             done();
@@ -63,13 +65,29 @@ describe('ZmqSocket transport', function() {
     });
 
     it('dispatches card data without changing the payload', function(done) {
-        const cards = { '01084': { title: 'Shotgun' } };
+        const cards = { cardData: { '01084': { code: '01084', title: 'Shotgun', type: 'Goods', type_code: 'goods' } }, packData: [], restrictedListData: [] };
         this.client.once('onCardData', actual => {
             expect(actual).toEqual(cards);
             done();
         });
         this.router.send([this.identity, '', JSON.stringify({ command: 'CARDDATA', arg: cards })])
             .catch(done.fail);
+    });
+
+    it('ignores malformed commands and framing, then still answers a valid PING', function(done) {
+        const started = jasmine.createSpy('onStartGame');
+        this.client.on('onStartGame', started);
+        this.router.send([this.identity, '', '{invalid'])
+            .then(() => this.router.send([this.identity, '', JSON.stringify({ command: 'STARTGAME', arg: { id: 'incomplete' } })]))
+            .then(() => this.router.send([this.identity, '', JSON.stringify({ command: 'UNKNOWN' })]))
+            .then(() => this.router.send([this.identity, 'bad-delimiter', JSON.stringify({ command: 'PING' })]))
+            .then(() => this.router.send([this.identity, '', JSON.stringify({ command: 'PING' })]))
+            .then(() => this.router.receive())
+            .then(([, message]) => {
+                expect(JSON.parse(message.toString())).toEqual({ command: 'PONG' });
+                expect(started).not.toHaveBeenCalled();
+                done();
+            }).catch(done.fail);
     });
 
     it('registers again with the same identity after the router restarts', function(done) {

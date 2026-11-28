@@ -1,8 +1,9 @@
 import type { IMonkManager } from 'monk';
-import type { UserData, RefreshToken, DatabaseId } from '../../../server/types/user.js';
+import type { UserData, StoredUserData, RefreshToken, DatabaseId } from '../../../server/types/user.js';
 import type { DeckData } from '../../../server/types/deck.js';
 import type { HttpRequest, HttpResponse } from '../../../server/types/http.js';
 import Server = require('../../../server/server.js');
+import PendingGame = require('../../../server/pendinggame.js');
 import UserService = require('../../../server/services/UserService.js');
 import MessageService = require('../../../server/services/MessageService.js');
 import EventService = require('../../../server/services/EventService.js');
@@ -16,6 +17,7 @@ import crypto = require('node:crypto');
 import fs = require('node:fs');
 import * as util from '../../../server/util.js';
 import * as validation from '../../../server/api/validation.js';
+import { userData, parseRouterMessage } from '../../../server/communication/validation.js';
 import { isExpiredAccountToken } from '../../../server/api/account.js';
 import { ObjectId } from 'mongodb';
 import type { AddressInfo } from 'node:net';
@@ -29,7 +31,7 @@ const password = 'test-password';
 describe('Compiled HTTP API', () => {
     let server: Server;
     let origin: string;
-    let records: UserData[];
+    let records: StoredUserData[];
     let userService: UserService;
     let deck: DeckData;
     let deckUpdate: jasmine.Spy;
@@ -117,6 +119,30 @@ describe('Compiled HTTP API', () => {
         expect(user.password).toBeUndefined(); expect(user.tokens).toBeUndefined();
     });
 
+    it('allows legacy accounts to authenticate and start a game with a selected deck', async () => {
+        records[0].permissions = {isAdmin:'true',canManageGames:'false',canManageNodes:true};
+        const login = await call('/api/account/login','POST',{username:'Player',password});
+        expect(login.body.success).toBe(true);
+        expect(userData(jwt.verify(validation.read(validation.string,login.body.token),secret))).toBe(true);
+        const checked = await call('/api/account/checkauth','POST',{},validation.read(validation.string,login.body.token));
+        expect(checked.body.success).toBe(true);
+        const refreshed = await call('/api/account/token','POST',{token:login.body.refreshToken});
+        expect(userData(jwt.verify(validation.read(validation.string,refreshed.body.token),secret))).toBe(true);
+        const user = await userService.getUserByUsername('Player');
+        if(!user) { throw new Error('Expected the logged-in user'); }
+        const pending = new PendingGame(user,{name:'Selected deck regression',gameType:'casual'});
+        pending.newGame('socket1',user);
+        pending.selectDeck(user.username,{...deck,outfit:{code:'01001',title:'Law Dogs',type:'Outfit',type_code:'outfit'}});
+        const packet = [Buffer.alloc(0),Buffer.from(JSON.stringify({command:'STARTGAME',arg:pending.getStartGameDetails()}))];
+        const message = parseRouterMessage(packet);
+        expect(message.command).toBe('STARTGAME');
+        if(message.command !== 'STARTGAME') { return; }
+        expect(message.arg.owner.permissions.isAdmin).toBe(true);
+        expect(message.arg.players.Player?.user.permissions.canManageGames).toBe(false);
+        expect(message.arg.players.Player?.deck?.selected).toBe(true);
+        expect(records[0].permissions.isAdmin).toBe('true');
+    });
+
     it('preserves missing-login-field messages without falling through to a second response', async () => {
         expect((await call('/api/account/login', 'POST', {})).body.message).toBe('Username must be specified');
         expect((await call('/api/account/login', 'POST', { username: 'Player' })).body.message).toBe('Password must be specified');
@@ -192,8 +218,10 @@ describe('Compiled HTTP API', () => {
 
     it('refreshes login tokens and records usage with the stored MongoDB token ID', async () => {
         const login = await call('/api/account/login', 'POST', { username: 'Player', password });
+        expect(userData(jwt.verify(validation.read(validation.string, login.body.token), secret))).toBe(true);
         const result = await call('/api/account/token', 'POST', { token: login.body.refreshToken });
         expect(result.body.success).toBe(true);
+        expect(userData(jwt.verify(validation.read(validation.string, result.body.token), secret))).toBe(true);
         expect(records[0].tokens?.[0].ip).toBe('127.0.0.1');
         const usage = spyOn(userService, 'updateRefreshTokenUsage').and.returnValue(Promise.resolve({ ok: 1, n: 1, nModified: 1 }));
         await call('/api/account/token', 'POST', { token: login.body.refreshToken });

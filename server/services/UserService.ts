@@ -1,7 +1,7 @@
 import type { IMonkManager } from 'monk';
 import { ObjectId } from 'mongodb';
 import { getCollection } from './collection.js';
-import type { DatabaseId, RefreshToken, UserData } from '../types/user.js';
+import type { DatabaseId, RefreshToken, UserData, StoredUserData, StoredUserPermissions, LegacyPermissions } from '../types/user.js';
 import ConfigService = require('./ConfigService.js');
 import moment = require('moment');
 import crypto = require('node:crypto');
@@ -19,7 +19,7 @@ class UserService extends EventEmitter<{ onBlocklistChanged: [Pick<UserData, 'us
     constructor(db: IMonkManager, configService: ConfigService) {
         super();
 
-        this.users = getCollection<UserData>(db, 'users');
+        this.users = getCollection<StoredUserData>(db, 'users');
         this.sessions = getCollection<{ _id?: DatabaseId }>(db, 'sessions');
         this.configService = configService;
     }
@@ -27,7 +27,7 @@ class UserService extends EventEmitter<{ onBlocklistChanged: [Pick<UserData, 'us
     getUserByUsername(username: string): Promise<User | undefined> {
         return this.users.find({ username: { '$regex': new RegExp('^' + escapeRegex(username.toLowerCase()) + '$', 'i') } })
             .then(users => {
-                return users[0] && new User(users[0]);
+                return users[0] && new User(this.fromStoredUser(users[0]));
             })
             .catch((err: unknown) => {
                 logger.error('Error fetching users', err);
@@ -39,7 +39,7 @@ class UserService extends EventEmitter<{ onBlocklistChanged: [Pick<UserData, 'us
     getUserByEmail(email: string): Promise<User | undefined> {
         return this.users.find({ email: { '$regex': new RegExp('^' + escapeRegex(email.toLowerCase()) + '$', 'i') } })
             .then(users => {
-                return users[0] && new User(users[0]);
+                return users[0] && new User(this.fromStoredUser(users[0]));
             })
             .catch((err: unknown) => {
                 logger.error('Error fetching users', err);
@@ -51,7 +51,7 @@ class UserService extends EventEmitter<{ onBlocklistChanged: [Pick<UserData, 'us
     getUserById(id: DatabaseId): Promise<User | undefined> {
         return this.users.find({ _id: id })
             .then(users => {
-                return users[0] && new User(users[0]);
+                return users[0] && new User(this.fromStoredUser(users[0]));
             })
             .catch((err: unknown) => {
                 logger.error('Error fetching users', err);
@@ -70,6 +70,19 @@ class UserService extends EventEmitter<{ onBlocklistChanged: [Pick<UserData, 'us
 
                 throw new Error('Error occured adding user');
             });
+    }
+
+    private fromStoredUser(record: StoredUserData): UserData {
+        const permissions = record.permissions;
+        const isLegacyArray = (value: StoredUserPermissions | LegacyPermissions): value is LegacyPermissions => Array.isArray(value);
+        if(permissions === undefined || permissions === null || isLegacyArray(permissions)) {
+            return { ...record, permissions };
+        }
+        // Normalize in memory only; do not rewrite an existing database record.
+        // In particular, the string "false" must not become a truthy grant.
+        const normalized = Object.fromEntries(Object.entries(permissions).map(([key, value]): [string, boolean | undefined] =>
+            [key, value === 'true' ? true : value === 'false' ? false : value]));
+        return { ...record, permissions: normalized };
     }
 
     update(user: UserData) {
@@ -221,7 +234,7 @@ class UserService extends EventEmitter<{ onBlocklistChanged: [Pick<UserData, 'us
     getRefreshTokenById(username: string, tokenId: DatabaseId): Promise<UserData | undefined> {
         return this.users.find({ username: username, tokens: { '$elemMatch': { _id: tokenId } } })
             .then(users => {
-                return users[0];
+                return users[0] && this.fromStoredUser(users[0]);
             })
             .catch((err: unknown) => {
                 logger.error(err);
@@ -247,7 +260,7 @@ class UserService extends EventEmitter<{ onBlocklistChanged: [Pick<UserData, 'us
 
         let ips = [...new Set(user.tokens.map(token => token.ip).filter(ip => ip))];
 
-        return this.users.find({ 'tokens.ip': { '$in': ips } }).catch((err: unknown) => {
+        return this.users.find({ 'tokens.ip': { '$in': ips } }).then(users => users.map(record => this.fromStoredUser(record))).catch((err: unknown) => {
             logger.error('Error finding related ips', err, user.username);
             return undefined;
         });

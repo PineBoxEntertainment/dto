@@ -1,5 +1,5 @@
 import type { IMonkManager } from 'monk';
-import type { RefreshToken, UserData } from '../../../server/types/user.js';
+import type { RefreshToken, UserData, StoredUserData } from '../../../server/types/user.js';
 import type { CardData } from '../../../server/types/cards.js';
 import type { OfficialRestrictedVersion } from '../../../server/types/services.js';
 import UserService = require('../../../server/services/UserService.js');
@@ -65,6 +65,23 @@ describe('Typed database services', () => {
         expect(await service.getUserByUsername('missing')).toBeUndefined();
         expect(await service.getUserByEmail('missing@example.com')).toBeUndefined();
         expect(await service.getUserById(new ObjectId())).toBeUndefined();
+    });
+
+    it('normalizes legacy string permission flags on database reads without modifying stored records', async () => {
+        const record: StoredUserData = {_id:new ObjectId(),username:'Player',email:'player@example.com',
+            permissions:{isAdmin:'true',canManageGames:'false',isSupporter:true,isContributor:false}};
+        const update = jasmine.createSpy('update');
+        const service = userService({find:()=>Promise.resolve([record]),update});
+        for(const user of [await service.getUserByUsername('Player'),await service.getUserByEmail(record.email),await service.getUserById(record._id!)]) {
+            expect(user?.isAdmin).toBe(true); expect(user?.permissions.canManageGames).toBe(false);
+            expect(user?.isSupporter).toBe(true); expect(user?.isContributor).toBe(false);
+            expect(user?.permissions.canManageNodes).toBeUndefined();
+            expect(user?.getWireSafeDetails().permissions.isAdmin).toBe(true);
+        }
+        expect((await service.getRefreshTokenById('Player',new ObjectId()))?.permissions?.isAdmin).toBe(true);
+        expect((await service.getPossiblyLinkedAccounts({username:'Player',tokens:[tokenFor('Player',new Date())]}))?.[0].permissions?.canManageGames).toBe(false);
+        expect(record.permissions?.isAdmin).toBe('true'); expect(record.permissions?.canManageGames).toBe('false');
+        expect(update).not.toHaveBeenCalled();
     });
 
     it('preserves null fields returned by MongoDB after optional values are cleared', async () => {
