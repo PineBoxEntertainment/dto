@@ -1,11 +1,14 @@
-const GoodsCard = require('../../goodscard.js');
-
+import type { EventAbility } from '../../types/gameEvents.js';
+import { requireDude } from '../../types/cardScripts.js';
+import type Player = require('../../player.js');
+import type { EngineCardData } from '../../types/physicalCards.js';
+import GoodsCard = require('../../goodscard.js');
 class Tusk extends GoodsCard {
-    constructor(owner, cardData) {
+    static code = '14024';
+    constructor(owner: Player, cardData: EngineCardData) {
         super(owner, cardData);
-        this.registerEvents(['onAbilityTargetsResolution']);
+        this.registerEvents<Tusk>(['onAbilityTargetsResolution']);
     }
-
     setupCardAbilities() {
         this.traitReaction({
             when: {
@@ -17,9 +20,11 @@ class Tusk extends GoodsCard {
             }
         });
     }
-
-    onAbilityTargetsResolution(targetResEvent) {
-        if(!targetResEvent.ability.isCardAbility() || targetResEvent.player !== this.controller.getOpponent() || 
+    onAbilityTargetsResolution(targetResEvent: {
+        player: Player;
+        ability: NonNullable<Parameters<GoodsCard['lastingEffect']>[0]> & Pick<EventAbility, 'isCardAbility'>;
+    }) {
+        if (!targetResEvent.ability.isCardAbility() || targetResEvent.player !== this.controller.getOpponent() ||
             this.isFullBlank() || this.isTraitBlank()) {
             return;
         }
@@ -27,12 +32,9 @@ class Tusk extends GoodsCard {
             until: {
                 onCardAbilityResolved: event => event.ability === targetResEvent.ability
             },
-            match: this.parent,
+            match: requireDude(this.parent),
             effect: ability.effects.modifyValue(5)
         }));
     }
 }
-
-Tusk.code = '14024';
-
-module.exports = Tusk;
+export = Tusk;

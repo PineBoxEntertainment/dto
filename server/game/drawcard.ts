@@ -5,12 +5,12 @@ import type Spectator = require('./spectator.js');
 import type AnonymousSpectator = require('./anonymousspectator.js');
 import type {EngineCardData, NumericStat, AttachmentHost} from './types/physicalCards.js';
 import type {CardCondition, CardPredicate} from './types/selectors.js';
-import type {EffectContext, EffectTarget} from './types/effects.js';
+import type {EffectContext, EffectTarget, EffectProperties} from './types/effects.js';
 type Viewer = Player | Spectator | AnonymousSpectator;
 type AttachmentContext = {player: Player};
-type WhileAttachedProperties = Omit<Parameters<BaseCard['persistentEffect']>[0], 'match' | 'condition'> & {
+type WhileAttachedProperties<Target extends EffectTarget = DrawCard> = Omit<EffectProperties<Target, BaseCard, BaseCard['game']>, 'duration' | 'match' | 'condition'> & {
     condition?: () => unknown;
-    match?: (card: EffectTarget & {uuid?: string}, context: EffectContext<BaseCard, BaseCard['game']>) => unknown;
+    match?: (card: Target, context: EffectContext<BaseCard, BaseCard['game']>) => unknown;
     recalculateWhen?: string[];
 };
 interface AttachmentLimit {keyword: string; limit: number}
@@ -315,8 +315,8 @@ class DrawCard extends BaseCard {
      * effect is applied (for cases where the effect only applies to specific
      * cards).
      */
-    whileAttached(properties: WhileAttachedProperties) {
-        this.persistentEffect({
+    whileAttached<Target extends EffectTarget = DrawCard>(properties: WhileAttachedProperties<Target>) {
+        this.persistentEffect<Target>({
             condition: () => !!this.parent && (!this.isTotem() || !this.isNotPlanted()) && (!properties.condition || properties.condition()),
             match: (card, context) => {
                 if(this.isTotem()) {

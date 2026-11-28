@@ -1,3 +1,5 @@
+import WaltersCreekDistillery = require('../../../server/game/cards/08-GT/WaltersCreekDistillery.js');
+import OlHoward = require('../../../server/game/cards/08-GT/OlHoward.js');
 import MorganStables = require('../../../server/game/cards/07.1-DDeeds/MorganStables.js');
 import LukeTheErrandBoy = require('../../../server/game/cards/07.3-BadM/LukeTheErrandBoy.js');
 import VasilisTheBoar = require('../../../server/game/cards/07.3-BadM/VasilisTheBoar.js');
@@ -37,6 +39,20 @@ function fixture() {
 }
 
 describe('Converted expansion card continuations', () => {
+    it('logs Walters Creeks discarded card from the redraw callback collection', () => {
+        const {game, player, dude} = fixture(); const card = new WaltersCreekDistillery(player, {type_code: 'deed'});
+        const saloon = new DeedCard(player, {type_code: 'deed', keywords: 'Saloon'}); saloon.location = 'play area';
+        const action = card.abilities.actions[0], log = spyOn(game, 'addMessage').and.stub();
+        spyOn(player, 'redrawFromHand').and.callFake((amount: number, callback: Parameters<Player['redrawFromHand']>[1]) => callback?.([dude]));
+        action.executeHandler(Object.assign(action.createContext(player), {target: saloon}));
+        expect(() => game.continue()).not.toThrow();
+        expect(log).toHaveBeenCalledWith('{0} uses {1} and boots {2} to discard {3} to draw a card', player, card, saloon, dude);
+    });
+    it('applies Ol Howards attached zero-control and zero-production effects to its deed', () => {
+        const {game, player} = fixture(); const deed = new DeedCard(player, {type_code: 'deed', control: 2, production: 3});
+        const card = new OlHoward(player, {type_code: 'dude'}); deed.location = card.location = 'play area'; card.parent = deed; deed.attachments.push(card); game.allCards.push(deed, card);
+        card.applyPersistentEffects(); expect(deed.control).toBe(0); expect(deed.production).toBe(0);
+    });
     it('uses the original movement frame for Morgan Stables extra-play restrictions', () => {
         const {game, player, dude} = fixture(); const card = new MorganStables(player, {type_code: 'outfit'});
         const drawn = new GoodsCard(player, {type_code: 'goods', rank: 4, suit: 'Clubs'}); drawn.location = 'draw deck'; player.drawDeck = [drawn]; game.allCards.push(drawn);

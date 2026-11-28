@@ -54,6 +54,7 @@ export interface GameEventPayloads extends EventPayloads<DrawCard, Player, Actio
     onPlayersAntedForLowball: {gamblingPhase: {lowballPot: number}};
     onGadgetInvented: {gadget: DrawCard; scientist: DudeCard; context?: EngineFrame};
     onAtStartOfSundown: Record<never, never>;
+    onAfterHandRefill: {player: Player};
     onProductionReceived: Record<never, never>;
     onRoundEnded: Record<never, never>;
     onDudeEnteredLocation: {card: DudeCard; gameLocation: import('../gamelocation.js').GameLocation; options: MovementOptions};

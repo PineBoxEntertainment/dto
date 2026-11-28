@@ -1,16 +1,14 @@
-const GameActions = require('../../GameActions/index.js');
-const GoodsCard = require('../../goodscard.js');
-/** @typedef {import('../../AbilityDsl')} AbilityDsl */
-
+import type AbilityDsl = require('../../abilitydsl.js');
+import GameActions = require('../../GameActions/index.js');
+import GoodsCard = require('../../goodscard.js');
 class MountainLionFriend extends GoodsCard {
-    /** @param {AbilityDsl} ability */
-    setupCardAbilities(ability) {
+    static code = '14025';
+    setupCardAbilities(ability: typeof AbilityDsl) {
         this.persistentEffect({
             condition: () => this.isParticipating(),
             match: this.controller,
             effect: ability.effects.modifyPosseDrawBonus(1)
         });
-
         this.reaction({
             title: 'React: Mountain Lion Friend',
             when: {
@@ -18,7 +16,7 @@ class MountainLionFriend extends GoodsCard {
             },
             cost: ability.costs.aceSelf(),
             handler: context => {
-                this.game.resolveGameAction(GameActions.decreaseCasualties({ 
+                this.game.resolveGameAction(GameActions.decreaseCasualties({
                     player: context.player,
                     amount: 2
                 }), context).thenExecute(() => {
@@ -28,7 +26,4 @@ class MountainLionFriend extends GoodsCard {
         });
     }
 }
-
-MountainLionFriend.code = '14025';
-
-module.exports = MountainLionFriend;
+export = MountainLionFriend;

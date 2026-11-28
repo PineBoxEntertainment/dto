@@ -1,13 +1,14 @@
-const DeedCard = require('../../deedcard.js');
-
+import type AbilityDsl = require('../../abilitydsl.js');
+import DeedCard = require('../../deedcard.js');
 class EpidemicLaboratory extends DeedCard {
-    setupCardAbilities(ability) {
+    static code = '14019';
+    setupCardAbilities(ability: typeof AbilityDsl) {
         this.job({
             title: 'Epidemic Laboratory',
             playType: 'noon',
             cost: ability.costs.bootLeader(card => card.isSkilled()),
             target: {
-                cardCondition: { 
+                cardCondition: {
                     condition: card => card === this
                 },
                 autoSelect: true
@@ -21,7 +22,4 @@ class EpidemicLaboratory extends DeedCard {
         });
     }
 }
-
-EpidemicLaboratory.code = '14019';
-
-module.exports = EpidemicLaboratory;
+export = EpidemicLaboratory;

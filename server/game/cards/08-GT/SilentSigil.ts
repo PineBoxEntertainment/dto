@@ -1,7 +1,8 @@
-const DeedCard = require('../../deedcard.js');
-
+import type AbilityDsl = require('../../abilitydsl.js');
+import DeedCard = require('../../deedcard.js');
 class SilentSigil extends DeedCard {
-    setupCardAbilities(ability) {
+    static code = '14021';
+    setupCardAbilities(ability: typeof AbilityDsl) {
         this.persistentEffect({
             condition: () => true,
             match: player => player.equals(this.controller),
@@ -19,7 +20,4 @@ class SilentSigil extends DeedCard {
         });
     }
 }
-
-SilentSigil.code = '14021';
-
-module.exports = SilentSigil;
+export = SilentSigil;
