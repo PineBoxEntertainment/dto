@@ -1,5 +1,5 @@
 import type DrawCard = require('./drawcard.js');
-import type TechniqueAction = require('./techniqueaction.js');
+import TechniqueAction = require('./techniqueaction.js');
 import ActionCard = require('./actioncard.js');
 
 class TechniqueCard extends ActionCard {
@@ -28,7 +28,7 @@ class TechniqueCard extends ActionCard {
     }
 
     getComboAbility(): TechniqueAction | undefined {
-        return this.abilities.actions.find((action: TechniqueAction) => action.combo);
+        return this.abilities.actions.find((action): action is TechniqueAction => action instanceof TechniqueAction && !!action.combo);
     }
 }
 

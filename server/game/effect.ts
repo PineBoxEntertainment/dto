@@ -47,7 +47,7 @@ class Effect<Target extends EffectTarget = EffectTarget, Source extends EffectSo
     location: EffectLocation;
     targetController: NonNullable<EffectProperties<Target, Source, Game>['targetController']>;
     targetType: NonNullable<EffectDefinition['targetType']>;
-    targetLocation: EffectLocation[];
+    targetLocation: string[];
     effect: EffectDefinition<Target, Source, Game>;
     gameAction: NonNullable<EffectDefinition<Target, Source, Game>['gameAction']>;
     targets: Target[];

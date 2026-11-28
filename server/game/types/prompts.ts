@@ -45,9 +45,10 @@ export interface PromptPlayer<Card = unknown> {
     setPrompt(prompt: PromptData<Card>): void;
     cancelPrompt(): void;
 }
+export interface NonChoosingOpponent { name: string; isCheatin(): boolean | undefined }
 export interface ChoosingPlayer<Card = unknown> extends PromptPlayer<Card> {
-    getOpponent(): ChoosingPlayer<Card>;
-    isCheatin(): boolean;
+    getOpponent(): ChoosingPlayer<Card> | NonChoosingOpponent;
+    isCheatin(): boolean | undefined;
     getOutfitCard(): Card;
 }
 export interface UiPromptGame<Player> {

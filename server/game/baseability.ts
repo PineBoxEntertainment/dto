@@ -1,3 +1,4 @@
+import type { NonChoosingOpponent } from './types/prompts.js';
 import ArrayHelpers = require('../Array.js');
 import AbilityChoosePlayerDefinition = require('./AbilityChoosePlayerDefinition.js');
 import AbilityUsage = require('./abilityusage.js');
@@ -25,7 +26,7 @@ const {flatMap} = ArrayHelpers;
  * ability is generated from.
  */
 class BaseAbility<Card extends SelectableCard = SelectableCard,
-    Player extends Omit<ChoosingPlayer<Card>, 'getOpponent'> & { getOpponent(): Player } = ChoosingPlayer<Card>,
+    Player extends Omit<ChoosingPlayer<Card>, 'getOpponent'> & { getOpponent(): Player | NonChoosingOpponent } = ChoosingPlayer<Card>,
     Context extends AbilityDefinitionContext<Card, Player> = AbilityDefinitionContext<Card, Player>, Name extends string = string> {
     cost: AbilityCost<Context>[];
     targets: AbilityTarget<Card, Player, Context, Name | 'target'>[];

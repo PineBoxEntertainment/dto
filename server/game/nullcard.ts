@@ -64,11 +64,11 @@ class NullCard {
         return false;
     }
 
-    isParticipating(..._args: unknown[]) {
+    isParticipating(..._args: unknown[]): boolean | null | undefined {
         return false;
     }
 
-    isOpposing(..._args: unknown[]) {
+    isOpposing(..._args: unknown[]): boolean | null | undefined {
         return false;
     }
 

@@ -1,3 +1,4 @@
+import type { NonChoosingOpponent } from './prompts.js';
 import type { SelectableCard, MatchingController, ActionNames } from './selectors.js';
 import type { ChoosingPlayer } from './prompts.js';
 import type { AbilityDefinitionProperties, PlayTypeGame, PlayTypePlayer, ActionPlayType, TriggeringPlayer } from './abilityDefinitions.js';
@@ -16,13 +17,13 @@ export interface ActionCard extends SelectableCard {
     getGameLocation(): unknown;
 }
 export interface ActionPlayer<Card> extends Omit<ChoosingPlayer<Card>, 'getOpponent'>, PlayTypePlayer<Card> {
-    getOpponent(): ActionPlayer<Card>;
+    getOpponent(): ActionPlayer<Card> | NonChoosingOpponent;
     canTrigger(ability: object): boolean;
     isCardInPlayableLocation(card: Card, playingType: 'play' | 'combo'): boolean;
 }
-export type SelfActionPlayer<Card, Player> = Omit<ActionPlayer<Card>, 'getOpponent'> & {getOpponent(): Player};
+export type SelfActionPlayer<Card, Player> = Omit<ActionPlayer<Card>, 'getOpponent'> & {getOpponent(): Player | NonChoosingOpponent};
 export interface ActionGame<Card extends SelectableCard, Player> extends PlayTypeGame<Card, Player> {
-    shootout?: {shootoutLocation: unknown; isInShootout(card: Card): boolean} | null;
+    shootout?: {shootoutLocation: unknown; isInShootout(card: Card): boolean | undefined} | null;
     isShootoutPlayWindow(): boolean;
     wasHeadlineUsed(): boolean;
     on(name: string, handler: (...args: unknown[]) => unknown): unknown;

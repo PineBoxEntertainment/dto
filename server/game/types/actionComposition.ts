@@ -1,3 +1,4 @@
+import type { NonChoosingOpponent } from './prompts.js';
 import type ThenClauseAbility = require('../ThenClauseAbility.js');
 import type { SelectableCard } from './selectors.js';
 import type { ChoosingPlayer } from './prompts.js';
@@ -14,7 +15,7 @@ export interface ActionContract<Properties, Event extends EventNode> {
 export interface ThenGame<Card extends SelectableCard, Player> extends AbilityDefinitionGame<Card, Player> {
     resolveAbility(ability: object, context: {game: ThenGame<Card, Player>; player: Player; source: Card}): unknown;
 }
-export type SelfPlayer<Card, Player> = Omit<ChoosingPlayer<Card>, 'getOpponent'> & {getOpponent(): Player};
+export type SelfPlayer<Card, Player> = Omit<ChoosingPlayer<Card>, 'getOpponent'> & {getOpponent(): Player | NonChoosingOpponent};
 export interface ParentContext<Card, Player, Game> {source: Card; player: Player; game: Game}
 export type ThenProperties<Card extends SelectableCard, Player extends SelfPlayer<Card, Player>,
     Game extends ThenGame<Card, Player>, Context extends ParentContext<Card, Player, Game>, Event, Name extends string> =

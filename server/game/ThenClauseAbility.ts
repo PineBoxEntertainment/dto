@@ -1,3 +1,4 @@
+import type { NonChoosingOpponent } from './types/prompts.js';
 import BaseAbility = require('./baseability.js');
 import AbilityContext = require('./AbilityContext.js');
 import type {SelectableCard} from './types/selectors.js';
@@ -5,11 +6,11 @@ import type {ChoosingPlayer} from './types/prompts.js';
 import type {AbilityDefinitionGame, AbilityDefinitionProperties} from './types/abilityDefinitions.js';
 
 interface ParentContext<Card, Player, Game> {source: Card; player: Player; game: Game}
-type ThenContext<Card extends SelectableCard, Player extends Omit<ChoosingPlayer<Card>, 'getOpponent'> & {getOpponent(): Player},
+type ThenContext<Card extends SelectableCard, Player extends Omit<ChoosingPlayer<Card>, 'getOpponent'> & {getOpponent(): Player | NonChoosingOpponent},
     Game extends AbilityDefinitionGame<Card, Player>, Parent, Event, Name extends string> =
     AbilityContext<Game, Player, Card, BaseAbility<Card, Player, ThenContext<Card, Player, Game, Parent, Event, Name>, Name>,
         Record<string, unknown>, Record<Name | 'target', Card>> & {event: Event; parentContext: Parent};
-type Properties<Card extends SelectableCard, Player extends Omit<ChoosingPlayer<Card>, 'getOpponent'> & {getOpponent(): Player},
+type Properties<Card extends SelectableCard, Player extends Omit<ChoosingPlayer<Card>, 'getOpponent'> & {getOpponent(): Player | NonChoosingOpponent},
     Game extends AbilityDefinitionGame<Card, Player>, Parent, Event, Name extends string> =
     AbilityDefinitionProperties<Card, Player, ThenContext<Card, Player, Game, Parent, Event, Name>,
         BaseAbility<Card, Player, ThenContext<Card, Player, Game, Parent, Event, Name>, Name>, Name> & {
@@ -18,7 +19,7 @@ type Properties<Card extends SelectableCard, Player extends Omit<ChoosingPlayer<
         };
 
 class ThenClauseAbility<Card extends SelectableCard = SelectableCard,
-    Player extends Omit<ChoosingPlayer<Card>, 'getOpponent'> & {getOpponent(): Player} = ChoosingPlayer<Card>,
+    Player extends Omit<ChoosingPlayer<Card>, 'getOpponent'> & {getOpponent(): Player | NonChoosingOpponent} = ChoosingPlayer<Card>,
     Game extends AbilityDefinitionGame<Card, Player> = AbilityDefinitionGame<Card, Player>,
     Parent extends ParentContext<Card, Player, Game> = ParentContext<Card, Player, Game>, Event = unknown, Name extends string = string>
     extends BaseAbility<Card, Player, ThenContext<Card, Player, Game, Parent, Event, Name>, Name> {

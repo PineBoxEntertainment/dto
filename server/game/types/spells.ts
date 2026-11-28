@@ -1,3 +1,4 @@
+import type { NonChoosingOpponent } from './prompts.js';
 import type {SelectableCard} from './selectors.js';
 import type {CardSelectionProperties} from './prompts.js';
 import type {SelectionContext} from './selectors.js';
@@ -17,10 +18,10 @@ export interface SpellPlayer<Card extends SpellCard> {
         context: Context): void;
 }
 export interface SpellActionPlayer<Card extends SpellCard> extends Omit<ActionPlayer<Card>, 'getOpponent'>, SpellPlayer<Card> {
-    getOpponent(): SpellActionPlayer<Card>;
+    getOpponent(): SpellActionPlayer<Card> | NonChoosingOpponent;
 }
 export interface SpellReactionPlayer<Card extends SpellCard> extends Omit<ReactionPlayer<Card>, 'getOpponent'>, SpellPlayer<Card> {
-    getOpponent(): SpellReactionPlayer<Card>;
+    getOpponent(): SpellReactionPlayer<Card> | NonChoosingOpponent;
 }
 export interface SpellContext<Card extends SpellCard, Player extends SpellPlayer<Card>> {
     player: Player;

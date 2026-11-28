@@ -1,3 +1,4 @@
+import type { NonChoosingOpponent } from './types/prompts.js';
 import AbilityContext = require('./AbilityContext.js');
 import BaseAbility = require('./baseability.js');
 import type { SelectableCard } from './types/selectors.js';
@@ -13,21 +14,21 @@ const AllowedTypesForPhase: Record<string, readonly ActionPlayType[] | undefined
     'gambling': ['cheatin resolution']
 };
 
-type PlayContext<Card extends SelectableCard, Player extends Omit<ChoosingPlayer<Card>, 'getOpponent'> & {getOpponent(): Player} & PlayTypePlayer<Card>,
+type PlayContext<Card extends SelectableCard, Player extends Omit<ChoosingPlayer<Card>, 'getOpponent'> & {getOpponent(): Player | NonChoosingOpponent} & PlayTypePlayer<Card>,
     Game extends PlayTypeGame<Card, Player>, Name extends string, Source extends Card = Card> = AbilityContext<Game, Player, Source,
         PlayTypeAbility<Card, Player, Game, Name, Source>, Record<string, unknown>, Record<Name | 'target', Card>>;
-type PlayProperties<Card extends SelectableCard, Player extends Omit<ChoosingPlayer<Card>, 'getOpponent'> & {getOpponent(): Player} & PlayTypePlayer<Card>,
+type PlayProperties<Card extends SelectableCard, Player extends Omit<ChoosingPlayer<Card>, 'getOpponent'> & {getOpponent(): Player | NonChoosingOpponent} & PlayTypePlayer<Card>,
     Game extends PlayTypeGame<Card, Player>, Name extends string, Source extends Card = Card> = AbilityDefinitionProperties<Card, Player, PlayContext<Card, Player, Game, Name, Source>,
         BaseAbility<Card, Player, PlayContext<Card, Player, Game, Name, Source>, Name>, Name> & {
             playType?: ActionPlayType | ActionPlayType[];
             triggeringPlayer?: TriggeringPlayer;
         };
 interface DefaultPlayPlayer<Card> extends Omit<ChoosingPlayer<Card>, 'getOpponent'>, PlayTypePlayer<Card> {
-    getOpponent(): DefaultPlayPlayer<Card>;
+    getOpponent(): DefaultPlayPlayer<Card> | NonChoosingOpponent;
 }
 
 class PlayTypeAbility<Card extends SelectableCard = SelectableCard,
-    Player extends Omit<ChoosingPlayer<Card>, 'getOpponent'> & {getOpponent(): Player} & PlayTypePlayer<Card> = DefaultPlayPlayer<Card>,
+    Player extends Omit<ChoosingPlayer<Card>, 'getOpponent'> & {getOpponent(): Player | NonChoosingOpponent} & PlayTypePlayer<Card> = DefaultPlayPlayer<Card>,
     Game extends PlayTypeGame<Card, Player> = PlayTypeGame<Card, Player>, Name extends string = string, Source extends Card = Card>
     extends BaseAbility<Card, Player, PlayContext<Card, Player, Game, Name, Source>, Name> {
     game: Game;

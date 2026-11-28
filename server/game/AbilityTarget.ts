@@ -1,3 +1,4 @@
+import type { NonChoosingOpponent } from './types/prompts.js';
 import AbilityTargetMessages = require('./AbilityTargetMessages');
 import AbilityChoiceSelection = require('./AbilityChoiceSelection');
 import CardSelector = require('./CardSelector');
@@ -12,7 +13,7 @@ type WithoutMessages<Props> = Props extends unknown ? Omit<Props, 'message' | 'm
 type TargetMessages<Context extends TargetContext<Card, Player>, Card extends SelectableCard, Player> = Pick<AbilityTargetMessages<Context>, 'outputSelected' | 'outputUnable' | 'outputNoneSelected' | 'outputSkipped'>;
 type RuntimeProperties<Card extends SelectableCard, Player, Context extends TargetContext<Card, Player>> = WithoutMessages<TargetProperties<Card, Player, Context>> & { messages: TargetMessages<Context, Card, Player> };
 
-class AbilityTarget<Card extends SelectableCard = SelectableCard, Player extends Omit<ChoosingPlayer<Card>, 'getOpponent'> & { getOpponent(): Player } = ChoosingPlayer<Card>, Context extends TargetContext<Card, Player> = TargetContext<Card, Player>, Name extends string = string> {
+class AbilityTarget<Card extends SelectableCard = SelectableCard, Player extends Omit<ChoosingPlayer<Card>, 'getOpponent'> & { getOpponent(): Player | NonChoosingOpponent } = ChoosingPlayer<Card>, Context extends TargetContext<Card, Player> = TargetContext<Card, Player>, Name extends string = string> {
     type: 'choose' | 'select';
     choosingPlayer: NonNullable<TargetProperties<Card, Player, Context>['choosingPlayer']>;
     name: Name;
@@ -23,7 +24,7 @@ class AbilityTarget<Card extends SelectableCard = SelectableCard, Player extends
     autoSelect: boolean;
     activePromptTitle: string | undefined;
     cardType: SelectorCardType | SelectorCardType[];
-    static create<Card extends SelectableCard = SelectableCard, Player extends Omit<ChoosingPlayer<Card>, 'getOpponent'> & { getOpponent(): Player } = ChoosingPlayer<Card>, Context extends TargetContext<Card, Player> = TargetContext<Card, Player>, Name extends string = string>(name: Name, properties: TargetProperties<Card, Player, Context>): AbilityTarget<Card, Player, Context, Name> {
+    static create<Card extends SelectableCard = SelectableCard, Player extends Omit<ChoosingPlayer<Card>, 'getOpponent'> & { getOpponent(): Player | NonChoosingOpponent } = ChoosingPlayer<Card>, Context extends TargetContext<Card, Player> = TargetContext<Card, Player>, Name extends string = string>(name: Name, properties: TargetProperties<Card, Player, Context>): AbilityTarget<Card, Player, Context, Name> {
         let {message, messages, ...rest} = properties;
         let defaultMessages = (properties.choosingPlayer === 'each' || properties.choosingPlayer === 'eachOpponent') ? Messages.eachPlayerTargeting : null;
 
@@ -98,21 +99,28 @@ class AbilityTarget<Card extends SelectableCard = SelectableCard, Player extends
             if(!context.player.isCheatin()) {
                 return [context.player];
             }
-            return [context.player.getOpponent()];
+            return [this.getChoosingOpponent(context)];
         }
 
         if(this.choosingPlayer === 'opponent') {
-            return [context.player.getOpponent()];
+            return [this.getChoosingOpponent(context)];
         }
 
         if(this.choosingPlayer === 'thisIfShootout') {
             if(context.game.shootout) {
                 return [context.player];
             }
-            return [context.player.getOpponent()];
+            return [this.getChoosingOpponent(context)];
         }
 
         return [context.player];
+    }
+
+    private getChoosingOpponent(context: Context): Player {
+        const opponent = context.player.getOpponent();
+        const choosingOpponent = context.game.getPlayers().find(player => player === opponent);
+        if(!choosingOpponent) { throw new TypeError('An opponent target requires a participating player'); }
+        return choosingOpponent;
     }
 
     resolveAction(result: AbilityChoiceSelection<Card, Player, Name>, context: Context) {

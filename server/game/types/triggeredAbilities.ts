@@ -1,3 +1,4 @@
+import type { NonChoosingOpponent } from './prompts.js';
 import type { SelectableCard, MatchingController } from './selectors.js';
 import type { ChoosingPlayer } from './prompts.js';
 import type { AbilityDefinitionGame, AbilityDefinitionProperties } from './abilityDefinitions.js';
@@ -18,7 +19,7 @@ export interface ReactionCard<Player = unknown> extends SelectableCard {
 }
 export interface TraitReactionCard<Player = unknown> extends ReactionCard<Player> {isTraitBlank(): boolean}
 export interface ReactionPlayer<Card> extends Omit<ChoosingPlayer<Card>, 'getOpponent'> {
-    getOpponent(): ReactionPlayer<Card>;
+    getOpponent(): ReactionPlayer<Card> | NonChoosingOpponent;
     canTrigger(ability: object): boolean;
     isCardInPlayableLocation(card: Card, playingType: 'play'): boolean;
 }
@@ -40,7 +41,7 @@ export interface TriggeredDefinitionProperties<Card extends SelectableCard, Play
     isLimitForRound?: boolean;
 }
 export interface ReactionTitleProperties<Context> {title?: string | ((context: Context) => string | null | undefined)}
-export type SelfReactionPlayer<Card, Player> = Omit<ReactionPlayer<Card>, 'getOpponent'> & {getOpponent(): Player};
+export type SelfReactionPlayer<Card, Player> = Omit<ReactionPlayer<Card>, 'getOpponent'> & {getOpponent(): Player | NonChoosingOpponent};
 export type ReactionContext<Card extends SelectableCard, Player extends SelfReactionPlayer<Card, Player>,
     Game extends TriggerGame<Card, Player, Event>, Event extends AbilityTriggerEvent & Partial<HandlerReplacingEvent<Event>>, Name extends string, Source extends Card & ReactionCard<Player> = Card & ReactionCard<Player>> =
     TriggeredAbilityContext<Game, Player, Source, TriggeredAbility<Card, Player, Event, Game, Name, Source>, Event,

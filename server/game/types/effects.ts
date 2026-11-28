@@ -4,18 +4,18 @@ import PhaseNames = require('../Constants/PhaseNames.js');
 export type EffectDuration = 'persistent' | 'custom' | 'untilEndOfPhase' | 'atEndOfPhase' | 'untilEndOfRound' | 'untilEndOfShootoutPhase' | 'untilEndOfShootoutRound';
 export type EffectLocation = 'any' | 'outfit' | 'legend' | 'play area' | 'hand' | 'being played' | 'dead pile' | 'discard pile' | 'draw deck' | 'draw hand';
 export type EffectPhase = typeof PhaseNames[keyof typeof PhaseNames];
-export interface EffectController { equals(other: unknown): boolean }
+export interface EffectController { equals(other: unknown): boolean | null | undefined }
 export interface EffectSource extends EffectTarget {
     controller: EffectController;
     facedown: boolean;
-    location: EffectLocation;
+    location: string;
     uuid: string;
 }
 export interface EffectTarget {
     getGameElementType(): 'card' | 'player' | 'game' | 'shootout';
-    location?: EffectLocation;
+    location?: string;
     controller?: EffectController;
-    equals?(other: unknown): boolean;
+    equals?(other: unknown): boolean | null | undefined;
     allowGameAction?(name: string, context: object): boolean;
 }
 export interface DurationEvent { name: string }
@@ -72,11 +72,14 @@ export interface ManagedEffect {
     reapply(targets: EffectTarget[]): void;
     cancel(): void;
     setActive(active: boolean, targets: EffectTarget[]): void;
+    effect: {title?: string};
+    getSummary(): unknown;
+    removeTarget(target: EffectTarget): void;
     hasTarget(target: EffectTarget): boolean;
     isAppliedTo(target: EffectTarget): boolean;
 }
 export interface EffectEngineGame extends EffectTarget {
-    allCards: (EffectTarget & { location: EffectLocation; isDirty: boolean; clearDirty(): void })[];
+    allCards: (EffectTarget & { location: string; isDirty: boolean; clearDirty(): void })[];
     shootout?: EffectTarget | null;
     getPlayers(): (EffectTarget & { resetCheatinResInfo(): void })[];
     queueSimpleStep(handler: () => void): void;
