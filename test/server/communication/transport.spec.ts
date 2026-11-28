@@ -35,6 +35,27 @@ function summary() {
 }
 
 describe('Communication payload validation', () => {
+    it('accepts bounded numeric reaction timeouts and boolean switches with the correct value types', () => {
+        for(const value of [0, 5, 10]) {
+            expect(v.validateClientArguments('game', ['toggleTimerSetting', 'windowTimer', value])).toBe(true);
+        }
+        expect(v.validateClientArguments('game', ['toggleTimerSetting', 'actions', true])).toBe(true);
+        for(const args of [['windowTimer', true], ['windowTimer', '5'], ['windowTimer', -1], ['windowTimer', 11], ['windowTimer', 1.5], ['actions', 5]]) {
+            expect(v.validateClientArguments('game', ['toggleTimerSetting', ...args])).toBe(false);
+        }
+        const owner = details();
+        const game = new Game({id:'timer-game', name:'Timer', owner, players:{Alice:{id:'alice', user:owner}}, spectators:{}});
+        const player = game.getPlayerByName('Alice');
+        if(!player) {
+            throw new Error('Expected the test player');
+        }
+        game.toggleTimerSetting('Alice', 'windowTimer', 7);
+        expect(player.timerSettings.windowTimer).toBe(7);
+        game.toggleTimerSetting('Alice', 'windowTimer', false);
+        expect(player.timerSettings.windowTimer).toBe(7);
+        game.toggleTimerSetting('Alice', 'actions', false);
+        expect(player.timerSettings.actions).toBe(false);
+    });
     it('accepts real pending-game snapshots, including Date/ObjectId serialization and edited time-limit strings', () => {
         const user = new User({ _id: new ObjectId(), username: 'Alice', email: 'alice@example.com', registered: new Date(), verified: true });
         const pending = new PendingGame(user, { name: 'Real pending game', gameType: 'casual', spectators: true, gameTimeLimit: '55' });

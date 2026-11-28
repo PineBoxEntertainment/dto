@@ -182,7 +182,7 @@ const gameGuards: { [Command in keyof GameCommandPayloads]: Guard<GameCommandPay
     showDrawDeck: tuple([v.optional(v.nullable(v.boolean))]), chat: tuple([v.string]), discardFromDrawHand: tuple([v.string]),
     clearDrawHandSelection: tuple([]), shuffleDeck: tuple([]), drop: tuple([v.string, v.string, optSlotString, optSlotString]),
     menuButton: tuple([(_value): _value is unknown => true, optSlotString, optSlotString]), menuItemClick: tuple([v.string, menuItem]),
-    toggleTimerSetting: tuple([(value): value is 'actions' | 'abilities' | 'shootoutAbilities' => ['actions', 'abilities', 'shootoutAbilities'].some(name => value === name), v.boolean]),
+    toggleTimerSetting: (value): value is GameCommandPayloads['toggleTimerSetting'] => Array.isArray(value) && value.length === 2 && (value[0] === 'windowTimer' ? typeof value[1] === 'number' && Number.isInteger(value[1]) && value[1] >= 0 && value[1] <= 10 : ['actions', 'abilities', 'shootoutAbilities'].includes(value[0]) && typeof value[1] === 'boolean'),
     togglePauseTimer: tuple([]), changeStat: tuple([v.string, v.number, optSlotBoolean])
 };
 export const gameCommandArguments: Guard<GameCommandArguments> = (value): value is GameCommandArguments => {

@@ -50,7 +50,7 @@ class CardNamePrompt<Player, Data extends NamedCardData = NamedCardData, Game ex
 
     isMatch(cardName: string) {
         return this.cards.some(cardData => (
-            cardData.name === cardName &&
+            cardData.title === cardName &&
             this.match(cardData)
         ));
     }

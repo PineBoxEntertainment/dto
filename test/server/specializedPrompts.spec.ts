@@ -20,7 +20,7 @@ function game(player: Player) {
     return Object.assign(current, {cardVisibility: spyMethods(current.cardVisibility, ['addRule', 'removeRule'])});
 }
 function catalogCard(name: string, code: string): NamedCardData {
-    return {name, code, title: name, type: 'Dude', type_code: 'dude'};
+    return {code, title: name, type: 'Dude', type_code: 'dude'};
 }
 
 describe('Specialized prompts', function() {

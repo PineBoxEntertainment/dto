@@ -37,7 +37,7 @@ export interface GameCommandPayloads {
     // Prompt arguments have heterogeneous engine-defined shapes until milestone 5.
     menuButton: [arg: unknown, method?: string | null, promptId?: string | null];
     menuItemClick: [cardId: string, menuItem: CardMenuItem];
-    toggleTimerSetting: [setting: 'actions' | 'abilities' | 'shootoutAbilities', value: boolean];
+    toggleTimerSetting: [setting: 'actions' | 'abilities' | 'shootoutAbilities', value: boolean] | [setting: 'windowTimer', value: number];
     togglePauseTimer: [];
     changeStat: [stat: string, value: number, forAutomaton?: boolean | null];
 }
