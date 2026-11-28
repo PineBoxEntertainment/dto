@@ -1,11 +1,19 @@
-const CustomPlayAction = require('../../server/game/PlayActions/CustomPlayAction.js');
+import {spiedGame, spiedPlayer, card as cardFixture} from '../helpers/fixtures.js';
+import PlayWindow = require('../../server/game/gamesteps/playwindow.js');
+import type Game from '../../server/game/game.js';
+import type Player from '../../server/game/player.js';
+import type DrawCard from '../../server/game/drawcard.js';
+type Properties = ConstructorParameters<typeof CustomPlayAction<DrawCard, Player, Game, string, DrawCard>>[2];
+import CustomPlayAction = require('../../server/game/PlayActions/CustomPlayAction.js');
 
-function fixture(properties = {}) {
-    const player = {isSpectator: () => false, isAllowed: jasmine.createSpy('isAllowed').and.returnValue(true)};
-    const card = {getType: () => 'action'};
-    const game = {currentPlayWindow: {}, getCurrentPlayWindowName: () => 'high noon'};
+function fixture(properties: Partial<Properties> = {}) {
+    const player = spiedPlayer(['isAllowed']);
+    player.isAllowed.and.returnValue(true);
+    const card = cardFixture(player, {type_code: 'action'});
+    const game = spiedGame([]);
+    game.currentPlayWindow = new PlayWindow<DrawCard, Player, Game>(game, 'high noon', 'Noon');
     const handler = jasmine.createSpy('handler');
-    const action = new CustomPlayAction(game, card, Object.assign({title: 'Custom', playType: 'noon', handler}, properties));
+    const action = new CustomPlayAction<DrawCard, Player, Game, string, DrawCard>(game, card, Object.assign({title: 'Custom', playType: 'noon', handler}, properties));
     return {player, card, game, action, handler};
 }
 describe('custom play actions', () => {
