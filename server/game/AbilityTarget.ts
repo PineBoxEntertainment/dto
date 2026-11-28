@@ -1,48 +1,49 @@
-const AbilityTargetMessages = require('./AbilityTargetMessages');
-const AbilityChoiceSelection = require('./AbilityChoiceSelection');
-const CardSelector = require('./CardSelector');
-const Messages = require('./Messages');
-const BaseCardSelector = require('./CardSelectors/BaseCardSelector');
+import AbilityTargetMessages = require('./AbilityTargetMessages');
+import AbilityChoiceSelection = require('./AbilityChoiceSelection');
+import CardSelector = require('./CardSelector');
+import Messages = require('./Messages');
+import BaseCardSelector = require('./CardSelectors/BaseCardSelector');
 
-/** @typedef {import('./CardMatcher').CardMatcherProps} CardMatcherProps */
+import type { SelectableCard, SelectorCardType } from './types/selectors.js';
+import type { ChoosingPlayer, TargetContext, TargetProperties, TargetSelectPrompt, PromptButton } from './types/prompts.js';
+import type BaseCardSelectorType = require('./CardSelectors/BaseCardSelector.js');
 
-/** 
- * @typedef {Object} AbilityTargetProperties 
- * Represents a spell ability provided by card text.
- *
- * Properties:
- * @property {string} activePromptTitle - string that is used in prompt when asking to select the 
- *                target card.
- * @property {Function | string} choosingPlayer - optional function that should return player that
- *                will choose the card.
- * @property {CardMatcherProps} cardCondition - Properties object or function representing the cards that 
- *                can be targeted.
- * @property {string} cardType - type of the card (e.g. `dude`, `goods`, `joker`).
- * @property {string | string[]} gameAction - the game action checked for immunity purposes 
- *                on potential target cards.
- * @property {boolean} ifAble - resolve target only if able (optional target).
- * @property {boolean} autoSelect - in case there is only one possible target, do not ask player to select
- *                the card but select automatically.
- */
-class AbilityTarget {
-    static create(name, properties) {
+type WithoutMessages<Props> = Props extends unknown ? Omit<Props, 'message' | 'messages'> : never;
+type TargetMessages<Context extends TargetContext<Card, Player>, Card extends SelectableCard, Player> = Pick<AbilityTargetMessages<Context>, 'outputSelected' | 'outputUnable' | 'outputNoneSelected' | 'outputSkipped'>;
+type RuntimeProperties<Card extends SelectableCard, Player, Context extends TargetContext<Card, Player>> = WithoutMessages<TargetProperties<Card, Player, Context>> & { messages: TargetMessages<Context, Card, Player> };
+
+class AbilityTarget<Card extends SelectableCard = SelectableCard, Player extends Omit<ChoosingPlayer<Card>, 'getOpponent'> & { getOpponent(): Player } = ChoosingPlayer<Card>, Context extends TargetContext<Card, Player> = TargetContext<Card, Player>, Name extends string = string> {
+    type: 'choose' | 'select';
+    choosingPlayer: NonNullable<TargetProperties<Card, Player, Context>['choosingPlayer']>;
+    name: Name;
+    properties: RuntimeProperties<Card, Player, Context>;
+    selector: BaseCardSelectorType<Card, Context>;
+    messages: TargetMessages<Context, Card, Player>;
+    ifAble: boolean;
+    autoSelect: boolean;
+    activePromptTitle: string | undefined;
+    cardType: SelectorCardType | SelectorCardType[];
+    static create<Card extends SelectableCard = SelectableCard, Player extends Omit<ChoosingPlayer<Card>, 'getOpponent'> & { getOpponent(): Player } = ChoosingPlayer<Card>, Context extends TargetContext<Card, Player> = TargetContext<Card, Player>, Name extends string = string>(name: Name, properties: TargetProperties<Card, Player, Context>): AbilityTarget<Card, Player, Context, Name> {
         let {message, messages, ...rest} = properties;
-        let defaultMessages = ['each', 'eachOpponent'].includes(properties.choosingPlayer) ? Messages.eachPlayerTargeting : null;
+        let defaultMessages = (properties.choosingPlayer === 'each' || properties.choosingPlayer === 'eachOpponent') ? Messages.eachPlayerTargeting : null;
 
-        let abilityMessages = new AbilityTargetMessages({
+        let abilityMessages = new AbilityTargetMessages<Context>({
             message,
             messages: messages || defaultMessages
         });
 
-        return new AbilityTarget(name, Object.assign(rest, { messages: abilityMessages }));
+        // Rest/spread does not preserve the stat-mode union in generic inference.
+        // Only message inputs are replaced; all selector properties stay intact.
+        const normalized = Object.assign(rest, { messages: abilityMessages }) as RuntimeProperties<Card, Player, Context>;
+        return new AbilityTarget<Card, Player, Context, Name>(name, normalized);
     }
 
-    constructor(name, properties) {
+    constructor(name: Name, properties: RuntimeProperties<Card, Player, Context>) {
         this.type = properties.type || 'choose';
         this.choosingPlayer = properties.choosingPlayer || 'current';
         this.name = name;
         this.properties = properties;
-        this.selector = CardSelector.for(properties);
+        this.selector = CardSelector.for<Card, Context>(properties);
         this.messages = properties.messages;
         this.ifAble = !!properties.ifAble;
         this.autoSelect = properties.autoSelect || properties.autoSelect === false ? properties.autoSelect : false;
@@ -50,7 +51,7 @@ class AbilityTarget {
         this.cardType = properties.cardType || [];
     }
 
-    canResolve(context) {
+    canResolve(context: Context) {
         const players = this.getChoosingPlayers(context);
         return this.ifAble || players.length > 0 && players.every(choosingPlayer => {
             context.choosingPlayer = choosingPlayer;
@@ -58,11 +59,11 @@ class AbilityTarget {
         });
     }
 
-    resolve(context) {
+    resolve(context: Context) {
         let results = this.getChoosingPlayers(context).map(choosingPlayer => {
             context.choosingPlayer = choosingPlayer;
             let eligibleCards = this.selector.getEligibleTargets(context);
-            return new AbilityChoiceSelection({
+            return new AbilityChoiceSelection<Card, Player, Name>({
                 choosingPlayer: choosingPlayer,
                 eligibleChoices: eligibleCards,
                 targetingType: this.type,
@@ -79,9 +80,10 @@ class AbilityTarget {
         return results;
     }
 
-    getChoosingPlayers(context) {
-        if(typeof this.choosingPlayer === 'function') {
-            return context.game.getPlayersInFirstPlayerOrder().filter(player => this.choosingPlayer(player));
+    getChoosingPlayers(context: Context): Player[] {
+        const choosingPlayer = this.choosingPlayer;
+        if(typeof choosingPlayer === 'function') {
+            return context.game.getPlayersInFirstPlayerOrder().filter(player => choosingPlayer.call(this, player));
         }
 
         if(this.choosingPlayer === 'each') {
@@ -113,7 +115,7 @@ class AbilityTarget {
         return [context.player];
     }
 
-    resolveAction(result, context) {
+    resolveAction(result: AbilityChoiceSelection<Card, Player, Name>, context: Context) {
         context.choosingPlayer = result.choosingPlayer;
         context.currentTargetSelection = result;
 
@@ -142,18 +144,15 @@ class AbilityTarget {
             result.reject();
             return;
         }
-        let buttons = [];
+        let buttons: PromptButton<Card>[] = [];
         if((this.cardType.includes('location') || this.cardType.includes('townsquare')) && 
             this.selector.canTarget(context.game.townsquare.locationCard, context)) {
             buttons = [{ text: 'Town Square' }];
             this.activePromptTitle = this.activePromptTitle || 'Select target location for movement';
         }
 
-        let otherProperties = Object.assign({}, this.properties);
-        delete otherProperties.cardCondition;
-        delete otherProperties.choosingPlayer;
-        delete otherProperties.messages;
-        let promptProperties = {
+        const { cardCondition: _condition, choosingPlayer: _chooser, messages: _messages, ...otherProperties } = this.properties;
+        let promptProperties: TargetSelectPrompt<Card, Player, Context> = {
             activePromptTitle: this.activePromptTitle,
             context: context,
             source: context.source,
@@ -162,7 +161,7 @@ class AbilityTarget {
             additionalButtons: buttons,
             onSelect: (player, card) => {
                 result.resolve(card);
-                if(!card || card.length === 0) {
+                if(!card || Array.isArray(card) && card.length === 0) {
                     this.messages.outputNoneSelected(context.game, context);
                 } else {
                     this.messages.outputSelected(context.game, context);
@@ -188,4 +187,4 @@ class AbilityTarget {
     }
 }
 
-module.exports = AbilityTarget;
+export = AbilityTarget;

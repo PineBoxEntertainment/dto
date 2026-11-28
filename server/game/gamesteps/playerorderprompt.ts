@@ -1,4 +1,5 @@
-const UiPrompt = require('./uiprompt.js');
+import UiPrompt = require('./uiprompt.js');
+import type { PromptPlayer, PlayerOrderGame } from '../types/prompts.js';
 
 /**
  * Represents a UI Prompt that prompts each player individually. Prompt is done in first-player
@@ -8,15 +9,16 @@ const UiPrompt = require('./uiprompt.js');
  * current player has been completed. Overriding skipCondition will exclude
  * any matching players from the prompt.
  */
-class PlayerOrderPrompt extends UiPrompt {
-    constructor(game, playerNameOrder = []) {
+class PlayerOrderPrompt<Card = unknown, Player extends PromptPlayer<Card> = PromptPlayer<Card>, Game extends PlayerOrderGame<Player> = PlayerOrderGame<Player>> extends UiPrompt<Card, Player, Game> {
+    playerNameOrder: string[];
+    players?: (Player | null | undefined)[];
+    constructor(game: Game, playerNameOrder: string[] = []) {
         super(game);
         this.playerNameOrder = playerNameOrder;
     }
 
     get currentPlayer() {
-        this.lazyFetchPlayers();
-        return this.players[0];
+        return this.lazyFetchPlayers()[0];
     }
 
     lazyFetchPlayers() {
@@ -27,32 +29,30 @@ class PlayerOrderPrompt extends UiPrompt {
                 this.players = this.playerNameOrder.map(playerName => this.game.getPlayerByName(playerName));
             }
         }
+        return this.players;
     }
 
     skipPlayers() {
-        this.lazyFetchPlayers();
-        this.players = this.players.filter(p => !this.skipCondition(p));
+        this.players = this.lazyFetchPlayers().filter(p => !this.skipCondition(p));
     }
 
-    skipCondition() {
+    skipCondition(_player: Player | null | undefined) {
         return false;
     }
 
     completePlayer() {
-        this.lazyFetchPlayers();
-        this.players.shift();
+        this.lazyFetchPlayers().shift();
     }
 
-    setPlayers(players) {
+    setPlayers(players: Player[]) {
         this.players = players;
     }
 
     isComplete() {
-        this.lazyFetchPlayers();
-        return this.players.length === 0;
+        return this.lazyFetchPlayers().length === 0;
     }
 
-    activeCondition(player) {
+    activeCondition(player: Player) {
         return player === this.currentPlayer;
     }
 
@@ -62,4 +62,4 @@ class PlayerOrderPrompt extends UiPrompt {
     }
 }
 
-module.exports = PlayerOrderPrompt;
+export = PlayerOrderPrompt;

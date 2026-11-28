@@ -1,8 +1,13 @@
-const BaseStep = require('./basestep.js');
-const uuid = require('uuid');
+import BaseStep = require('./basestep.js');
+import uuid = require('uuid');
+import type { PromptData, PromptPlayer, UiPromptGame } from '../types/prompts.js';
+import type { PromptId } from '../types/pipeline.js';
 
-class UiPrompt extends BaseStep {
-    constructor(game) {
+class UiPrompt<Card = unknown, Player extends PromptPlayer<Card> = PromptPlayer<Card>, Game extends UiPromptGame<Player> = UiPromptGame<Player>, MenuArg = unknown> extends BaseStep<Game, Player, Card, MenuArg> {
+    completed: boolean;
+    soloCompleted: boolean;
+    promptId: string;
+    constructor(game: Game) {
         super(game);
         this.completed = false;
         this.soloCompleted = !this.game.isSolo();
@@ -27,14 +32,15 @@ class UiPrompt extends BaseStep {
         }
     }
 
-    activeCondition() {
+    activeCondition(_player: Player) {
         return true;
     }
 
-    activePrompt() {
+    activePrompt(_player?: Player): PromptData<Card> | undefined {
+        return undefined;
     }
 
-    addDefaultCommandToButtons(original) {
+    addDefaultCommandToButtons(original: PromptData<Card> | undefined): PromptData<Card> {
         var prompt = Object.assign({}, original);
         if(prompt.buttons) {
             for(let button of prompt.buttons) {
@@ -52,7 +58,7 @@ class UiPrompt extends BaseStep {
         return prompt;
     }
 
-    waitingPrompt() {
+    waitingPrompt(_player?: Player): PromptData<Card> {
         return { menuTitle: 'Waiting for opponent' };
     }
 
@@ -79,7 +85,7 @@ class UiPrompt extends BaseStep {
         }
     }
 
-    isCorrectPrompt(promptId) {
+    isCorrectPrompt(promptId?: PromptId) {
         if(!promptId) {
             return false;
         }
@@ -104,4 +110,4 @@ class UiPrompt extends BaseStep {
     }
 }
 
-module.exports = UiPrompt;
+export = UiPrompt;

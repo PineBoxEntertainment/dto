@@ -1,7 +1,17 @@
-const UiPrompt = require('./uiprompt');
+import UiPrompt = require('./uiprompt.js');
+import type { ChoosingPlayer, UiPromptGame, PromptSource, PromptInfo } from '../types/prompts.js';
 
-class ChooseYesNoPrompt extends UiPrompt {
-    constructor(game, player, properties) {
+interface YesNoProperties<Player> { source?: PromptSource | null; title?: string; promptInfo?: PromptInfo; promptTitle?: string; onYes?: (player: Player) => unknown; onNo?: (player: Player) => unknown }
+
+class ChooseYesNoPrompt<Card = unknown, Player extends ChoosingPlayer<Card> = ChoosingPlayer<Card>, Game extends UiPromptGame<Player> = UiPromptGame<Player>> extends UiPrompt<Card, Player, Game, unknown> {
+    player: Player;
+    source: PromptSource | null | undefined;
+    title: string | undefined;
+    promptInfo: PromptInfo | undefined;
+    promptTitle: string | undefined;
+    onYes: (player: Player) => unknown;
+    onNo: (player: Player) => unknown;
+    constructor(game: Game, player: Player, properties: YesNoProperties<Player>) {
         super(game);
         this.player = player;
         this.source = properties.source;
@@ -12,7 +22,7 @@ class ChooseYesNoPrompt extends UiPrompt {
         this.onNo = properties.onNo || (() => true);
     }
 
-    activeCondition(player) {
+    activeCondition(player: Player) {
         if(this.player === this.game.automaton) {
             return player === this.player.getOpponent();
         }        
@@ -28,11 +38,11 @@ class ChooseYesNoPrompt extends UiPrompt {
             ],
             promptTitle: this.source ? this.source.title : this.promptTitle,
             promptInfo: this.promptInfo || 
-                (this.player === this.game.automaton ? { type: 'info', message: this.game.automaton.name } : undefined)
+                (this.player === this.game.automaton ? { type: 'info', message: this.player.name } : undefined)
         };
     }    
 
-    onMenuCommand(player, arg) {
+    onMenuCommand(player: Player, arg: unknown) {
         if(this.player === this.game.automaton) {
             player = this.player;
         }        
@@ -47,4 +57,4 @@ class ChooseYesNoPrompt extends UiPrompt {
     }
 }
 
-module.exports = ChooseYesNoPrompt;
+export = ChooseYesNoPrompt;
