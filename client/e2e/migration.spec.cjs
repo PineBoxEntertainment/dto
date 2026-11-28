@@ -246,6 +246,61 @@ test('development refresh updates a component without reloading or replacing lob
     }
 });
 
+test('deck chooser separates the player action and reserves room for scrolling', async ({ page }) => {
+    await page.route(url => url.pathname === '/api/decks', async route => {
+        const response = await route.fetch();
+        const body = await response.json();
+        const decks = Array.from({ length: 18 }, (_, index) => ({ ...body.decks[0],
+            name: 'Scrolling test deck ' + (index + 1) + ' with a long but readable deck name' }));
+        await route.fulfill({ response, json: { ...body, decks } });
+    });
+    await login(page);
+    await page.getByRole('link', { name: 'Play', exact: true }).click();
+    await page.getByRole('button', { name: 'New Game', exact: true }).click();
+    await page.getByPlaceholder('Game Name').fill('Deck chooser layout test');
+    await page.getByRole('button', { name: 'Start', exact: true }).click();
+    const player = page.locator('.player-row').first();
+    const name = await player.locator(':scope > span').first().boundingBox();
+    const action = page.getByText('Select deck...', { exact: true });
+    const actionBox = await action.boundingBox();
+    expect(actionBox.x - name.x - name.width).toBeGreaterThanOrEqual(8);
+    await action.click();
+    const modal = page.locator('#decks-modal');
+    await expect(modal).toBeVisible();
+    await expect(modal.locator('.deck-list-popup').first().locator('.deck-row')).toHaveCount(18);
+    const dialog = await modal.locator('.modal-dialog').boundingBox();
+    expect(dialog.width).toBeGreaterThanOrEqual(850);
+    const layout = await modal.locator('.modal-body').evaluate(body => {
+        const right = body.getBoundingClientRect().left + body.clientLeft + body.clientWidth;
+        const row = body.querySelector('.deck-row');
+        return { scrollable: body.scrollHeight > body.clientHeight,
+            horizontalOverflow: body.scrollWidth > body.clientWidth,
+            rowGap: right - row.getBoundingClientRect().right,
+            dateGap: right - row.querySelector('.deck-date').getBoundingClientRect().right,
+            labelGap: right - row.querySelector('.deck-name > .label').getBoundingClientRect().right };
+    });
+    expect(layout.scrollable).toBe(true);
+    expect(layout.horizontalOverflow).toBe(false);
+    expect(layout.rowGap).toBeGreaterThanOrEqual(20);
+    expect(layout.dateGap).toBeGreaterThanOrEqual(8);
+    expect(layout.labelGap).toBeGreaterThanOrEqual(8);
+    const last = modal.locator('.deck-list-popup').first().locator('.deck-row').last();
+    await last.scrollIntoViewIfNeeded();
+    await expect(last).toBeVisible();
+    await modal.locator('.modal-body').evaluate(body => {
+        body.scrollTop = 0;
+    });
+    await page.screenshot({ path: test.info().outputPath('deck-chooser-wide.png') });
+    await page.setViewportSize({ width: 390, height: 844 });
+    const narrow = await modal.locator('.modal-dialog').boundingBox();
+    expect(narrow.x).toBeGreaterThanOrEqual(10);
+    expect(narrow.x + narrow.width).toBeLessThanOrEqual(380);
+    expect(await modal.locator('.modal-body').evaluate(body => body.scrollWidth > body.clientWidth)).toBe(false);
+    await modal.getByRole('button', { name: 'Close', exact: true }).click();
+    await page.getByRole('button', { name: 'Leave', exact: true }).click();
+    await expect(page.getByRole('button', { name: 'New Game', exact: true })).toBeVisible();
+});
+
 test('deck selection starts a real game through lobby and game sockets', async ({ page }) => {
     const api = {};
     const packets = [];
@@ -338,6 +393,7 @@ test('deck selection starts a real game through lobby and game sockets', async (
         const to = await visiblePoint(target);
         await page.mouse.move(from.x + from.width / 2, from.y + from.height / 2);
         await page.mouse.down();
+        expect(await page.evaluate(() => window.getSelection()?.isCollapsed ?? true)).toBe(true);
         await page.mouse.move(from.x + from.width / 2 + 12, from.y + from.height / 2 + 12, { steps: 3 });
         await page.mouse.move(to.x, to.y, { steps: 10 });
         await test.info().attach('drag-geometry', { contentType: 'application/json', body: JSON.stringify({ from, to,
@@ -347,9 +403,18 @@ test('deck selection starts a real game through lobby and game sockets', async (
         } else {
             await expect(target.locator(':scope > .overlay')).not.toHaveClass(/drop-ok/);
         }
+        expect(await page.evaluate(() => window.getSelection()?.isCollapsed ?? true)).toBe(true);
         await page.mouse.up();
+        expect(await page.evaluate(() => window.getSelection()?.isCollapsed ?? true)).toBe(true);
     }
     const top = draw.locator('[data-card-uuid]').first();
+    await page.locator('.menu-pane').evaluate(node => {
+        const range = document.createRange();
+        range.selectNodeContents(node);
+        window.getSelection().removeAllRanges();
+        window.getSelection().addRange(range);
+    });
+    expect(await page.evaluate(() => window.getSelection().isCollapsed)).toBe(false);
     const movedID = await top.getAttribute('data-card-uuid');
     await mouseDrag(top, drawHand, true);
     await expect(drawHand.locator(`[data-card-uuid="${movedID}"]`)).toBeVisible();
@@ -373,6 +438,7 @@ test('deck selection starts a real game through lobby and game sockets', async (
         await expect(discard.locator(':scope > .overlay')).toHaveClass(/drop-ok/);
         await touch.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
         await expect(discard.locator(`[data-card-uuid="${touchID}"]`)).toBeVisible();
+        expect(await page.evaluate(() => window.getSelection()?.isCollapsed ?? true)).toBe(true);
     } finally {
         await touch.send('Emulation.setTouchEmulationEnabled', { enabled: false });
         await touch.detach();

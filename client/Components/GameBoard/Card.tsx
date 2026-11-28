@@ -343,10 +343,17 @@ export class InnerCard extends React.Component<Props, State> {
         });
         const imageClass = classNames('card-image', this.sizeClass, classOrientation);
 
-        const image = <img className={ imageClass } src={ this.imageUrl } />;
+        const image = <img className={ imageClass } src={ this.imageUrl } draggable={ false } />;
 
         const content = this.props.connectDragSource(
-            <div className='card-frame' data-card-uuid={ this.props.card.uuid }>
+            <div className='card-frame' data-card-uuid={ this.props.card.uuid }
+                onMouseDown={ event => {
+                    if(event.button === 0) {
+                        event.preventDefault();
+                        window.getSelection()?.removeAllRanges();
+                    }
+                } }
+                onDragStart={ event => event.preventDefault() }>
                 { this.getDragFrame(image) }
                 { this.getCardOrder() }
                 <div className={ cardClass }

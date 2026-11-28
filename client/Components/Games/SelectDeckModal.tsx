@@ -1,6 +1,7 @@
 interface Props { loading?: boolean; apiError?: string; decks?: import('../../reducers/state').EditableDeck[]; standaloneDecks?: import('../../reducers/state').EditableDeck[]; id?: string; isSolo?: boolean; onDeckSelected?: (deck: import('../../reducers/state').EditableDeck) => void }
 type State = object;
 import React from 'react';
+import { createPortal } from 'react-dom';
 
 import AlertPanel from '../Site/AlertPanel';
 import DeckList from '../Decks/DeckList';
@@ -33,10 +34,10 @@ class SelectDeckModal extends React.Component<Props, State> {
             );
         }
 
-        return (
+        return createPortal(
             <Modal id={ this.props.id } className='deck-popup' title='Select Deck'>
                 { decks }
-            </Modal>);
+            </Modal>, document.body);
     }
 }
 
