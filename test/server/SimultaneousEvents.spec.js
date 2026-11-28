@@ -73,9 +73,9 @@ describe('SimultaneousEvents', function() {
         });
     });
 
-    xdescribe('addChildEvent', function() {
+    describe('addChildEvent', function() {
         beforeEach(function() {
-            this.childEvent1.params = { prop1: 'foo', prop2: 'bar' };
+            this.childEvent1 = new Event('event1', { prop1: 'foo', prop2: 'bar' });
             this.event = new SimultaneousEvents();
             this.event.addChildEvent(this.childEvent1);
         });
@@ -84,27 +84,38 @@ describe('SimultaneousEvents', function() {
             expect(this.event.childEvents).toContain(this.childEvent1);
         });
 
-        it('should set the parent for the child', function() {
-            expect(this.childEvent1.parent).toBe(this.event);
+        it('should set the containing event without an atomic cancellation parent', function() {
+            expect(this.childEvent1.parentEvent).toBe(this.event);
+            expect(this.childEvent1.parent).toBeUndefined();
         });
 
-        it('should extend any properties of the child onto the event', function() {
-            expect(this.event.prop1).toBe('foo');
-            expect(this.event.prop2).toBe('bar');
+        it('should keep payload properties on the child rather than copying them onto the group', function() {
+            expect(this.childEvent1.prop1).toBe('foo');
+            expect(this.childEvent1.prop2).toBe('bar');
+            expect(this.event.prop1).toBeUndefined();
+            expect(this.event.prop2).toBeUndefined();
         });
     });
 
-    xdescribe('onChildCancelled', function() {
+    describe('when a child is cancelled', function() {
         beforeEach(function() {
-            this.event.onChildCancelled(this.childEvent1);
+            this.parentEventSpy = jasmine.createSpyObj('parentEvent', ['onChildCancelled']);
+            this.event.parent = this.parentEventSpy;
+            this.childEvent1.cancel();
         });
 
-        it('should cancel all other children', function() {
-            expect(this.childEvent2.cancel).toHaveBeenCalled();
+        it('should keep other children active without cancelling the group or notifying its parent', function() {
+            expect(this.childEvent1.cancelled).toBe(true);
+            expect(this.childEvent3.cancelled).toBe(false);
+            expect(this.event.cancelled).toBe(false);
+            expect(this.parentEventSpy.onChildCancelled).not.toHaveBeenCalled();
         });
 
-        it('should remove all child events', function() {
-            expect(this.event.childEvents).toEqual([]);
+        it('should retain child identities while excluding cancelled children from active operations', function() {
+            expect(this.event.childEvents).toEqual([this.childEvent1, this.childEvent2, this.childEvent3]);
+            expect(this.event.activeChildEvents).toEqual([this.childEvent3]);
+            expect(this.event.getPrimaryEvent()).toBe(this.childEvent3);
+            expect(this.event.getConcurrentEvents()).toEqual([this.childEvent3]);
         });
     });
 
