@@ -1,8 +1,12 @@
-const GameActions = require('../../GameActions/index.js');
-const OutfitCard = require('../../outfitcard.js');
+import {requireDude} from '../../types/cardScripts.js';
+import {isDudeCard} from '../../types/physicalCards.js';
+import type AbilityDsl = require('../../abilitydsl.js');
+import GameActions = require('../../GameActions/index.js');
+import OutfitCard = require('../../outfitcard.js');
 
 class ProtectionRacket extends OutfitCard {
-    setupCardAbilities(ability) {
+    static code = '18006';
+    setupCardAbilities(ability: typeof AbilityDsl) {
         this.action({
             title: 'Noon: Protection Racket',
             playType: ['noon'],
@@ -10,7 +14,7 @@ class ProtectionRacket extends OutfitCard {
                 ability.costs.bootSelf(),
                 ability.costs.boot(card =>
                     card.location === 'play area' &&
-                    card.getType() === 'dude' &&
+                    isDudeCard(card) &&
                     card.locationCard.getType() === 'deed'
                 )
             ],
@@ -37,8 +41,8 @@ class ProtectionRacket extends OutfitCard {
                         context.player, this, context.costs.boot);
                 }
                 if(numOfOccupiedDeeds >= 3) {
-                    context.costs.boot.modifyControl(1);
-                    this.game.resolveGameAction(GameActions.addBounty({ card: context.costs.boot }), context);
+                    requireDude(context.costs.boot).modifyControl(1);
+                    this.game.resolveGameAction(GameActions.addBounty({ card: requireDude(context.costs.boot) }), context);
                     this.game.addMessage('{0} uses {1} to add 1 permanent CP and 1 bounty to {2}', 
                         context.player, this, context.costs.boot);
                 }
@@ -47,6 +51,5 @@ class ProtectionRacket extends OutfitCard {
     }
 }
 
-ProtectionRacket.code = '18006';
 
-module.exports = ProtectionRacket;
+export = ProtectionRacket;

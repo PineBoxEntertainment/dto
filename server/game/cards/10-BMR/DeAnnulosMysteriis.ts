@@ -1,8 +1,13 @@
-const GoodsCard = require('../../goodscard.js');
-const JobAction = require('../../jobaction.js');
+import DrawCard = require('../../drawcard.js');
+import type {GameEvent} from '../../types/gameEvents.js';
+import {requireCard, requireAbility} from '../../types/cardScripts.js';
+import type AbilityDsl = require('../../abilitydsl.js');
+import GoodsCard = require('../../goodscard.js');
+import JobAction = require('../../jobaction.js');
 
 class DeAnnulosMysteriis extends GoodsCard {
-    setupCardAbilities(ability) {
+    static code = '18030';
+    setupCardAbilities(ability: typeof AbilityDsl) {
         this.action({
             title: 'Noon: De Annulos Mysteriis',
             playType: ['noon'],
@@ -17,12 +22,18 @@ class DeAnnulosMysteriis extends GoodsCard {
                 cardType: ['action']
             },
             message: context => 
-                this.game.addMessage('{0} uses {1} and aces it to play {2} from discard', 
-                    context.player, this, context.target),
+                {
+const chosenTarget = requireCard(context.target);
+return this.game.addMessage('{0} uses {1} and aces it to play {2} from discard', 
+                    context.player, this, chosenTarget);
+},
             handler: context => {
-                if(context.player.moveCardWithContext(context.target, 'hand', context, true)) {
-                    const eventHandler = event => {
-                        this.untilEndOfShootoutPhase(context.ability, ability => ({
+const chosenTarget = requireCard(context.target);
+const resolvedAbility = requireAbility(context);
+
+                if(context.player.moveCardWithContext(chosenTarget, 'hand', context, true)) {
+                    const eventHandler = (event: GameEvent<'onShootoutPhaseStarted'>) => {
+                        this.untilEndOfShootoutPhase(resolvedAbility, ability => ({
                             match: event.shootout.leader,
                             effect: [
                                 ability.effects.setAsStud(),
@@ -33,17 +44,18 @@ class DeAnnulosMysteriis extends GoodsCard {
                             context.player, event.shootout.leader, this);
                     };
                     this.game.once('onShootoutPhaseStarted', eventHandler);                    
-                    context.target.useAbility(context.player, { 
+                    chosenTarget.useAbility(context.player, { 
                         doNotMarkActionAsTaken: true
                     });
-                    this.game.onceConditional('onCardAbilityResolved', { condition: event => event.ability === context.ability },
+                    this.game.onceConditional('onCardAbilityResolved', { condition: event => event.ability === resolvedAbility },
                         () => this.game.removeListener('onShootoutPhaseStarted', eventHandler));
                 }
             }
         });
     }
 
-    isJobActionCard(card) {
+    isJobActionCard(card: unknown) {
+        if(!(card instanceof DrawCard)) { return false; }
         if(card.getType() !== 'action') {
             return false;
         }
@@ -51,6 +63,5 @@ class DeAnnulosMysteriis extends GoodsCard {
     }
 }
 
-DeAnnulosMysteriis.code = '18030';
 
-module.exports = DeAnnulosMysteriis;
+export = DeAnnulosMysteriis;

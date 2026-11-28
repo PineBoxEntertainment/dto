@@ -179,7 +179,7 @@ const Costs = {
      * Cost that requires discarding multiple cards from hand matching the passed
      * condition predicate function.
      */
-    discardMultipleFromHand: <Context extends CardCostContext = CardCostContext>(number: number, condition: CardCondition<CostCard, Context>) => CostBuilders.discardFromHand.selectMultiple<NoInfer<Context>>(number, condition),
+    discardMultipleFromHand: <Context extends CardCostContext = CardCostContext>(number: number, condition: CardCondition<CostCard, Context> = () => true) => CostBuilders.discardFromHand.selectMultiple<NoInfer<Context>>(number, condition),
     /**
      * Cost that requires discarding the top card from the draw deck.
      */

@@ -1,8 +1,10 @@
-const DeedCard = require('../../deedcard.js');
-const GameActions = require('../../GameActions/index.js');
+import type AbilityDsl = require('../../abilitydsl.js');
+import DeedCard = require('../../deedcard.js');
+import GameActions = require('../../GameActions/index.js');
 
 class ShermanMortgage extends DeedCard {
-    setupCardAbilities(ability) {
+    static code = '18023';
+    setupCardAbilities(ability: typeof AbilityDsl) {
         this.traitReaction({
             when: {
                 onShootoutPhaseStarted: () => true
@@ -34,6 +36,5 @@ class ShermanMortgage extends DeedCard {
     }
 }
 
-ShermanMortgage.code = '18023';
 
-module.exports = ShermanMortgage;
+export = ShermanMortgage;

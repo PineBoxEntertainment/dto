@@ -1,14 +1,19 @@
-const TechniqueCard = require('../../techniquecard.js');
+import {requireShootout, requireOpponent} from '../../types/cardScripts.js';
+import {requireAbility} from '../../types/cardScripts.js';
+import TechniqueCard = require('../../techniquecard.js');
 
 class GreatSageMatchingHeaven extends TechniqueCard {
+    static code = '18037';
     setupCardAbilities() {
         this.techniqueAction({
             title: 'Great Sage Matching Heaven',
             playType: ['shootout'],
             combo: () =>
-                this.game.shootout.getPosseStat(this.controller, 'influence') >= this.game.shootout.getPosseStat(this.controller.getOpponent(), 'influence'),
+                requireShootout(this.game).getPosseStat(this.controller, 'influence') >= requireShootout(this.game).getPosseStat(requireOpponent(this.controller), 'influence'),
             onSuccess: (context) => {
-                this.applyAbilityEffect(context.ability, ability => ({
+const resolvedAbility = requireAbility(context);
+
+                this.applyAbilityEffect(resolvedAbility, ability => ({
                     match: context.kfDude,
                     effect: [
                         ability.effects.modifyInfluence(1),
@@ -17,11 +22,9 @@ class GreatSageMatchingHeaven extends TechniqueCard {
                 }));
                 this.game.addMessage('{0} uses {1} to give {2} +1 influence and Harrowed keyword', context.player, this, context.kfDude);
             },
-            source: this
-        });
+            });
     }
 }
 
-GreatSageMatchingHeaven.code = '18037';
 
-module.exports = GreatSageMatchingHeaven;
+export = GreatSageMatchingHeaven;

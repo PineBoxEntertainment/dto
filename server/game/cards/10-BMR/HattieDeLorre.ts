@@ -1,6 +1,8 @@
-const DudeCard = require('../../dudecard.js');
+import {requireDude, requireAbility} from '../../types/cardScripts.js';
+import DudeCard = require('../../dudecard.js');
 
 class HattieDeLorre extends DudeCard {
+    static code = '18016';
     setupCardAbilities() {
         this.action({
             title: 'Hattie DeLorre',
@@ -10,10 +12,16 @@ class HattieDeLorre extends DudeCard {
                 cardCondition: { location: 'play area', controller: 'opponent', participating: true, wanted: true },
                 cardType: ['dude']
             },
-            message: context => this.game.addMessage('{0} uses {1} to reduce {2}\'s bullets by 5', context.player, this, context.target),
+            message: context => {
+const chosenTarget = requireDude(context.target);
+return this.game.addMessage('{0} uses {1} to reduce {2}\'s bullets by 5', context.player, this, chosenTarget);
+},
             handler: context => {
-                this.applyAbilityEffect(context.ability, ability => ({
-                    match: context.target,
+const chosenTarget = requireDude(context.target);
+const resolvedAbility = requireAbility(context);
+
+                this.applyAbilityEffect(resolvedAbility, ability => ({
+                    match: chosenTarget,
                     effect: [
                         ability.effects.modifyBullets(-5)
                     ]
@@ -23,6 +31,5 @@ class HattieDeLorre extends DudeCard {
     }
 }
 
-HattieDeLorre.code = '18016';
 
-module.exports = HattieDeLorre;
+export = HattieDeLorre;

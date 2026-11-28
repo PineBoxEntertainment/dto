@@ -1,9 +1,8 @@
-const GameActions = require('../../GameActions/index.js');
-const TechniqueCard = require('../../techniquecard.js');
-/** @typedef {import('../../AbilityDsl')} AbilityDsl */
+import GameActions = require('../../GameActions/index.js');
+import TechniqueCard = require('../../techniquecard.js');
 
 class TwoHundredFiftyRounds extends TechniqueCard {
-    /** @param {AbilityDsl} ability */
+    static code = '18038';
     setupCardAbilities() {
         this.techniqueAction({
             title: 'Shootout: Two Hundred Fifty Rounds',
@@ -17,11 +16,9 @@ class TwoHundredFiftyRounds extends TechniqueCard {
                     this.game.addMessage('{0} uses {1} to reduce their casualties by 1', context.player, this);
                 });  
             },
-            source: this
-        });
+            });
     }
 }
 
-TwoHundredFiftyRounds.code = '18038';
 
-module.exports = TwoHundredFiftyRounds;
+export = TwoHundredFiftyRounds;

@@ -1,20 +1,22 @@
-const OutfitCard = require('../../outfitcard.js');
-/** @typedef {import('../../AbilityDsl')} AbilityDsl */
+import {requireContext} from '../../types/cardScripts.js';
+import type {CardScriptEvent} from '../../types/gameEvents.js';
+import type AbilityDsl = require('../../abilitydsl.js');
+import OutfitCard = require('../../outfitcard.js');
 
 class DrunkenMasters extends OutfitCard {
-    /** @param {AbilityDsl} ability */
-    setupCardAbilities(ability) {
+    static code = '18001';
+    setupCardAbilities(ability: typeof AbilityDsl) {
         this.persistentEffect({
             targetController: 'any',
             condition: () => true,
             match: card => card.location === 'play area' &&
                 card.getType() === 'deed' &&
-                (card.equals(card.owner.leftmostLocation().locationCard) ||
-                card.equals(card.owner.rightmostLocation().locationCard)),
+                (card.equals(card.owner.leftmostLocation()?.locationCard) ||
+                card.equals(card.owner.rightmostLocation()?.locationCard)),
             effect: ability.effects.addKeyword('saloon')
         });
 
-        this.reaction({
+        this.reaction<CardScriptEvent<'onCardPulled'>>({
             title: 'React: 108 Drunken Masters',
             triggerBefore: true,
             when: {
@@ -24,11 +26,11 @@ class DrunkenMasters extends OutfitCard {
             },
             cost: ability.costs.bootSelf(),
             handler: context => {
-                const eventHandler = event => {
+                const eventHandler = (event: CardScriptEvent<'onPullSuccess'>) => {
                     this.game.promptForYesNo(context.player, {
                         title: `Do you want to put ${event.pulledCard.title} into your hand?`,
                         onYes: player => {
-                            if(event.context.pull) {
+                            if(event.context?.pull) {
                                 // set the flag to prevent discarding of pulled card in abilityresolver
                                 event.context.pull.doNotHandlePulledCard = true;
                             }
@@ -48,7 +50,7 @@ class DrunkenMasters extends OutfitCard {
                     this.game.onceConditional('onPullSuccess', { 
                         condition: event => event.source === cardPullEvent.props.source &&
                             event.pullingDude === cardPullEvent.props.pullingDude &&
-                            event.context.totalPullValue + 5 < event.difficulty
+                            Number(requireContext(event.context).totalPullValue) + 5 < Number(event.difficulty)
                     }, eventHandler);
                     const numOfSaloons = this.getNumOfSaloons();
                     if(cardPullEvent.value) {
@@ -68,11 +70,10 @@ class DrunkenMasters extends OutfitCard {
     }
 
     getNumOfSaloons() {
-        return this.game.findCardsInPlay(card => ['outfit', 'deed'].includes(card.getType()) &&
+        return this.game.findCardsInPlay(card => ['outfit', 'deed'].some(type => type === card.getType()) &&
             card.controller === this.owner && card.hasKeyword('saloon')).length;
     }
 }
 
-DrunkenMasters.code = '18001';
 
-module.exports = DrunkenMasters;
+export = DrunkenMasters;

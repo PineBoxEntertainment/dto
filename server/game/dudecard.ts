@@ -447,7 +447,7 @@ class DudeCard extends DrawCard {
         return this.hasAttachment(att => att.hasKeyword('Weapon'));
     }    
 
-    checkWeaponLimit() {
+    checkWeaponLimit(): {limit: number; cards: DrawCard[]} | null | undefined {
         let weapons = this.getAttachmentsByKeywords(['weapon']);
         if(weapons && weapons.length > 1) {
             return {

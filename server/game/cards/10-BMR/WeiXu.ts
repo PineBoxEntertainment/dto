@@ -1,9 +1,9 @@
-const DudeCard = require('../../dudecard.js');
-/** @typedef {import('../../AbilityDsl')} AbilityDsl */
+import type AbilityDsl = require('../../abilitydsl.js');
+import DudeCard = require('../../dudecard.js');
 
 class WeiXu extends DudeCard {
-    /** @param {AbilityDsl} ability */
-    setupCardAbilities(ability) {
+    static code = '18010';
+    setupCardAbilities(ability: typeof AbilityDsl) {
         this.persistentEffect({
             condition: () => this.isParticipating(),
             match: this,
@@ -15,6 +15,5 @@ class WeiXu extends DudeCard {
     }
 }
 
-WeiXu.code = '18010';
 
-module.exports = WeiXu;
+export = WeiXu;

@@ -1,8 +1,12 @@
-const PhaseNames = require('../../Constants/PhaseNames.js');
-const DudeCard = require('../../dudecard.js');
+import {requireCard} from '../../types/cardScripts.js';
+import {requireAbility} from '../../types/cardScripts.js';
+import type AbilityDsl = require('../../abilitydsl.js');
+import PhaseNames = require('../../Constants/PhaseNames.js');
+import DudeCard = require('../../dudecard.js');
 
 class JimmyTheSaint extends DudeCard {
-    setupCardAbilities(ability) {
+    static code = '18019';
+    setupCardAbilities(ability: typeof AbilityDsl) {
         this.traitReaction({
             when: {
                 onPhaseStarted: event => event.phase === PhaseNames.Upkeep &&
@@ -10,8 +14,10 @@ class JimmyTheSaint extends DudeCard {
                     this.controller.equals(this.locationCard.controller)
             },
             handler: context => {
-                this.untilEndOfPhase(context.ability, ability => ({
-                    match: this.locationCard,
+const resolvedAbility = requireAbility(context);
+
+                this.untilEndOfPhase(resolvedAbility, ability => ({
+                    match: requireCard(this.locationCard),
                     effect: ability.effects.productionToBeReceivedBy(context.player)
                 }), PhaseNames.Upkeep);             
             }
@@ -27,6 +33,5 @@ class JimmyTheSaint extends DudeCard {
     }
 }
 
-JimmyTheSaint.code = '18019';
 
-module.exports = JimmyTheSaint;
+export = JimmyTheSaint;

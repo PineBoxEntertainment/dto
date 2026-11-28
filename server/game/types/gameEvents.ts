@@ -55,6 +55,10 @@ export interface GameEventPayloads extends EventPayloads<DrawCard, Player, Actio
     onGadgetInvented: {gadget: DrawCard; scientist: DudeCard; context?: EngineFrame};
     onAtStartOfSundown: Record<never, never>;
     onAfterHandRefill: {player: Player};
+    onDudeRejectedCallOut: {caller: DudeCard; callee: DudeCard};
+    onPulledCardHandled: {player: Player; card: DrawCard};
+    onSetupDrawDeckShuffled: {player: Player};
+    onCardAbilityInitiated: {player: Player; source?: DrawCard | null; ability: EventAbility; targets: (DrawCard | import('../townsquarecard.js'))[]};
     onProductionReceived: Record<never, never>;
     onRoundEnded: Record<never, never>;
     onDudeEnteredLocation: {card: DudeCard; gameLocation: import('../gamelocation.js').GameLocation; options: MovementOptions};

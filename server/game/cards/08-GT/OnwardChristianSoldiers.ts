@@ -17,8 +17,8 @@ class OnwardChristianSoldiers extends SpellCard {
                         match: posse.getDudes(),
                         effect: [
                             ability.effects.modifyBullets(1),
-                            ability.effects.cannotDecreaseBullets('opponent', context => resolvedAbility && resolvedAbility.isCardAbility()),
-                            ability.effects.cannotBeSetToDraw('opponent', context => resolvedAbility && resolvedAbility.isCardAbility())
+                            ability.effects.cannotDecreaseBullets('opponent', context => context.ability && context.ability.isCardAbility()),
+                            ability.effects.cannotBeSetToDraw('opponent', context => context.ability && context.ability.isCardAbility())
                         ]
                     }));
                 }

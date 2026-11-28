@@ -1,15 +1,20 @@
-const DudeCard = require('../../dudecard.js');
+import type {CardScriptEvent} from '../../types/gameEvents.js';
+import {requireAbility} from '../../types/cardScripts.js';
+import DudeCard = require('../../dudecard.js');
 
 class DiegoLinares extends DudeCard {
+    static code = '18017';
     setupCardAbilities() {
-        this.traitReaction({
+        this.traitReaction<CardScriptEvent<'onGadgetInventing'>>({
             triggerBefore: true,
             when: {
                 onGadgetInventing: event => event.scientist === this &&
                     event.gadget.hasOneOfKeywords(['horse', 'sidekick'])
             },
             handler: context => {
-                this.lastingEffect(context.ability, ability => ({
+const resolvedAbility = requireAbility(context);
+
+                this.lastingEffect(resolvedAbility, ability => ({
                     until: {
                         onGadgetInventing: event => event.gadget === context.event.gadget
                     },
@@ -21,6 +26,5 @@ class DiegoLinares extends DudeCard {
     }
 }
 
-DiegoLinares.code = '18017';
 
-module.exports = DiegoLinares;
+export = DiegoLinares;

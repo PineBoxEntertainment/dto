@@ -1,9 +1,14 @@
-const OutfitCard = require('../../outfitcard.js');
-/** @typedef {import('../../AbilityDsl')} AbilityDsl */
+import type Player = require('../../player.js');
+import {requireContext, type ScriptContext} from '../../types/cardScripts.js';
+import {requireDude, requireAbility} from '../../types/cardScripts.js';
+import {isDudeCard} from '../../types/physicalCards.js';
+import type AbilityDsl = require('../../abilitydsl.js');
+import OutfitCard = require('../../outfitcard.js');
 
 class FullMoonBrotherhood extends OutfitCard {
-    /** @param {AbilityDsl} ability */
-    setupCardAbilities(ability) {
+    static code = '18003';
+    private abilityContext?: ScriptContext;
+    setupCardAbilities(ability: typeof AbilityDsl) {
         this.action({
             title: 'Noon: Full Moon Brotherhood',
             playType: ['noon'],
@@ -13,19 +18,25 @@ class FullMoonBrotherhood extends OutfitCard {
                 cardCondition: { 
                     location: 'play area', 
                     controller: 'opponent', 
-                    condition: card => !card.isToken() &&
-                        this.owner.cardsInPlay.some(cardInPlay => cardInPlay.getType() === 'dude' &&
-                            cardInPlay.isAdjacent(card.gamelocation))
+                    condition: card => isDudeCard(card) && (!card.isToken() &&
+                        this.owner.cardsInPlay.some(cardInPlay => isDudeCard(cardInPlay) &&
+                            cardInPlay.isAdjacent(card.gamelocation)))
                 },
                 cardType: ['dude']
             },
             message: context => 
-                this.game.addMessage('{0} uses {1} on {2} who loses all traits, cannot move via card effects, ' +
-                    'and cannot refuse callouts', context.player, this, context.target),
+                {
+const chosenTarget = requireDude(context.target);
+return this.game.addMessage('{0} uses {1} on {2} who loses all traits, cannot move via card effects, ' +
+                    'and cannot refuse callouts', context.player, this, chosenTarget);
+},
             handler: context => {
+const chosenTarget = requireDude(context.target);
+const resolvedAbility = requireAbility(context);
+
                 this.abilityContext = context;
-                this.applyAbilityEffect(context.ability, ability => ({
-                    match: context.target,
+                this.applyAbilityEffect(resolvedAbility, ability => ({
+                    match: chosenTarget,
                     effect: [
                         ability.effects.traitBlank,
                         ability.effects.cannotBeMovedViaCardEffects(),
@@ -45,16 +56,16 @@ class FullMoonBrotherhood extends OutfitCard {
                     });
                 };
                 this.game.onceConditional('onCardLeftPlay', { 
-                    condition: event => event.card === context.target 
+                    condition: event => event.card === chosenTarget 
                 }, () => eventHandler());
                 this.game.once('onRoundEnded', () => this.game.removeListener('onCardLeftPlay', eventHandler));
             }
         });
     }
 
-    fmbBonus(player, arg) {
+    fmbBonus(player: Player, arg: string) {
         if(arg === 'draw') {
-            player.drawCardsToHand(2, this.abilityContext);
+            player.drawCardsToHand(2, requireContext(this.abilityContext));
             this.game.addMessage('{0} draws 2 cards thanks to {1}', player, this);
         }
         if(arg === 'gainGR') {
@@ -65,6 +76,5 @@ class FullMoonBrotherhood extends OutfitCard {
     }
 }
 
-FullMoonBrotherhood.code = '18003';
 
-module.exports = FullMoonBrotherhood;
+export = FullMoonBrotherhood;

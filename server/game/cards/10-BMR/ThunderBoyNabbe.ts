@@ -1,8 +1,9 @@
-const DudeCard = require('../../dudecard.js');
-/** @typedef {import('../../AbilityDsl')} AbilityDsl */
+import {requireShootout} from '../../types/cardScripts.js';
+import {requireAbility} from '../../types/cardScripts.js';
+import DudeCard = require('../../dudecard.js');
 
 class ThunderBoyNabbe extends DudeCard {
-    /** @param {AbilityDsl} ability */
+    static code = '18041';
     setupCardAbilities() {
         this.action({
             title: 'Shootout: "Thunder Boy" Nabbe',
@@ -10,7 +11,7 @@ class ThunderBoyNabbe extends DudeCard {
             repeatable: true,
             limit: 1,
             ifCondition: () => {
-                const oppPosse = this.game.shootout.getPosseByPlayer(this.controller.getOpponent());
+                const oppPosse = requireShootout(this.game).getPosseByPlayer(this.game.getPlayers().find(player => player === this.controller.getOpponent()));
                 if(!oppPosse) {
                     return false;
                 }
@@ -23,11 +24,13 @@ class ThunderBoyNabbe extends DudeCard {
                 this.game.addMessage('{0} uses {1} to get {2} bullets and becomes a stud', 
                     context.player, this, this.influence),
             handler: context => {
-                this.applyAbilityEffect(context.ability, ability => ({
+const resolvedAbility = requireAbility(context);
+
+                this.applyAbilityEffect(resolvedAbility, ability => ({
                     match: this,
                     effect: [
                         ability.effects.setAsStud(),
-                        ability.effects.modifyBullets(this.influence)
+                        ability.effects.modifyBullets(Number(this.influence))
                     ]
                 }));
             }
@@ -35,6 +38,5 @@ class ThunderBoyNabbe extends DudeCard {
     }
 }
 
-ThunderBoyNabbe.code = '18041';
 
-module.exports = ThunderBoyNabbe;
+export = ThunderBoyNabbe;

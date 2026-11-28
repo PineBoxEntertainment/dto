@@ -1,3 +1,6 @@
+import AmazingGrace = require('../../../server/game/cards/10-BMR/AmazingGrace.js');
+import FullMoonBrotherhood = require('../../../server/game/cards/10-BMR/FullMoonBrotherhood.js');
+import OnwardChristianSoldiers = require('../../../server/game/cards/08-GT/OnwardChristianSoldiers.js');
 import CominUpRoses = require('../../../server/game/cards/09.1-TCR/CominUpRoses.js');
 import AntoinePeterson = require('../../../server/game/cards/09.2-AGE/AntoinePeterson.js');
 import SiegeOfTheOrphanage = require('../../../server/game/cards/09.2-AGE/SiegeOfTheOrphanage.js');
@@ -30,9 +33,10 @@ import SpellAction = require('../../../server/game/spellaction.js');
 import BackWays = require('../../../server/game/cards/02.1-NTNR/BackWays.js');
 import Forget = require('../../../server/game/cards/02.1-NTNR/Forget.js');
 
-function fixture() {
+function fixture(twoPlayers = false) {
     const game = new Game({id: 'expansion-cards', name: 'Expansion cards', owner: {username: 'Alice'}, players: {
-        Alice: {id: 'alice', user: {username: 'Alice', settings: {}}}
+        Alice: {id: 'alice', user: {username: 'Alice', settings: {}}},
+        ...(twoPlayers ? {Bob: {id: 'bob', user: {username: 'Bob', settings: {}}}} : {})
     }});
     const [player] = game.getPlayers(); player.deck = {outfit: {title: 'Home', wealth: 5, production: 1}}; player.initialise();
     const dude = new DudeCard(player, {type_code: 'dude', title: 'Target', bullets: 2, rank: 4, influence: 1});
@@ -42,6 +46,33 @@ function fixture() {
 }
 
 describe('Converted expansion card continuations', () => {
+    for(const Card of [AmazingGrace, OnwardChristianSoldiers]) {
+        it(`uses the incoming ability when applying ${Card.name} restrictions`, () => {
+            const {game, player, dude} = fixture(true), opponent = game.getPlayers()[1];
+            opponent.deck = {outfit: {title: 'Other home', wealth: 5}}; opponent.initialise();
+            const card = new Card(player, {type_code: 'spell'}), action = card.abilities.actions[0];
+            card.parent = dude; card.location = 'play area'; game.allCards.push(card);
+            if(!(action instanceof SpellAction)) { throw new Error('Expected spell action'); }
+            if(Card === OnwardChristianSoldiers) {
+                game.shootout = new Shootout(game, 'high noon', dude, game.townsquare.locationCard, {isJob: true});
+                game.shootout.leaderPosse.addToPosse(dude);
+            }
+            action.spell.onSuccess(action.createContext(player));
+            const actions = Card === AmazingGrace ? ['decreaseInfluence'] : ['decreaseBullets', 'setAsDraw'];
+            for(const actionType of actions) {
+                expect(dude.allowGameAction(actionType, {player: opponent, ability: {isCardAbility: () => false, playTypePlayed: () => 'noon'}})).toBe(true);
+                expect(dude.allowGameAction(actionType, {player: opponent, ability: {isCardAbility: () => true, playTypePlayed: () => 'noon'}})).toBe(false);
+                expect(dude.allowGameAction(actionType, {player, ability: {isCardAbility: () => true, playTypePlayed: () => 'noon'}})).toBe(true);
+            }
+        });
+    }
+    it('retains Full Moon Brotherhoods resolution context for its deferred draw bonus', () => {
+        const {game, player, dude} = fixture(); const card = new FullMoonBrotherhood(player, {type_code: 'outfit'});
+        const action = card.abilities.actions[0], context = Object.assign(action.createContext(player), {target: dude});
+        const draw = spyOn(player, 'drawCardsToHand').and.stub();
+        action.executeHandler(context); game.continue(); card.fmbBonus(player, 'draw');
+        expect(draw).toHaveBeenCalledWith(2, context);
+    });
     it('retains Comin Up Roses selected card through its deferred suit choice', () => {
         const {game, player} = fixture(); const card = new CominUpRoses(player, {type_code: 'action'}), target = new GoodsCard(player, {type_code: 'goods', rank: 4, suit: 'Clubs'});
         target.location = 'draw hand'; player.drawHand.push(target); game.allCards.push(target, card);

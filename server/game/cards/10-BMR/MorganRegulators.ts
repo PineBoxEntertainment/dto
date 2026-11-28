@@ -1,9 +1,14 @@
-const GenericTracker = require('../../EventTrackers/GenericTracker.js');
-const GameActions = require('../../GameActions/index.js');
-const OutfitCard = require('../../outfitcard.js');
+import {isDudeCard} from '../../types/physicalCards.js';
+import {requireDude, requireAbility} from '../../types/cardScripts.js';
+import type AbilityDsl = require('../../abilitydsl.js');
+import GenericTracker = require('../../EventTrackers/GenericTracker.js');
+import GameActions = require('../../GameActions/index.js');
+import OutfitCard = require('../../outfitcard.js');
 
 class MorganRegulators extends OutfitCard {
-    setupCardAbilities(ability) {
+    static code = '18005';
+    declare tracker: GenericTracker<object>;
+    setupCardAbilities(ability: typeof AbilityDsl) {
         this.tracker = GenericTracker.forRound(this.game, 'onShootoutPhaseStarted');
         this.persistentEffect({
             condition: () => !this.tracker.eventHappened(),
@@ -20,33 +25,35 @@ class MorganRegulators extends OutfitCard {
                 cardCondition: { 
                     location: 'play area', 
                     controller: 'current', 
-                    condition: card => !card.isInTownSquare() 
+                    condition: card => isDudeCard(card) && (!card.isInTownSquare()) 
                 },
                 cardType: ['dude'],
                 gameAction: 'moveDude'
             },
             handler: context => {
-                this.applyAbilityEffect(context.ability, ability => ({
-                    match: context.target,
+const chosenTarget = requireDude(context.target);
+const resolvedAbility = requireAbility(context);
+
+                this.applyAbilityEffect(resolvedAbility, ability => ({
+                    match: chosenTarget,
                     effect: ability.effects.setAsStud()
                 }));
                 this.game.resolveGameAction(GameActions.moveDude({
-                    card: context.target,
+                    card: chosenTarget,
                     targetUuid: this.game.townsquare.uuid
                 }), context);
-                if(context.target.hasHorse() && context.target.booted) {
-                    this.game.resolveGameAction(GameActions.unbootCard({ card: context.target }), context);
+                if(chosenTarget.hasHorse() && chosenTarget.booted) {
+                    this.game.resolveGameAction(GameActions.unbootCard({ card: chosenTarget }), context);
                     this.game.addMessage('{0} uses {1} to move {2} to Town Square, make them a stud and unboots them', 
-                        context.player, this, context.target);
+                        context.player, this, chosenTarget);
                 } else {
                     this.game.addMessage('{0} uses {1} to move {2} to Town Square and make them a stud', 
-                        context.player, this, context.target);
+                        context.player, this, chosenTarget);
                 }
             }
         });
     }
 }
 
-MorganRegulators.code = '18005';
 
-module.exports = MorganRegulators;
+export = MorganRegulators;

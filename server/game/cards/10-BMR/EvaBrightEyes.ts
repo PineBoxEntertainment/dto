@@ -1,15 +1,16 @@
-const DudeCard = require('../../dudecard.js');
-const GameActions = require('../../GameActions/index.js');
-/** @typedef {import('../../AbilityDsl')} AbilityDsl */
+import {requireCard} from '../../types/cardScripts.js';
+import type AbilityDsl = require('../../abilitydsl.js');
+import DudeCard = require('../../dudecard.js');
+import GameActions = require('../../GameActions/index.js');
 
 class EvaBrightEyes extends DudeCard {
-    /** @param {AbilityDsl} ability */
-    setupCardAbilities(ability) {
+    static code = '18011';
+    setupCardAbilities(ability: typeof AbilityDsl) {
         this.persistentEffect({
             match: this,
             effect: ability.effects.cannotCastSpell(this, card => 
-                !card.hasKeyword('spirit') ||
-                !card.hasOneOfKeywords(['sidekick', 'totem']))
+                !requireCard(card).hasKeyword('spirit') ||
+                !requireCard(card).hasOneOfKeywords(['sidekick', 'totem']))
         });
 
         this.action({
@@ -28,6 +29,5 @@ class EvaBrightEyes extends DudeCard {
     }
 }
 
-EvaBrightEyes.code = '18011';
 
-module.exports = EvaBrightEyes;
+export = EvaBrightEyes;
