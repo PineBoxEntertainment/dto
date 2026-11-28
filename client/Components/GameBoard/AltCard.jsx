@@ -52,7 +52,7 @@ class AltCard extends React.Component {
                     { ['character', 'location', 'plot'].includes(this.props.card.type) && <div className={ `card-faction thronesicon thronesicon-${this.props.card.faction} with-background` } /> }
                 </div>
                 <div className='card-text'>
-                    <span className='text-inner' dangerouslySetInnerHTML={ { __html: cardText } } /> { /* eslint-disable-line */ }
+                    <span className='text-inner' dangerouslySetInnerHTML={ { __html: cardText } } />
                     { ['attachment'].includes(this.props.card.type) && <div className='card-name'>{ this.props.card.unique ? <span className='card-unique' /> : null } { this.props.card.name }</div> }
                 </div>
                 { this.props.card.type === 'plot' && <div className='plot-reserve'>{ this.props.card.plotStats.reserve }</div> }

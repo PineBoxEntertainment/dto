@@ -18,7 +18,7 @@ class About extends React.Component {
 
                     <h3>Everyone has a shiny avatar, how do I get one?</h3>
                     <p>This is handled by the good people at <a href='http://gravatar.com' target='_blank'>Gravatar</a>.  Sign up there with the same email address you did there and it should appear on the site after a short while.
-                It will also use the avatar on any site that uses gravatar. </p>
+                        It will also use the avatar on any site that uses gravatar. </p>
 
                     <h3>The artwork on this site is pretty cool, where's that from?</h3>
                     <p>You're right, it is pretty nice isn't it?</p>
@@ -28,7 +28,7 @@ class About extends React.Component {
                     <h3>Can I help?</h3>
                     <p>Sure!  The project is all written in Javascript.  The server is node.js and the client is React.js.  The source code can be found in the&nbsp;
                         <a target='_blank' href='http://github.com/townteki/townsquare'>GitHub Repository</a>.  Check out the code and instructions on there on how to get started and hack away!  See the card implementation
-                status list above to have a look at what needs to be done.  If you want to join the dev discord, or ask any other question, send me a note on here, over at&nbsp;
+                        status list above to have a look at what needs to be done.  If you want to join the dev discord, or ask any other question, send me a note on here, over at&nbsp;
                     </p>
 
                     <h2>Patreon</h2>
@@ -45,7 +45,7 @@ class About extends React.Component {
 
                     <h2>Copyright Information</h2>
                     <p>
-                    Deadlands: The Weird West, and Doomtown Artwork, logos, and the Pinnacle Logo are all &copy; Great White Games, LLC; DBA Pinnacle Entertainment Group and used with permission. Pine Box Entertaiment and the Pinebox logo are &copy; Pine Box Entertainment, LLC 2021.
+                        Deadlands: The Weird West, and Doomtown Artwork, logos, and the Pinnacle Logo are all &copy; Great White Games, LLC; DBA Pinnacle Entertainment Group and used with permission. Pine Box Entertaiment and the Pinebox logo are &copy; Pine Box Entertainment, LLC 2021.
                     </p>
                 </Panel>
             </div>

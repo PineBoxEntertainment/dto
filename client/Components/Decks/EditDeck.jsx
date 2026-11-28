@@ -12,15 +12,11 @@ class EditDeck extends React.Component {
     constructor(props) {
         super(props);
 
-        this.state = {
-        };
+        this.state = props.deck ? { deck: props.deck } : {};
 
         this.onEditDeck = this.onEditDeck.bind(this);
         this.onDeckUpdated = this.onDeckUpdated.bind(this);
 
-        if(props.deck) {
-            this.state.deck = props.deck;
-        }
     }
 
     componentDidMount() {

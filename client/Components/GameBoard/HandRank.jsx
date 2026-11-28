@@ -24,8 +24,8 @@ class HandRank extends React.Component {
         let rankShortName = this.props.handRank.rankShortName;
 
         return (
-            <div className='hand-ranks' style={this.props.style} >
-                <div className='rank'>{(rank > 0) ? rank : ''}{(rankShortName) ? ' - ' + rankShortName : ''}</div>
+            <div className='hand-ranks' style={ this.props.style } >
+                <div className='rank'>{ (rank > 0) ? rank : '' }{ (rankShortName) ? ' - ' + rankShortName : '' }</div>
             </div>
         );
 

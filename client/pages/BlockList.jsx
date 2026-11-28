@@ -111,7 +111,7 @@ class BlockList extends React.Component {
                         <form className='form form-horizontal'>
                             <Panel title='Block list'>
                                 <p>It can sometimes become necessary to prevent someone joining your games, or stop seeing their messages, or both.
-                                Users on this list will not be able to join your games, and you will not see their chat messages or their games.
+                                    Users on this list will not be able to join your games, and you will not see their chat messages or their games.
                                 </p>
 
                                 <div className='form-group'>

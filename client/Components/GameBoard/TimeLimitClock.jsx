@@ -41,7 +41,7 @@ class TimeLimitClock extends React.Component {
                         }
                         let endTime = moment(this.props.timeLimitStartedAt).add(timeLimit, 'seconds');
                         let time = moment.utc(endTime.diff(moment()));
-                        let timeDisplay = undefined;
+                        let timeDisplay;
                         if(time.hours() > 0) {
                             timeDisplay = time.format('HH:mm:ss');
                         } else {

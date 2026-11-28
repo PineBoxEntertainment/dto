@@ -7,7 +7,7 @@ import Modal from '../Site/Modal';
 
 class SelectDeckModal extends React.Component {
     render() {
-        let decks = null;
+        let decks;
 
         if(this.props.loading) {
             decks = <div>Loading decks from the server...</div>;

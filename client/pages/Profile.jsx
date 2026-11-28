@@ -200,7 +200,7 @@ class Profile extends React.Component {
                         <div className='col-sm-12 profile-inner'>
                             <Panel title='Timed Reaction Window'>
                                 <p className='help-block small'>Every time a game event occurs that you could react to with a action card, a timer will count down.  At the end of that timer, the window will automatically pass.
-                                This option controls the duration of the timer.</p>
+                                    This option controls the duration of the timer.</p>
                                 <p className='help-block small'>The timer can be configured to show when you have any actions with React in your deck, or to show every time shootout or resolution abilities are played by opponent (useful if you play cards like A Slight Modification).</p>
                                 <div className='form-group'>
                                     <label className='col-xs-3 control-label'>Reaction timeout</label>

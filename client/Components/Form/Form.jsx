@@ -13,13 +13,14 @@ class Form extends React.Component {
     constructor(props) {
         super(props);
 
-        this.state = {};
+        const initialState = {};
 
         this.onSubmit = this.onSubmit.bind(this);
 
         for(let field of formFields[props.name]) {
-            this.state[field.name] = '';
+            initialState[field.name] = '';
         }
+        this.state = initialState;
     }
 
     componentDidMount() {

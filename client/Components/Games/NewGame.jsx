@@ -188,7 +188,7 @@ class NewGame extends React.Component {
 
     render() {
         let charsLeft = GameNameMaxLength - this.state.gameName.length;
-        let content = [];
+        let content;
 
         if(!this.props.events) {
             return <div>Loading...</div>;

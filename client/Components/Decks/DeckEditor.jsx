@@ -24,7 +24,7 @@ class DeckEditor extends React.Component {
         super(props);
         this.onOnlyUnrestrictedClick = this.onOnlyUnrestrictedClick.bind(this);
 
-        this.state = {
+        const initialState = {
             cardList: '',
             deckName: 'New Deck',
             drawCards: [],
@@ -38,19 +38,20 @@ class DeckEditor extends React.Component {
         };
 
         if(props.deck) {
-            this.state.deckId = props.deck._id;
-            this.state.deckName = props.deck.name;
-            this.state.drawCards = props.deck.drawCards;
-            this.state.outfit = props.deck.outfit;
-            this.state.legend = props.deck.legend;
-            this.state.status = props.deck.status;
+            initialState.deckId = props.deck._id;
+            initialState.deckName = props.deck.name;
+            initialState.drawCards = props.deck.drawCards;
+            initialState.outfit = props.deck.outfit;
+            initialState.legend = props.deck.legend;
+            initialState.status = props.deck.status;
 
             let cardList = '';
             for(const card of props.deck.drawCards) {
                 cardList += this.formatCardListItem(card) + '\n';
             }
-            this.state.cardList = cardList;
+            initialState.cardList = cardList;
         }
+        this.state = initialState;
     }
 
     componentDidMount() {
@@ -150,7 +151,8 @@ class DeckEditor extends React.Component {
     onCardListChange(event) {
         
         let split = event.target.value.split('\n');
-        let { deckName, outfit, legend, drawCards } = this.state;
+        let { deckName, outfit, legend } = this.state;
+        let drawCards;
         let options = { 
             imported: false,
             bbCode: false,

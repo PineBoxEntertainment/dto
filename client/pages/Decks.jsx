@@ -32,7 +32,7 @@ class Decks extends React.Component {
     }
 
     render() {
-        let content = null;
+        let content;
 
         let successPanel = null;
 

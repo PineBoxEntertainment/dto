@@ -73,7 +73,7 @@ class SquishableCardPanel extends React.Component {
     }
 
     getPopup() {
-        let popup = null;
+        let popup;
         let cardList = [];
 
         let listProps = {

@@ -127,7 +127,7 @@ export class GameLocation extends React.Component {
 
     render() {
 
-        let className = '';
+        let className;
 
         if(this.props.className === 'townsquare') {
             className = 'townsquare-wrapper';

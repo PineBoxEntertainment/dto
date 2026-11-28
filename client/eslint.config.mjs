@@ -1,0 +1,63 @@
+import js from '@eslint/js';
+import tseslint from 'typescript-eslint';
+import stylistic from '@stylistic/eslint-plugin';
+import react from '@eslint-react/eslint-plugin';
+import hooks from 'eslint-plugin-react-hooks';
+import globals from 'globals';
+
+export default [
+    { ignores: ['node_modules/**', 'dist/**', 'out/**', 'coverage/**', 'playwright-report/**', 'test-results/**'] },
+    {
+        files: ['**/*.{js,jsx,cjs,mjs}'],
+        languageOptions: {
+            parser: tseslint.parser,
+            ecmaVersion: 2022,
+            sourceType: 'module',
+            parserOptions: { ecmaFeatures: { jsx: true } },
+            globals: globals.browser
+        },
+        plugins: { '@stylistic': stylistic, '@eslint-react': react, 'react-hooks': hooks },
+        settings: { 'react-x': { version: '16.14.0' } },
+        rules: {
+            ...js.configs.recommended.rules,
+            eqeqeq: ['error', 'always'],
+            curly: ['error', 'all'],
+            'no-else-return': 'error',
+            'no-extra-bind': 'error',
+            'no-useless-concat': 'error',
+            'no-useless-constructor': 'error',
+            'no-unused-vars': ['error', { args: 'after-used', caughtErrors: 'none' }],
+            '@stylistic/indent': ['error', 4, { SwitchCase: 1 }],
+            '@stylistic/quotes': ['error', 'single', { avoidEscape: true }],
+            '@stylistic/brace-style': ['error', '1tbs'],
+            '@stylistic/no-multi-spaces': 'error',
+            '@stylistic/array-bracket-spacing': ['error', 'never'],
+            '@stylistic/block-spacing': ['error', 'always'],
+            '@stylistic/comma-dangle': ['error', 'never'],
+            '@stylistic/space-before-blocks': 'error',
+            '@stylistic/space-in-parens': ['error', 'never'],
+            '@stylistic/space-infix-ops': 'error',
+            '@stylistic/no-multiple-empty-lines': ['error', { max: 1 }],
+            '@stylistic/eol-last': 'error',
+            '@stylistic/semi': ['error', 'always'],
+            '@stylistic/keyword-spacing': ['error', {
+                overrides: { if: { after: false }, for: { after: false }, while: { after: false },
+                    switch: { after: false }, catch: { after: false } }
+            }],
+            '@stylistic/jsx-quotes': ['error', 'prefer-single'],
+            '@stylistic/jsx-curly-spacing': ['error', { when: 'always', children: true }],
+            '@eslint-react/no-direct-mutation-state': 'error',
+            '@eslint-react/no-duplicate-key': 'error',
+            '@eslint-react/dom-no-unknown-property': 'error',
+            '@eslint-react/dom-no-dangerously-set-innerhtml-with-children': 'error',
+            'react-hooks/rules-of-hooks': 'error'
+        }
+    },
+    {
+        files: ['*.config.{js,cjs,mjs}', 'webpack.*.js', 'OctoWebpackPlugin.js', 'tools/**/*.{js,cjs,mjs}', 'features/**/*.js'],
+        languageOptions: { sourceType: 'commonjs', globals: globals.node }
+    },
+    { files: ['**/*.mjs'], languageOptions: { sourceType: 'module' } },
+    { files: ['**/*.test.{js,jsx}', 'setupTests.js'], languageOptions: { globals: globals.jest } },
+    { files: ['index*.jsx', 'configureStore*.js', 'version.js'], languageOptions: { globals: { module: 'readonly', require: 'readonly', process: 'readonly' } } }
+];
