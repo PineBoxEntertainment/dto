@@ -3,7 +3,7 @@ const fs = require('fs');
 const path = require('path');
 const assert = require('assert');
 
-function packageRuntime(clientDirectory) {
+function packageRuntime(clientDirectory, assetsDirectory) {
     const root = fs.realpathSync(path.resolve(__dirname, '..'));
     const output = path.join(root, '.release');
     if(path.dirname(output) !== root || (fs.existsSync(output) && fs.lstatSync(output).isSymbolicLink())) {
@@ -21,6 +21,14 @@ function packageRuntime(clientDirectory) {
     const readMetadata = filename => JSON.parse(fs.readFileSync(filename, 'utf8'));
     assert.deepStrictEqual(readMetadata(path.join(client, 'server-version.json')), readMetadata(path.join(root, 'dist/version.json')),
         'Client release does not match the compiled server; rebuild the client with matching server metadata');
+    const assets = assetsDirectory ? path.resolve(assetsDirectory) :
+        (clientDirectory ? path.resolve(client, '..', 'assets') : client);
+    for(const filename of ['img/cards/cardback.jpg', 'img/icons/ghostrock.png']) {
+        if(!fs.existsSync(path.join(assets, filename))) {
+            throw new Error('Missing client static asset: ' + filename +
+                '; supply the client assets directory as the second argument, or populate public/ with the build and static assets');
+        }
+    }
     fs.rmSync(output, { recursive: true, force: true });
     fs.mkdirSync(output);
     const copy = (source, destination) => fs.cpSync(source, destination, {
@@ -33,6 +41,7 @@ function packageRuntime(clientDirectory) {
     copy(path.join(root, 'dtdb-data'), path.join(output, 'dtdb-data'));
     fs.mkdirSync(path.join(output, 'config'));
     copy(path.join(root, 'config/default.json5'), path.join(output, 'config/default.json5'));
+    copy(assets, path.join(output, 'public'));
     if(fs.existsSync(path.join(root, 'public'))) {
         copy(path.join(root, 'public'), path.join(output, 'public'));
     }
@@ -49,7 +58,7 @@ function packageRuntime(clientDirectory) {
     return output;
 }
 if(require.main === module) {
-    console.info('Prepared local runtime at ' + packageRuntime(process.argv[2]));
+    console.info('Prepared local runtime at ' + packageRuntime(process.argv[2], process.argv[3]));
 }
 
 module.exports = { packageRuntime };
