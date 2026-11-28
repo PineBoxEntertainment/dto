@@ -2,7 +2,7 @@ import AbilityUsage = require('./abilityusage.js');
 import PlayingTypes = require('./Constants/PlayingTypes.js');
 import LegacyCosts = require('./costs.js');
 import EventRegistrar = require('./eventregistrar.js');
-import LegacyHandlerGameActionWrapper = require('./GameActions/HandlerGameActionWrapper.js');
+import HandlerGameActionWrapper = require('./GameActions/HandlerGameActionWrapper.js');
 import PlayTypeAbility = require('./playTypeAbility.js');
 
 import type {AbilityCost, AbilityGameAction} from './types/abilityDefinitions.js';
@@ -10,7 +10,6 @@ import type {ActionCard, ActionPlayer, SelfActionPlayer, ActionGame, CardActionC
 
 // Restrict unchecked factories until costs and GameActions are converted.
 const Costs: {playAction<Context>(): AbilityCost<Context>[]} = LegacyCosts;
-const HandlerGameActionWrapper: new <Context>(properties: {handler: (context: Context) => unknown}) => AbilityGameAction<Context> = LegacyHandlerGameActionWrapper;
 
 const CardTypesForShootout = ['dude', 'goods', 'spell'];
 

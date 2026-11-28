@@ -3,8 +3,8 @@ import AbilityChoosePlayerDefinition = require('./AbilityChoosePlayerDefinition.
 import AbilityUsage = require('./abilityusage.js');
 import AbilityMessage = require('./AbilityMessage.js');
 import AbilityTarget = require('./AbilityTarget.js');
-import LegacyChooseGameAction = require('./GameActions/ChooseGameAction.js');
-import LegacyHandlerGameActionWrapper = require('./GameActions/HandlerGameActionWrapper.js');
+import ChooseGameAction = require('./GameActions/ChooseGameAction.js');
+import HandlerGameActionWrapper = require('./GameActions/HandlerGameActionWrapper.js');
 import BaseCardSelector = require('./CardSelectors/BaseCardSelector.js');
 import type { SelectableCard } from './types/selectors.js';
 import type { ChoosingPlayer } from './types/prompts.js';
@@ -13,11 +13,6 @@ import type { AbilityPlayType, AbilityCancelReason } from './types/resolution.js
 import type { AbilityDefinitionContext, AbilityDefinitionProperties, AbilityCost, AbilityGameAction,
     AbilityOptions, RedirectTargetProperties } from './types/abilityDefinitions.js';
 
-// Restrict the unchecked action constructors to their actual capability surface
-// until the GameActions subsystem is converted. Typed callers cannot pass an
-// untyped handler or obtain an untyped action through these adapters.
-const ChooseGameAction: new <Context>(choices: Record<string, (context: Context) => unknown>) => AbilityGameAction<Context> = LegacyChooseGameAction;
-const HandlerGameActionWrapper: new <Context>(properties: {handler: (context: Context) => unknown}) => AbilityGameAction<Context> = LegacyHandlerGameActionWrapper;
 const {flatMap} = ArrayHelpers;
 
 /**

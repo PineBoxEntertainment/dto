@@ -14,7 +14,7 @@ import Event = require('../event.js');
  * module.exports = new PlaceCard();
  * ```
  */
-class GameAction<Properties extends ActionProperties = ActionProperties> {
+class GameAction<Properties extends object = ActionProperties> {
     name: GameActionName | undefined;
     constructor(name?: GameActionName) {
         this.name = name;
@@ -26,7 +26,7 @@ class GameAction<Properties extends ActionProperties = ActionProperties> {
      *
      * @param {*} props
      */
-    allow(props: Properties) {
+    allow(props: Properties & ActionProperties) {
         return this.canChangeGameState(props) && (!this.isImmune(props) || !!props.force);
     }
 
@@ -37,7 +37,7 @@ class GameAction<Properties extends ActionProperties = ActionProperties> {
      *
      * @param {*} props
      */
-    canChangeGameState(_props: Properties): unknown {
+    canChangeGameState(_props: Properties & ActionProperties): unknown {
         return true;
     }
 
@@ -46,7 +46,7 @@ class GameAction<Properties extends ActionProperties = ActionProperties> {
      *
      * @param {*} props
      */
-    isImmune(props: Properties) {
+    isImmune(props: Properties & ActionProperties) {
         let { card, context, options } = props;
         return !!card && !card.allowGameAction(this.name, context, options);
     }
@@ -55,7 +55,7 @@ class GameAction<Properties extends ActionProperties = ActionProperties> {
      * Creates an event object related to the triggering condition for the
      * action being applied. Inheritors must override.
      */
-    createEvent(_props: Properties): EventNode {
+    createEvent(_props: Properties & ActionProperties): EventNode {
         throw new Error('abstract method `createEvent`');
     }
 

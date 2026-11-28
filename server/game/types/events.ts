@@ -50,6 +50,8 @@ export interface EventPayloads<Card = unknown, Player = unknown, Context = unkno
     onTokenPlaced: { card: Card; token: string; amount: number };
     onCardRemovedFromGame: { player: Player; card: Card; cardStateWhenRemoved?: unknown };
     onCardReturnedToHand: { card: Card; cardStateWhenReturned?: unknown };
+    onChoose: object;
+    __PLACEHOLDER_EVENT__: object;
 }
 export type KnownEventName = keyof EventPayloads;
 export type TriggeredAbilityType = 'traitbeforereaction' | 'beforereaction' | 'traitreaction' | 'reaction';

@@ -1,7 +1,7 @@
 import BaseAbility = require('./baseability.js');
 import PlayingTypes = require('./Constants/PlayingTypes.js');
 import LegacyCosts = require('./costs.js');
-import LegacyHandlerGameActionWrapper = require('./GameActions/HandlerGameActionWrapper.js');
+import HandlerGameActionWrapper = require('./GameActions/HandlerGameActionWrapper.js');
 import TriggeredAbilityContext = require('./TriggeredAbilityContext.js');
 import type { AbilityCost, AbilityGameAction } from './types/abilityDefinitions.js';
 import type { TriggeredAbilityType } from './types/events.js';
@@ -11,7 +11,6 @@ import type { AbilityTriggerEvent, HandlerReplacingEvent, ReactionCard, Reaction
 // Restrict these unchecked factories to the capabilities this class consumes.
 // Their implementations will be converted with costs and GameActions.
 const Costs: {playAction<Context>(): AbilityCost<Context>[]} = LegacyCosts;
-const HandlerGameActionWrapper: new <Context>(properties: {handler: (context: Context) => unknown}) => AbilityGameAction<Context> = LegacyHandlerGameActionWrapper;
 
 class TriggeredAbility<Card extends ReactionCard<Player> = ReactionCard,
     Player extends SelfReactionPlayer<Card, Player> = ReactionPlayer<Card>,
