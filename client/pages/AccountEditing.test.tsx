@@ -31,8 +31,8 @@ test('profile initializes late user settings and edits a copied timer preference
     expect(user.settings.timerSettings?.actions).toBe(true);
     jest.mocked($.ajax).mockResolvedValueOnce({ success: true, user: { ...user, email: 'changed@example.test' }, token: 'new' });
     await userEvent.setup().click(screen.getByRole('button', { name: 'Submit profile' }));
-    const body = JSON.parse(String(jest.mocked($.ajax).mock.calls[0][1]?.data));
-    expect(body.data.settings.timerSettings.actions).toBe(false);
+    const body: unknown = JSON.parse(String(jest.mocked($.ajax).mock.calls[0][1]?.data));
+    expect(body).toMatchObject({ data: { settings: { timerSettings: { actions: false } } } });
 });
 
 test('user administration saves edited permissions without mutating the cached user', async () => {
@@ -45,7 +45,7 @@ test('user administration saves edited permissions without mutating the cached u
     await userEvent.setup().click(screen.getByRole('checkbox', { name: 'News Editor' }));
     jest.mocked($.ajax).mockResolvedValueOnce({ success: true });
     await userEvent.setup().click(screen.getByRole('button', { name: 'Save' }));
-    const body = JSON.parse(String(jest.mocked($.ajax).mock.calls[0][1]?.data));
-    expect(body.userToChange.permissions.canEditNews).toBe(true);
+    const body: unknown = JSON.parse(String(jest.mocked($.ajax).mock.calls[0][1]?.data));
+    expect(body).toMatchObject({ userToChange: { permissions: { canEditNews: true } } });
     expect(store.getState().admin.currentUser?.permissions.canEditNews).toBe(false);
 });

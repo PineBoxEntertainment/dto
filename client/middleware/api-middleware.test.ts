@@ -3,7 +3,7 @@ import { applyMiddleware, createStore } from 'redux';
 import type { Store } from 'redux';
 import type { RootState } from '../reducers';
 import type { AppAction } from '../reducers/actions';
-import { thunk } from 'redux-thunk';
+import { withExtraArgument } from 'redux-thunk';
 import rootReducer from '../reducers';
 import callAPI from './api-middleware';
 import { loginAccount } from '../ReduxActions/account';
@@ -23,9 +23,9 @@ const user: UserDetails = { username: 'alice', email: 'alice@example.test', sett
 const refreshToken = { id: 'refresh-id', username: 'alice', token: 'refresh-secret' };
 
 function setup() {
-    const store: Store<RootState, AppAction> = createStore(rootReducer, applyMiddleware(thunk, callAPI));
+    const store: Store<RootState, AppAction> = createStore(rootReducer, applyMiddleware(withExtraArgument<RootState, AppAction>(), callAPI));
     store.dispatch({ type: 'SET_AUTH_TOKENS', token: 'old', refreshToken });
-    // Redux 4's store declaration doesn't infer middleware dispatch extensions.
+    // The base store declaration doesn't infer middleware dispatch extensions.
     const dispatch = store.dispatch as AppDispatch;
     return { store, dispatch };
 }

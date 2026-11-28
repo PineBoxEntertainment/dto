@@ -28,7 +28,8 @@ class Events<Shape extends object> {
     fire<Event extends keyof Shape>(event: Event, ...args: Shape[Event] extends (...args: infer Args) => void ? Args : never) {
         for(const handler of this.listeners.get(event) || []) {
             if(typeof handler === 'function') {
-                handler(...args);
+                // Stored callbacks are paired with this event by on().
+                (handler as (...arguments_: unknown[]) => void)(...args);
             }
         }
     }

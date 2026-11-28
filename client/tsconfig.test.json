@@ -1,9 +1,33 @@
 {
   "extends": "./tsconfig.base.json",
   "compilerOptions": {
-    "lib": ["ES2022", "DOM", "DOM.Iterable"],
-    "types": ["react", "react-dom", "jest", "@testing-library/jest-dom"]
+    "lib": [
+      "ES2022",
+      "DOM",
+      "DOM.Iterable"
+    ],
+    "types": [
+      "react",
+      "react-dom",
+      "jest",
+      "@testing-library/jest-dom"
+    ]
   },
-  "include": ["Components/**/*.test.js", "Components/**/*.test.jsx", "Components/**/*.test.ts", "Components/**/*.test.tsx", "pages/**/*.test.tsx", "*.test.tsx", "contracts/**/*.test.ts", "reducers/**/*.test.ts", "middleware/**/*.test.ts", "ReduxActions/**/*.test.ts", "types/**/*.d.ts", "setupTests.js"],
-  "exclude": ["node_modules", "dist", "out"]
+  "include": [
+    "Components/**/*.test.ts",
+    "Components/**/*.test.tsx",
+    "pages/**/*.test.tsx",
+    "*.test.tsx",
+    "contracts/**/*.test.ts",
+    "reducers/**/*.test.ts",
+    "middleware/**/*.test.ts",
+    "ReduxActions/**/*.test.ts",
+    "types/**/*.d.ts",
+    "setupTests.ts"
+  ],
+  "exclude": [
+    "node_modules",
+    "dist",
+    "out"
+  ]
 }

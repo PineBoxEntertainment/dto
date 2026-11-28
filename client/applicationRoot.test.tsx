@@ -67,7 +67,7 @@ test('uncaught root rendering failures reach the production reporter once in Rea
     try {
         flushSync(() => renderApplication(<Broken />, productionRootOptions));
         expect(Raven.captureException).toHaveBeenCalledTimes(1);
-        expect(Raven.captureException).toHaveBeenCalledWith(error, { extra: expect.objectContaining({ componentStack: expect.any(String) }) });
+        expect(Raven.captureException).toHaveBeenCalledWith(error, { extra: expect.objectContaining({ componentStack: expect.any(String) as unknown }) as unknown });
         expect(consoleError).toHaveBeenCalledWith(error);
     } finally {
         consoleError.mockRestore();

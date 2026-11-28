@@ -7,7 +7,7 @@ import DiscordEmbed from '../Lobby/DiscordEmbed';
 
 test('typeahead selects the original typed object and its current ref clears input', async () => {
     const option = { username: 'Alice' };
-    const change = jest.fn();
+    const change = jest.fn<void, [{ username: string }[]]>();
     const ref = React.createRef<Typeahead<typeof option>>();
     render(<Typeahead ref={ ref } id='typed-option' label='User' options={ [option] } labelKey='username' onChange={ change } />);
     await userEvent.setup().type(screen.getByRole('combobox', { name: 'User' }), 'Ali');

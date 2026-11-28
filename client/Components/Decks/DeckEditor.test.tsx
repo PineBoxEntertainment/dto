@@ -12,7 +12,7 @@ test('deck editing retains its saved ID, updates name, and aggregates duplicate 
     const store = createAppStore();
     store.dispatch({ type: 'RECEIVE_CARDS', response: { cards: { '01002': outfit, one: dude } } });
     store.dispatch({ type: 'RECEIVE_PACKS', response: { packs: [{ code: 'core', name: 'Core Set', available: '2014-01-01' }] } });
-    const save = jest.fn();
+    const save = jest.fn<void, [import('../../reducers/state').EditableDeck]>();
     const deck = { _id: 'existing', name: 'Before', outfit, drawCards: [] };
     render(<Provider store={ store }><DeckEditor deck={ deck } onDeckSave={ save } /></Provider>);
     fireEvent.change(screen.getByLabelText('Deck Name'), { target: { value: 'After' } });

@@ -13,7 +13,7 @@ test('render failure is reported and changing the route recovers the boundary', 
         const { rerender } = render(<ErrorBoundary errorPath='/broken' message='Please return'><Broken /></ErrorBoundary>);
         expect(screen.getByText('Please return')).toBeVisible();
         expect(Raven.captureException).toHaveBeenCalledTimes(1);
-        expect(Raven.captureException).toHaveBeenCalledWith(expect.any(Error), expect.objectContaining({ extra: expect.any(Object) }));
+        expect(Raven.captureException).toHaveBeenCalledWith(expect.any(Error), expect.objectContaining({ extra: expect.any(Object) as unknown }));
         rerender(<ErrorBoundary errorPath='/recovered'><p>Recovered page</p></ErrorBoundary>);
         expect(screen.getByText('Recovered page')).toBeVisible();
     } finally {

@@ -25,7 +25,7 @@ test('late profile values initialize untouched fields while keeping an intention
 });
 
 test('registration submits an explicit boolean and preserves a user-unchecked initial checkbox', async () => {
-    const submit = jest.fn();
+    const submit = jest.fn<void, [import('./values').FormValues['register']]>();
     const { rerender } = render(<Form name='register' initialValues={ { enableGravatar: true } } onSubmit={ submit } />);
     const checkbox = screen.getByRole('checkbox');
     await userEvent.setup().click(checkbox);
@@ -41,7 +41,7 @@ test('validation belongs to the mounted form and is destroyed on unmount', () =>
     const forms = [...document.querySelectorAll('form')];
     expect($.validator.unobtrusive.parse).toHaveBeenCalledWith(forms[0]);
     expect($.validator.unobtrusive.parse).toHaveBeenCalledWith(forms[1]);
-    const validator = jest.mocked($).mock.results.at(-1)?.value.validate();
+    const validator = $(forms[1]).validate();
     first.unmount(); second.unmount();
     expect(validator?.destroy).toHaveBeenCalled();
 });
@@ -49,7 +49,7 @@ test('validation belongs to the mounted form and is destroyed on unmount', () =>
 test('invalid form validation blocks submission', () => {
     const submit = jest.fn();
     const { container } = render(<Form name='login' onSubmit={ submit } />);
-    const jquery = jest.mocked($).mock.results.at(-1)?.value;
+    const jquery = $(container.querySelector('form')!);
     jest.mocked(jquery.valid).mockReturnValueOnce(false);
     fireEvent.submit(container.querySelector('form')!);
     expect(submit).not.toHaveBeenCalled();

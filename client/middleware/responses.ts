@@ -107,7 +107,7 @@ function normalizeDeck(value: unknown): unknown {
     }
     return {...value, outfit:normalizeDeckReference(value.outfit),
         ...(value.legend === undefined ? {} : {legend:normalizeDeckReference(value.legend)}),
-        drawCards:Array.isArray(value.drawCards) ? value.drawCards.map(entry => isRecord(entry) ? {...entry,card:normalizeDeckReference(entry.card)} : entry) : value.drawCards};
+        drawCards:Array.isArray(value.drawCards) ? value.drawCards.map((entry: unknown) => isRecord(entry) ? {...entry,card:normalizeDeckReference(entry.card)} : entry) : value.drawCards};
 }
 export function decodeSuccess<Type extends keyof SuccessPayloads>(type: Type, response: unknown): SuccessAction | undefined {
     // Historical standalone deck references contain numeric quantity strings.

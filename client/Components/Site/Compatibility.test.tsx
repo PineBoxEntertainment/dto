@@ -26,7 +26,7 @@ test('notifications suppress duplicates, expire errors, and require explicit con
     expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument();
 });
 test('range control forwards the numeric slider value through the existing change boundary', () => {
-    const change = jest.fn();
+    const change = jest.fn<void, [string]>();
     render(<Range value={ 5 } min={ 0 } max={ 10 } step={ 1 } slideStop={ event => change(event.currentTarget.value) } />);
     fireEvent.change(screen.getByRole('slider', { name: 'Reaction timeout' }), { target: { value: '7' } });
     expect(change).toHaveBeenCalledWith('7');

@@ -7,7 +7,7 @@ const card: CardData = { code: 'one', title: 'A Dude', type: 'Dude', type_code: 
 const packs = [{ code: 'core', name: 'Core Set', available: '2014-01-01' }];
 
 test('event editing uses server card titles/pack codes and saves the current name without mutating incoming lists', () => {
-    const onEventSave = jest.fn();
+    const onEventSave = jest.fn<void, [import('../../contracts/api').EventWrite]>();
     const event = { _id: 'event', name: 'Before', restricted: ['one'], banned: [] };
     Object.freeze(event.restricted);
     render(<EventEditor cards={ { one: card } } packs={ packs } event={ event } navigate={ jest.fn() } onEventSave={ onEventSave } />);
@@ -19,7 +19,7 @@ test('event editing uses server card titles/pack codes and saves the current nam
 });
 
 test('new events save card codes parsed from card titles instead of missing legacy fields', () => {
-    const onEventSave = jest.fn();
+    const onEventSave = jest.fn<void, [import('../../contracts/api').EventWrite]>();
     const { container } = render(<EventEditor cards={ { one: card } } packs={ packs } navigate={ jest.fn() } onEventSave={ onEventSave } />);
     fireEvent.change(container.querySelector('textarea')!, { target: { value: 'A Dude (Core Set)' } });
     fireEvent.click(screen.getByRole('button', { name: 'Save' }));

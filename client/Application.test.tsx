@@ -24,7 +24,7 @@ import $ from 'jquery';
 test('replayed application mounts remove their exact AJAX listener and reject malformed persisted tokens', () => {
     localStorage.setItem('token','token');localStorage.setItem('refreshToken','{"token":123}');
     const store = createAppStore();const {unmount} = render(<StrictMode><Provider store={ store }><Application/></Provider></StrictMode>);
-    const adapter = $ as typeof $ & {handlers:Set<unknown>;api:{on:jest.Mock;off:jest.Mock}};
+    const adapter = $ as typeof $ & {handlers:Set<unknown>;api:{on:jest.Mock<unknown, [string, unknown]>;off:jest.Mock<unknown, [string, unknown]>}};
     expect(adapter.handlers.size).toBe(1);expect(actions.authenticate).not.toHaveBeenCalled();
     unmount();expect(adapter.handlers.size).toBe(0);expect(adapter.api.off.mock.calls[0][1]).toBe(adapter.api.on.mock.calls[0][1]);
     localStorage.clear();

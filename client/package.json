@@ -23,12 +23,14 @@
     "typecheck": "node tools/check-types.mts",
     "test:types": "node --test tools/typecheck.test.cjs",
     "test:contracts:server": "node --test tools/contracts.test.cjs",
-    "pretest": "node tools/check-types.mts"
+    "pretest": "node tools/check-types.mts",
+    "check:source": "node tools/check-source.mts",
+    "test:tooling": "node --max-old-space-size=3072 --test --test-timeout=60000 tools/source.test.cjs tools/typecheck.test.cjs tools/contracts.test.cjs tools/sync-version.test.cjs"
   },
   "jest": {
     "testEnvironment": "jsdom",
     "setupFilesAfterEnv": [
-      "./setupTests.js"
+      "./setupTests.ts"
     ],
     "testMatch": [
       "<rootDir>/**/*.test.[jt]s?(x)"

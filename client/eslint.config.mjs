@@ -61,6 +61,20 @@ export default [
     ...tseslint.configs.recommended.map(config => ({ ...config, files: ['**/*.{ts,tsx,mts,cts}'] })),
     { files: ['**/*.{ts,tsx,mts,cts}'], rules: { 'no-undef': 'off', 'no-unused-vars': 'off',
         '@typescript-eslint/no-unused-vars': ['error', { args: 'after-used', caughtErrors: 'none' }] } },
-    { files: ['**/*.test.{js,jsx,ts,tsx}', 'setupTests.js'], languageOptions: { globals: globals.jest } },
-    { files: ['index*.jsx', 'configureStore*.js', 'version.js'], languageOptions: { globals: { module: 'readonly', require: 'readonly', process: 'readonly' } } }
+    {
+        files: ['**/*.{ts,tsx,mts,cts}'],
+        languageOptions: { parserOptions: {
+            project: ['tsconfig.json', 'tsconfig.test.json', 'tsconfig.tools.json'],
+            tsconfigRootDir: import.meta.dirname
+        } },
+        rules: {
+            '@typescript-eslint/no-unsafe-assignment': 'error',
+            '@typescript-eslint/no-unsafe-call': 'error',
+            '@typescript-eslint/no-unsafe-member-access': 'error',
+            '@typescript-eslint/no-unsafe-return': 'error',
+            '@typescript-eslint/no-unsafe-argument': 'error',
+            '@typescript-eslint/await-thenable': 'error'
+        }
+    },
+    { files: ['**/*.test.{js,jsx,ts,tsx}', 'setupTests.ts'], languageOptions: { globals: globals.jest } }
 ];
