@@ -43,7 +43,7 @@ class DrawCard extends BaseCard {
     controlDeterminator: string | undefined;
     declare isBeingRemoved?: boolean;
     attachmentLimits: AttachmentLimit[];
-    actionPlacementLocation: import('./types/gameActions.js').CardLocation;
+    actionPlacementLocation: import('./types/gameActions.js').CardLocation | null;
     declare entersPlayBooted?: boolean;
     declare traded?: boolean;
     options: ReferenceConditionalSetProperty<unknown, CardFlag>;

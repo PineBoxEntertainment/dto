@@ -11,8 +11,8 @@ export type AbilityCancelReason = 'ifCondition' | 'abilityCancel';
 export interface CostResolution { resolved: boolean; value?: unknown }
 export interface ResolverCard<Card = unknown> extends PromptSource {
     location?: string;
-    actionPlacementLocation?: string;
-    owner: { moveCard(card: Card, location?: string): unknown; handlePulledCard(card: Card): unknown };
+    actionPlacementLocation?: string | null;
+    owner: { moveCard(card: Card, location?: string | null): unknown; handlePulledCard(card: Card): unknown };
     getType(): string | undefined;
     createSnapshot(): unknown;
     hasKeyword(keyword: string): boolean;

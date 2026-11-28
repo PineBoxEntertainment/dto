@@ -9,6 +9,8 @@ import type {PullInfo} from './techniques.js';
 
 export type ScriptContext = CardActionContext<DrawCard | TownsquareCard, Player, Game, string, DrawCard>;
 export type DudeScriptContext = ScriptContext & {target: DudeCard};
+export type ScriptReactionContext<Event extends import('./triggeredAbilities.js').AbilityTriggerEvent & Partial<import('./triggeredAbilities.js').HandlerReplacingEvent<Event>>> =
+    import('./triggeredAbilities.js').ReactionContext<DrawCard | TownsquareCard, Player, Game, Event, string, DrawCard>;
 // Player option predicates receive unknown contexts, including framework actions.
 export function incomingPlayType(context: unknown): string | undefined {
     if(typeof context !== 'object' || context === null || !('ability' in context)) { return undefined; }

@@ -1,4 +1,11 @@
 import AmazingGrace = require('../../../server/game/cards/10-BMR/AmazingGrace.js');
+import AnalyticalCognisizer = require('../../../server/game/cards/12-2T2D/AnalyticalCognisizer.js');
+import CurseOfFailure = require('../../../server/game/cards/12-2T2D/CurseOfFailure.js');
+import JobAction = require('../../../server/game/jobaction.js');
+import Geronimo = require('../../../server/game/cards/12-2T2D/Geronimo.js');
+import Skinwalker = require('../../../server/game/cards/12-2T2D/Skinwalker.js');
+import TontonMacoute = require('../../../server/game/cards/12-2T2D/TontonMacoute.js');
+import YingSsiChiehTang = require('../../../server/game/cards/12-2T2D/YingSsiChiehTang.js');
 import Censure = require('../../../server/game/cards/11-TCaR/Censure.js');
 import DecimatorArray = require('../../../server/game/cards/11-TCaR/DecimatorArray.js');
 import HellstrommePlant9 = require('../../../server/game/cards/11-TCaR/HellstrommePlant9.js');
@@ -53,7 +60,81 @@ function fixture(twoPlayers = false) {
     return {game, player, dude};
 }
 
+function shootoutFixture() {
+    const state = fixture(true), {game, player, dude} = state, opponent = game.getPlayers()[1];
+    opponent.deck = {outfit: {title: 'Other home', wealth: 5}}; opponent.initialise();
+    const opposingDude = new DudeCard(opponent, {type_code: 'dude', bullets: 3});
+    opposingDude.location = 'play area'; opposingDude.gamelocation = dude.gamelocation;
+    opponent.cardsInPlay.push(opposingDude); game.allCards.push(opposingDude);
+    const shootout = new Shootout(game, 'high noon', dude, opposingDude, {isSimulation: true}); game.shootout = shootout;
+    shootout.leaderPosse.addToPosse(dude); shootout.opposingPosse?.addToPosse(opposingDude);
+    return {...state, opponent, opposingDude, shootout};
+}
+
 describe('Converted expansion card continuations', () => {
+    it('Tough preserves Curse of Failures attachment and framework discard eligibility', () => {
+        const {game, player, dude, opposingDude} = shootoutFixture(); const card = new CurseOfFailure(player, {type_code: 'action', keywords: 'Condition'});
+        card.location = 'being played'; game.allCards.push(card);
+        const action = card.abilities.actions[0]; if(!(action instanceof JobAction)) { throw new Error('Expected Curse job'); }
+        const context = action.createContext(player); action.onSuccess({mark: opposingDude, leader: dude}, context); game.continue();
+        expect(card.parent).toBe(opposingDude); expect(opposingDude.attachments).toContain(card);
+        expect(card.allowGameAction('discard', {player})).toBe(true);
+        expect(card.allowGameAction('discard', {player, ability: action})).toBe(false);
+        game.emit('onCardAbilityResolved', new Event('onCardAbilityResolved', {ability: action, context}).withPayload());
+        expect(card.actionPlacementLocation).toBe('discard pile'); expect(card.parent).toBe(opposingDude);
+    });
+    it('Tough preserves Analytical Cognisizers exclusion of the pulling gadget from its discard cost', () => {
+        const {game, player, dude} = fixture(); const card = new AnalyticalCognisizer(player, {type_code: 'goods'});
+        const gadget = new GoodsCard(player, {type_code: 'goods', keywords: 'Gadget'}), other = new GoodsCard(player, {type_code: 'goods'});
+        card.location = 'play area'; card.parent = dude; gadget.location = 'hand'; other.location = 'draw deck';
+        player.hand.push(gadget); game.allCards.push(card, gadget, other);
+        const event = new Event('onCardPulled', {card: gadget, value: 4, suit: 'Spades', props: {player, pullingDude: dude, source: gadget}}).withPayload();
+        const reaction = card.abilities.reactions[1], context = reaction.createContext(event)[0];
+        expect(reaction.cost[1].canPay(context)).toBe(false);
+        other.location = 'hand'; player.hand.push(other); expect(reaction.cost[1].canPay(context)).toBe(true);
+    });
+    it('awards Geronimos player ghost rock when there is no optional attachment target', () => {
+        const {game, player} = fixture(); const card = new Geronimo(player, {type_code: 'dude'});
+        card.location = 'play area'; card.gamelocation = 'townsquare';
+        const action = card.abilities.actions.find(action => action.title === 'Noon: Geronimo');
+        if(!action) { throw new Error('Expected Geronimo action'); }
+        const before = player.ghostrock; action.executeHandler(action.createContext(player)); game.continue();
+        expect(player.ghostrock).toBe(before + 1);
+    });
+    it('honors Skinwalkers card-effect boot restriction through its deferred attachment choice', () => {
+        const {game, player, opponent, opposingDude} = shootoutFixture();
+        const card = new Skinwalker(player, {type_code: 'dude'}), attachment = new GoodsCard(opponent, {type_code: 'goods'});
+        card.location = attachment.location = 'play area'; attachment.parent = opposingDude; opposingDude.attachments.push(attachment);
+        game.allCards.push(card, attachment);
+        const action = card.abilities.actions.find(action => action.title === 'Skinwalker');
+        if(!action) { throw new Error('Expected Skinwalker action'); }
+        card.applyAbilityEffect(action, ability => ({match: attachment, effect: ability.effects.cannotBeBooted('opponent', context => context.source === card)}));
+        spyOn(game, 'promptWithMenu').and.stub();
+        spyOn(action, 'selectAnotherTarget').and.callFake((selectedPlayer: Player, context: ScriptContext, properties: Parameters<SpellAction['selectAnotherTarget']>[2]) => { properties.onSelect?.(selectedPlayer, attachment); });
+        action.executeHandler(action.createContext(player)); game.continue(); card.bootAttachment(player); game.continue();
+        expect(attachment.booted).toBe(false);
+    });
+    it('Tough preserves Tonton Macoutes selected dude across its bullet menu and expiry', () => {
+        const {game, player, opposingDude} = shootoutFixture(); const card = new TontonMacoute(player, {type_code: 'dude'});
+        const weapon = new GoodsCard(opposingDude.owner, {type_code: 'goods', keywords: 'Weapon'});
+        weapon.location = 'play area'; weapon.parent = opposingDude; opposingDude.attachments.push(weapon); game.allCards.push(weapon);
+        const action = card.abilities.actions.find(action => action.title === 'Shootout: Tonton Macoute');
+        if(!action) { throw new Error('Expected Tonton action'); }
+        const before = opposingDude.bullets; spyOn(game, 'promptWithMenu').and.stub();
+        action.executeHandler(Object.assign(action.createContext(player), {target: opposingDude})); game.continue(); card.reduceBullets(player);
+        expect(opposingDude.bullets).toBe(Number(before) - 2); game.effectEngine.onShootoutPhaseFinished(); expect(opposingDude.bullets).toBe(before);
+    });
+    it('Tough preserves Yings draw-hand selection using the resolved draw event', () => {
+        const {game, player} = fixture(); const card = new YingSsiChiehTang(player, {type_code: 'dude'});
+        const drawn = new GoodsCard(player, {type_code: 'goods'}), discard = new GoodsCard(player, {type_code: 'goods'});
+        drawn.location = 'draw deck'; discard.location = 'draw hand'; player.drawDeck = [drawn]; player.drawHand = [discard]; game.allCards.push(drawn, discard);
+        spyOn(game, 'promptForSelect').and.callFake((selectedPlayer: Player, properties: Parameters<Game['promptForSelect']>[1]) => { properties.onSelect?.(selectedPlayer, discard); });
+        const determine = spyOn(player, 'determineHandResult').and.stub();
+        const action = card.abilities.actions.find(action => action.title === "Resolution: Ying-Ssi Chieh T'ang");
+        if(!action) { throw new Error('Expected Ying action'); }
+        action.executeHandler(action.createContext(player)); game.continue();
+        expect(player.drawHand).toContain(drawn); expect(player.drawHand).not.toContain(discard); expect(determine).toHaveBeenCalled();
+    });
     it('Reckoning preserves Shan Fan Showdowns restrictions using the incoming play type', () => {
         const {game, player, dude} = fixture(); const card = new ShanFanShowdown(player, {type_code: 'action'});
         const shootout = new Shootout(game, 'high noon', dude, game.townsquare.locationCard, {isJob: true}); game.shootout = shootout;

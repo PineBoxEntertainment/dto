@@ -633,7 +633,7 @@ class BaseCard extends CardState {
         return this.game.shootout && this.game.shootout.isInShootout(this);
     }
 
-    isOpposing(player: Player) {
+    isOpposing(player?: Player) {
         return this.isParticipating() && !this.controller.equals(player);
     }
 

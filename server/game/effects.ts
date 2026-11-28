@@ -917,7 +917,7 @@ const Effects = {
             card.clearBlank('bulletBonuses');
         }
     },
-    setActionPlacementLocation: function(location: import('./types/gameActions.js').CardLocation) {
+    setActionPlacementLocation: function(location: import('./types/gameActions.js').CardLocation | null) {
         return {
             apply: function(card: DrawCard) {
                 card.actionPlacementLocation = location;
