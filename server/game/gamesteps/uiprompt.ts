@@ -32,7 +32,7 @@ class UiPrompt<Card = unknown, Player extends PromptPlayer<Card> = PromptPlayer<
         }
     }
 
-    activeCondition(_player: Player) {
+    activeCondition(_player: Player): boolean | undefined {
         return true;
     }
 
@@ -62,7 +62,7 @@ class UiPrompt<Card = unknown, Player extends PromptPlayer<Card> = PromptPlayer<
         return { menuTitle: 'Waiting for opponent' };
     }
 
-    continue() {
+    continue(): import('../types/pipeline.js').StepResult {
         if(this.game.isSolo() && this.canHandleSolo()) {
             this.handleSolo();
             this.soloCompleted = true;

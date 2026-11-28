@@ -3,7 +3,7 @@ import type {PromptPlayer, PlayerOrderGame, CardSelectionProperties, MenuPromptP
 import type {PlayingType} from './reducers.js';
 
 export interface RoundPromptCard extends SelectableCard {
-    location: string;
+    location: string | undefined;
     code?: string;
     upkeep?: number | null;
     startingSize: number;

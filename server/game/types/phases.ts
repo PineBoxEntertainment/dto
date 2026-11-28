@@ -1,15 +1,16 @@
+import type {PlayWindowCard, PlayWindowPlayer, PlayWindowGame, PlayWindowEvents} from './playWindows.js';
 import type {PhaseName} from '../../types/cards.js';
 import type {QueuedStep} from './pipeline.js';
 import type {RoundPromptCard, RoundPromptPlayer, RoundPromptGame} from './roundPrompts.js';
 
 export type PhaseIdentifier = PhaseName | 'setup';
 
-export interface PhaseCard extends RoundPromptCard {
+export interface PhaseCard extends RoundPromptCard, PlayWindowCard {
     options: {contains(name: string): unknown};
     applyAnyLocationPersistentEffects(): void;
     applyPersistentEffects(): void;
 }
-export interface PhasePlayer<Card extends PhaseCard = PhaseCard> extends RoundPromptPlayer<Card> {
+export interface PhasePlayer<Card extends PhaseCard = PhaseCard> extends RoundPromptPlayer<Card>, PlayWindowPlayer<Card> {
     phase: PhaseIdentifier | '';
     cardsInPlay: Card[];
     outfit?: Card;
@@ -33,7 +34,7 @@ export interface PhasePlayer<Card extends PhaseCard = PhaseCard> extends RoundPr
     shuffleDrawDeck(): void;
 }
 export interface LowballResult<Player> {player: Player | undefined; onTiebreaker: boolean}
-export interface PhaseEvents<Player> {
+export interface PhaseEvents<Player> extends PlayWindowEvents<Player> {
     onPhaseStarted: {phase: PhaseIdentifier};
     onPhaseEnded: {phase: PhaseIdentifier};
     onAtEndOfPhase: {phase: PhaseIdentifier};
@@ -49,12 +50,14 @@ export interface PhaseEvents<Player> {
     onSetupDrawDeckShuffled: {player: Player};
     onHandsizeLimitChecked: undefined;
 }
-export interface PhaseGame<Card extends PhaseCard = PhaseCard, Player extends PhasePlayer<Card> = PhasePlayer<Card>> extends RoundPromptGame<Card, Player> {
+export interface PhaseGame<Card extends PhaseCard = PhaseCard, Player extends PhasePlayer<Card> = PhasePlayer<Card>> extends RoundPromptGame<Card, Player>, PlayWindowGame<Card, Player> {
+    automaton?: Player & import('./roundPrompts.js').SoloRoundChoices<Card, Player> & {handlePlayWindow(window: import('./playWindows.js').PlayWindowState<Player>): unknown};
     currentPhase: PhaseIdentifier | '';
     allCards: Card[];
     getPlayers(): Player[];
     isPhaseSkipped(name: PhaseIdentifier): boolean;
-    raiseEvent<Name extends keyof PhaseEvents<Player>>(name: Name, ...args: PhaseEvents<Player>[NoInfer<Name>] extends undefined ? [] : [PhaseEvents<Player>[NoInfer<Name>]]): void;
+    raiseEvent<Name extends keyof PlayWindowEvents<Player>>(name: Name, properties: PlayWindowEvents<Player>[NoInfer<Name>]): void;
+    raiseEvent<Name extends Exclude<keyof PhaseEvents<Player>, keyof PlayWindowEvents<Player>>>(name: Name, ...args: PhaseEvents<Player>[NoInfer<Name>] extends undefined ? [] : [PhaseEvents<Player>[NoInfer<Name>]]): void;
     addAlert(type: string, format: string, ...args: unknown[]): void;
     addMessage(format: string, ...args: unknown[]): void;
     queueStep(step: QueuedStep<Player, Card>): void;

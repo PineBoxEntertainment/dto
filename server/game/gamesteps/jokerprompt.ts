@@ -1,7 +1,15 @@
-const BaseStep = require('./basestep.js');
+import type Game = require('../game.js');
+import type Player = require('../player.js');
+import type DrawCard = require('../drawcard.js');
+type PullCallback = (card: DrawCard, value: number, suit: string) => unknown;
+import BaseStep = require('./basestep.js');
 
-class JokerPrompt extends BaseStep {
-    constructor(game, jokerCard, callback, bonusValue) {
+class JokerPrompt extends BaseStep<Game, Player, DrawCard> {
+    jokerCard: DrawCard;
+    callback: PullCallback;
+    selectedValue: number;
+    bonusValue: number | undefined;
+    constructor(game: Game, jokerCard: DrawCard, callback: PullCallback, bonusValue?: number) {
         super(game);
         this.jokerCard = jokerCard;
         this.callback = callback;
@@ -13,7 +21,7 @@ class JokerPrompt extends BaseStep {
         this.game.promptForValue(this.jokerCard.owner, 'Select joker\'s value', 'selectJokerValue', this, this.jokerCard);
     }
 
-    selectJokerValue(player, arg) {
+    selectJokerValue(player: Player, arg: string | number) {
         this.selectedValue = +arg;
         if(this.bonusValue) {
             this.selectedValue += this.bonusValue;
@@ -22,10 +30,10 @@ class JokerPrompt extends BaseStep {
         return true;
     }
 
-    selectJokerSuit(player, arg) {
+    selectJokerSuit(_player: Player, arg: string) {
         this.callback(this.jokerCard, this.selectedValue, arg);
         return true;
     }
 }
 
-module.exports = JokerPrompt;
+export = JokerPrompt;

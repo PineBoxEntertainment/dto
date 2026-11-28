@@ -40,7 +40,7 @@ class GamblingPhase<Card extends PhaseCard = PhaseCard, Player extends PhasePlay
     }
 
     cheatinResolutions() {
-        this.game.queueStep(new CheatingResolutionPrompt(this.game));  
+        this.game.queueStep(new CheatingResolutionPrompt<Card, Player, Game>(this.game));
     }
 
     findWinner(): Player | LowballResult<Player> {
@@ -96,7 +96,7 @@ class GamblingPhase<Card extends PhaseCard = PhaseCard, Player extends PhasePlay
         } else {
             this.game.addAlert('info', '{0} is the winner and receives {1} GR{2}', winner.player, this.lowballPot, debtorText);
         }
- 
+
         this.game.setFirstPlayer(winner.player);
         this.game.raiseEvent('onLowballWinnerDetermined', { winner: winner.player });
         winner.player.modifyGhostRock(this.lowballPot);

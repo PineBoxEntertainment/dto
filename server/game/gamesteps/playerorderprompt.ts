@@ -52,7 +52,7 @@ class PlayerOrderPrompt<Card = unknown, Player extends PromptPlayer<Card> = Prom
         return this.lazyFetchPlayers().length === 0;
     }
 
-    activeCondition(player: Player) {
+    activeCondition(player: Player): boolean | undefined {
         return player === this.currentPlayer;
     }
 

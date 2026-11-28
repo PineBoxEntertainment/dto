@@ -1,8 +1,16 @@
-const ContinuousPlayerOrderPrompt = require('./continuousplayerorderprompt.js');
-const MenuPrompt = require('./menuprompt.js');
+import type {PlayWindowCard, PlayWindowPlayer, PlayWindowGame, OutOfOrderProperties, OutOfOrderContext} from '../types/playWindows.js';
+import ContinuousPlayerOrderPrompt = require('./continuousplayerorderprompt.js');
+import MenuPrompt = require('./menuprompt.js');
 
-class PlayWindow extends ContinuousPlayerOrderPrompt {
-    constructor(game, name, activePromptTitle, playerNameOrder = []) {
+class PlayWindow<Card extends PlayWindowCard = PlayWindowCard,
+    Player extends PlayWindowPlayer<Card> = PlayWindowPlayer<Card>, Game extends PlayWindowGame<Card, Player> = PlayWindowGame<Card, Player>> extends ContinuousPlayerOrderPrompt<Card, Player, Game> {
+    name: string;
+    playWindowOpened: boolean;
+    orderPassed: boolean;
+    doNotMarkActionAsTaken: boolean;
+    declare outOfOrderMenuPrompt?: MenuPrompt<Card, Player, OutOfOrderContext<Player>, Game> | null;
+
+    constructor(game: Game, name: string, activePromptTitle: string, playerNameOrder: string[] = []) {
         super(game, activePromptTitle, playerNameOrder);
         this.name = name;
         this.playWindowOpened = false;
@@ -12,8 +20,8 @@ class PlayWindow extends ContinuousPlayerOrderPrompt {
             if(player !== this.currentPlayer) {
                 return false;
             }
-            if(player.unscriptedCardPlayed && player.unscriptedCardPlayed.location === 'being played') {
-                if(player.unscriptedCardPlayed.hasKeyword('technique') && player.unscriptedCardPlayed.isTaoTechnique()) {
+            if(player && player.unscriptedCardPlayed && player.unscriptedCardPlayed.location === 'being played') {
+                if(player.unscriptedCardPlayed.hasKeyword('technique') && isTao(player.unscriptedCardPlayed)) {
                     const kfDude = player.unscriptedPull ? player.unscriptedPull.pullingDude : null;
                     const isSuccessful = player.unscriptedPull ? player.unscriptedPull.isSuccessful : null;
                     player.handleTaoTechniques(player.unscriptedCardPlayed, kfDude, isSuccessful);
@@ -32,10 +40,10 @@ class PlayWindow extends ContinuousPlayerOrderPrompt {
             if(player !== this.currentPlayer) {
                 return false;
             }
-            if(this.name === 'high noon' && player.isInCheck()) {
+            if(player && this.name === 'high noon' && player.isInCheck()) {
                 this.game.promptForYesNo(player, {
                     title: 'You are in CHECK, do you really want to Pass?',
-                    onYes: player => this.completePlayer(player)                
+                    onYes: (player: Player) => this.completePlayer(player)
                 });
             } else {
                 this.completePlayer(player);
@@ -47,10 +55,11 @@ class PlayWindow extends ContinuousPlayerOrderPrompt {
         if(this.game.shootout && this.game.shootout.checkEndCondition()) {
             return true;
         }
-        return false; 
+        return false;
     }
 
-    activePrompt(player) {
+    activePrompt(player?: Player) {
+        if(!player) { throw new TypeError('A play prompt requires its active player'); }
         let title = this.activePromptTitle;
         if(player.unscriptedCardPlayed) {
             const unscriptedText = player.unscriptedCardPlayed.cardData.scripted ? '' : ' unscripted';
@@ -61,7 +70,7 @@ class PlayWindow extends ContinuousPlayerOrderPrompt {
         } else {
             this.buttons = [
                 { arg: this.player, text: 'Pass', method: 'onPass'}
-            ];            
+            ];
         }
         return {
             menuTitle: title,
@@ -79,7 +88,9 @@ class PlayWindow extends ContinuousPlayerOrderPrompt {
                 this.game.raiseEvent('onPlayWindowOpened', { playWindow: this });
             } else {
                 if(this.name === 'shootout plays' && this.orderPassed) {
-                    this.currentPlayer.checkAndPerformCombo();
+                    const activePlayer = this.currentPlayer;
+                    if(!activePlayer) { throw new TypeError('A shootout play window requires an active player'); }
+                    activePlayer.checkAndPerformCombo();
                 }
                 this.orderPassed = false;
             }
@@ -91,16 +102,16 @@ class PlayWindow extends ContinuousPlayerOrderPrompt {
         return result;
     }
 
-    markActionAsTaken(player) {
+    markActionAsTaken(player: Player) {
         this.game.checkWinCondition();
         this.onDone(player);
     }
 
-    completePlayer(player) {
+    completePlayer(player?: Player | null) {
         if(player) {
             player.unscriptedCardPlayed = null;
         }
-        this.orderPassed = true;        
+        this.orderPassed = true;
         this.game.raiseEvent('onPassAction', { playWindow: this, player });
         this.game.addMessage('{0} passes {1} action', player, this.name);
         if(this.game.isSolo() && this.passedPlayers.length) {
@@ -112,13 +123,13 @@ class PlayWindow extends ContinuousPlayerOrderPrompt {
         }
     }
 
-    makePlayOutOfOrder(player, card, properties = {}) {
+    makePlayOutOfOrder(player: Player, card: Card, properties: OutOfOrderProperties<Card> = {}) {
         this.doNotMarkActionAsTaken = true;
         const buttons = properties.buttons || [];
         if(!properties.noCancelButton) {
             buttons.push({ text: 'Cancel', method: 'onMakePlayDone' });
         }
-        this.outOfOrderMenuPrompt = new MenuPrompt(this.game, player, this, {
+        this.outOfOrderMenuPrompt = new MenuPrompt<Card, Player, OutOfOrderContext<Player>, Game>(this.game, player, this, {
             activePrompt: {
                 menuTitle: properties.title || 'Make a play',
                 buttons,
@@ -129,7 +140,7 @@ class PlayWindow extends ContinuousPlayerOrderPrompt {
         this.game.queueStep(this.outOfOrderMenuPrompt);
     }
 
-    onPassOutOfOrder(player) {
+    onPassOutOfOrder(player: Player) {
         if(player !== this.currentPlayer) {
             this.nextPlayer();
         }
@@ -159,8 +170,9 @@ class PlayWindow extends ContinuousPlayerOrderPrompt {
             }
         }
     }
-    
+
     handleSolo() {
+        if(!this.game.automaton) { throw new TypeError('A Solo play window requires an automaton'); }
         this.game.automaton.handlePlayWindow(this);
     }
 
@@ -169,4 +181,8 @@ class PlayWindow extends ContinuousPlayerOrderPrompt {
     }
 }
 
-module.exports = PlayWindow;
+function isTao(card: PlayWindowCard) {
+    if(!card.isTaoTechnique) { throw new TypeError('A technique requires its Tao classification'); }
+    return card.isTaoTechnique();
+}
+export = PlayWindow;

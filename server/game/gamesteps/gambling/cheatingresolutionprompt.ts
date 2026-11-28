@@ -1,13 +1,17 @@
-const PlayerOrderPrompt = require('../playerorderprompt.js');
+import type {PlayWindowCard, PlayWindowPlayer, PlayWindowGame} from '../../types/playWindows.js';
+import PlayerOrderPrompt = require('../playerorderprompt.js');
 
-class CheatingResolutionPrompt extends PlayerOrderPrompt {
-    constructor(game, playerNameOrder = []) {
+class CheatingResolutionPrompt<Card extends PlayWindowCard = PlayWindowCard,
+    Player extends PlayWindowPlayer<Card> = PlayWindowPlayer<Card>, Game extends PlayWindowGame<Card, Player> = PlayWindowGame<Card, Player>> extends PlayerOrderPrompt<Card, Player, Game> {
+    name: string;
+    playWindowOpened: boolean;
+    constructor(game: Game, playerNameOrder: string[] = []) {
         super(game, playerNameOrder);
         this.name = 'gambling';
         this.playWindowOpened = false;
     }
 
-    activeCondition(player) {
+    activeCondition(player: Player) {
         return super.activeCondition(player) && player.getOpponent().isCheatin();
     }
 
@@ -20,8 +24,8 @@ class CheatingResolutionPrompt extends PlayerOrderPrompt {
         };
     }
 
-    skipCondition(player) {
-        return !player.getOpponent().isCheatin();
+    skipCondition(player: Player | null | undefined) {
+        return !player || !player.getOpponent().isCheatin();
     }
 
     continue() {
@@ -41,11 +45,11 @@ class CheatingResolutionPrompt extends PlayerOrderPrompt {
         return completed;
     }
 
-    onMenuCommand(player) {
+    onMenuCommand(player: Player) {
         this.markActionAsTaken(player);
     }
 
-    markActionAsTaken(player) {
+    markActionAsTaken(player: Player) {
         if(player !== this.currentPlayer) {
             return false;
         }
@@ -54,6 +58,7 @@ class CheatingResolutionPrompt extends PlayerOrderPrompt {
     }
 
     handleSolo() {
+        if(!this.game.automaton) { throw new TypeError('A Solo cheating window requires an automaton'); }
         this.game.automaton.handlePlayWindow(this);
     }
 
@@ -62,4 +67,4 @@ class CheatingResolutionPrompt extends PlayerOrderPrompt {
     }
 }
 
-module.exports = CheatingResolutionPrompt;
+export = CheatingResolutionPrompt;

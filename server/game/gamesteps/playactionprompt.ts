@@ -1,7 +1,16 @@
-const BaseStep = require('./basestep.js');
+import type Game = require('../game.js');
+import type Player = require('../player.js');
+import type DrawCard = require('../drawcard.js');
+import type AbilityContext = require('../AbilityContext.js');
+type PlayAction = ReturnType<DrawCard['getPlayActions']>[number];
+type PlayChoiceContext = AbilityContext<Game, Player, DrawCard, PlayAction>;
+import BaseStep = require('./basestep.js');
 
-class PlayActionPrompt extends BaseStep {
-    constructor(game, player, playActions, context) {
+class PlayActionPrompt extends BaseStep<Game, Player, DrawCard> {
+    player: Player;
+    playActions: PlayAction[];
+    context: PlayChoiceContext;
+    constructor(game: Game, player: Player, playActions: PlayAction[], context: PlayChoiceContext) {
         super(game);
         this.player = player;
         this.playActions = playActions;
@@ -26,12 +35,13 @@ class PlayActionPrompt extends BaseStep {
         });
     }
 
-    selectAction(player, index) {
+    selectAction(_player: Player, index: number) {
         var playAction = this.playActions[index];
+        if(!playAction) { throw new TypeError('The selected play action is unavailable'); }
         this.context.ability = playAction;
         this.game.resolveAbility(playAction, this.context);
         return true;
     }
 }
 
-module.exports = PlayActionPrompt;
+export = PlayActionPrompt;

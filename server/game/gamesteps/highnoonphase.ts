@@ -6,10 +6,10 @@ import SimpleStep = require('./simplestep.js');
 
 class HighNoonPhase<Card extends PhaseCard = PhaseCard, Player extends PhasePlayer<Card> = PhasePlayer<Card>,
     Game extends PhaseGame<Card, Player> = PhaseGame<Card, Player>> extends Phase<Card, Player, Game> {
-    prompt: PlayWindow;
+    prompt: PlayWindow<Card, Player, Game>;
     constructor(game: Game) {
         super(game, PhaseNames.HighNoon);
-        this.prompt = new PlayWindow(game, PhaseNames.HighNoon, 'Actin\', Callin\' Out, Movin\', Shoppin\', or Tradin\'');
+        this.prompt = new PlayWindow<Card, Player, Game>(game, PhaseNames.HighNoon, 'Actin\', Callin\' Out, Movin\', Shoppin\', or Tradin\'');
         this.initialise([
             new SimpleStep<Game, Player, Card>(game, () => this.game.checkWinCondition()),
             this.prompt
