@@ -1,9 +1,11 @@
 import React from 'react';
-import PropTypes from 'prop-types';
 import Raven from 'raven-js';
 
-class ErrorBoundary extends React.Component {
-    constructor(props) {
+interface Props { children?: React.ReactNode; errorPath?: string; message?: string; navigate?: (path: string) => void }
+interface State { error: unknown; errorPath?: string }
+class ErrorBoundary extends React.Component<Props, State> {
+    static displayName = 'ErrorBoundary';
+    constructor(props: Props) {
         super(props);
 
         this.state = {
@@ -14,24 +16,24 @@ class ErrorBoundary extends React.Component {
         this.onReturnClick = this.onReturnClick.bind(this);
     }
 
-    componentWillReceiveProps(props) {
-        if(props.errorPath !== this.state.errorPath) {
-            this.setState({ error: null, errorPath: props.errorPath });
+    componentDidUpdate(previous: Props) {
+        if(previous.errorPath !== this.props.errorPath) {
+            this.setState({ error: null, errorPath: this.props.errorPath });
         }
     }
 
-    componentDidCatch(error, info) {
+    componentDidCatch(error: Error, info: React.ErrorInfo) {
         this.setState({ error });
 
         Raven.captureException(error, { extra: info });
     }
 
-    onReturnClick(event) {
+    onReturnClick(event: React.MouseEvent<HTMLAnchorElement>) {
         event.preventDefault();
         event.stopPropagation();
 
         this.setState({error: null});
-        this.props.navigate('/');
+        this.props.navigate?.('/');
     }
 
     render() {
@@ -50,13 +52,5 @@ class ErrorBoundary extends React.Component {
         return this.props.children;
     }
 }
-
-ErrorBoundary.displayName = 'ErrorBoundary';
-ErrorBoundary.propTypes = {
-    children: PropTypes.node,
-    errorPath: PropTypes.string,
-    message: PropTypes.string,
-    navigate: PropTypes.func
-};
 
 export default ErrorBoundary;

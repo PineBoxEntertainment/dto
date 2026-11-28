@@ -1,7 +1,9 @@
 import React from 'react';
-import PropTypes from 'prop-types';
 
-class TextArea extends React.Component {
+interface Props { children?: React.ReactNode; fieldClass?: string; label?: string; labelClass?: string; name?: string; onBlur?: React.FocusEventHandler<HTMLTextAreaElement>; onChange?: React.ChangeEventHandler<HTMLTextAreaElement>; placeholder?: string; rows?: number | string; validationAttributes?: import('./Input').ValidationAttributes; value?: string }
+
+class TextArea extends React.Component<Props> {
+    static displayName = 'TextArea';
     render() {
         let labelClass = 'control-label';
         if(this.props.labelClass) {
@@ -15,8 +17,7 @@ class TextArea extends React.Component {
                     <textarea
                         id={ this.props.name }
                         name={ this.props.name }
-                        ref={ this.props.name }
-                        rows={ this.props.rows }
+                        rows={ this.props.rows === undefined ? undefined : Number(this.props.rows) }
                         className='form-control'
                         placeholder={ this.props.placeholder }
                         value={ this.props.value }
@@ -30,20 +31,5 @@ class TextArea extends React.Component {
         );
     }
 }
-
-TextArea.displayName = 'TextArea';
-TextArea.propTypes = {
-    children: PropTypes.object,
-    fieldClass: PropTypes.string,
-    label: PropTypes.string,
-    labelClass: PropTypes.string,
-    name: PropTypes.string,
-    onBlur: PropTypes.func,
-    onChange: PropTypes.func,
-    placeholder: PropTypes.string,
-    rows: PropTypes.string,
-    validationAttributes: PropTypes.object,
-    value: PropTypes.string
-};
 
 export default TextArea;

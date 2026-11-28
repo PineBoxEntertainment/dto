@@ -1,11 +1,13 @@
 import React from 'react';
-import PropTypes from 'prop-types';
 import classNames from 'classnames';
 
-class Modal extends React.Component {
+interface Props { bodyClassName?: string; children?: React.ReactNode; className?: string; id?: string; title?: string }
+
+class Modal extends React.Component<Props> {
+    static displayName = 'Modal';
     render() {
         return (
-            <div id={ this.props.id } className='modal fade' tabIndex='-1' role='dialog'>
+            <div id={ this.props.id } className='modal fade' tabIndex={ -1 } role='dialog'>
                 <div className='modal-dialog' role='document'>
                     <div className={ classNames('modal-content', this.props.className) } onClick={ e => e.stopPropagation() }>
                         <div className='modal-header'>
@@ -20,14 +22,5 @@ class Modal extends React.Component {
             </div>);
     }
 }
-
-Modal.displayName = 'Modal';
-Modal.propTypes = {
-    bodyClassName: PropTypes.string,
-    children: PropTypes.node,
-    className: PropTypes.string,
-    id: PropTypes.string,
-    title: PropTypes.string
-};
 
 export default Modal;

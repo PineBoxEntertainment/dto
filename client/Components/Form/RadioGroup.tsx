@@ -1,16 +1,20 @@
 import React from 'react';
-import PropTypes from 'prop-types';
+
+interface Button { value: string; label?: string }
+interface Props { buttons: Button[]; onValueSelected?: (value: string) => void }
+interface State { selectedButton?: Button }
 
 import RadioButton from './RadioButton';
 
-class RadioGroup extends React.Component {
-    constructor(props) {
+class RadioGroup extends React.Component<Props, State> {
+    static displayName = 'RadioGroup';
+    constructor(props: Props) {
         super(props);
 
         this.state = { selectedButton: undefined};
     }
 
-    onRadioButtonClick(button) {
+    onRadioButtonClick(button: Button) {
         this.setState({ selectedButton: button });
 
         if(this.props.onValueSelected) {
@@ -18,7 +22,7 @@ class RadioGroup extends React.Component {
         }
     }
 
-    isButtonSelected(button) {
+    isButtonSelected(button: Button) {
         if(!button || !this.state.selectedButton) {
             return false;
         }
@@ -27,7 +31,7 @@ class RadioGroup extends React.Component {
     }
 
     render() {
-        let buttons = this.props.buttons.map(button => {
+        const buttons = this.props.buttons.map(button => {
             return <RadioButton key={ button.value } name={ button.value } label={ button.label } onClick={ this.onRadioButtonClick.bind(this, button) } selected={ this.isButtonSelected(button) } />;
         });
 
@@ -36,11 +40,5 @@ class RadioGroup extends React.Component {
         </div>);
     }
 }
-
-RadioGroup.displayName = 'RadioGroup';
-RadioGroup.propTypes = {
-    buttons: PropTypes.array.isRequired,
-    onValueSelected: PropTypes.func
-};
 
 export default RadioGroup;

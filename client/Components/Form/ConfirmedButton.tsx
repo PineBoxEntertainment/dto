@@ -1,9 +1,11 @@
 import React from 'react';
-import PropTypes from 'prop-types';
 
-class ConfirmedButton extends React.Component {
-    constructor() {
-        super();
+interface Props { children?: React.ReactNode; onClick?: React.MouseEventHandler<HTMLButtonElement> }
+
+class ConfirmedButton extends React.Component<Props, { showConfirm: boolean }> {
+    static displayName = 'ConfirmedButton';
+    constructor(props: Props) {
+        super(props);
 
         this.state = {
             showConfirm: false
@@ -13,13 +15,13 @@ class ConfirmedButton extends React.Component {
         this.handleConfirmClick = this.handleConfirmClick.bind(this);
     }
 
-    handleInitialClick(event) {
+    handleInitialClick(event: React.MouseEvent<HTMLButtonElement>) {
         event.preventDefault();
         this.setState({ showConfirm: true });
     }
 
-    handleConfirmClick(event) {
-        this.props.onClick(event);
+    handleConfirmClick(event: React.MouseEvent<HTMLButtonElement>) {
+        this.props.onClick?.(event);
         this.setState({ showConfirm: false });
     }
 
@@ -33,10 +35,5 @@ class ConfirmedButton extends React.Component {
             </span>);
     }
 }
-
-ConfirmedButton.propTypes = {
-    children: PropTypes.node,
-    onClick: PropTypes.func
-};
 
 export default ConfirmedButton;

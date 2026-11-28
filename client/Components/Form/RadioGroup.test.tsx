@@ -57,7 +57,7 @@ describe('RadioGroup', () => {
 
     test('starts with no selected option', () => {
         render(<RadioGroup buttons={ buttons } />);
-        expect(screen.getAllByRole('radio').every(option => !option.checked)).toBe(true);
+        expect(screen.getAllByRole<HTMLInputElement>('radio').every(option => !option.checked)).toBe(true);
     });
 
     test('switches selection without leaving the first option checked', async () => {

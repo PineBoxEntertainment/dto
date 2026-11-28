@@ -1,5 +1,23 @@
-// Typed JSON transport boundary only. DOM/plugin conversion is milestone 4.
+// Operations used by the installed jQuery/validation/Bootstrap adapters.
 declare module 'jquery' {
-    const jquery: { ajax(url: string, options?: import('../ReduxActions/types').ApiParams): PromiseLike<unknown> };
+    export interface Validator { destroy(): void }
+    export interface JQuery {
+        validate(): Validator;
+        valid(): boolean;
+        modal(action: 'show' | 'hide'): this;
+        on(event: string, callback: (event: Event) => void): this;
+        off(event: string, callback: (event: Event) => void): this;
+        scrollTop(): number;
+        scrollTop(value: number): this;
+        closest(selector: string): JQuery;
+        addClass(name: string): this;
+        removeClass(name: string): this;
+    }
+    interface JQueryStatic {
+        (target: string | Element | Document | Window): JQuery;
+        ajax(url: string, options?: import('../ReduxActions/types').ApiParams): PromiseLike<unknown>;
+        validator: { unobtrusive: { parse(form: Element): void } };
+    }
+    const jquery: JQueryStatic;
     export default jquery;
 }

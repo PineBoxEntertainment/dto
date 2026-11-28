@@ -1,5 +1,8 @@
 declare module 'raven-js' {
     export interface RavenClient {
+        captureException(error: unknown, options?: { extra: unknown }): void;
+        lastEventId(): string | undefined;
+        showReportDialog(): void;
         setDataCallback(callback: (data: Record<string, unknown>, original?: (data: Record<string, unknown>) => Record<string, unknown>) => Record<string, unknown>): void;
         captureBreadcrumb(data: { category: string; message: string; data?: unknown }): void;
     }

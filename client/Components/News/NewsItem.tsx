@@ -1,12 +1,14 @@
 import React from 'react';
-import PropTypes from 'prop-types';
 import moment from 'moment';
+
+interface Props { date: string; icon: 'military' | 'intrigue' | 'power'; text: string }
 
 import { getMessageWithLinks } from '../../util';
 
-class NewsItem extends React.Component {
+class NewsItem extends React.Component<Props> {
+    static displayName = 'NewsItem';
     render() {
-        let parts = getMessageWithLinks(this.props.text);
+        const parts = getMessageWithLinks(this.props.text);
 
         return (
             <div className='news-item'>
@@ -15,12 +17,5 @@ class NewsItem extends React.Component {
             </div>);
     }
 }
-
-NewsItem.displayName = 'NewsItem';
-NewsItem.propTypes = {
-    date: PropTypes.string,
-    icon: PropTypes.oneOf(['military', 'intrigue', 'power']),
-    text: PropTypes.string
-};
 
 export default NewsItem;

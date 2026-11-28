@@ -1,8 +1,11 @@
 import React from 'react';
-import PropTypes from 'prop-types';
 import classNames from 'classnames';
 
-class Panel extends React.Component {
+interface Props { children?: React.ReactNode; className?: string; title?: React.ReactNode; type?: 'danger' | 'success' | 'warning' | 'info' | 'default' | 'primary' | 'tertiary' }
+
+class Panel extends React.Component<Props> {
+    static displayName = 'Panel';
+    static defaultProps = { type: 'primary' as const };
     render() {
         return (
             <div className={ classNames('panel', `panel-${this.props.type}`, this.props.className) }>
@@ -17,17 +20,6 @@ class Panel extends React.Component {
             </div>);
     }
 }
-
-Panel.displayName = 'Panel';
-Panel.propTypes = {
-    children: PropTypes.node,
-    className: PropTypes.string,
-    title: PropTypes.string,
-    type: PropTypes.oneOf(['danger', 'success', 'warning', 'info', 'default', 'primary', 'tertiary'])
-};
-Panel.defaultProps = {
-    type: 'primary'
-};
 
 export default Panel;
 

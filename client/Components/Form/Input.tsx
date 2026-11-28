@@ -1,7 +1,10 @@
 import React from 'react';
-import PropTypes from 'prop-types';
 
-class Input extends React.Component {
+export type ValidationAttributes = { [Key in `data-${string}`]?: string | number | boolean } & { maxLength?: number };
+interface Props { children?: React.ReactNode; fieldClass?: string; label?: string; labelClass?: string; name?: string; noGroup?: boolean; onBlur?: React.FocusEventHandler<HTMLInputElement>; onChange?: React.ChangeEventHandler<HTMLInputElement>; placeholder?: string; type?: React.HTMLInputTypeAttribute; validationAttributes?: ValidationAttributes; value?: string | number }
+
+class Input extends React.Component<Props> {
+    static displayName = 'Input';
     render() {
         const inputControl = (
             <div>
@@ -27,21 +30,5 @@ class Input extends React.Component {
         );
     }
 }
-
-Input.displayName = 'Input';
-Input.propTypes = {
-    children: PropTypes.object,
-    fieldClass: PropTypes.string,
-    label: PropTypes.string,
-    labelClass: PropTypes.string,
-    name: PropTypes.string,
-    noGroup: PropTypes.bool,
-    onBlur: PropTypes.func,
-    onChange: PropTypes.func,
-    placeholder: PropTypes.string,
-    type: PropTypes.oneOf(['text', 'password']),
-    validationAttributes: PropTypes.object,
-    value: PropTypes.string
-};
 
 export default Input;

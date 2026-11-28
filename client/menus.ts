@@ -1,4 +1,6 @@
-const menus = [
+import type { UserPermissions } from './contracts/data';
+export interface Menu { title: string; path?: string; position?: 'left' | 'right'; showOnlyWhenLoggedIn?: boolean; showOnlyWhenLoggedOut?: boolean; permission?: keyof UserPermissions; childItems?: Menu[]; showProfilePicture?: boolean }
+const menus: Menu[] = [
     { path: '/login', title: 'Login', showOnlyWhenLoggedOut: true, position: 'right' },
     { path: '/register', title: 'Register', showOnlyWhenLoggedOut: true, position: 'right' },
     { path: '/decks', title: 'Decks', showOnlyWhenLoggedIn: true, position: 'left' },

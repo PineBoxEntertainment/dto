@@ -1,19 +1,21 @@
 import React from 'react';
-import PropTypes from 'prop-types';
+
+interface Props { news: import('../../contracts/data').NewsItem[] }
 
 import NewsItem from './NewsItem';
 
-class News extends React.Component {
+class News extends React.Component<Props> {
+    static displayName = 'News';
     render() {
-        let icons = [
+        const icons: ('military' | 'intrigue' | 'power')[] = [
             'military',
             'intrigue',
             'power'
         ];
 
         let iconIndex = 0;
-        let news = this.props.news.map(newsItem => {
-            let retNews = <NewsItem key={ newsItem.datePublished } icon={ icons[iconIndex++] } date={ newsItem.datePublished } text={ newsItem.text } />;
+        let news: React.ReactNode = this.props.news.map(newsItem => {
+            const retNews = <NewsItem key={ newsItem.datePublished } icon={ icons[iconIndex++] } date={ newsItem.datePublished } text={ newsItem.text } />;
             if(iconIndex === 3) {
                 iconIndex = 0;
             }
@@ -21,7 +23,7 @@ class News extends React.Component {
             return retNews;
         });
 
-        if(news.length === 0) {
+        if(this.props.news.length === 0) {
             news = <div className='military-container'>There is no site news at the moment</div>;
         }
 
@@ -31,10 +33,5 @@ class News extends React.Component {
             </div>);
     }
 }
-
-News.displayName = 'News';
-News.propTypes = {
-    news: PropTypes.array
-};
 
 export default News;

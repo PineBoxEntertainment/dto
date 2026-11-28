@@ -1,20 +1,25 @@
+import type { RootState } from '../../reducers';
+import type { ContextMenuItem } from '../../reducers/state';
+import type { Menu } from '../../menus';
 import React from 'react';
-import PropTypes from 'prop-types';
 import { connect } from 'react-redux';
 
 import Link from './Link';
 import Avatar from './Avatar';
-import * as actions from '../../actions';
 import menus from '../../menus';
 
-class NavBar extends React.Component {
-    constructor(props) {
+interface OwnProps { title?: string }
+type Props = ReturnType<typeof mapStateToProps> & OwnProps;
+interface State { showPopup?: ContextMenuItem }
+class NavBar extends React.Component<Props, State> {
+    static displayName = 'NavBar';
+    constructor(props: Props) {
         super(props);
 
         this.state = {};
     }
 
-    onMenuItemMouseOver(menuItem) {
+    onMenuItemMouseOver(menuItem: ContextMenuItem) {
         this.setState({
             showPopup: menuItem
         });
@@ -26,8 +31,8 @@ class NavBar extends React.Component {
         });
     }
 
-    renderMenuItem(menuItem) {
-        let active = menuItem.path === this.props.path ? 'active' : '';
+    renderMenuItem(menuItem: Menu) {
+        const active = menuItem.path === this.props.path ? 'active' : '';
 
         if(menuItem.showOnlyWhenLoggedOut && this.props.user) {
             return null;
@@ -50,12 +55,12 @@ class NavBar extends React.Component {
                 className += ' active';
             }
 
-            var childItems = menuItem.childItems.reduce((items, item) => {
+            const childItems = menuItem.childItems.reduce<React.ReactNode[]>((items, item) => {
                 if(item.permission && (!this.props.user || !this.props.user.permissions[item.permission])) {
                     return items;
                 }
 
-                return items.concat(<li key={ item.title }><Link href={ item.path }>{ item.title }</Link></li>);
+                return items.concat(<li key={ item.title }><Link href={ item.path || '/' }>{ item.title }</Link></li>);
             }, []);
 
             if(childItems.length === 0) {
@@ -76,30 +81,30 @@ class NavBar extends React.Component {
                 </li>);
         }
 
-        return <li key={ menuItem.title } className={ active }><Link href={ menuItem.path }>{ menuItem.title }</Link></li>;
+        return <li key={ menuItem.title } className={ active }><Link href={ menuItem.path || '/' }>{ menuItem.title }</Link></li>;
     }
 
     render() {
-        let leftMenu = menus.filter(menu => {
+        const leftMenu = menus.filter(menu => {
             return menu.position === 'left';
         });
-        let rightMenu = menus.filter(menu => {
+        const rightMenu = menus.filter(menu => {
             return menu.position === 'right';
         });
 
-        let leftMenuToRender = leftMenu.map(this.renderMenuItem.bind(this));
-        let rightMenuToRender = rightMenu.map(this.renderMenuItem.bind(this));
+        const leftMenuToRender = leftMenu.map(this.renderMenuItem.bind(this));
+        const rightMenuToRender = rightMenu.map(this.renderMenuItem.bind(this));
 
-        let numGames = this.props.games ? <li><span>{ `${this.props.games.length} Games` }</span></li> : null;
+        const numGames = this.props.games ? <li><span>{ `${this.props.games.length} Games` }</span></li> : null;
 
-        let contextMenu = this.props.context && this.props.context.map(menuItem => {
+        const contextMenu = this.props.context && this.props.context.map(menuItem => {
             return (
                 <li key={ menuItem.text }><a href='javascript:void(0)' onMouseOver={ this.onMenuItemMouseOver.bind(this, menuItem) }
                     onMouseOut={ this.onMenuItemMouseOut.bind(this) }
                     onClick={ menuItem.onClick ? event => {
                         event.preventDefault();
-                        menuItem.onClick();
-                    } : null }>{ menuItem.text }</a>{ (this.state.showPopup === menuItem) ? this.state.showPopup.popup : null }</li>
+                        menuItem.onClick?.();
+                    } : undefined }>{ menuItem.text }</a>{ (this.state.showPopup === menuItem) ? this.state.showPopup?.popup : null }</li>
             );
         });
 
@@ -117,7 +122,7 @@ class NavBar extends React.Component {
             toolTip += ' disconnected';
         }
 
-        let lobbyStatus = (
+        const lobbyStatus = (
             <li>
                 <span className={ className } title={ toolTip } />
             </li>);
@@ -139,7 +144,7 @@ class NavBar extends React.Component {
             toolTip += ' not needed at this time';
         }
 
-        let gameStatus = (
+        const gameStatus = (
             <li>
                 <span className={ className } title={ toolTip } />
             </li>);
@@ -175,21 +180,7 @@ class NavBar extends React.Component {
     }
 }
 
-NavBar.displayName = 'NavBar';
-NavBar.propTypes = {
-    context: PropTypes.array,
-    currentGame: PropTypes.object,
-    gameConnected: PropTypes.bool,
-    gameConnecting: PropTypes.bool,
-    games: PropTypes.array,
-    lobbySocketConnected: PropTypes.bool,
-    lobbySocketConnecting: PropTypes.bool,
-    path: PropTypes.string,
-    title: PropTypes.string,
-    user: PropTypes.object
-};
-
-function mapStateToProps(state) {
+function mapStateToProps(state: RootState) {
     return {
         context: state.navigation.context,
         currentGame: state.lobby.currentGame,
@@ -203,5 +194,5 @@ function mapStateToProps(state) {
     };
 }
 
-export default connect(mapStateToProps, actions)(NavBar);
+export default connect<ReturnType<typeof mapStateToProps>, object, OwnProps>(mapStateToProps)(NavBar);
 

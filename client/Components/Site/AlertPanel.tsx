@@ -1,10 +1,12 @@
 import React from 'react';
-import PropTypes from 'prop-types';
 
-class AlertPanel extends React.Component {
+interface Props { children?: React.ReactNode; link?: string; message?: React.ReactNode; multiLine?: boolean; noIcon?: boolean; title?: string; type?: 'warning' | 'info' | 'success' | 'error' }
+
+class AlertPanel extends React.Component<Props> {
+    static displayName = 'AlertPanel';
     render() {
-        var icon = 'glyphicon';
-        var alertClass = 'alert fade in';
+        let icon = 'glyphicon';
+        let alertClass = 'alert fade in';
 
         switch(this.props.type) {
             case 'warning':
@@ -29,7 +31,7 @@ class AlertPanel extends React.Component {
             alertClass += ' multiline';
         }
 
-        return (<div ref='alertPanel' className={ alertClass } role='alert'>
+        return (<div className={ alertClass } role='alert'>
             { this.props.noIcon ? null : <span className={ icon } aria-hidden='true' /> }
             { this.props.title ? <span className='sr-only'>{ this.props.title }</span> : null }
             { this.props.message ? <span>&nbsp;{ this.props.message }</span> : null }
@@ -38,16 +40,5 @@ class AlertPanel extends React.Component {
         </div>);
     }
 }
-
-AlertPanel.displayName = 'AlertPanel';
-AlertPanel.propTypes = {
-    children: PropTypes.any,
-    link: PropTypes.string,
-    message: PropTypes.string,
-    multiLine: PropTypes.bool,
-    noIcon: PropTypes.bool,
-    title: PropTypes.string,
-    type: PropTypes.oneOf(['warning', 'info', 'success', 'error'])
-};
 
 export default AlertPanel;
