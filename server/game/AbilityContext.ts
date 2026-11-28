@@ -9,7 +9,7 @@ class AbilityContext<Game = unknown, Player = unknown, Source = unknown, Ability
     game: Game;
     source: Source;
     player: Player;
-    costs: Partial<Costs> & { savedCardsInfo?: SavedCostCardInfo<Source & CostCardState>[] } = {};
+    costs: Partial<Costs> & { savedCardsInfo?: SavedCostCardInfo<Source & CostCardState>[]; bootLeader?: Source } = {};
     costValues: CostHistory<Costs> = {};
     targets = new ResolvedTargets<Targets, Player>();
     resolutionStage: ResolutionStage = 'effect';

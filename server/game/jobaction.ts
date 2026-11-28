@@ -1,4 +1,6 @@
-const CardAction = require('./cardaction.js');
+import CardAction = require('./cardaction.js');
+import type {ActionPlayer, SelfActionPlayer, CardActionContext} from './types/cardActions.js';
+import type {JobCard, JobGame, JobResult, JobProperties} from './types/jobs.js';
 
 /** @typedef {import('./costs')} Costs */
 /** @typedef {import('./AbilityTarget').AbilityTargetProperties} AbilityTargetProperties */
@@ -33,8 +35,18 @@ const CardAction = require('./cardaction.js');
  * @property {(job: Shootout, context: AbilityContext) => boolean} onFail - function that will be executed if job fails. Uses parameters
  *                job (Shootout object) and context.
  */
-class JobAction extends CardAction {
-    constructor(game, card, properties) {
+class JobAction<Card extends JobCard<Player> = JobCard<unknown>,
+    Player extends SelfActionPlayer<Card, Player> = ActionPlayer<Card>,
+    Game extends JobGame<Card, Player> = JobGame<Card, Player>, Name extends string = string>
+    extends CardAction<Card, Player, Game, Name> {
+    onSuccess: JobProperties<Card, Player, Game, Name>['onSuccess'];
+    onFail: NonNullable<JobProperties<Card, Player, Game, Name>['onFail']>;
+    statusRecorded: boolean;
+    leaderCondition: NonNullable<JobProperties<Card, Player, Game, Name>['leaderCondition']>;
+    posseCondition: JobProperties<Card, Player, Game, Name>['posseCondition'];
+    isJob: boolean;
+    declare context?: CardActionContext<Card, Player, Game, Name>;
+    constructor(game: Game, card: Card, properties: JobProperties<Card, Player, Game, Name>) {
         super(game, card, properties, true);
         this.onSuccess = properties.onSuccess;
         if(!this.onSuccess) {
@@ -50,10 +62,12 @@ class JobAction extends CardAction {
         this.isJob = true;
     }
 
-    executeHandler(context) {
+    executeHandler(context: CardActionContext<Card, Player, Game, Name>) {
+        if(!context.ability) { throw new TypeError('A job context requires an ability'); }
         let jobCard = context.ability.card;
         if(jobCard.getType() === 'dude' || (jobCard.parent && jobCard.parent.getType() === 'dude')) {
             let leader = jobCard.getType() === 'dude' ? jobCard : jobCard.parent;
+            if(!leader) { throw new TypeError('A job requires a leader'); }
             this.startJob(leader, context.target, context);
         } else if(context.costs && context.costs.bootLeader) {
             this.startJob(context.costs.bootLeader, context.target, context);
@@ -66,6 +80,7 @@ class JobAction extends CardAction {
                     card.canLeadJob(context.player) &&
                     this.leaderCondition(card),
                 onSelect: (player, card) => {
+                    if(!card || Array.isArray(card)) { throw new TypeError('A job requires one selected leader'); }
                     this.startJob(card, context.target, context);
                     return true;
                 }
@@ -73,13 +88,13 @@ class JobAction extends CardAction {
         }
     }
 
-    startJob(leader, mark, context) {
+    startJob(leader: JobCard<Player>, mark: Card | Card[] | null | undefined, context: CardActionContext<Card, Player, Game, Name>) {
         this.context = context;
         super.executeHandler(context);
         this.game.startShootout(leader, mark, context);
     }
 
-    setResult(isSuccessful, job) {
+    setResult(isSuccessful: boolean, job: JobResult<Card>) {
         if(!this.statusRecorded) {
             this.statusRecorded = true;
             if(job.cancelled) {
@@ -113,4 +128,4 @@ class JobAction extends CardAction {
     }
 }
 
-module.exports = JobAction;
+export = JobAction;
