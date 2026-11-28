@@ -4,6 +4,9 @@
   "description": "The client code for Doomtown Online, a browser based implementation of the Doomtown card game",
   "main": "index.jsx",
   "scripts": {
+    "prebuild": "node tools/sync-version.js",
+    "prestart": "node tools/sync-version.js",
+    "test:version": "node --test tools/sync-version.test.cjs",
     "lint": "eslint . --ext=js --ext=jsx",
     "build": "webpack --config webpack.production.js --color",
     "start": "webpack serve --config webpack.dev.js --color",
