@@ -84,8 +84,8 @@ class RunOrGunPrompt extends PlayerOrderPrompt<DrawCard, Player, Game> {
     handleSolo(context: FleeContext = this.requireContext(), options: MovementOptions = {}) {
         const automaton = this.game.automaton;
         if(!automaton) { throw new TypeError('Solo fleeing requires an automaton'); }
-        const dudesThatCanFlee = automaton.cardsInPlay.filter((card: DrawCard) =>
-            this.canFleeFromShootout(card, context, options));
+        const dudesThatCanFlee = automaton.cardsInPlay.filter((card: DrawCard): card is DudeCard =>
+            card instanceof DudeCard && !!this.canFleeFromShootout(card, context, options));
         const fleeingDudes: unknown = automaton.getDudesToFlee(dudesThatCanFlee);
         this.flee(requireDudes(fleeingDudes), context, options);
     }

@@ -18,17 +18,19 @@ export interface BoardCard {
     getType(): string | undefined;
     hasKeyword(keyword: string): boolean;
 }
-export interface BoardDude extends BoardCard {
+export interface BoardSpatialCard extends BoardCard {
     controller: BoardController;
     gamelocation: string | null | undefined;
-    getStat(stat: string | undefined): number | null | undefined;
     updateGameLocation(uuid: string): void;
     isLocationCard(): boolean;
     getGameLocation(): AdjacencyLocation | null | undefined;
+}
+export interface BoardDude extends BoardSpatialCard {
+    getStat(stat: string | undefined): number | null | undefined;
 }
 export interface BoardGame<Card extends BoardDude = BoardDude> {
     shootout?: unknown;
     townsquare: AdjacencyLocation;
     findCardInPlayByUuid(uuid: string): Card | null | undefined;
-    filterCardsInPlay(condition: (card: Card) => unknown): Card[];
+    filterCardsInPlay(condition: (card: BoardSpatialCard) => unknown): BoardSpatialCard[];
 }

@@ -640,8 +640,9 @@ class BaseCard extends CardState {
         return this.game.shootout && this.game.shootout.leader === card;
     }
 
-    isMark() {
-        return this.game.shootout && this.game.shootout.mark === this;
+    isMark(): boolean | null | undefined {
+        const card: BaseCard = this;
+        return this.game.shootout && this.game.shootout.mark === card;
     }
 
     setCardType(cardType: string) {
@@ -909,4 +910,3 @@ class BaseCard extends CardState {
 }
 
 export = BaseCard;
-

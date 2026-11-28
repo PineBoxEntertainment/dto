@@ -1,4 +1,5 @@
 import type {NullController} from './types/cardText.js';
+import type DrawCard = require('./drawcard.js');
 
 class NullCard {
     owner: NullController;
@@ -152,7 +153,7 @@ class NullCard {
         return false;
     }
 
-    canAttach(..._args: unknown[]): boolean | null | undefined {
+    canAttach(..._args: unknown[]): boolean | DrawCard | null | undefined {
         return false;
     }
 

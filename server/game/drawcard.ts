@@ -350,7 +350,7 @@ class DrawCard extends BaseCard {
      * Checks whether the passed card meets the attachment restrictions (e.g.
      * Opponent cards only, etc) for this card.
      */
-    canAttach(player: Player, card: AttachmentHost | null | undefined, playingType?: typeof PlayingTypes[keyof typeof PlayingTypes]): CardFlag {
+    canAttach(player: Player, card: AttachmentHost | null | undefined, playingType?: typeof PlayingTypes[keyof typeof PlayingTypes]): CardFlag | DrawCard {
         if(!card || card.cannotAttachCards(this)) {
             return false;
         }
