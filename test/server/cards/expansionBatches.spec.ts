@@ -1,3 +1,6 @@
+import DrArdenGillman = require('../../../server/game/cards/02.3-EDS/DrArdenGillman.js');
+import TeleportationDevice = require('../../../server/game/cards/02.3-EDS/TeleportationDevice.js');
+import Shootout = require('../../../server/game/gamesteps/shootout.js');
 import Fetch = require('../../../server/game/cards/02.2-DD/Fetch.js');
 import type Player = require('../../../server/game/player.js');
 import Game = require('../../../server/game/game.js');
@@ -18,6 +21,24 @@ function fixture() {
 }
 
 describe('Converted expansion card continuations', () => {
+    it('starts Dr Gillmans skill pull before requiring its result', () => {
+        const {game, player, dude} = fixture();
+        const card = new DrArdenGillman(player, {type_code: 'dude'}), action = card.abilities.actions.find(action => action.title === 'Shootout: Dr. Arden Gillman');
+        if(!action) { throw new Error('Expected Gillman action'); }
+        game.shootout = new Shootout(game, 'high noon', card, dude);
+        const pull = spyOn(player, 'pullForSkill').and.stub();
+        const context = Object.assign(action.createContext(player), {target: dude});
+        expect(context.pull).toBeUndefined(); expect(() => action.executeHandler(context)).not.toThrow(); game.continue();
+        expect(pull).toHaveBeenCalled();
+    });
+    it('teleports the named dude target to the named Town Square destination', () => {
+        const {game, player, dude} = fixture();
+        const card = new TeleportationDevice(player, {type_code: 'goods'}), action = card.abilities.actions[0];
+        const context = action.createContext(player); context.pull = {pulledValue: 4, pulledSuit: 'Hearts', pulledCard: dude};
+        // Target resolution retains these legacy directly addressable named fields.
+        Reflect.set(context.targets, 'tDude', dude); Reflect.set(context.targets, 'tDest', game.townsquare.locationCard);
+        action.executeHandler(context); game.continue(); expect(dude.gamelocation).toBe('townsquare');
+    });
     it('returns Fetchs selected draw-hand card before the remainder is discarded', () => {
         const {game, player, dude} = fixture(); dude.location = 'draw hand';
         player.cardsInPlay = player.cardsInPlay.filter(card => card !== dude); player.drawHand = [dude];

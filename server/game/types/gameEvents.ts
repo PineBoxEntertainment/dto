@@ -45,6 +45,9 @@ export interface GameEventPayloads extends EventPayloads<DrawCard, Player, Actio
     onLowballWinnerDetermined: {winner: Player};
     onPassAction: {playWindow: PlayWindow<DrawCard, Player, Game>; player?: Player | null};
     onDrawHandDiscarded: {player: Player};
+    onRoundEnded: Record<never, never>;
+    onDudeEnteredLocation: {card: DudeCard; gameLocation: import('../gamelocation.js').GameLocation; options: MovementOptions};
+    onPullForSkill: {player: Player; difficulty: DrawCard['value']; skillRating: number | undefined; checkBonus: number; properties: import('./core.js').StoredPullProperties};
     onSetupFinished: Record<never, never>;
     onDrawHandsRevealed: {shootout: Shootout | null};
     onBountyCollected: {card: DudeCard; collector: BountyCollector | undefined};
@@ -56,6 +59,7 @@ export interface GameEventPayloads extends EventPayloads<DrawCard, Player, Actio
         difficulty?: number | null; pullBonus: number};
     onShooterPicked: {card: DudeCard; player: Player};
 }
+export type EmptyGameEventName = {[Name in GameEventName]: keyof GameEventPayloads[Name] extends never ? Name : never}[GameEventName];
 export type GameEventName = keyof GameEventPayloads;
 export type GameEvent<Name extends GameEventName = GameEventName> = {
     [Key in Name]: Event<GameEventPayloads[Key]> & GameEventPayloads[Key] & {name: Key}
@@ -63,6 +67,7 @@ export type GameEvent<Name extends GameEventName = GameEventName> = {
 export type CardScriptEvent<Name extends Exclude<GameEventName, 'onTimeExpired'> = Exclude<GameEventName, 'onTimeExpired'>> = {
     [Key in Name]: EventNode & GameEventPayloads[Key] & {
         name: Key;
+        handler(event: CardScriptEvent<Key>): unknown;
         replaceHandler(handler: (event: CardScriptEvent<Key>) => unknown): void;
     }
 }[Name];

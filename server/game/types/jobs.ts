@@ -7,7 +7,7 @@ export interface JobCard<Player> extends ActionCard {
     parent?: JobCard<Player> | null;
     canLeadJob?(player: Player): boolean;
 }
-export interface JobResult<Card> {cancelled?: boolean; mark: Card}
+export interface JobResult<Card> {cancelled?: boolean; mark: Card; leader: import('../dudecard.js')}
 export interface JobPosseState<Card> extends JobResult<Card> {leader: import('../dudecard.js')}
 export interface JobResultEvent<Card, Ability, Context> {
     job: JobResult<Card>;

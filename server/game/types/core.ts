@@ -42,6 +42,7 @@ export interface PullProperties<Context extends PullContext = PullContext> {
     failHandler?: (context: Context) => unknown; pullBonus?: number;
     player?: Player; difficulty?: number | null; chatCommandDiff?: number | string; bootedToInvent?: boolean;
 }
+export type StoredPullProperties = Omit<PullProperties<never>, 'context'> & {context?: PullContext};
 export interface CoreAbility {
     eventType?: TriggeredAbilityType; abilitySourceType?: string;
     playTypePlayed?(): AbilityPlayType | undefined; title?: string;

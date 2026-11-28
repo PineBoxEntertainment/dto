@@ -14,6 +14,7 @@ export interface StandardPlayProperties extends PutIntoPlayOptions {
     abilitySourceType: string;
     targetProperties?: TargetProperties<PlayTarget, Player, StandardPlayContext>;
     targetParent?: DrawCard;
+    scientist?: import('../dudecard.js');
     reduceAmount?: number;
     minimum?: number;
 }
