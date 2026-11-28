@@ -1,4 +1,7 @@
 const { test: base, expect } = require('@playwright/test');
+const fs = require('node:fs');
+const path = require('node:path');
+const checkWireFixtures = require('../tools/check-wire-fixtures.cjs');
 
 const test = base.extend({
     browserErrors: [async ({ page }, use) => {
@@ -66,6 +69,29 @@ test('login, navigation and browser history keep the session', async ({ page }) 
 });
 
 test('deck selection starts a real game through lobby and game sockets', async ({ page }) => {
+    const api = {};
+    const packets = [];
+    const pendingResponses = [];
+    function receive(body) {
+        for(const frame of body.split('\x1e')) {
+            if(frame.startsWith('42[')) {
+                packets.push(JSON.parse(frame.slice(2)));
+            }
+        }
+    }
+    page.on('response', response => {
+        const url = new URL(response.url());
+        if(url.pathname.endsWith('/socket.io/')) {
+            pendingResponses.push(response.text().then(receive).catch(() => {}));
+        } else if(url.pathname.startsWith('/api/')) {
+            pendingResponses.push(response.json().then(body => {
+                api[url.pathname] = body;
+            }).catch(() => {}));
+        }
+    });
+    page.on('websocket', socket => {
+        socket.on('framereceived', event => receive(String(event.payload)));
+    });
     await login(page);
     await page.getByRole('link', { name: 'Play', exact: true }).click();
     await page.getByRole('button', { name: 'New Game', exact: true }).click();
@@ -75,21 +101,25 @@ test('deck selection starts a real game through lobby and game sockets', async (
     await page.locator('#decks-modal .deck-row').filter({ hasText: 'Browser test deck' }).click();
     const start = page.getByRole('button', { name: 'Start', exact: true });
     await expect(start).toBeEnabled();
-    const frames = [];
-    // Socket.IO can deliver the first state over polling before upgrading to WS.
-    page.on('response', response => {
-        if(new URL(response.url()).pathname === '/node1/socket.io/') {
-            response.text().then(body => frames.push(body)).catch(() => {});
-        }
-    });
-    page.on('websocket', socket => {
-        if(socket.url().includes('/node1/socket.io/')) {
-            socket.on('framereceived', event => frames.push(String(event.payload)));
-        }
-    });
     await start.click();
     await expect(page.locator('.inset-pane .menu-pane')).toBeVisible();
     await expect(page.getByTitle('Game server is connected', { exact: true })).toBeVisible();
-    await expect.poll(() => frames.some(frame => frame.includes('"gamestate"'))).toBe(true);
+    await expect.poll(() => packets.some(([event, value]) => event === 'gamestate' && value.started)).toBe(true);
     await expect(page.getByText('Waiting for lobby server...', { exact: true })).toHaveCount(0);
+    await Promise.all(pendingResponses);
+    const states = packets.filter(([event]) => event === 'gamestate').map(([, value]) => value);
+    const handoff = packets.find(([event]) => event === 'handoff')?.[1];
+    expect(handoff).toBeDefined();
+    const firstCard = Object.entries(api['/api/cards'].cards)[0];
+    const loginResponse = api['/api/account/login'];
+    const fixtures = {
+        cards: { success: true, cards: Object.fromEntries([firstCard]) },
+        packs: api['/api/packs'], decks: api['/api/decks'], restrictedList: api['/api/restricted-list'],
+        login: { ...loginResponse, token: 'fixture-token', refreshToken: { ...loginResponse.refreshToken, token: 'fixture-token' } },
+        pending: states.find(state => !state.started), running: states.find(state => state.started),
+        handoff: { ...handoff, authToken: 'fixture-token' }
+    };
+    fs.mkdirSync(test.info().outputDir, { recursive: true });
+    fs.writeFileSync(path.join(test.info().outputDir, 'wire-fixtures.json'), JSON.stringify(fixtures, null, 2));
+    expect(checkWireFixtures(fixtures)).toHaveLength(8);
 });

@@ -22,6 +22,7 @@
     "lint-fix": "npm run lint -- --fix",
     "typecheck": "node tools/check-types.mts",
     "test:types": "node --test tools/typecheck.test.cjs",
+    "test:contracts:server": "node --test tools/contracts.test.cjs",
     "pretest": "node tools/check-types.mts"
   },
   "jest": {

@@ -36,3 +36,19 @@ test('Node tooling checking has Node globals and excludes browser globals', () =
     assert.deepEqual(diagnostics('tsconfig.tools.json', 'const cwd: string = process.cwd();'), []);
     assert(diagnostics('tsconfig.tools.json', 'document.title = "wrong environment";').some(d => d.code === 2584 || d.code === 2304));
 });
+
+test('socket commands preserve argument pairing and hidden cards exclude identity fields', () => {
+    const socket = "import type {ClientSocket} from './contracts/socket'; declare const socket: ClientSocket;";
+    assert.deepEqual(diagnostics('tsconfig.json', socket + "socket.emit('game', 'drop', 'card', 'hand', null, null);"), []);
+    assert(diagnostics('tsconfig.json', socket + "socket.emit('game', 'changeStat', 'ghostrock', 'one');").length > 0);
+    assert(diagnostics('tsconfig.json', socket + "socket.emit('startgame', 1);").length > 0);
+    assert(diagnostics('tsconfig.json', "import type {HiddenCard} from './contracts/game'; const card: HiddenCard = {uuid:'x',tokens:{},facedown:true,code:'private'};").length > 0);
+});
+
+test('captured-wire compiler checks reject malformed handoffs and card responses', () => {
+    const checkWireFixtures = require('./check-wire-fixtures.cjs');
+    const handoff = { address: '127.0.0.1', port: 5000, protocol: 'http', name: 'node1', authToken: 'test-token', gameId: 'game' };
+    assert.deepEqual(checkWireFixtures({ handoff }), ['handoff']);
+    assert.throws(() => checkWireFixtures({ handoff: { ...handoff, port: false } }), /not assignable/);
+    assert.throws(() => checkWireFixtures({ cards: { success: true, cards: { missing: { code: 'missing' } } } }), /missing|not assignable/);
+});

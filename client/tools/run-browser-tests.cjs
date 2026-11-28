@@ -168,6 +168,12 @@ async function main() {
             throw new Error('Server build failed; see server-build.log');
         }
         children.pop();
+        const contracts = launch('server-contracts', process.execPath, ['--test', 'tools/contracts.test.cjs'], root,
+            { ...process.env, TOWNSQUARE_E2E_SERVER_ROOT: serverRoot }, directory);
+        if(await exited(contracts) !== 0) {
+            throw new Error('Server contract compatibility failed; see server-contracts.log');
+        }
+        children.pop();
         const [mongoPort, lobbyPort, gamePort, mqPort, clientPort] = await Promise.all(Array.from({ length: 5 }, availablePort));
         if(new Set([mongoPort, lobbyPort, gamePort, mqPort, clientPort]).size !== 5) {
             throw new Error('Port allocation collision; rerun the isolated test command');
