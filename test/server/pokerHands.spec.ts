@@ -1,17 +1,17 @@
-const HandResult = require('../../server/game/handresult');
+import HandResult = require('../../server/game/handresult');
 
-function card(value, suit = 'Clubs', code = 'ordinary') {
+function card(value: number, suit = 'Clubs', code = 'ordinary') {
     return {value, suit, code, uuid: `${value}-${suit}-${code}`, type: code === 'ordinary' ? 'dude' : 'joker', getType() {
         return this.type; 
     }};
 }
-function result(cards, lowest = false, solo = false) {
+function result(cards: ReturnType<typeof card>[] | null, lowest = false, solo = false) {
     return new HandResult(cards, lowest, solo).getHandRank();
 }
 
 describe('Poker hand evaluation', function() {
     it('ranks each standard hand and the Dead Man’s Hand', function() {
-        const cases = [
+        const cases: [number, ReturnType<typeof card>[]][] = [
             [11, [card(1, 'Spades'), card(1), card(8, 'Spades'), card(8), card(11, 'Diams')]],
             [10, [card(13), card(13, 'Hearts'), card(13, 'Spades'), card(13, 'Diams'), card(13)]],
             [9, [card(13), card(12), card(11), card(10), card(9)]],
@@ -33,7 +33,7 @@ describe('Poker hand evaluation', function() {
         const hand = result([card(13), card(13), card(11, 'Hearts'), card(8), card(2)]);
         expect(hand.cheatin).toBe(true);
         expect(hand.tiebreaker).toEqual([13]);
-        expect(hand.tiebreakerHighCards.map(item => item.value)).toEqual([11, 8, 2]);
+        expect(hand.tiebreakerHighCards?.map(item => item.value)).toEqual([11, 8, 2]);
     });
 
     it('uses jokers to complete a hand and preserves their identity', function() {
@@ -68,7 +68,7 @@ describe('Poker hand evaluation', function() {
         expect(hand.rank).toBe(10);
         expect(hand.cheatin).toBe(false);
         expect(hand.jokersUsed).toBe(1);
-        expect(hand.cards.length).toBe(5);
+        expect(hand.cards?.length).toBe(5);
     });
 
     it('retains the default result for absent hands and ranks short hands without wild jokers', function() {

@@ -21,7 +21,7 @@ function main(args = process.argv.slice(2)) {
     fs.writeFileSync(path.join(root, 'version.json'), JSON.stringify(releaseMetadata(build, releaseDate), null, 2) + '\n');
 }
 if(require.main === module) {
-    main(); 
+    main();
 }
 
 module.exports = { releaseMetadata, main };

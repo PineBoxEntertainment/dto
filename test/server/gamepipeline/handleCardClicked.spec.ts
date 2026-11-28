@@ -1,8 +1,8 @@
-const BaseStep = require('../../../server/game/gamesteps/basestep.js');
-const GamePipeline = require('../../../server/game/gamepipeline.js');
+import BaseStep = require('../../../server/game/gamesteps/basestep.js');
+import GamePipeline = require('../../../server/game/gamepipeline.js');
 
 describe('the GamePipeline', function() {
-    var pipeline;
+    var pipeline: GamePipeline;
     var step = new BaseStep(null);
     var player = {};
     var card = {};
