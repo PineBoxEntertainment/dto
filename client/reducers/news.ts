@@ -1,6 +1,8 @@
-function news(state = {
+import type { NewsState } from './state';
+import type { AppAction } from './actions';
+function news(state: NewsState = {
     news: []
-}, action) {
+}, action: AppAction): NewsState {
     let news = state.news;
 
     switch(action.type) {
@@ -26,8 +28,8 @@ function news(state = {
             return Object.assign({}, state, {
                 newsSaved: false
             });
-        case 'NEWS_SAVED':
-            var matchingNews = news.find(n => {
+        case 'NEWS_SAVED': {
+            const matchingNews = news.find(n => {
                 return n._id === action.response.id;
             });
 
@@ -39,6 +41,7 @@ function news(state = {
                 newsSaved: true,
                 news: news
             });
+        }
         case 'DELETE_NEWS':
             return Object.assign({}, state, {
                 newsDeleted: false

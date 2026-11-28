@@ -1,4 +1,6 @@
-export default function(state = {}, action) {
+import type { AuthState } from './state';
+import type { AppAction } from './actions';
+export default function(state: AuthState = {}, action: AppAction): AuthState {
     switch(action.type) {
         case 'PROFILE_SAVED':
             return Object.assign({}, state, {

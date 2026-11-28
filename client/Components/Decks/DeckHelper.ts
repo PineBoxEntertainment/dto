@@ -1,4 +1,6 @@
-export function deckStatusLabel(status) {
+import type { DeckStatus } from '../../contracts/data';
+
+export function deckStatusLabel(status: Partial<DeckStatus>) {
     if(!status.basicRules) {
         return 'Invalid';
     }
@@ -12,7 +14,7 @@ export function deckStatusLabel(status) {
     return 'Legal';
 }
 
-export function cardSetLabel(cardSet) {
+export function cardSetLabel(cardSet: string | undefined) {
     switch(cardSet) {
         case 'new':
             return 'Weird West';

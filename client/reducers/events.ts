@@ -1,4 +1,6 @@
-export default function(state = { events: [] }, action) {
+import type { EventsState } from './state';
+import type { AppAction } from './actions';
+export default function(state: EventsState = { events: [] }, action: AppAction): EventsState {
     let newState;
     switch(action.type) {
         case 'RECEIVE_EVENTS':

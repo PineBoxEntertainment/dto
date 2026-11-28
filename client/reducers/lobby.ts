@@ -1,10 +1,13 @@
-const defaultState = {
+import type { LobbyState } from './state';
+import type { AppAction } from './actions';
+import type { LobbyAction } from './actions';
+const defaultState: LobbyState = {
     games: [],
     users: [],
     messages: []
 };
 
-export default function(state = defaultState, action) {
+export default function(state: LobbyState = defaultState, action: AppAction): LobbyState {
     switch(action.type) {
         case 'LOBBY_CONNECTING':
             return Object.assign({}, state, {
@@ -22,7 +25,7 @@ export default function(state = defaultState, action) {
                 connecting: false,
                 connected: false
             });
-        case 'LOBBY_RECONNECING':
+        case 'LOBBY_RECONNECTING':
             return Object.assign({}, state, {
                 connected: false,
                 connecting: true
@@ -48,7 +51,7 @@ export default function(state = defaultState, action) {
                 newGame: false
             });
         case 'PROFILE_SAVED':
-            if(state.socket) {
+            if(state.socket && action.response.token) {
                 state.socket.emit('authenticate', action.response.token);
             }
             break;
@@ -74,14 +77,14 @@ export default function(state = defaultState, action) {
     return state;
 }
 
-function handleGameState(action, state) {
-    let retState = Object.assign({}, state, {
+function handleGameState(action: Extract<LobbyAction, { message: 'gamestate' }>, state: LobbyState): LobbyState {
+    const retState = Object.assign({}, state, {
         currentGame: action.args[0]
     });
 
-    var username = action.args[1];
+    const username = action.args[1];
 
-    var currentState = retState.currentGame;
+    const currentState = retState.currentGame;
     if(!currentState) {
         retState.newGame = false;
         return retState;
@@ -93,7 +96,7 @@ function handleGameState(action, state) {
         return retState;
     }
 
-    if(!currentState || !currentState.players[username] || currentState.players[username].left) {
+    if(!username || !currentState.players[username] || currentState.players[username].left) {
         delete retState.currentGame;
         retState.newGame = false;
     }
@@ -104,14 +107,14 @@ function handleGameState(action, state) {
         delete retState.passwordError;
     }
 
-    if(!retState.currentGame.started) {
+    if(retState.currentGame && !retState.currentGame.started) {
         retState.newGame = true;
     }
 
     return retState;
 }
 
-function handleMessage(action, state) {
+function handleMessage(action: LobbyAction, state: LobbyState): LobbyState {
     let newState = state;
 
     switch(action.message) {
@@ -122,30 +125,31 @@ function handleMessage(action, state) {
 
             // If the current game is no longer in the game list, it must have been closed
             if(state.currentGame && !action.args[0].some(game => {
-                return game.id === state.currentGame.id;
+                return game.id === state.currentGame?.id;
             })) {
                 newState.currentGame = undefined;
                 newState.newGame = false;
             }
 
             break;
-        case 'newgame':
-            var games = [...action.args[0], ...state.games];
+        case 'newgame': {
+            const games = [...action.args[0], ...state.games];
 
             newState = Object.assign({}, state, {
                 games: games
             });
 
             break;
+        }
         case 'removegame':
             newState = Object.assign({}, state, {
                 games: state.games.filter(game => !action.args[0].some(g => g.id === game.id))
             });
             break;
-        case 'updategame':
-            var updatedGames = state.games.slice(0);
-            for(let game of action.args[0]) {
-                let index = updatedGames.findIndex(g => g.id === game.id);
+        case 'updategame': {
+            const updatedGames = state.games.slice(0);
+            for(const game of action.args[0]) {
+                const index = updatedGames.findIndex(g => g.id === game.id);
 
                 updatedGames[index] = game;
             }
@@ -154,22 +158,25 @@ function handleMessage(action, state) {
                 games: updatedGames
             });
             break;
+        }
         case 'users':
             newState = Object.assign({}, state, {
                 users: action.args[0]
             });
 
             break;
-        case 'newuser':
-            var users = state.users.slice(0);
+        case 'newuser': {
+            let users = state.users.slice(0);
 
             users.push(action.args[0]);
-            users = users.sort((a, b) => a < b);
+            // Preserve the old comparator's 0/1 result and object coercion.
+            users = users.sort((a, b) => Number(String(a) < String(b)));
             newState = Object.assign({}, state, {
                 users: users
             });
 
             break;
+        }
         case 'userleft':
             newState = Object.assign({}, state, {
                 users: state.users.filter(u => u.username !== action.args[0].username)

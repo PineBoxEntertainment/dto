@@ -1,6 +1,9 @@
+import type { CardsState, EditableDeck } from './state';
+import type { CardData } from '../contracts/data';
+import type { AppAction } from './actions';
 import { validateDeck, formatDeckAsFullCards } from 'townsquare-deck-helper';
 
-function selectDeck(state, deck) {
+function selectDeck(state: CardsState, deck: EditableDeck | undefined) {
     if(state.decks.length !== 0) {
         state.selectedDeck = deck;
     } else {
@@ -10,7 +13,9 @@ function selectDeck(state, deck) {
     return state;
 }
 
-function processDecks(decks, state) {
+function processDecks(decks: EditableDeck[], state: CardsState): EditableDeck[];
+function processDecks(decks: EditableDeck[] | undefined, state: CardsState): EditableDeck[] | undefined;
+function processDecks(decks: EditableDeck[] | undefined, state: CardsState) {
     if(!decks) {
         return;
     }
@@ -18,31 +23,27 @@ function processDecks(decks, state) {
     return decks.map(deck => processDeck(deck, state));
 }
 
-function processDeck(deck, state) {
+export function processDeck(deck: EditableDeck, state: CardsState): EditableDeck {
     if(!state.cards || !deck || !deck.outfit) {
         return Object.assign({ status: {} }, deck);
     }
 
-    let formattedDeck = formatDeckAsFullCards(deck, state);
+    const formattedDeck = formatDeckAsFullCards({ ...deck, outfit: deck.outfit }, { cards: state.cards });
     
     const fallbackRestrictedList = state.restrictedList ? state.restrictedList.slice(0, 1) : undefined;
     const restrictedLists = state.currentRestrictedList ? [state.currentRestrictedList] : fallbackRestrictedList;
 
-    if(!restrictedLists) {
-        formattedDeck.status = {};
-    } else {
-        formattedDeck.status = validateDeck(formattedDeck, { packs: state.packs, restrictedLists });
-    }
-
-    return formattedDeck;
+    const status = restrictedLists && restrictedLists.length && state.packs
+        ? validateDeck(formattedDeck, { packs: state.packs, restrictedLists }) : {};
+    return { ...formattedDeck, status };
 }
 
-export default function(state = { decks: [] }, action) {
+export default function(state: CardsState = { decks: [] }, action: AppAction): CardsState {
     let newState;
     switch(action.type) {
-        case 'RECEIVE_CARDS':
-            var legends = {};
-            var outfits = {};
+        case 'RECEIVE_CARDS': {
+            const legends: Record<string, CardData> = {};
+            const outfits: Record<string, CardData> = {};
 
             for(const card of Object.values(action.response.cards)) {
                 if(card.type_code === 'legend') {
@@ -63,6 +64,7 @@ export default function(state = { decks: [] }, action) {
             newState.standaloneDecks = processDecks(newState.standaloneDecks, newState);
 
             return newState;
+        }
         case 'RECEIVE_PACKS':
             return Object.assign({}, state, {
                 packs: action.response.packs
@@ -118,7 +120,7 @@ export default function(state = { decks: [] }, action) {
             }
 
             return newState;
-        case 'RECEIVE_DECK':
+        case 'RECEIVE_DECK': {
             newState = Object.assign({}, state, {
                 singleDeck: true,
                 deckSaved: false
@@ -128,25 +130,27 @@ export default function(state = { decks: [] }, action) {
                 newState.decks.push(processDeck(action.response.deck, state));
             }
 
-            var selected = newState.decks.find(deck => {
+            const selected = newState.decks.find(deck => {
                 return deck._id === action.response.deck._id;
             });
 
             newState = selectDeck(newState, selected);
 
             return newState;
+        }
         case 'SELECT_DECK':
             return Object.assign({}, state, {
                 selectedDeck: processDeck(action.deck, state),
                 deckSaved: false
             });
-        case 'ADD_DECK':
-            var newDeck = { name: 'New Deck', drawCards: [], plotCards: [] };
+        case 'ADD_DECK': {
+            const newDeck = { name: 'New Deck', drawCards: [], plotCards: [] };
 
             return Object.assign({}, state, {
                 selectedDeck: processDeck(newDeck, state),
                 deckSaved: false
             });
+        }
         case 'UPDATE_DECK':
             return Object.assign({}, state, {
                 selectedDeck: processDeck(action.deck, state),

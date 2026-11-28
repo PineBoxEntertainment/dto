@@ -1,4 +1,6 @@
-function navigate(state, newPath, search) {
+import type { NavigationState } from './state';
+import type { AppAction } from './actions';
+function navigate(newPath: string, search?: string): NavigationState {
     try {
         window.history.pushState({}, '', newPath + (search || ''));
         return { path: newPath, search: search };
@@ -7,10 +9,10 @@ function navigate(state, newPath, search) {
     }
 }
 
-export default function(state = {}, action) {
+export default function(state: NavigationState = {}, action: AppAction): NavigationState {
     switch(action.type) {
         case 'NAVIGATE':
-            state = navigate(state, action.newPath, action.search);
+            state = navigate(action.newPath, action.search);
             break;
         case 'SET_CONTEXT_MENU':
             state = Object.assign({}, state, {

@@ -1,4 +1,6 @@
-function games(state = {}, action) {
+import type { GamesState } from './state';
+import type { AppAction } from './actions';
+function games(state: GamesState = {}, action: AppAction): GamesState {
     switch(action.type) {
         case 'GAME_SOCKET_CONNECTED':
             return Object.assign({}, state, {
@@ -40,12 +42,13 @@ function games(state = {}, action) {
                 gameHost: undefined,
                 socket: undefined
             });
-        case 'HANDOFF_RECEIVED':
-            var newState = Object.assign({}, state, {
+        case 'HANDOFF_RECEIVED': {
+            const newState = Object.assign({}, state, {
                 gameId: action.details.gameId
             });
 
             return newState;
+        }
         default:
             return state;
     }

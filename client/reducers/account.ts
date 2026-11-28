@@ -1,4 +1,6 @@
-export default function(state = {}, action) {
+import type { AccountState } from './state';
+import type { AppAction } from './actions';
+export default function(state: AccountState = {}, action: AppAction): AccountState {
     switch(action.type) {
         case 'REGISTER_ACCOUNT':
             return Object.assign({}, state, {
@@ -56,13 +58,14 @@ export default function(state = {}, action) {
             return Object.assign({}, state, {
                 accountLinked: undefined
             });
-        case 'ACCOUNT_UNLINKED':
-            var user = state.user;
+        case 'ACCOUNT_UNLINKED': {
+            const user = state.user;
 
             return Object.assign({}, state, {
                 accountLinked: undefined,
                 user: user
-            });    
+            });
+        }
     }
 
     return state;

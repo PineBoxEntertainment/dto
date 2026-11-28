@@ -1,4 +1,6 @@
-export default function(state = {}, action) {
+import type { PromptState } from './state';
+import type { AppAction } from './actions';
+export default function(state: PromptState = {}, action: AppAction): PromptState {
     switch(action.type) {
         case 'START_ABILITY_TIMER':
             return Object.assign({}, state, {

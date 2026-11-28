@@ -1,4 +1,6 @@
-export default function(state = { blockList: [] }, action) {
+import type { UserState } from './state';
+import type { AppAction } from './actions';
+export default function(state: UserState = { blockList: [] }, action: AppAction): UserState {
     switch(action.type) {
         case 'RECEIVE_BLOCKLIST':
             return Object.assign({}, state, {
@@ -12,8 +14,8 @@ export default function(state = { blockList: [] }, action) {
             return Object.assign({}, state, {
                 sessionRemoved: false
             });
-        case 'SESSION_REMOVED':
-            var sessions = state.sessions.filter(t => {
+        case 'SESSION_REMOVED': {
+            const sessions = (state.sessions || []).filter(t => {
                 return t.id !== action.response.tokenId;
             });
 
@@ -21,16 +23,18 @@ export default function(state = { blockList: [] }, action) {
                 sessionRemoved: true,
                 sessions: sessions
             });
-        case 'BLOCKLIST_ADDED':
-            var addedState = Object.assign({}, state, {
+        }
+        case 'BLOCKLIST_ADDED': {
+            const addedState = Object.assign({}, state, {
                 blockListAdded: true
             });
 
             addedState.blockList.push(action.response.username);
 
             return addedState;
-        case 'BLOCKLIST_DELETED':
-            var blockList = state.blockList.filter(user => {
+        }
+        case 'BLOCKLIST_DELETED': {
+            const blockList = state.blockList.filter(user => {
                 return user !== action.response.username;
             });
 
@@ -38,6 +42,7 @@ export default function(state = { blockList: [] }, action) {
                 blockListDeleted: true,
                 blockList: blockList
             });
+        }
         case 'CLEAR_BLOCKLIST_STATUS':
             return Object.assign({}, state, {
                 blockListAdded: false,

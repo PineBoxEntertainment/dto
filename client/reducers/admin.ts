@@ -1,12 +1,14 @@
-export default function(state = { banlist: [] }, action) {
+import type { AdminState } from './state';
+import type { AppAction } from './actions';
+export default function(state: AdminState = { banlist: [] }, action: AppAction): AdminState {
     switch(action.type) {
         case 'REQUEST_FINDUSER':
             return Object.assign({}, state, {
                 userSaved: false,
                 currentUser: undefined
             });
-        case 'RECEIVE_FINDUSER':
-            var user = action.response.user;
+        case 'RECEIVE_FINDUSER': {
+            const user = action.response.user;
             if(user) {
                 user.linkedAccounts = action.response.linkedAccounts;
             }
@@ -14,6 +16,7 @@ export default function(state = { banlist: [] }, action) {
             return Object.assign({}, state, {
                 currentUser: user
             });
+        }
         case 'SAVE_USER':
             return Object.assign({}, state, {
                 userSaved: false

@@ -1,5 +1,7 @@
-export default function(state = {}, action) {
-    let retState = Object.assign({}, state);
+import type { ApiState } from './state';
+import type { AppAction } from './actions';
+export default function(state: ApiState = {}, action: AppAction): ApiState {
+    const retState = Object.assign({}, state);
 
     switch(action.type) {
         case 'API_FAILURE':

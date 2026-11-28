@@ -1,10 +1,10 @@
-import React from 'react';
+import type { ReactNode } from 'react';
 
 const urlMatchingRegex = new RegExp(/(?:(?:https?|ftp):\/\/)(?:\S+(?::\S*)?@)?(?:(?!10(?:\.\d{1,3}){3})(?!127(?:\.\d{1,3}){3})(?!169\.254(?:\.\d{1,3}){2})(?!192\.168(?:\.\d{1,3}){2})(?!172\.(?:1[6-9]|2\d|3[0-1])(?:\.\d{1,3}){2})(?:[1-9]\d?|1\d\d|2[01]\d|22[0-3])(?:\.(?:1?\d{1,2}|2[0-4]\d|25[0-5])){2}(?:\.(?:[1-9]\d?|1\d\d|2[0-4]\d|25[0-4]))|(?:(?:[a-z\u00a1-\uffff0-9]+-?)*[a-z\u00a1-\uffff0-9]+)(?:\.(?:[a-z\u00a1-\uffff0-9]+-?)*[a-z\u00a1-\uffff0-9]+)*(?:\.(?:[a-z\u00a1-\uffff]{2,})))(?::\d{2,5})?(?:\/[^\s]*)?/, 'ig');
 
-export function tryParseJSON(jsonString) {
+export function tryParseJSON(jsonString: string): object | false {
     try {
-        var retObject = JSON.parse(jsonString);
+        const retObject: unknown = JSON.parse(jsonString);
 
         // Handle non-exception-throwing cases:
         // Neither JSON.parse(false) or JSON.parse(1234) throw errors, hence the type-checking,
@@ -19,11 +19,11 @@ export function tryParseJSON(jsonString) {
     return false;
 }
 
-export function getMessageWithLinks(message) {
-    let tokens = message.split(/\s/);
+export function getMessageWithLinks(message: string): ReactNode[] {
+    const tokens = message.split(/\s/);
 
     let i = 0;
-    let parts = tokens.map(token => {
+    const parts = tokens.map(token => {
         if(token.match(urlMatchingRegex)) {
             return <a key={ `link-${i++}` } href={ token } target='_blank'>{ token }</a>;
         }
