@@ -1,10 +1,13 @@
+import type { AppAction } from '../reducers/actions';
+import type { AppThunk } from './types';
+import type { PromptButton } from '../contracts/game';
 import { sendGameMessage } from './socket';
 
-export function startAbilityTimer(timeLimit, timerProps) {
+export function startAbilityTimer(timeLimit: number, timerProps: PromptButton): AppThunk {
     return dispatch => {
-        let started = new Date();
+        const started = new Date();
 
-        let handle = setTimeout(() => {
+        const handle = setTimeout(() => {
             dispatch(expireAbilityTimer(timerProps));
         }, timeLimit * 1000);
 
@@ -17,13 +20,13 @@ export function startAbilityTimer(timeLimit, timerProps) {
     };
 }
 
-export function stopAbilityTimer() {
+export function stopAbilityTimer(): AppAction {
     return {
         type: 'STOP_ABILITY_TIMER'
     };
 }
 
-export function expireAbilityTimer(timerProps) {
+export function expireAbilityTimer(timerProps: PromptButton): AppThunk {
     return dispatch => {
         dispatch(stopAbilityTimer());
         dispatch(sendGameMessage('menuButton', timerProps.arg, timerProps.method, timerProps.promptId));

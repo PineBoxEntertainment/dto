@@ -2,7 +2,7 @@ import { applyMiddleware, createStore, compose } from 'redux';
 import thunkMiddleware from 'redux-thunk';
 import rootReducer from './reducers';
 
-import callAPIMiddleware from './middleware/api-middleware.js';
+import callAPIMiddleware from './middleware/api-middleware';
 
 const windowIfDefined = typeof window === 'undefined' ? null : window;
 const devToolsExtension = windowIfDefined && windowIfDefined.__REDUX_DEVTOOLS_EXTENSION__;

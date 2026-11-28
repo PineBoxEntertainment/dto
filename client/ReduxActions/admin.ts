@@ -1,4 +1,7 @@
-export function findUser(username) {
+import type { AppAction } from '../reducers/actions';
+import type { ApiRequest, AppThunk } from './types';
+import type { AdminUser } from '../reducers/state';
+export function findUser(username: string): ApiRequest {
     return {
         types: ['REQUEST_FINDUSER', 'RECEIVE_FINDUSER'],
         shouldCallAPI: () => true,
@@ -6,9 +9,9 @@ export function findUser(username) {
     };
 }
 
-export function clearUserSessions(username) {
+export function clearUserSessions(username: string): AppThunk {
     return (dispatch, getState) => {
-        var socket = getState().lobby.socket;
+        const socket = getState().lobby.socket;
 
         if(!socket) {
             return;
@@ -18,7 +21,7 @@ export function clearUserSessions(username) {
     };
 }
 
-export function saveUser(user) {
+export function saveUser(user: AdminUser): ApiRequest {
     return {
         types: ['SAVE_USER', 'USER_SAVED'],
         shouldCallAPI: () => true,
@@ -31,7 +34,7 @@ export function saveUser(user) {
     };
 }
 
-export function clearUserStatus() {
+export function clearUserStatus(): AppAction {
     return {
         type: 'CLEAR_USER_STATUS'
     };

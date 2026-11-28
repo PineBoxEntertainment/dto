@@ -1,6 +1,10 @@
+import type { AppAction } from '../reducers/actions';
+import type { ApiRequest, AppThunk } from './types';
+import type { Credentials } from '../contracts/api';
+import type { RefreshToken } from '../contracts/data';
 import { connectLobby, authenticateSocket } from './socket';
 
-export function registerAccount(user) {
+export function registerAccount(user: Credentials & { email: string; enableGravatar: boolean }): ApiRequest {
     return {
         types: ['REGISTER_ACCOUNT', 'ACCOUNT_REGISTERED'],
         shouldCallAPI: () => true,
@@ -13,7 +17,7 @@ export function registerAccount(user) {
     };
 }
 
-export function loginAccount(auth) {
+export function loginAccount(auth: Credentials): ApiRequest {
     return {
         types: ['LOGIN_ACCOUNT', 'ACCOUNT_LOGGEDIN'],
         shouldCallAPI: () => true,
@@ -27,7 +31,7 @@ export function loginAccount(auth) {
     };
 }
 
-export function logoutAccount(tokenId) {
+export function logoutAccount(tokenId: string): ApiRequest {
     return {
         types: ['LOGOUT_ACCOUNT', 'ACCOUNT_LOGGEDOUT'],
         shouldCallAPI: () => true,
@@ -40,9 +44,9 @@ export function logoutAccount(tokenId) {
     };
 }
 
-export function logout() {
+export function logout(): AppThunk {
     return (dispatch, getState) => {
-        let state = getState();
+        const state = getState();
 
         if(!state.auth.refreshToken) {
             return;
@@ -63,7 +67,7 @@ export function logout() {
     };
 }
 
-export function forgotPassword(details) {
+export function forgotPassword(details: { username: string; captcha: string }): ApiRequest {
     localStorage.removeItem('token');
     localStorage.removeItem('refreshToken');
 
@@ -79,7 +83,7 @@ export function forgotPassword(details) {
     };
 }
 
-export function resetPassword(details) {
+export function resetPassword(details: { id: string; token: string; newPassword: string }): ApiRequest {
     return {
         types: ['RESETPASSWORD_ACCOUNT', 'ACCOUNT_PASSWORDRESET'],
         shouldCallAPI: () => true,
@@ -92,7 +96,7 @@ export function resetPassword(details) {
     };
 }
 
-export function activateAccount(details) {
+export function activateAccount(details: { id: string; token: string }): ApiRequest {
     return {
         types: ['ACTIVATE_ACCOUNT', 'ACCOUNT_ACTIVATED'],
         shouldCallAPI: () => true,
@@ -105,7 +109,7 @@ export function activateAccount(details) {
     };
 }
 
-export function setAuthTokens(token, refreshToken) {
+export function setAuthTokens(token: string, refreshToken?: RefreshToken): AppAction {
     return {
         type: 'SET_AUTH_TOKENS',
         token: token,
@@ -113,7 +117,7 @@ export function setAuthTokens(token, refreshToken) {
     };
 }
 
-export function verifyAuthentication() {
+export function verifyAuthentication(): ApiRequest {
     return {
         types: ['ACCOUNT_VERIFY_AUTH', 'ACCOUNT_AUTH_VERIFIED'],
         shouldCallAPI: () => true,
@@ -124,17 +128,15 @@ export function verifyAuthentication() {
     };
 }
 
-export function authenticate() {
-    return (dispatch, getState) => {
-        let state = getState();
-
-        dispatch(verifyAuthentication(state.auth.token));
+export function authenticate(): AppThunk {
+    return dispatch => {
+        dispatch(verifyAuthentication());
 
         return dispatch(authenticateSocket());
     };
 }
 
-export function updateAvatar(user) {
+export function updateAvatar(user: string): ApiRequest {
     return {
         types: ['ACCOUNT_UPDATE_AVATAR', 'ACCOUNT_AVATAR_UPDATE'],
         shouldCallAPI: () => true,
@@ -145,7 +147,7 @@ export function updateAvatar(user) {
     };
 }
 
-export function clearLinkStatus() {
+export function clearLinkStatus(): AppAction {
     return {
         type: 'CLEAR_LINK_STATUS'
     };

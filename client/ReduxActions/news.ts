@@ -1,31 +1,20 @@
-import $ from 'jquery';
-
-export function fetchNews() {
-    return dispatch => {
-        dispatch(requestNews());
-
-        return $.ajax('/api/news')
-            .done(function(data) {
-                dispatch(receiveNews(data));
-            });
-    };
+import type { AppAction } from '../reducers/actions';
+import type { ApiRequest } from './types';
+import type { NewsItem } from '../contracts/data';
+export function fetchNews(): ApiRequest {
+    return loadNews();
 }
 
-export function requestNews() {
-    return {
-        type: 'REQUEST_NEWS'
-    };
+export function requestNews(): AppAction {
+    return { type: 'REQUEST_NEWS' };
 }
 
-export function receiveNews(news) {
-    return {
-        type: 'RECEIVE_NEWS',
-        news: news
-    };
+export function receiveNews(news: NewsItem[]): AppAction {
+    return { type: 'RECEIVE_NEWS', response: { news } };
 }
 
-export function loadNews(options) {
-    let params = {};
+export function loadNews(options?: { limit?: number; forceLoad?: boolean }): ApiRequest {
+    const params: { limit?: number } = {};
 
     if(options && options.limit) {
         params.limit = options.limit;
@@ -34,17 +23,17 @@ export function loadNews(options) {
     return {
         types: ['REQUEST_NEWS', 'RECEIVE_NEWS'],
         shouldCallAPI: (state) => {
-            return state.news.news.length === 0 || (options && !!options.forceLoad);
+            return state.news.news.length === 0 || !!options?.forceLoad;
         },
         APIParams: { url: '/api/news/', cache: false, data: params }
     };
 }
 
-export function addNews(newsText) {
+export function addNews(newsText: string): ApiRequest {
     return {
         types: ['ADD_NEWS', 'NEWS_ADDED'],
-        shouldCallAPI: (state) => {
-            return state.news.news;
+        shouldCallAPI: () => {
+            return true;
         },
         APIParams: {
             url: '/api/news',
@@ -54,7 +43,7 @@ export function addNews(newsText) {
     };
 }
 
-export function saveNews(id, text) {
+export function saveNews(id: string, text: string): ApiRequest {
     return {
         types: ['SAVE_NEWS', 'NEWS_SAVED'],
         shouldCallAPI: () => true,
@@ -66,7 +55,7 @@ export function saveNews(id, text) {
     };
 }
 
-export function deleteNews(id) {
+export function deleteNews(id: string): ApiRequest {
     return {
         types: ['DELETE_NEWS', 'NEWS_DELETED'],
         shouldCallAPI: () => true,
@@ -77,7 +66,7 @@ export function deleteNews(id) {
     };
 }
 
-export function clearNewsStatus() {
+export function clearNewsStatus(): AppAction {
     return {
         type: 'CLEAR_NEWS_STATUS'
     };

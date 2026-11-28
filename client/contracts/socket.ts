@@ -117,6 +117,7 @@ type IncomingEvents = ServerToClientEvents & ClientLifecycleEvents;
 // The browser-facing port is independent of Node/Socket.IO server declarations.
 // Its concrete lifecycle/manager adapter is introduced with the socket batch.
 export interface ClientSocket {
+    closing?: boolean;
     emit(...args: ClientEventArguments): this;
     on<Event extends keyof IncomingEvents>(event: Event, callback: IncomingEvents[Event]): this;
     off<Event extends keyof IncomingEvents>(event: Event, callback: IncomingEvents[Event]): this;

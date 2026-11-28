@@ -86,7 +86,7 @@ type EmptyType = RequestType | 'CLEAR_LINK_STATUS' | 'CLEAR_USER_STATUS' | 'CLEA
     'START_NEWGAME' | 'CANCEL_NEWGAME' | 'CLEAR_GAMESTATE' | 'CLEAR_CHAT_STATUS' | 'CLEAR_NEWS_STATUS' |
     'STOP_ABILITY_TIMER' | 'CLEAR_BLOCKLIST_STATUS' | 'CLEAR_SESSION_STATUS' | 'CLEAR_PROFILE_STATUS' | 'GAME_STARTING';
 
-export type AppAction = SuccessAction | LobbyAction | { [Type in EmptyType]: { type: Type } }[EmptyType] |
+export type AppAction = SuccessAction | LobbyAction | { type: EmptyType } |
     { type: 'API_LOADING' | 'API_LOADED' | 'API_FAILURE'; request: string; status?: number; message?: string } |
     { type: 'SET_AUTH_TOKENS'; token: string; refreshToken?: RefreshToken } |
     { type: 'NODE_STATUS_RECEIVED'; status: GameNodeStatus[] } |

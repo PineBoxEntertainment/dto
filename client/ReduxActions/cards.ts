@@ -1,4 +1,7 @@
-export function loadCards() {
+import type { AppAction } from '../reducers/actions';
+import type { ApiRequest } from './types';
+import type { RestrictedList } from '../contracts/data';
+export function loadCards(): ApiRequest {
     return {
         types: ['REQUEST_CARDS', 'RECEIVE_CARDS'],
         shouldCallAPI: (state) => {
@@ -9,7 +12,7 @@ export function loadCards() {
     };
 }
 
-export function loadPacks() {
+export function loadPacks(): ApiRequest {
     return {
         types: ['REQUEST_PACKS', 'RECEIVE_PACKS'],
         shouldCallAPI: (state) => {
@@ -20,7 +23,7 @@ export function loadPacks() {
     };
 }
 
-export function loadRestrictedList() {
+export function loadRestrictedList(): ApiRequest {
     return {
         types: ['REQUEST_RESTRICTED_LIST', 'RECEIVE_RESTRICTED_LIST'],
         shouldCallAPI: (state) => {
@@ -31,7 +34,7 @@ export function loadRestrictedList() {
     };
 }
 
-export function loadStandaloneDecks() {
+export function loadStandaloneDecks(): ApiRequest {
     return {
         types: ['REQUEST_STANDALONE_DECKS', 'RECEIVE_STANDALONE_DECKS'],
         shouldCallAPI: (state) => {
@@ -42,7 +45,7 @@ export function loadStandaloneDecks() {
     };
 }
 
-export function setCurrentRestrictedList(currentRestrictedList) {
+export function setCurrentRestrictedList(currentRestrictedList?: RestrictedList): AppAction {
     return {
         type: 'SET_CURRENT_RESTRICTED_LIST',
         currentRestrictedList

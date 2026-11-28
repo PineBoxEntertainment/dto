@@ -12,11 +12,30 @@ import account from './account';
 import lobby from './lobby';
 import prompt from './prompt';
 import {reducer as toastrReducer} from 'react-redux-toastr';
+import type { ToastrState } from 'react-redux-toastr';
+import type { AccountState, AdminState, ApiState, AuthState, CardsState, EventsState, GamesState,
+    LobbyState, NavigationState, NewsState, PromptState, UserState } from './state';
+import type { AppAction } from './actions';
 
-const rootReducer = combineReducers({
+export interface RootState {
+    navigation: NavigationState;
+    auth: AuthState;
+    cards: CardsState;
+    events: EventsState;
+    games: GamesState;
+    news: NewsState;
+    toastr: ToastrState;
+    api: ApiState;
+    admin: AdminState;
+    user: UserState;
+    account: AccountState;
+    lobby: LobbyState;
+    prompt: PromptState;
+}
+
+const rootReducer = combineReducers<RootState, AppAction>({
     navigation, auth, cards, events, games, news, toastr: toastrReducer, api, admin, user, account, lobby, prompt
 });
 
 export default rootReducer;
 
-export type RootState = ReturnType<typeof rootReducer>;

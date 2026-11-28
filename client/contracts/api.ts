@@ -8,6 +8,14 @@ export interface Credentials {
     password: string;
 }
 
+export interface ProfileWrite {
+    email: string;
+    password?: string;
+    confirmPassword?: string;
+    enableGravatar?: boolean;
+    settings?: UserDetails['settings'];
+}
+
 export interface DeckWrite {
     deckName: string;
     outfit: Deck['outfit'];

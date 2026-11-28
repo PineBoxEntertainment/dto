@@ -1,6 +1,10 @@
+import type { AppAction } from '../reducers/actions';
+import type { ApiRequest } from './types';
+import type { Deck } from '../contracts/data';
+import type { EditableDeck } from '../reducers/state';
 import { formatDeckAsShortCards } from 'townsquare-deck-helper';
 
-export function loadDecks() {
+export function loadDecks(): ApiRequest {
     return {
         types: ['REQUEST_DECKS', 'RECEIVE_DECKS'],
         shouldCallAPI: (state) => {
@@ -10,11 +14,11 @@ export function loadDecks() {
     };
 }
 
-export function loadDeck(deckId) {
+export function loadDeck(deckId: string): ApiRequest {
     return {
         types: ['REQUEST_DECK', 'RECEIVE_DECK'],
         shouldCallAPI: (state) => {
-            let ret = state.cards.decks.length === 0 || !state.cards.decks.some(deck => {
+            const ret = state.cards.decks.length === 0 || !state.cards.decks.some(deck => {
                 return deck._id === deckId;
             });
 
@@ -24,27 +28,27 @@ export function loadDeck(deckId) {
     };
 }
 
-export function selectDeck(deck) {
+export function selectDeck(deck: EditableDeck): AppAction {
     return {
         type: 'SELECT_DECK',
         deck: deck
     };
 }
 
-export function addDeck() {
+export function addDeck(): AppAction {
     return {
         type: 'ADD_DECK'
     };
 }
 
-export function updateDeck(deck) {
+export function updateDeck(deck: EditableDeck): AppAction {
     return {
         type: 'UPDATE_DECK',
         deck: deck
     };
 }
 
-export function deleteDeck(deck) {
+export function deleteDeck(deck: EditableDeck): ApiRequest {
     return {
         types: ['DELETE_DECK', 'DECK_DELETED'],
         shouldCallAPI: () => true,
@@ -55,11 +59,10 @@ export function deleteDeck(deck) {
     };
 }
 
-export function saveDeck(deck) {
-    let formattedDeck = formatDeckAsShortCards(deck);
-    formattedDeck.deckName = deck.name;
+export function saveDeck(deck: Omit<Deck, 'status'>): ApiRequest {
+    const formattedDeck = { ...formatDeckAsShortCards(deck), deckName: deck.name };
 
-    let str = JSON.stringify({
+    const str = JSON.stringify({
         deck: formattedDeck
     });
 
@@ -74,7 +77,7 @@ export function saveDeck(deck) {
     };
 }
 
-export function clearDeckStatus() {
+export function clearDeckStatus(): AppAction {
     return {
         type: 'CLEAR_DECK_STATUS'
     };

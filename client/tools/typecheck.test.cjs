@@ -19,7 +19,7 @@ function diagnostics(config, code, extension = '.ts') {
     host.fileExists = file => path.resolve(file) === filename || exists(file);
     host.getSourceFile = (file, languageVersion, ...args) => path.resolve(file) === filename
         ? ts.createSourceFile(file, code, languageVersion, true) : source(file, languageVersion, ...args);
-    const program = ts.createProgram([filename, path.join(root, 'types/assets.d.ts')], parsed.options, host);
+    const program = ts.createProgram([filename, path.join(root, 'types/assets.d.ts'), ...(code.includes('ApiRequest') ? ['types/deck-helper.d.ts', 'types/toastr.d.ts'].map(file => path.join(root, file)) : [])], parsed.options, host);
     return ts.getPreEmitDiagnostics(program);
 }
 
@@ -51,4 +51,10 @@ test('captured-wire compiler checks reject malformed handoffs and card responses
     assert.deepEqual(checkWireFixtures({ handoff }), ['handoff']);
     assert.throws(() => checkWireFixtures({ handoff: { ...handoff, port: false } }), /not assignable/);
     assert.throws(() => checkWireFixtures({ cards: { success: true, cards: { missing: { code: 'missing' } } } }), /missing|not assignable/);
+});
+
+test('API descriptors preserve request and success action pairing', () => {
+    const source = "import type {ApiRequest} from './ReduxActions/types';";
+    assert.deepEqual(diagnostics('tsconfig.json', source + "const action: ApiRequest = {types:['LOGIN_ACCOUNT','ACCOUNT_LOGGEDIN'],APIParams:{url:'/api/account/login'}};"), []);
+    assert(diagnostics('tsconfig.json', source + "const action: ApiRequest = {types:['LOGIN_ACCOUNT','DECK_SAVED'],APIParams:{url:'/api/account/login'}};").some(d => d.code === 2322));
 });

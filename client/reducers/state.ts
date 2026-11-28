@@ -41,9 +41,10 @@ export interface AuthState {
 }
 export interface BanlistEntry { _id?: string; ip: string; user: string; added: string }
 export interface Session { id: string; ip: string; lastUsed: string }
-export interface AdminUser extends UserDetails {
+export interface AdminUser extends Omit<UserDetails, 'discord'> {
+    discord?: UserDetails['discord'];
     linkedAccounts?: string[];
-    tokens?: Session[];
+    tokens?: { _id: string; token: string; exp: string; ip?: string; lastUsed?: string }[];
     disabled?: boolean;
 }
 export interface AdminState {

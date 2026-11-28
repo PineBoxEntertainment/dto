@@ -4,7 +4,7 @@ import rootReducer from './reducers';
 import Raven from 'raven-js';
 import createRavenMiddleware from 'raven-for-redux';
 
-import callAPIMiddleware from './middleware/api-middleware.js';
+import callAPIMiddleware from './middleware/api-middleware';
 
 const enhancer = compose(
     applyMiddleware(thunkMiddleware, callAPIMiddleware, createRavenMiddleware(Raven, {
