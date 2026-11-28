@@ -6,6 +6,8 @@ const os = require('os');
 const { execFileSync, spawnSync } = require('child_process');
 
 const root = path.resolve(__dirname, '..');
+const checkSource = require('./check-source.js');
+checkSource(root);
 const dist = path.join(root, 'dist');
 for(const entry of ['index.js', 'version.js', 'server/index.js', 'server/gamenode/index.js']) {
     assert(fs.existsSync(path.join(dist, entry)), `Missing compiled entry: ${entry}`);
@@ -14,22 +16,10 @@ for(const entry of ['index.js', 'version.js', 'server/index.js', 'server/gamenod
 assert(!fs.existsSync(path.join(dist, 'test')), 'Production output must not contain tests');
 assert(!fs.existsSync(path.join(dist, 'features')), 'Production output must not contain Cucumber support code');
 
-function verifyTypedCards(directory) {
-    for(const entry of fs.readdirSync(directory, { withFileTypes: true })) {
-        const filename = path.join(directory, entry.name);
-        if(entry.isDirectory()) {
-            verifyTypedCards(filename);
-        } else {
-            assert(!entry.name.endsWith('.js'), `Production card sources must be TypeScript: ${filename}`);
-        }
-    }
-}
-verifyTypedCards(path.join(root, 'server/game/cards'));
-
 function registrySummary(cards) {
     return Object.fromEntries(Object.entries(cards).map(([code, card]) => [code, card.name]));
 }
-// Mixed source modules use CommonJS TypeScript exports and cannot be required
+// Source modules use CommonJS TypeScript exports and cannot be required
 // directly. Keep the pre-conversion registry as a reviewable compatibility fixture.
 const source = require('../test/fixtures/card-registry.json');
 const compiled = registrySummary(require('../dist/server/game/cards'));
@@ -53,19 +43,18 @@ assert.strictEqual(startup.root, root);
 assert.strictEqual(startup.configDir, path.join(root, 'config'));
 assert(startup.hasDbPath, 'Compiled startup must load application configuration');
 
-// Prove that allowJs permits a gradual migration without disabling strict TS
-// checking: a JS consumer can load emitted TS, but implicit-any TS is rejected.
+// Prove strict checking and source maps using the real compiler configurations.
 const fixture = fs.mkdtempSync(path.join(os.tmpdir(), 'townsquare-build-fixture-'));
 if(path.dirname(path.resolve(fixture)) !== path.resolve(os.tmpdir()) || !path.basename(fixture).startsWith('townsquare-build-fixture-')) {
     throw new Error('Invalid build fixture directory');
 }
 try {
     fs.writeFileSync(path.join(fixture, 'value.ts'), 'export const value: number = 42;\nexport function fail(): never { throw new Error(\'source-map fixture\'); }');
-    fs.writeFileSync(path.join(fixture, 'consumer.js'), 'module.exports = require(\'./value.js\').value;');
+    fs.writeFileSync(path.join(fixture, 'consumer.ts'), 'import { value } from \'./value.js\'; export = value;');
     fs.writeFileSync(path.join(fixture, 'tsconfig.json'), JSON.stringify({
         extends: path.join(root, 'tsconfig.build.json'),
         compilerOptions: { rootDir: fixture, outDir: path.join(fixture, 'out'), types: [] },
-        include: ['value.ts', 'consumer.js'], exclude: []
+        files: ['value.ts', 'consumer.ts'], include: [], exclude: []
     }));
     const args = [require.resolve('typescript/bin/tsc'), '-p', path.join(fixture, 'tsconfig.json')];
     execFileSync(process.execPath, args, { stdio: 'pipe', windowsHide: true });
@@ -79,6 +68,31 @@ try {
     const rejected = spawnSync(process.execPath, args, { encoding: 'utf8', windowsHide: true });
     assert.notStrictEqual(rejected.status, 0, 'Untyped TypeScript must fail strict checking');
     assert(rejected.stdout.includes('TS7006'), 'Expected an implicit-any diagnostic');
+
+    fs.writeFileSync(path.join(fixture, 'legacy.js'), 'module.exports = 42;');
+    for(const config of ['tsconfig.build.json', 'tsconfig.test.json']) {
+        fs.writeFileSync(path.join(fixture, 'tsconfig.json'), JSON.stringify({
+            extends: path.join(root, config),
+            compilerOptions: { rootDir: fixture, outDir: path.join(fixture, 'out'), types: [] },
+            files: ['legacy.js'], include: [], exclude: []
+        }));
+        const javascript = spawnSync(process.execPath, args, { encoding: 'utf8', windowsHide: true });
+        assert.notStrictEqual(javascript.status, 0, `${config} must reject JavaScript inputs`);
+        assert(javascript.stdout.includes('TS6504'), 'Expected a JavaScript-input diagnostic');
+    }
+
+    // Also catch JS that TS-only include patterns would otherwise silently skip.
+    for(const directory of ['server', 'test', 'features', 'types', 'tools']) {
+        fs.mkdirSync(path.join(fixture, directory));
+    }
+    fs.writeFileSync(path.join(fixture, 'tools/build.js'), 'module.exports = 42;');
+    checkSource(fixture); // Deliberate Node build tooling is outside the application.
+    for(const filename of ['index.js', 'version.cjs', 'server/legacy.js', 'test/legacy.spec.js', 'features/legacy.mjs', 'types/legacy.jsx']) {
+        const target = path.join(fixture, filename);
+        fs.writeFileSync(target, '');
+        assert.throws(() => checkSource(fixture), /sources must be TypeScript/, `Missed ${filename}`);
+        fs.unlinkSync(target);
+    }
 } finally {
     fs.rmSync(fixture, { recursive: true, force: true });
 }

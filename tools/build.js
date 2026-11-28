@@ -3,6 +3,7 @@ const path = require('path');
 const { spawnSync } = require('child_process');
 
 const root = fs.realpathSync(path.resolve(__dirname, '..'));
+require('./check-source.js')(root);
 const targets = {
     production: { directory: 'dist', config: 'tsconfig.build.json' },
     test: { directory: '.test-dist', config: 'tsconfig.test.json' }

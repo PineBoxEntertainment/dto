@@ -7,6 +7,6 @@
     "inlineSourceMap": true,
     "inlineSources": true
   },
-  "include": ["index.js", "index.ts", "version.js", "version.ts", "server/**/*.js", "server/**/*.ts", "test/**/*.js", "test/**/*.ts", "features/**/*.ts", "types/**/*.d.ts"],
+  "include": ["index.ts", "version.ts", "server/**/*.ts", "test/**/*.ts", "features/**/*.ts", "types/**/*.d.ts"],
   "exclude": ["node_modules", "dist", ".test-dist", "dtdb-data"]
 }

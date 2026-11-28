@@ -1,7 +1,13 @@
 import metadata = require('../../version.js');
-import { releaseMetadata } from '../../tools/write-version.js';
 import { readFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
 import paths = require('../../server/paths.js');
+
+// Node tooling executes from the source root, independently of the TS build.
+// This small boundary contract is exercised against its real runtime exports.
+const { releaseMetadata }: {
+    releaseMetadata(build: string, releaseDate: string): { build: string; releaseDate: string };
+} = createRequire(paths.resolve('package.json'))('./tools/write-version.js');
 
 describe('Release metadata', () => {
     it('keeps the CommonJS version shape and compiled JSON aligned', () => {

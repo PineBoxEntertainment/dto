@@ -7,8 +7,6 @@
     "moduleDetection": "force",
     "resolveJsonModule": true,
     "rootDir": ".",
-    "allowJs": true,
-    "checkJs": false,
     "strict": true,
     "useDefineForClassFields": false,
     "types": ["node"],
@@ -17,6 +15,6 @@
     "forceConsistentCasingInFileNames": true,
     "skipLibCheck": true
   },
-  "include": ["index.js", "index.ts", "version.js", "version.ts", "server/**/*.js", "server/**/*.ts", "types/**/*.d.ts"],
+  "include": ["index.ts", "version.ts", "server/**/*.ts", "types/**/*.d.ts"],
   "exclude": ["node_modules", "dist", ".test-dist", "test", "features", "dtdb-data"]
 }

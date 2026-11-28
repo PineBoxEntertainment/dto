@@ -1,9 +1,21 @@
-import { verifyProcesses } from '../../tools/verify-pm2.js';
-import { checkRelease } from '../../tools/check-release.js';
 import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from 'node:fs';
+import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import path = require('node:path');
-import ecosystem = require('../../ecosystem.config.cjs');
+import paths = require('../../server/paths.js');
+
+interface RuntimeApp {
+    name: string;
+    script: string;
+    cwd: string;
+    interpreter: string;
+}
+// PM2 and the build checks load these JS exports directly in Node. Keep their
+// test boundary explicit rather than compiling/copying tooling as application code.
+const rootRequire = createRequire(paths.resolve('package.json'));
+const ecosystem: { apps: RuntimeApp[] } = rootRequire('./ecosystem.config.cjs');
+const { verifyProcesses }: { verifyProcesses(processes: unknown, apps: RuntimeApp[]): string[] } = rootRequire('./tools/verify-pm2.js');
+const { checkRelease }: { checkRelease(root: string): void } = rootRequire('./tools/check-release.js');
 
 describe('Compiled deployment checks', () => {
     it('verifies both named process paths, roots, interpreters, source maps and status', () => {
