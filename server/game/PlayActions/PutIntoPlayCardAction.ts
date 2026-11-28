@@ -1,11 +1,21 @@
-const BaseAbility = require('../baseability');
-const PlayingTypes = require('../Constants/PlayingTypes');
-const Costs = require('../costs');
-const GameActions = require('../GameActions');
-const SingleCostReducer = require('../singlecostreducer');
+import type {PlayTarget, StandardPlayContext, StandardPlayProperties, StandardPlayCallback, StandardPlayEvent} from '../types/standardPlay.js';
+import type Player = require('../player.js');
+import type Game = require('../game.js');
+import type DrawCard = require('../drawcard.js');
+import BaseAbility = require('../baseability.js');
+import PlayingTypes = require('../Constants/PlayingTypes.js');
+import Costs = require('../costs.js');
+import GameActions = require('../GameActions/index.js');
+import SingleCostReducer = require('../singlecostreducer.js');
 
-class PutIntoPlayCardAction extends BaseAbility {
-    constructor(properties = { playType: PlayingTypes.Ability, abilitySourceType: 'card', targetLocationUuid: '' }, callback) {
+class PutIntoPlayCardAction extends BaseAbility<PlayTarget, Player, StandardPlayContext> {
+    properties: StandardPlayProperties;
+    playType: StandardPlayProperties['playType'];
+    reduceAmount: number | undefined;
+    callback: StandardPlayCallback | undefined;
+    declare costReducer?: SingleCostReducer<DrawCard, StandardPlayContext, Game, null, Player>;
+
+    constructor(properties: StandardPlayProperties = { playType: PlayingTypes.Ability, abilitySourceType: 'card', targetLocationUuid: '' }, callback?: StandardPlayCallback) {
         super({
             abilitySourceType: properties.abilitySourceType,
             cost: [
@@ -25,7 +35,7 @@ class PutIntoPlayCardAction extends BaseAbility {
         return false;
     }
 
-    meetsRequirements(context) {
+    meetsRequirements(context: StandardPlayContext) {
         if(!super.meetsRequirements(context)) {
             return false;
         }
@@ -38,12 +48,12 @@ class PutIntoPlayCardAction extends BaseAbility {
         );
     }
 
-    resolveCosts(context) {
+    resolveCosts(context: StandardPlayContext) {
         var { game, player, source } = context;
         if(this.reduceAmount) {
-            this.costReducer = new SingleCostReducer(game, player, null, { 
-                card: source, 
-                amount: this.reduceAmount, 
+            this.costReducer = new SingleCostReducer(game, player, null, {
+                card: source,
+                amount: this.reduceAmount,
                 minimum: this.properties.minimum,
                 playingTypes: PlayingTypes.Any
             });
@@ -57,17 +67,17 @@ class PutIntoPlayCardAction extends BaseAbility {
         return resolvedCosts;
     }
 
-    executeHandler(context) {
+    executeHandler(context: StandardPlayContext) {
         var { game, player, source } = context;
-        game.resolveGameAction(GameActions.putIntoPlay({                        
+        game.resolveGameAction(GameActions.putIntoPlay({
             player: player,
-            card: source, 
+            card: source,
             params: Object.assign(this.properties, { context: context })
-        })).thenExecute(event => {
-            if(this.costReducer) { 
-                event.player.removeCostReducer(this.costReducer);     
+        })).thenExecute((event: StandardPlayEvent) => {
+            if(this.costReducer) {
+                event.player.removeCostReducer(this.costReducer);
             }
-        }).thenExecute(event => {
+        }).thenExecute((event: StandardPlayEvent) => {
             if(this.callback) {
                 this.callback(event);
             }
@@ -79,4 +89,4 @@ class PutIntoPlayCardAction extends BaseAbility {
     }
 }
 
-module.exports = PutIntoPlayCardAction;
+export = PutIntoPlayCardAction;

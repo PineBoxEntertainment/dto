@@ -36,10 +36,10 @@ class BaseCostReducer<Card extends ReducerCard = ReducerCard, Context = unknown,
             currentAmount = ((this.isIncrease ? -1 : 1) * this.amount(card)) || 0;
         }
 
-        if(!this.minimum || (card.cost - currentAmount >= this.minimum)) {
+        if(!this.minimum || (Number(card.cost) - currentAmount >= this.minimum)) {
             return currentAmount;
         }
-        return card.cost - this.minimum < 0 ? 0 : card.cost - this.minimum;
+        return Number(card.cost) - this.minimum < 0 ? 0 : Number(card.cost) - this.minimum;
     }
 
     markUsed() {

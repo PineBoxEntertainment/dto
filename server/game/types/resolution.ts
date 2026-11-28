@@ -5,7 +5,8 @@ import type { ResolutionStage, NamedSelection, TargetValue, TargetSelection, Abi
 import type { ChoosingGame, PromptSource } from './prompts.js';
 
 // Resolver capabilities, not substitutes for the full core classes.
-export type AbilityPlayType = 'any' | 'noon' | 'shootout' | 'shootout:join' | 'resolution' | 'cheatin resolution' | 'react';
+import type {PlayingType} from './reducers.js';
+export type AbilityPlayType = PlayingType | 'any' | 'noon' | 'shootout' | 'shootout:join' | 'resolution' | 'cheatin resolution' | 'react';
 export type AbilityCancelReason = 'ifCondition' | 'abilityCancel';
 export interface CostResolution { resolved: boolean; value?: unknown }
 export interface ResolverCard<Card = unknown> extends PromptSource {

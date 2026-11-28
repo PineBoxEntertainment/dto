@@ -30,9 +30,7 @@ describe('attachments', function() {
             });
         });
 
-        // TODO M2 this currently does not work. If for example dude ends up with 2 weapons after 
-        // Shoppin or Tradin, they should discard down to 1 (there are exceptions of course)
-        xdescribe('when an attachment becomes invalid', function() {
+        describe('when an attachment exceeds the weapon limit', function() {
             beforeEach(function() {
                 const deck = this.buildDeck({
                     outfitTitle: 'Law Dogs',
@@ -53,6 +51,9 @@ describe('attachments', function() {
                 this.player1.clickCard(this.tommy, 'play area');
                 this.player1.clickMenu(this.revolver, 'Shoppin\' play');
                 this.player1.clickCard(this.tommy, 'play area');
+                expect(this.player1).toHavePrompt('Select weapon(s) to discard down to limit 1');
+                this.player1.clickCard(this.shotgun);
+                this.player1.clickPrompt('Done');
             });
 
             it('should discard the attachment', function() {

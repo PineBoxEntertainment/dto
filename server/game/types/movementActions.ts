@@ -1,5 +1,6 @@
 import type { NonChoosingOpponent } from './prompts.js';
 import type { ActionCard, ActionPlayer, ActionProperties, ActionContext, ActionOptions, BountyCollector, BountyCard, CardActionProperties } from './gameActions.js';
+import type {ReducerPlayer} from './reducers.js';
 import type { PlayingType } from './reducers.js';
 
 export interface LeavingOpponent extends NonChoosingOpponent {modifyGhostRock(amount: number): unknown}
@@ -75,7 +76,7 @@ export interface LeavingProperties extends ActionProperties {card: LeavingCard; 
 export interface MovementProperties extends ActionProperties {card: MovementCard; options?: MovementOptions}
 export interface MoveProperties extends MovementProperties {targetUuid: string}
 export interface CallOutProperties extends ActionProperties {caller: MovementCard; callee: MovementCard; isCardEffect?: boolean; canReject?: boolean}
-export interface PutIntoPlayPlayer extends ActionPlayer {
+export interface PutIntoPlayPlayer extends ActionPlayer, ReducerPlayer {
     canPutIntoPlay(card: ActionCard, options: PutIntoPlayOptions): boolean;
     putIntoPlay(card: ActionCard, options: PutIntoPlayOptions): unknown;
 }

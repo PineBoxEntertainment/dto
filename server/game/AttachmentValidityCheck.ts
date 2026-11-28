@@ -1,5 +1,13 @@
+import type Game = require('./game.js');
+import type Player = require('./player.js');
+import type DrawCard = require('./drawcard.js');
+import DudeCard = require('./dudecard.js');
+import type TownsquareCard = require('./townsquarecard.js');
+interface AttachmentLimit {limit: number; cards: DrawCard[]}
 class AttachmentValidityCheck {
-    constructor(game) {
+    game: Game;
+    beingDiscarded: DrawCard[];
+    constructor(game: Game) {
         this.game = game;
         this.beingDiscarded = [];
     }
@@ -13,7 +21,7 @@ class AttachmentValidityCheck {
 
             this.game.queueSimpleStep(() => {
                 for(let [owner, cards] of this.groupAttachmentsByOwner(needsDiscard)) {
-                    owner.discardCards(cards, discarded => {
+                    owner.discardCards(cards, (discarded: DrawCard | DrawCard[]) => {
                         this.game.addMessage('{0} is forced to discard {1} due to being invalidly attached', owner, discarded);
                     });
                 }
@@ -24,8 +32,9 @@ class AttachmentValidityCheck {
         }
 
         this.game.queueSimpleStep(() => {
-            const allParents = this.game.filterCardsInPlay(card => card.getType() === 'dude' && card.hasAttachment() && !card.facedown);
+            const allParents: DrawCard[] = this.game.filterCardsInPlay((card: DrawCard) => card instanceof DudeCard && card.hasAttachment() && !card.facedown);
             for(let parent of allParents) {
+                if(!(parent instanceof DudeCard)) { continue; }
                 const weaponLimit = parent.checkWeaponLimit();
                 if(weaponLimit) {
                     this.discardByType(parent.controller, 'weapon', weaponLimit);
@@ -48,40 +57,41 @@ class AttachmentValidityCheck {
         });
     }
 
-    discardByType(player, attType, limitObject) {
+    discardByType(player: Player, attType: string, limitObject: AttachmentLimit) {
         this.game.promptForSelect(player, {
             activePromptTitle: `Select ${attType}(s) to discard down to limit ${limitObject.limit}`,
             waitingPromptTitle: `Waiting for opponent to discard ${attType}(s) over limit`,
-            cardCondition: card => limitObject.cards.includes(card),
+            cardCondition: (card: DrawCard | TownsquareCard) => limitObject.cards.some(attachment => attachment === card),
             multiSelect: true,
             numCards: limitObject.cards.length - limitObject.limit,
-            onSelect: (player, cards) => {
-                player.discardCards(cards, () => 
+            onSelect: (player: Player, cards: DrawCard | DrawCard[] | undefined) => {
+                if(!Array.isArray(cards)) { throw new TypeError('Discarding over-limit attachments requires a card collection'); }
+                player.discardCards(cards, () =>
                     this.game.addMessage('{0} discards over the limit {1}(s): {2}', player, attType, cards)
                 );
                 return true;
             },
-            onCancel: (player) => this.game.addAlert('danger', '{0} does not discard attachments with keyword {1} over the limit {2}', 
+            onCancel: (player: Player) => this.game.addAlert('danger', '{0} does not discard attachments with keyword {1} over the limit {2}',
                 player, attType, limitObject.limit)
         });
     }
 
-    filterInvalidAttachments() {
-        const allAttachments = this.game.filterCardsInPlay(card => 
-            card.parent && ['goods', 'spell', 'action'].includes(card.getType()) && !card.isBeingRemoved && !card.facedown);
+    filterInvalidAttachments(): DrawCard[] {
+        const allAttachments: DrawCard[] = this.game.filterCardsInPlay((card: DrawCard) =>
+            card.parent && ['goods', 'spell', 'action'].some(type => type === card.getType()) && !card.isBeingRemoved && !card.facedown);
         if(!allAttachments || allAttachments.length === 0) {
             return [];
         }
-        return allAttachments.filter(card => !card.controller.canAttach(card, card.parent, 'validityCheck'));
+        return allAttachments.filter(card => !!card.parent && !card.controller.canAttach(card, card.parent, 'validityCheck'));
     }
 
-    groupAttachmentsByOwner(cards) {
+    groupAttachmentsByOwner(cards: DrawCard[]) {
         return cards.reduce((map, card) => {
             let cardsForOwner = map.get(card.owner) || [];
             map.set(card.owner, cardsForOwner.concat([card]));
             return map;
-        }, new Map());
+        }, new Map<Player, DrawCard[]>());
     }
 }
 
-module.exports = AttachmentValidityCheck;
+export = AttachmentValidityCheck;

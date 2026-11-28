@@ -1,7 +1,8 @@
 import PlayingTypes = require('../Constants/PlayingTypes.js');
 
 export type PlayingType = typeof PlayingTypes[keyof typeof PlayingTypes];
-export interface ReducerCard { cost: number }
+import type {PrintedNumber} from './physicalCards.js';
+export interface ReducerCard { cost: PrintedNumber }
 export interface ReducerGame {
     on(name: string, handler: () => void): unknown;
     removeListener(name: string, handler: () => void): unknown;
