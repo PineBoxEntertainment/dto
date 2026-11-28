@@ -49,7 +49,12 @@ module.exports = {
             { test: /\.less$/, use: ['style-loader', 'css-loader', 'less-loader'] },
             { test: /\.scss$/, use: ['style-loader', 'css-loader', 'sass-loader'] },
             { test: /\.json/, exclude: /node_modules/, type: 'javascript/auto', use: [require.resolve('json-loader')] },
-            { test: /\.pug$/, include: path.join(__dirname, 'views'), loader: 'pug-loader' }
+            {
+                test: /\.pug$/,
+                include: path.join(__dirname, 'views'),
+                loader: '@webdiscus/pug-loader',
+                options: { basedir: path.join(__dirname, 'views') }
+            }
         ]
     }
 };
