@@ -5,7 +5,7 @@ import { Provider } from 'react-redux';
 import configureStore from './configureStore';
 import { navigate } from './actions';
 import 'bootstrap/dist/js/bootstrap';
-import ReduxToastr from 'react-redux-toastr';
+import Notifications from './Components/Site/Notifications';
 import { DragDropContext } from 'react-dnd';
 import { default as TouchBackend } from 'react-dnd-touch-backend';
 import ErrorBoundary from './Components/Site/ErrorBoundary';
@@ -23,13 +23,7 @@ const DnDContainer = DragDropContext(TouchBackend({ enableMouseEvents: true }))(
 render(
     <Provider store={ store }>
         <div className='body'>
-            <ReduxToastr
-                timeOut={ 4000 }
-                newestOnTop
-                preventDuplicates
-                position='top-right'
-                transitionIn='fadeIn'
-                transitionOut='fadeOut' />
+            <Notifications />
             <ErrorBoundary message={ 'We\'re sorry, a critical error has occured in the client and we\'re unable to show you anything.  Please try refreshing your browser after filling out a report.' }>
                 <DnDContainer />
             </ErrorBoundary>

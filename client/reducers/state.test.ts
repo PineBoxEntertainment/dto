@@ -10,15 +10,13 @@ import type { CardData, Deck, RestrictedList } from '../contracts/data';
 import type { ClientSocket } from '../contracts/socket';
 import type { LobbyState } from './state';
 
-jest.mock('react-redux-toastr', () => ({ reducer: jest.requireActual('react-redux-toastr/lib/reducer').default }));
-
 const game: PendingGameState = { id: 'one', name: 'Test', owner: 'alice', createdAt: '2026-10-18',
     players: { alice: { id: 'alice', name: 'alice', deck: {} } }, spectators: [] };
 const initialLobby: LobbyState = { games: [], users: [], messages: [] };
 
 test('initial root shape preserves absent authentication, loading and connection flags', () => {
     const state = rootReducer(undefined, { type: 'CLEAR_LINK_STATUS' });
-    expect(Object.keys(state)).toEqual(['navigation', 'auth', 'cards', 'events', 'games', 'news', 'toastr',
+    expect(Object.keys(state)).toEqual(['navigation', 'auth', 'cards', 'events', 'games', 'news',
         'api', 'admin', 'user', 'account', 'lobby', 'prompt']);
     expect(state.auth).toEqual({});
     expect(state.games).toEqual({});

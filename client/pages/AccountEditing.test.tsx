@@ -7,9 +7,7 @@ import UserAdmin from './UserAdmin';
 import { createAppStore } from '../configureStore.base';
 import type { UserDetails } from '../contracts/data';
 
-jest.mock('react-redux-toastr', () => ({ reducer: jest.requireActual('react-redux-toastr/lib/reducer').default }));
 jest.mock('jquery', () => ({ __esModule: true, default: { ajax: jest.fn() } }));
-jest.mock('react-bootstrap-slider', () => ({ __esModule: true, default: () => null }));
 jest.mock('../Components/Form/Form', () => ({ __esModule: true, default: ({ children, onSubmit }: {
     children?: import('react').ReactNode;
     onSubmit?: (state: { email: string; newPassword: string; newPasswordAgain: string }) => void;

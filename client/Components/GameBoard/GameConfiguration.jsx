@@ -3,7 +3,7 @@ import PropTypes from 'prop-types';
 
 import Checkbox from '../Form/Checkbox';
 import Panel from '../Site/Panel';
-import Slider from 'react-bootstrap-slider';
+import Slider from '../Form/Range';
 
 class GameConfiguration extends React.Component {
     constructor(props) {
@@ -67,7 +67,7 @@ class GameConfiguration extends React.Component {
                             <Checkbox name='timerSettings.actions' noGroup label={ 'Show timer if actions with React in deck' } fieldClass='col-sm-6'
                                 onChange={ this.onTimerSettingToggle.bind(this, 'actions') } checked={ this.props.timerSettings.actions } />
                             <Checkbox name='timerSettings.shootoutAbilities' noGroup label={ 'Show timer for shootout and resolution abilitites' } fieldClass='col-sm-6'
-                                onChange={ this.onTimerSettingToggle.bind(this, 'shootoutAbilities') } checked={ this.props.timerSettings.shootoutAbilities } 
+                                onChange={ this.onTimerSettingToggle.bind(this, 'shootoutAbilities') } checked={ this.props.timerSettings.shootoutAbilities }
                                 disabled={ !this.props.timerSettings.actions } />
                         </div>
                     </Panel>

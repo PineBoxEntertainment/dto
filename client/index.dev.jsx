@@ -1,11 +1,11 @@
 import React from 'react';
+import Application from './Application';
 import ReactDOM from 'react-dom';
 import { Provider } from 'react-redux';
 import configureStore from './configureStore';
 import { navigate } from './actions';
 import 'bootstrap/dist/js/bootstrap';
-import ReduxToastr from 'react-redux-toastr';
-import { AppContainer } from 'react-hot-loader';
+import Notifications from './Components/Site/Notifications';
 import { DragDropContext } from 'react-dnd';
 import { default as TouchBackend } from 'react-dnd-touch-backend';
 
@@ -17,30 +17,17 @@ window.onpopstate = function(e) {
     store.dispatch(navigate(e.target.location.pathname));
 };
 
-const DnDContainer = DragDropContext(TouchBackend({ enableMouseEvents: true }))(AppContainer);
+const DnDContainer = DragDropContext(TouchBackend({ enableMouseEvents: true }))(({children}) => <>{ children }</>);
 
 const render = () => {
-    const Application = require('./Application').default;
     ReactDOM.render(<DnDContainer>
         <Provider store={ store }>
             <div className='body'>
-                <ReduxToastr
-                    timeOut={ 4000 }
-                    newestOnTop
-                    preventDuplicates
-                    position='top-right'
-                    transitionIn='fadeIn'
-                    transitionOut='fadeOut' />
+                <Notifications />
                 <Application />
             </div>
         </Provider>
     </DnDContainer>, document.getElementById('component'));
 };
-
-if(module.hot) {
-    module.hot.accept('./Application', () => {
-        setTimeout(render);
-    });
-}
 
 render();

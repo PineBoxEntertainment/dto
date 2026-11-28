@@ -3,7 +3,6 @@ import { Provider } from 'react-redux';
 import { createAppStore } from '../../configureStore.base';
 import DeckEditor from './DeckEditor';
 import type { CardData } from '../../contracts/data';
-jest.mock('react-redux-toastr', () => ({ reducer: jest.requireActual('react-redux-toastr/lib/reducer').default }));
 jest.mock('../Form/Typeahead', () => ({ __esModule: true, default: () => null }));
 jest.mock('./RestrictedListDropdown', () => ({ __esModule: true, default: () => null }));
 const outfit: CardData = { code: '01002', title: 'Law Dogs', type: 'Outfit', type_code: 'outfit', wealth: 19 };

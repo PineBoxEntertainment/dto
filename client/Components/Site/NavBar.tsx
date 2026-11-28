@@ -2,7 +2,7 @@ import type { RootState } from '../../reducers';
 import type { ContextMenuItem } from '../../reducers/state';
 import type { Menu } from '../../menus';
 import React from 'react';
-import { connect } from 'react-redux';
+import { connect } from '../../ReduxActions/connect';
 
 import Link from './Link';
 import Avatar from './Avatar';
@@ -195,4 +195,3 @@ function mapStateToProps(state: RootState) {
 }
 
 export default connect<ReturnType<typeof mapStateToProps>, object, OwnProps>(mapStateToProps)(NavBar);
-

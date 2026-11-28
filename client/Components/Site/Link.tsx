@@ -1,11 +1,11 @@
 import React from 'react';
-import {connect} from 'react-redux';
+import { connect } from '../../ReduxActions/connect';
 
 import * as actions from '../../actions';
 
 interface OwnProps { href: string; children?: React.ReactNode; className?: string }
 const actionCreators = { navigate: actions.navigate };
-type Props = OwnProps & import('react-redux').BoundActions<typeof actionCreators>;
+type Props = OwnProps & import('../../ReduxActions/connect').BoundActions<typeof actionCreators>;
 const mapStateToProps = () => ({});
 
 class Link extends React.Component<Props> {

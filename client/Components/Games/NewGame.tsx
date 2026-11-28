@@ -1,9 +1,9 @@
 import type { RestrictedList } from '../../contracts/data';
 import type { RootState } from '../../reducers';
-import type { BoundActions } from 'react-redux';
+import type { BoundActions } from '../../ReduxActions/connect';
 import TimedComponent from '../../Components/Site/TimedComponent';
 import React from 'react';
-import { connect } from 'react-redux';
+import { connect } from '../../ReduxActions/connect';
 
 import Panel from '../Site/Panel';
 import * as actions from '../../actions';

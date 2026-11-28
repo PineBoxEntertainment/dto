@@ -1,10 +1,10 @@
 import type { UserSummary } from '../contracts/data';
 import type { RootState } from '../reducers';
-import type { BoundActions } from 'react-redux';
+import type { BoundActions } from '../ReduxActions/connect';
 import TimedComponent from '../Components/Site/TimedComponent';
 import React from 'react';
-import { connect } from 'react-redux';
-import { toastr } from 'react-redux-toastr';
+import { connect } from '../ReduxActions/connect';
+import { toastr } from '../Components/Site/Notifications';
 import WidgetBot from '@widgetbot/react-embed';
 
 import News from '../Components/News/News';

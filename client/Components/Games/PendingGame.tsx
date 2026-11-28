@@ -1,6 +1,6 @@
 import React from 'react';
-import { connect } from 'react-redux';
-import type { BoundActions } from 'react-redux';
+import { connect } from '../../ReduxActions/connect';
+import type { BoundActions } from '../../ReduxActions/connect';
 import type { RootState } from '../../reducers';
 import type { EditableDeck } from '../../reducers/state';
 import type { PendingGameState, PlayerSummary } from '../../contracts/game';
@@ -13,7 +13,7 @@ import SelectDeckModal from './SelectDeckModal';
 import $ from 'jquery';
 import * as actions from '../../actions';
 // The shared board renderer is converted in 6.2; this pending view sends chat only.
-const PendingMessages: React.ComponentType<{ messages?: import('../../contracts/data').GameMessage[] }> = Messages;
+const PendingMessages = ({ messages }: { messages?: import('../../contracts/data').GameMessage[] }) => <Messages messages={ messages } />;
 type PendingPlayer = PlayerSummary | NonNullable<PendingGameState['soloPlayer']>;
 type OwnProps = object;
 type Props = ReturnType<typeof mapStateToProps> & BoundActions<typeof actions>;

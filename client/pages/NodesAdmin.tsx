@@ -1,8 +1,8 @@
 import type { RootState } from '../reducers';
-import type { BoundActions } from 'react-redux';
+import type { BoundActions } from '../ReduxActions/connect';
 import TimedComponent from '../Components/Site/TimedComponent';
 import React from 'react';
-import { connect } from 'react-redux';
+import { connect } from '../ReduxActions/connect';
 
 import Panel from '../Components/Site/Panel';
 
@@ -101,4 +101,3 @@ function mapStateToProps(state: RootState) {
 }
 
 export default connect<ReturnType<typeof mapStateToProps>, typeof actions, OwnProps>(mapStateToProps, actions)(NodeAdmin);
-

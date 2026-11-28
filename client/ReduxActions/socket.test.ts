@@ -12,7 +12,6 @@ import version from '../version';
 
 jest.mock('socket.io-client', () => ({ __esModule: true, default: { connect: jest.fn() } }));
 jest.mock('jquery', () => ({ __esModule: true, default: { ajax: jest.fn() } }));
-jest.mock('react-redux-toastr', () => ({ reducer: jest.requireActual('react-redux-toastr/lib/reducer').default }));
 
 class Events<Shape extends object> {
     listeners = new Map<keyof Shape, Set<unknown>>();

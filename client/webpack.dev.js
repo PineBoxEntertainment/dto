@@ -1,10 +1,12 @@
-const webpack = require('webpack');
+const ReactRefreshWebpackPlugin = require('@pmmmwh/react-refresh-webpack-plugin');
 const merge = require('webpack-merge');
-const common = require('./webpack.common.js');
+const base = require('./webpack.common.js');
+const common = { ...base, module: { ...base.module, rules: base.module.rules.map(rule =>
+    rule.loader === 'babel-loader' ? { ...rule, options: { ...rule.options, envName: 'development' } } : rule) } };
 
 module.exports = merge(common, {
     entry: {
-        'bundle': ['react-hot-loader/patch', './index.jsx']
+        'bundle': ['./index.jsx']
     },
     output: {
         filename: '[name].[fullhash].js'
@@ -22,6 +24,6 @@ module.exports = merge(common, {
         }]
     },
     plugins: [
-        new webpack.HotModuleReplacementPlugin()
+        new ReactRefreshWebpackPlugin()
     ]
 });

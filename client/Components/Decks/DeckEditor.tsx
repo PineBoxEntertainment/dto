@@ -3,10 +3,10 @@ import type { EditableDeck } from '../../reducers/state';
 import type { CardData, CardReference, RestrictedList as Rules, PackData } from '../../contracts/data';
 import type { ImportOptions } from './DeckParser';
 import type { RootState } from '../../reducers';
-import type { BoundActions } from 'react-redux';
+import type { BoundActions } from '../../ReduxActions/connect';
 import TimedComponent from '../../Components/Site/TimedComponent';
 import React from 'react';
-import { connect } from 'react-redux';
+import { connect } from '../../ReduxActions/connect';
 import { validateDeck } from 'townsquare-deck-helper';
 
 import Input from '../Form/Input';

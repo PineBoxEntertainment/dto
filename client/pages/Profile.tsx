@@ -1,9 +1,9 @@
 import type { RootState } from '../reducers';
-import type { BoundActions } from 'react-redux';
+import type { BoundActions } from '../ReduxActions/connect';
 import TimedComponent from '../Components/Site/TimedComponent';
 import React from 'react';
-import { connect } from 'react-redux';
-import Slider from 'react-bootstrap-slider';
+import { connect } from '../ReduxActions/connect';
+import Slider from '../Components/Form/Range';
 
 import AlertPanel from '../Components/Site/AlertPanel';
 import ApiStatus from '../Components/Site/ApiStatus';

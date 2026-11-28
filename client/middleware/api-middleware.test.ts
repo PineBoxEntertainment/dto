@@ -16,7 +16,6 @@ import type { UserDetails } from '../contracts/data';
 
 jest.mock('jquery', () => ({ __esModule: true, default: { ajax: jest.fn() } }));
 jest.mock('../ReduxActions/socket', () => ({ authenticateSocket: () => () => undefined }));
-jest.mock('react-redux-toastr', () => ({ reducer: jest.requireActual('react-redux-toastr/lib/reducer').default }));
 
 const ajax = jest.mocked($.ajax);
 const user: UserDetails = { username: 'alice', email: 'alice@example.test', settings: {}, permissions: {},
@@ -31,7 +30,7 @@ function setup() {
     return { store, dispatch };
 }
 beforeEach(() => {
-    ajax.mockReset(); localStorage.clear(); 
+    ajax.mockReset(); localStorage.clear();
 });
 
 test('successful login accepts validated credentials and preserves auth storage', async () => {

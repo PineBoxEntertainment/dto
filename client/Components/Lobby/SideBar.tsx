@@ -1,7 +1,7 @@
 interface Props { children?: React.ReactNode }
 type State = { expanded: boolean };
 import React from 'react';
-import { CSSTransitionGroup } from 'react-transition-group';
+import AnimatedGroup from '../Site/AnimatedGroup';
 
 class SideBar extends React.Component<Props, State> {
     constructor(props: Props) {
@@ -37,9 +37,9 @@ class SideBar extends React.Component<Props, State> {
                 </div>
             </div>);
 
-        return (<CSSTransitionGroup transitionName='sidebar' transitionEnterTimeout={ 500 } transitionLeaveTimeout={ 500 }>
+        return (<AnimatedGroup transitionName='sidebar' transitionEnterTimeout={ 500 } transitionLeaveTimeout={ 500 }>
             { component }
-        </CSSTransitionGroup>);
+        </AnimatedGroup>);
     }
 }
 

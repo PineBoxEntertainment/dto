@@ -43,7 +43,7 @@ module.exports = {
     },
     module: {
         rules: [
-            { test: /\.[jt]sx?$/, exclude: /node_modules/, loader: 'babel-loader' },
+            { test: /\.[jt]sx?$/, exclude: /node_modules/, loader: 'babel-loader', options: { envName: 'production' } },
             { test: /.(png|woff(2)?|eot|ttf|svg)(\?[a-z0-9=.]+)?$/, use: 'url-loader?limit=25000' },
             { test: /\.css$/, use: ['style-loader', 'css-loader'] },
             { test: /\.less$/, use: ['style-loader', 'css-loader', 'less-loader'] },

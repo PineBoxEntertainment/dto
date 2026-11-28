@@ -5,6 +5,6 @@
     ["@babel/preset-typescript", { "allowDeclareFields": true, "onlyRemoveTypeImports": true }]
   ],
   "env": {
-    "development": { "plugins": ["react-hot-loader/babel"] }
+    "development": { "plugins": ["react-refresh/babel"] }
   }
 }

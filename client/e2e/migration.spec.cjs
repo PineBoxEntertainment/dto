@@ -205,6 +205,33 @@ test('administrator can inspect users/nodes and create, edit and delete an event
     await expect(row).toHaveCount(0);
 });
 
+test('development refresh updates a component without reloading or replacing lobby connections', async ({ page }) => {
+    const active = new Set();
+    page.on('websocket', socket => {
+        active.add(socket); socket.on('close', () => active.delete(socket));
+    });
+    await login(page);
+    await page.goto('/about');
+    await expect(page.getByRole('heading', { name: 'What is this?', exact: true })).toBeVisible();
+    await expect(page.getByTitle('Lobby is connected', { exact: true })).toBeVisible();
+    await page.evaluate(() => {
+        window.refreshSentinel = 'preserved';
+    });
+    const sockets = [...active];
+    const file = path.join(__dirname, '../pages/About.tsx');
+    const original = fs.readFileSync(file, 'utf8');
+    try {
+        fs.writeFileSync(file, original.replace('What is this?', 'Refresh test heading'));
+        await expect(page.getByRole('heading', { name: 'Refresh test heading', exact: true })).toBeVisible({ timeout: 20000 });
+        expect(await page.evaluate(() => window.refreshSentinel)).toBe('preserved');
+        expect([...active]).toEqual(sockets);
+        await expect(page.locator('.navbar')).toContainText('client_e2e');
+    } finally {
+        fs.writeFileSync(file, original);
+        await expect(page.getByRole('heading', { name: 'What is this?', exact: true })).toBeVisible({ timeout: 20000 });
+    }
+});
+
 test('deck selection starts a real game through lobby and game sockets', async ({ page }) => {
     const api = {};
     const packets = [];

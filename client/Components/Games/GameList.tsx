@@ -2,11 +2,11 @@ import { matchesFilter } from './filters';
 import type { GameFilter } from './filters';
 import type { GameSummary } from '../../contracts/game';
 import type { RootState } from '../../reducers';
-import type { BoundActions } from 'react-redux';
+import type { BoundActions } from '../../ReduxActions/connect';
 import TimedComponent from '../../Components/Site/TimedComponent';
 import React from 'react';
-import { connect } from 'react-redux';
-import { toastr } from 'react-redux-toastr';
+import { connect } from '../../ReduxActions/connect';
+import { toastr } from '../Site/Notifications';
 
 import AlertPanel from '../Site/AlertPanel';
 import Game from './Game';

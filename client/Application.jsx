@@ -2,7 +2,7 @@ import React from 'react';
 import PropTypes from 'prop-types';
 import $ from 'jquery';
 import { connect } from 'react-redux';
-import { CSSTransitionGroup } from 'react-transition-group';
+import AnimatedGroup from './Components/Site/AnimatedGroup';
 
 import ErrorBoundary from './Components/Site/ErrorBoundary';
 import NavBar from './Components/Site/NavBar';
@@ -94,9 +94,9 @@ class Application extends React.Component {
             <div className='wrapper'>
                 <div className='container content'>
                     <ErrorBoundary navigate={ this.props.navigate } errorPath={ this.props.path } message={ 'We\'re sorry - something\'s gone wrong.' }>
-                        <CSSTransitionGroup transitionName='pages' transitionEnterTimeout={ 600 } transitionLeaveTimeout={ 600 }>
+                        <AnimatedGroup transitionName='pages' transitionEnterTimeout={ 600 } transitionLeaveTimeout={ 600 }>
                             { component }
-                        </CSSTransitionGroup>
+                        </AnimatedGroup>
                     </ErrorBoundary>
                 </div>
             </div>
