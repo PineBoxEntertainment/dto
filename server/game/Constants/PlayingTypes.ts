@@ -11,6 +11,6 @@ const PlayingTypes = {
     Chatcommand: 'chatcommand',
     Setup: 'setup',
     Any: 'any'
-};
+} as const;
 
-module.exports = PlayingTypes;
+export = PlayingTypes;

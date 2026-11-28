@@ -1,9 +1,12 @@
-const Settings = require('../settings');
-const crypto = require('crypto');
+import Settings = require('../settings.js');
+import type { UserData, UserDetails, UserFullDetails, UserRole, UserSummary, UserWireDetails } from '../types/user.js';
+import crypto = require('node:crypto');
 
 const DefaultEmailHash = crypto.createHash('md5').update('noreply@doomtown.online').digest('hex');
 class User {
-    constructor(userData) {
+    private userData: UserData;
+
+    constructor(userData: UserData) {
         this.userData = userData;
     }
 
@@ -43,7 +46,7 @@ class User {
         return this.userData.blockList || [];
     }
 
-    set blockList(value) {
+    set blockList(value: string[]) {
         this.userData.blockList = value;
     }
 
@@ -83,7 +86,7 @@ class User {
         return this.userData.permissions && this.userData.permissions.isSupporter;
     }
 
-    get role() {
+    get role(): UserRole {
         if(this.isAdmin) {
             return 'admin';
         }
@@ -99,12 +102,12 @@ class User {
         return 'user';
     }
 
-    block(otherUser) {
+    block(otherUser: Pick<UserData, 'username'>) {
         this.userData.blockList = this.userData.blockList || [];
         this.userData.blockList.push(otherUser.username.toLowerCase());
     }
 
-    hasUserBlocked(otherUser) {
+    hasUserBlocked(otherUser: Pick<UserData, 'username'>) {
         return this.blockList.includes(otherUser.username.toLowerCase());
     }
 
@@ -113,18 +116,16 @@ class User {
         return `https://www.gravatar.com/avatar/${emailHash}?d=identicon`;
     }
 
-    getFullDetails() {
+    getFullDetails(): UserFullDetails {
         let user = Object.assign({}, this.userData);
 
         delete user.password;
 
-        user = Settings.getUserWithDefaultsSet(user);
-        user.avatarLink = this.getAvatarLink();
-
-        return user;
+        const defaultedUser = Settings.getUserWithDefaultsSet(user);
+        return Object.assign(defaultedUser, { avatarLink: this.getAvatarLink() });
     }
 
-    getWireSafeDetails() {
+    getWireSafeDetails(): UserWireDetails {
         let user = {
             _id: this.userData._id,
             username: this.userData.username,
@@ -137,12 +138,10 @@ class User {
             discord: {}
         };
 
-        user = Settings.getUserWithDefaultsSet(user);
-
-        return user;
+        return Settings.getUserWithDefaultsSet(user);
     }
 
-    getShortSummary() {
+    getShortSummary(): UserSummary {
         return {
             username: this.username,
             name: this.username,
@@ -150,18 +149,15 @@ class User {
         };
     }
 
-    getDetails() {
+    getDetails(): UserDetails {
         let user = Object.assign({}, this.userData);
 
         delete user.password;
         delete user.tokens;
 
-        user = Settings.getUserWithDefaultsSet(user);
-        user.role = this.role;
-        user.avatarLink = this.getAvatarLink();
-
-        return user;
+        const defaultedUser = Settings.getUserWithDefaultsSet(user);
+        return Object.assign(defaultedUser, { role: this.role, avatarLink: this.getAvatarLink() });
     }
 }
 
-module.exports = User;
+export = User;

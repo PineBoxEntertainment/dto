@@ -1,7 +1,7 @@
-const Tokens = require('./Tokens');
-const ShootoutStatuses = require('./ShootoutStatuses');
+import Tokens = require('./Tokens.js');
+import ShootoutStatuses = require('./ShootoutStatuses.js');
 
-module.exports = {
+const Constants = {
     UUID: /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i,
     TownSquareUUID: 'townsquare',
     StartingHandSize: 5,
@@ -14,4 +14,6 @@ module.exports = {
         default: 'default',
         breaking: 'b&e'
     }
-};
+} as const;
+
+export = Constants;

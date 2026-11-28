@@ -1,0 +1,90 @@
+import type { ObjectId } from 'mongodb';
+
+export type DatabaseId = string | ObjectId;
+export type UserRole = 'admin' | 'contributor' | 'supporter' | 'user';
+
+export interface UserPermissions {
+    isAdmin?: boolean;
+    isContributor?: boolean;
+    isSupporter?: boolean;
+    canManageGames?: boolean;
+    canManageNodes?: boolean;
+    canManageMotd?: boolean;
+    canManageBanlist?: boolean;
+    canManageEvents?: boolean;
+    canModerateChat?: boolean;
+    canEditNews?: boolean;
+    canManageUsers?: boolean;
+    canManagePermissions?: boolean;
+}
+
+// Older records and the model's fallback use arrays rather than permission maps.
+export type LegacyPermissions = readonly string[] & UserPermissions;
+
+export interface TimerSettings {
+    actions?: boolean;
+    abilities?: boolean;
+    shootoutAbilities?: boolean;
+    windowTimer?: number;
+}
+
+export interface UserSettings {
+    windowTimer?: number;
+    background?: string;
+    cardSize?: string;
+    showBgTexture?: boolean;
+    timerSettings?: TimerSettings | null;
+}
+
+export interface UserPreferences {
+    settings?: UserSettings | null;
+    permissions?: UserPermissions | LegacyPermissions | null;
+    blockList?: string[] | null;
+}
+
+export interface DefaultedUserSettings extends UserSettings {
+    windowTimer: number;
+    background: string;
+    cardSize: string;
+    showBgTexture: boolean;
+    timerSettings: TimerSettings & { actions: boolean; abilities: boolean };
+}
+
+export type DefaultedUser<T> = Omit<T, 'settings' | 'permissions' | 'blockList'> & {
+    settings: DefaultedUserSettings;
+    permissions: UserPermissions;
+    blockList: string[];
+};
+
+export interface RefreshToken {
+    _id: DatabaseId;
+    token: string;
+    exp: Date | string;
+    ip?: string;
+    lastUsed?: Date | string;
+}
+
+export interface UserData extends UserPreferences {
+    _id?: DatabaseId;
+    username: string;
+    email: string;
+    password?: string;
+    disabled?: boolean;
+    tokens?: RefreshToken[];
+    activationToken?: string;
+    activationTokenExpiry?: string;
+    activationExpiry?: string;
+    resetToken?: string;
+    tokenExpires?: string;
+    enableGravatar?: boolean;
+    verified?: boolean;
+    registered?: Date | string | number;
+    discord?: { server?: string; channel?: string };
+}
+
+export type UserFullDetails = DefaultedUser<Omit<UserData, 'password'>> & { avatarLink: string };
+export type UserDetails = DefaultedUser<Omit<UserData, 'password' | 'tokens'>> & { role: UserRole; avatarLink: string };
+export type UserWireDetails = DefaultedUser<Pick<UserData,
+    '_id' | 'username' | 'email' | 'settings' | 'permissions' | 'verified' | 'enableGravatar' | 'discord'
+>> & { avatarLink: string; discord: { server?: string; channel?: string } };
+export interface UserSummary { username: string; name: string; role: UserRole }

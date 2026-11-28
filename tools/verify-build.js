@@ -16,9 +16,11 @@ assert(!fs.existsSync(path.join(dist, 'test')), 'Production output must not cont
 function registrySummary(cards) {
     return Object.fromEntries(Object.entries(cards).map(([code, card]) => [code, card.name]));
 }
-const source = registrySummary(require('../server/game/cards'));
+// Mixed source modules use CommonJS TypeScript exports and cannot be required
+// directly. Keep the pre-conversion registry as a reviewable compatibility fixture.
+const source = require('../test/fixtures/card-registry.json');
 const compiled = registrySummary(require('../dist/server/game/cards'));
-assert.deepStrictEqual(compiled, source, 'Compiled card codes/constructors must match source');
+assert.deepStrictEqual(compiled, source, 'Compiled card codes/constructors must match the migration baseline');
 
 // An unrelated launch directory must still find root assets and configuration.
 const env = Object.assign({}, process.env);

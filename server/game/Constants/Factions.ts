@@ -6,6 +6,6 @@ const Factions = {
     Entrepreneurs: 'entrepreneurs',
     Fearmongers: 'fearmongers',
     Drifters: 'neutral'
-};
+} as const;
 
-module.exports = Factions;
+export = Factions;

@@ -22,7 +22,7 @@ const TechniqueAction = require('./techniqueaction');
 const SpellJobAction = require('./spelljobaction');
 
 /** @typedef {import('./AbilityContext')} AbilityContext */
-/** @typedef {import('./AbilityDsl')} AbilityDsl */
+/** @typedef {import('./abilitydsl')} AbilityDsl */
 /** @typedef {import('./game')} Game */
 /** @typedef {import('./player')} Player */
 

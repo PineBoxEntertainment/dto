@@ -6,7 +6,7 @@ const ShootoutStatuses = {
     MarkPosse: 'mark posse',
     LeaderShooter: 'leader shooter',
     MarkShooter: 'mark shooter' 
-};
+} as const;
 
-module.exports = ShootoutStatuses;
+export = ShootoutStatuses;
    
