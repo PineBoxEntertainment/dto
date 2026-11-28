@@ -1,76 +1,32 @@
-const SelectCardPrompt = require('../../server/game/gamesteps/selectcardprompt.js');
-const PlayerPromptState = require('../../server/game/playerpromptstate.js');
-const CardVisibility = require('../../server/game/cardvisibility.js');
+import SelectCardPrompt = require('../../server/game/gamesteps/selectcardprompt.js');
+import AnonymousSpectator = require('../../server/game/anonymousspectator.js');
+import Automaton = require('../../server/game/Solo/automaton.js');
+import type Game from '../../server/game/game.js';
+import type Player from '../../server/game/player.js';
+import type {PlayTarget} from '../../server/game/types/standardPlay.js';
+import type {CardType} from '../../server/types/cards.js';
+import type {SelectionState} from '../../server/game/types/selectors.js';
+import {game as gameFixture, player as playerFixture, card as cardFixture} from '../helpers/fixtures.js';
 
-class Player {
-    constructor(name) {
-        this.name = name;
-        this.promptState = new PlayerPromptState();
-        this.opponent = this;
-    }
-    get selectedCards() {
-        return this.promptState.selectedCards; 
-    }
-    getOpponent() {
-        return this.opponent; 
-    }
-    equals(other) {
-        return other === this; 
-    }
-    isSpectator() {
-        return false; 
-    }
-    setPrompt(prompt) {
-        this.promptState.setPrompt(prompt); 
-    }
-    cancelPrompt() {
-        this.promptState.cancelPrompt(); 
-    }
-    setSelectedCards(cards) {
-        this.promptState.setSelectedCards(cards); 
-    }
-    clearSelectedCards() {
-        this.promptState.clearSelectedCards(); 
-    }
-    setSelectableCards(cards) {
-        this.promptState.setSelectableCards(cards); 
-    }
-    clearSelectableCards() {
-        this.promptState.clearSelectableCards(); 
-    }
-    getSelectableCards() {
-        return this.promptState.selectableCards; 
-    }
-}
-function card(uuid, controller, type = 'dude') {
-    return { uuid, controller, type, title: uuid, location: 'draw deck', attachments: [], game: {},
-        getType() {
-            return this.type; 
-        }, allowGameAction() {
-            return true; 
-        },
-        getShortSummary() {
-            return { uuid: this.uuid, title: this.title }; 
-        } };
+function card(uuid: string, controller: Player, type: CardType = 'dude') {
+    const result = Object.assign(cardFixture(controller, {title: uuid, type_code: type}), {type});
+    result.uuid = uuid; result.location = 'draw deck';
+    result.getType = () => result.type; result.allowGameAction = () => true;
+    return result;
 }
 function fixture() {
-    const alice = new Player('Alice');
-    const bob = new Player('Bob');
-    alice.opponent = bob;
-    bob.opponent = alice;
-    const game = { players: [alice, bob], allCards: [card('one', alice), card('two', alice)],
-        currentPhase: 'high noon', solo: false, isSolo() {
-            return this.solo; 
-        },
-        getPlayers(includeAutomaton = true) {
-            return this.players.filter(player => includeAutomaton || player !== this.automaton); 
-        },
-        getNumberOfPlayers() {
-            return this.players.length; 
-        } };
-    game.cardVisibility = new CardVisibility(game);
-    const context = { game, player: alice };
-    return { game, alice, bob, context };
+    const game = Object.assign(gameFixture(), {solo: false});
+    const alice = playerFixture(game, 'Alice');
+    const bob = new Automaton(game, {username: 'Bob', settings: {}});
+    alice.getOpponent = () => bob; bob.getOpponent = () => alice;
+    const players = [alice, bob];
+    game.isSolo = () => game.solo;
+    game.getPlayers = (includeAutomaton = true) => players.filter(player => includeAutomaton || player !== game.automaton);
+    game.getNumberOfPlayers = () => players.length;
+    game.allCards = [card('one', alice), card('two', alice)];
+    game.currentPhase = 'high noon';
+    const context: SelectionState<PlayTarget> & {game: Game; player: Player} = {game, player: alice};
+    return {game, alice, bob, context};
 }
 
 describe('card prompt lifecycle and serialized state', () => {
@@ -80,7 +36,7 @@ describe('card prompt lifecycle and serialized state', () => {
         const button = { card: game.allCards[0], text: 'Override', arg: 'custom', disabled: () => disabled };
         alice.setPrompt({ selectCard: true, buttons: [button] });
         const first = alice.promptState.getState();
-        expect(first.buttons[0].card).toEqual({ uuid: 'one', title: 'one' });
+        expect(first.buttons[0].card).toEqual({code: 'fixture', title: 'one', type: 'dude'});
         expect(first.buttons[0].text).toBe('Override');
         expect(first.buttons[0].arg).toBe('custom');
         expect(first.buttons[0].disabled).toBe(false);
@@ -95,9 +51,10 @@ describe('card prompt lifecycle and serialized state', () => {
         alice.setPrompt({ selectCard: true, selectOrder: true, popupStayOpen: true, promptTitle: 'Source' });
         alice.setSelectedCards([game.allCards[1], game.allCards[0]]);
         alice.setSelectableCards([game.allCards[0]]);
-        expect(alice.promptState.getCardSelectionState(game.allCards[0])).toEqual({ order: 2, selected: true, selectable: true, unselectable: false });
-        expect(alice.promptState.getCardSelectionState(game.allCards[1])).toEqual({ order: 1, selected: true, selectable: false, unselectable: true });
-        expect(alice.promptState.getCardSelectionState({...game.allCards[0]}).selected).toBe(false);
+        expect(alice.selectedCards).toBe(alice.promptState.selectedCards);
+        expect<unknown>(alice.promptState.getCardSelectionState(game.allCards[0])).toEqual({ order: 2, selected: true, selectable: true, unselectable: false });
+        expect<unknown>(alice.promptState.getCardSelectionState(game.allCards[1])).toEqual({ order: 1, selected: true, selectable: false, unselectable: true });
+        expect(alice.promptState.getCardSelectionState(card('one', alice)).selected).toBe(false);
         alice.cancelPrompt();
         const state = alice.promptState.getState();
         expect(state.selectCard).toBe(false);
@@ -105,7 +62,7 @@ describe('card prompt lifecycle and serialized state', () => {
         expect(state.popupStayOpen).toBe(true);
         expect(state.promptTitle).toBe('Source');
         expect(state.buttons).toEqual([]);
-        expect(alice.selectedCards).toEqual([game.allCards[1], game.allCards[0]]);
+        expect(alice.promptState.selectedCards).toEqual([game.allCards[1], game.allCards[0]]);
     });
 
     it('normalizes absent card arrays and supports the legacy selected flag', () => {
@@ -113,7 +70,7 @@ describe('card prompt lifecycle and serialized state', () => {
         alice.promptState.setSelectedCards(null);
         alice.promptState.setSelectableCards(undefined);
         game.allCards[0].selected = true;
-        expect(alice.selectedCards).toEqual([]);
+        expect(alice.promptState.selectedCards).toEqual([]);
         expect(alice.getSelectableCards()).toEqual([]);
         expect(alice.promptState.getCardSelectionState(game.allCards[0]).selected).toBe(true);
         alice.promptState.setPromptInfo('info', 'Message');
@@ -126,7 +83,7 @@ describe('card prompt lifecycle and serialized state', () => {
         const {game, alice, bob, context} = fixture();
         const previous = card('previous', alice);
         alice.setSelectedCards([previous]);
-        const prompt = new SelectCardPrompt(game, alice, { context, revealTargets: true, cardCondition: candidate => candidate === game.allCards[0] });
+        const prompt = new SelectCardPrompt<PlayTarget, Player, SelectionState<PlayTarget> | undefined, Game>(game, alice, { context, revealTargets: true, cardCondition: candidate => candidate === game.allCards[0] });
         const initialRules = game.cardVisibility.rules.length;
         expect(prompt.continue()).toBe(false);
         prompt.continue();
@@ -137,7 +94,7 @@ describe('card prompt lifecycle and serialized state', () => {
         prompt.cancelStep();
         expect(game.cardVisibility.rules.length).toBe(initialRules);
         expect(game.cardVisibility.isVisible(game.allCards[0], alice)).toBe(false);
-        expect(alice.selectedCards).toEqual([previous]);
+        expect(alice.promptState.selectedCards).toEqual([previous]);
         expect(alice.getSelectableCards()).toEqual([]);
         expect(context.selectedCards).toEqual([]);
     });
@@ -146,21 +103,21 @@ describe('card prompt lifecycle and serialized state', () => {
         const {game, alice, context} = fixture();
         const previous = card('previous', alice);
         alice.setSelectedCards([previous]);
-        let selected;
-        const prompt = new SelectCardPrompt(game, alice, { context, autoSelect: true, revealTargets: true,
+        let selected: PlayTarget | PlayTarget[] | undefined;
+        const prompt = new SelectCardPrompt<PlayTarget, Player, SelectionState<PlayTarget> | undefined, Game>(game, alice, { context, autoSelect: true, revealTargets: true,
             cardCondition: candidate => candidate === game.allCards[0], onSelect: (_player, result) => {
-                selected = result; return true; 
+                selected = result; return true;
             } });
         const rules = game.cardVisibility.rules.length;
         expect(prompt.continue()).toBe(true);
         expect(selected).toBe(game.allCards[0]);
-        expect(alice.selectedCards).toEqual([previous]);
+        expect(alice.promptState.selectedCards).toEqual([previous]);
         expect(game.cardVisibility.rules.length).toBe(rules);
     });
 
     it('keeps rejected selections pending and reinstalls the reveal rule on the next continuation', () => {
         const {game, alice, context} = fixture();
-        const prompt = new SelectCardPrompt(game, alice, { context, revealTargets: true, onSelect: () => false });
+        const prompt = new SelectCardPrompt<PlayTarget, Player, SelectionState<PlayTarget> | undefined, Game>(game, alice, { context, revealTargets: true, onSelect: () => false });
         const rules = game.cardVisibility.rules.length;
         prompt.continue();
         prompt.onCardClicked(alice, game.allCards[0]);
@@ -176,10 +133,10 @@ describe('card prompt lifecycle and serialized state', () => {
         const {game, alice, bob, context} = fixture();
         game.solo = true;
         game.automaton = bob;
-        const calls = [];
-        const prompt = new SelectCardPrompt(game, bob, { context, onCardToggle: (player, selected) => calls.push(['toggle', player, selected]),
+        const calls: unknown[][] = [];
+        const prompt = new SelectCardPrompt<PlayTarget, Player, SelectionState<PlayTarget> | undefined, Game>(game, bob, { context, onCardToggle: (player, selected) => calls.push(['toggle', player, selected]),
             onSelect: (player, selected) => {
-                calls.push(['select', player, selected]); return true; 
+                calls.push(['select', player, selected]); return true;
             } });
         prompt.continue();
         expect(prompt.choosingPlayer).toBe(alice);
@@ -193,12 +150,12 @@ describe('card prompt lifecycle and serialized state', () => {
         const {game, alice, bob, context} = fixture();
         game.solo = true;
         game.automaton = bob;
-        const calls = [];
-        const prompt = new SelectCardPrompt(game, bob, { context, onMenuCommand: (player, arg) => {
-            calls.push([player, arg]); return false; 
+        const calls: unknown[][] = [];
+        const prompt = new SelectCardPrompt<PlayTarget, Player, SelectionState<PlayTarget> | undefined, Game>(game, bob, { context, onMenuCommand: (player, arg) => {
+            calls.push([player, arg]); return false;
         },
         onCancel: player => {
-            calls.push([player, 'cancel']); return false; 
+            calls.push([player, 'cancel']); return false;
         } });
         prompt.onMenuCommand(alice, 'custom');
         prompt.onMenuCommand(alice, 'done');
@@ -208,8 +165,8 @@ describe('card prompt lifecycle and serialized state', () => {
 
     it('deselects cards that depended on a removed selection and retains source prompt titles', () => {
         const {game, alice, context} = fixture();
-        const prompt = new SelectCardPrompt(game, alice, { context, numCards: 0, source: {title: 'Source'},
-            cardCondition: (candidate, ctx) => candidate === game.allCards[0] || ctx.selectedCards.includes(game.allCards[0]) });
+        const prompt = new SelectCardPrompt<PlayTarget, Player, SelectionState<PlayTarget> | undefined, Game>(game, alice, { context, numCards: 0, source: {title: 'Source'},
+            cardCondition: (candidate, ctx) => candidate === game.allCards[0] || (ctx?.selectedCards || []).includes(game.allCards[0]) });
         prompt.onCardClicked(alice, game.allCards[0]);
         prompt.onCardClicked(alice, game.allCards[1]);
         expect(prompt.selectedCards).toEqual(game.allCards);
@@ -221,9 +178,9 @@ describe('card prompt lifecycle and serialized state', () => {
 
     it('continues supporting context-free predicates without manufacturing a context', () => {
         const {game, alice} = fixture();
-        let received = 'not called';
-        const prompt = new SelectCardPrompt(game, alice, { cardCondition: (_candidate, context) => {
-            received = context; return true; 
+        let received: unknown = 'not called';
+        const prompt = new SelectCardPrompt<PlayTarget, Player, SelectionState<PlayTarget> | undefined, Game>(game, alice, { cardCondition: (_candidate, context) => {
+            received = context; return true;
         } });
         prompt.onCardClicked(alice, game.allCards[0]);
         expect(received).toBeUndefined();
@@ -232,14 +189,14 @@ describe('card prompt lifecycle and serialized state', () => {
 
     it('preserves setup, spectator and revealed draw-hand visibility rules', () => {
         const {game, alice, bob} = fixture();
-        const spectator = {isSpectator: () => true};
+        const spectator = new AnonymousSpectator();
         const selected = game.allCards[0];
         selected.location = 'play area';
         game.currentPhase = 'setup';
         expect(game.cardVisibility.isVisible(selected, bob)).toBe(false);
-        selected.type = 'outfit';
+        selected.getType = () => 'outfit';
         expect(game.cardVisibility.isVisible(selected, bob)).toBe(true);
-        selected.type = 'dude';
+        selected.getType = () => 'dude';
         alice.readyToStart = bob.readyToStart = true;
         expect(game.cardVisibility.isVisible(selected, bob)).toBe(true);
         selected.location = 'hand';
