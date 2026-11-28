@@ -1,9 +1,6 @@
 class DummyCard {
+    static code = '';
     setupCardAbilities() {
-
     }
 }
-
-DummyCard.code = '';
-
-module.exports = DummyCard;
+export = DummyCard;

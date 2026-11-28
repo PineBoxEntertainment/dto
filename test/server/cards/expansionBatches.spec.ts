@@ -1,3 +1,7 @@
+import Nunchucks = require('../../../server/game/cards/05-IOUF/Nunchucks.js');
+import SpiritTrail = require('../../../server/game/cards/05-IOUF/SpiritTrail.js');
+import Event = require('../../../server/game/event.js');
+import type {ScriptContext} from '../../../server/game/types/cardScripts.js';
 import DogsDuster = require('../../../server/game/cards/04.3-NN/DogsDuster.js');
 import ShieldOfFaith = require('../../../server/game/cards/04.1-FJ/ShieldOfFaith.js');
 import FlightOfTheLepus = require('../../../server/game/cards/04.1-FJ/FlightOfTheLepus.js');
@@ -24,6 +28,26 @@ function fixture() {
 }
 
 describe('Converted expansion card continuations', () => {
+    it('replaces a Nunchucks pull handler and preserves its event identity', () => {
+        const {game, player} = fixture(); const dude = new DudeCard(player, {type_code: 'dude', keywords: 'Kung Fu 2'});
+        const card = new Nunchucks(player, {type_code: 'goods'}); card.parent = dude;
+        const original = jasmine.createSpy('original pull');
+        const event = new Event('onCardPulled', {card: dude, value: 6, suit: 'Spades', props: {}}, original).withPayload();
+        const reaction = card.abilities.reactions[0], context = reaction.createContext(event)[0];
+        reaction.executeHandler(context); game.continue(); event.executeHandler();
+        expect(event.value).toBe(4); expect(original).toHaveBeenCalledWith(event); expect(event.handlerReplaced).toBe(true);
+    });
+    it('accepts Town Square in Spirit Trails nested destination prompt', () => {
+        const {game, player, dude} = fixture(); const card = new SpiritTrail(player, {type_code: 'spell'}), action = card.abilities.actions[0];
+        if(!(action instanceof SpellAction)) { throw new Error('Expected spell action'); }
+        spyOn(action, 'selectAnotherTarget').and.callFake((selectedPlayer: Player, context: ScriptContext, properties: Parameters<SpellAction['selectAnotherTarget']>[2]) => {
+            properties.onSelect?.(selectedPlayer, dude);
+        });
+        spyOn(game, 'promptForLocation').and.callFake((selectedPlayer: Player, properties: Parameters<Game['promptForLocation']>[1]) => {
+            properties.onSelect?.(selectedPlayer, game.townsquare.locationCard);
+        });
+        action.spell.onSuccess(action.createContext(player)); game.continue(); expect(dude.gamelocation).toBe('townsquare');
+    });
     it('charges Dog Dusters boot cost before calling out a wanted dude', () => {
         const {game, player, dude} = fixture(); const card = new DogsDuster(player, {type_code: 'goods'}); card.parent = dude; card.location = 'play area'; game.allCards.push(card);
         const action = card.abilities.actions[0], context = action.createContext(player);

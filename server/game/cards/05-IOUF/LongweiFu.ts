@@ -1,7 +1,8 @@
-const DudeCard = require('../../dudecard.js');
-
+import type AbilityDsl = require('../../abilitydsl.js');
+import DudeCard = require('../../dudecard.js');
 class LongweiFu extends DudeCard {
-    setupCardAbilities(ability) {
+    static code = '09007';
+    setupCardAbilities(ability: typeof AbilityDsl) {
         this.persistentEffect({
             condition: () => this.game.shootout && this.isAtHome(),
             match: this.controller,
@@ -9,7 +10,4 @@ class LongweiFu extends DudeCard {
         });
     }
 }
-
-LongweiFu.code = '09007';
-
-module.exports = LongweiFu;
+export = LongweiFu;

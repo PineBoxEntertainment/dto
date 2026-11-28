@@ -1,7 +1,8 @@
-const DudeCard = require('../../dudecard.js');
-
+import type AbilityDsl = require('../../abilitydsl.js');
+import DudeCard = require('../../dudecard.js');
 class Randall extends DudeCard {
-    setupCardAbilities(ability) {
+    static code = '09005';
+    setupCardAbilities(ability: typeof AbilityDsl) {
         this.persistentEffect({
             condition: () => this.location === 'play area' &&
                 this.game.currentPhase !== 'setup' &&
@@ -11,7 +12,4 @@ class Randall extends DudeCard {
         });
     }
 }
-
-Randall.code = '09005';
-
-module.exports = Randall;
+export = Randall;

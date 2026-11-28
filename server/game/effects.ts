@@ -1333,7 +1333,7 @@ const Effects = {
             }
         };
     },
-    reduceSelfCost: function(playingTypes: PlayingType | PlayingType[], amount: number) {
+    reduceSelfCost: function(playingTypes: PlayingType | PlayingType[], amount: NonNullable<ReducerProperties<DrawCard, StandardPlayContext>['amount']>) {
         return {
             targetType: 'player' as const,
             apply: function(player: Player, context: FactoryContext) {

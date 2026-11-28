@@ -1,7 +1,8 @@
-const DudeCard = require('../../dudecard.js');
-
+import type AbilityDsl = require('../../abilitydsl.js');
+import DudeCard = require('../../dudecard.js');
 class BaiYangChen extends DudeCard {
-    setupCardAbilities(ability) {
+    static code = '09014';
+    setupCardAbilities(ability: typeof AbilityDsl) {
         this.persistentEffect({
             condition: () => this.isInOpponentsHome(),
             match: this,
@@ -14,7 +15,4 @@ class BaiYangChen extends DudeCard {
         });
     }
 }
-
-BaiYangChen.code = '09014';
-
-module.exports = BaiYangChen;
+export = BaiYangChen;

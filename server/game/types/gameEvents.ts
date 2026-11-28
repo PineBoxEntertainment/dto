@@ -45,6 +45,9 @@ export interface GameEventPayloads extends EventPayloads<DrawCard, Player, Actio
     onLowballWinnerDetermined: {winner: Player};
     onPassAction: {playWindow: PlayWindow<DrawCard, Player, Game>; player?: Player | null};
     onDrawHandDiscarded: {player: Player};
+    onCardEntersPlay: {card: DrawCard; player: Player; originalLocation?: string; playingType?: import('./reducers.js').PlayingType; target?: unknown; context?: EngineFrame};
+    onDudeLeftLocation: {card: DudeCard; gameLocation: import('../gamelocation.js').GameLocation; options: MovementOptions};
+    onCardPulled: {card: DrawCard; value: DrawCard['value']; suit: DrawCard['suit']; props: import('./core.js').StoredPullProperties};
     onProductionReceived: Record<never, never>;
     onRoundEnded: Record<never, never>;
     onDudeEnteredLocation: {card: DudeCard; gameLocation: import('../gamelocation.js').GameLocation; options: MovementOptions};
