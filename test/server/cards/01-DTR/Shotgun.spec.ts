@@ -1,7 +1,11 @@
-describe('Shotgun', function() {
-    integration({ numOfPlayers: 2 }, function() {
-        describe('ability', function() {
-            beforeEach(function() {
+import type {IntegrationContext} from '../../../helpers/integrationhelper.js';
+import type DrawCard = require('../../../../server/game/drawcard.js');
+
+interface Fixture extends IntegrationContext { tommy: DrawCard; jake: DrawCard; jacqueline: DrawCard; barton: DrawCard; shotgun: DrawCard; }
+describe('Shotgun', function(this: Fixture) {
+    integration({ numOfPlayers: 2 }, function(this: Fixture) {
+        describe('ability', function(this: Fixture) {
+            beforeEach(function(this: Fixture) {
                 const deck1 = this.buildDeck({
                     outfitTitle: 'Law Dogs',
                     cardTitles: ['Law Dogs', 'Tommy Harden', 'Jake Smiley', 'Jacqueline Isham'],
@@ -9,7 +13,7 @@ describe('Shotgun', function() {
                 });
                 const deck2 = this.buildDeck({
                     outfitTitle: 'The Sloane Gang',
-                    cardTitles: ['The Sloane Gang', 'Allie Hensman', 'Barton Everest', 'Shotgun'], 
+                    cardTitles: ['The Sloane Gang', 'Allie Hensman', 'Barton Everest', 'Shotgun'],
                     startingTitles: ['Allie Hensman', 'Barton Everest']
                 });
                 this.player1.selectDeck(deck1);
@@ -47,26 +51,26 @@ describe('Shotgun', function() {
                 this.player2.clickMenu(this.shotgun, 'Use ability');
             });
 
-            describe('should', function() {
-                it('not allow to select dude with value higher than bullets', function() {
+            describe('should', function(this: Fixture) {
+                it('not allow to select dude with value higher than bullets', function(this: Fixture) {
                     expect(this.player2).not.toAllowSelect(this.jacqueline);
                 });
 
-                it('not allow to select dude with value equal to bullets', function() {
+                it('not allow to select dude with value equal to bullets', function(this: Fixture) {
                     expect(this.player2).not.toAllowSelect(this.tommy);
                 });
 
-                it('allow to select dude with value lower than bullets', function() {
+                it('allow to select dude with value lower than bullets', function(this: Fixture) {
                     expect(this.player2).toAllowSelect(this.jake);
                 });
             });
 
-            describe('should ace', function() {
-                beforeEach(function() {
+            describe('should ace', function(this: Fixture) {
+                beforeEach(function(this: Fixture) {
                     this.player2.clickCard(this.jake, 'play area');
                 });
 
-                it('dude with lower value', function() {
+                it('dude with lower value', function(this: Fixture) {
                     expect(this.jake.location).toBe('dead pile');
                 });
             });

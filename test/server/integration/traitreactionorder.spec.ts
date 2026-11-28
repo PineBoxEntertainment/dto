@@ -1,6 +1,10 @@
-describe('trait reaction order', function() {
-    integration({ numOfPlayers: 2 }, function() {
-        beforeEach(function() {
+import type {IntegrationContext} from '../../helpers/integrationhelper.js';
+import type DrawCard = require('../../../server/game/drawcard.js');
+
+interface Fixture extends IntegrationContext { tommy: DrawCard; barton: DrawCard; philip: DrawCard; drawHandCards1: DrawCard[]; drawHandCards2: DrawCard[]; }
+describe('trait reaction order', function(this: Fixture) {
+    integration({ numOfPlayers: 2 }, function(this: Fixture) {
+        beforeEach(function(this: Fixture) {
             const deck1 = this.buildDeck({
                 outfitTitle: 'Law Dogs',
                 cardTitles: ['Law Dogs', 'Philip Swinford', 'Tommy Harden'],
@@ -59,12 +63,12 @@ describe('trait reaction order', function() {
             this.player2.clickPrompt('Ready');
         });
 
-        it('should prompt the first player', function() {
+        it('should prompt the first player', function(this: Fixture) {
             expect(this.player1).toHavePromptButton('Tommy Harden');
             expect(this.player1).toHavePromptButton('Philip Swinford');
         });
 
-        it('should allow the abilities to be triggered', function() {
+        it('should allow the abilities to be triggered', function(this: Fixture) {
             this.player1.clickPrompt('Philip Swinford');
             expect(this.player1).toHavePrompt('Do you want to discard a card to draw a card?');
 

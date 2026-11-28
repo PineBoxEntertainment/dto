@@ -1,7 +1,11 @@
-describe('BabbleOn', function() {
-    integration({ numOfPlayers: 2 }, function() {
-        describe('ability', function() {
-            beforeEach(function() {
+import type {IntegrationContext} from '../../../helpers/integrationhelper.js';
+import type DrawCard = require('../../../../server/game/drawcard.js');
+
+interface Fixture extends IntegrationContext { tommy: DrawCard; jake: DrawCard; erik: DrawCard; barton: DrawCard; shotgun: DrawCard; babble: DrawCard; layhands: DrawCard; }
+describe('BabbleOn', function(this: Fixture) {
+    integration({ numOfPlayers: 2 }, function(this: Fixture) {
+        describe('ability', function(this: Fixture) {
+            beforeEach(function(this: Fixture) {
                 const deck1 = this.buildDeck({
                     outfitTitle: 'Law Dogs',
                     cardTitles: ['Law Dogs', 'Tommy Harden', 'Jake Smiley', 'Jacqueline Isham', 'Erik Samson', 'Old Man McDroste', 'Babble On', 'Lay On Hands', 'Soothe'],
@@ -9,7 +13,7 @@ describe('BabbleOn', function() {
                 });
                 const deck2 = this.buildDeck({
                     outfitTitle: 'The Sloane Gang',
-                    cardTitles: ['The Sloane Gang', 'Allie Hensman', 'Barton Everest', 'Shotgun'], 
+                    cardTitles: ['The Sloane Gang', 'Allie Hensman', 'Barton Everest', 'Shotgun'],
                     startingTitles: ['Allie Hensman', 'Barton Everest']
                 });
                 this.player1.selectDeck(deck1);
@@ -60,8 +64,8 @@ describe('BabbleOn', function() {
                 this.player1.clickCard(this.babble, 'play area');
             });
 
-            describe('should', function() {
-                it('unboot Erik Samson', function() {
+            describe('should', function(this: Fixture) {
+                it('unboot Erik Samson', function(this: Fixture) {
                     expect(this.erik.booted).toBe(false);
                 });
             });

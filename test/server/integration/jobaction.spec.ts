@@ -1,7 +1,13 @@
-describe('JobAction', function() {
-    integration({ numOfPlayers: 2 }, function() {
-        describe('ability', function() {
-            beforeEach(function() {
+import {defined, dude} from '../../helpers/assertions.js';
+import type {IntegrationContext} from '../../helpers/integrationhelper.js';
+import type DrawCard = require('../../../server/game/drawcard.js');
+import type Game = require('../../../server/game/game.js');
+
+interface Fixture extends IntegrationContext { tommy: DrawCard; jake: DrawCard; olivia: DrawCard; barton: DrawCard; allie: DrawCard; coachAction: DrawCard; maza: DrawCard; desRow: DrawCard; jobAbility: NonNullable<NonNullable<Game['shootout']>['options']['jobAbility']>; }
+describe('JobAction', function(this: Fixture) {
+    integration({ numOfPlayers: 2 }, function(this: Fixture) {
+        describe('ability', function(this: Fixture) {
+            beforeEach(function(this: Fixture) {
                 const deck1 = this.buildDeck({
                     outfitTitle: 'Law Dogs',
                     cardTitles: ['Law Dogs', 'Tommy Harden', 'Jake Smiley', 'Olivia Jenks', 'A Coach Comes to Town'],
@@ -9,7 +15,7 @@ describe('JobAction', function() {
                 });
                 const deck2 = this.buildDeck({
                     outfitTitle: 'Desolation Row',
-                    cardTitles: ['Desolation Row', 'Allie Hensman', 'Barton Everest', 'Maza Gang Hideout'], 
+                    cardTitles: ['Desolation Row', 'Allie Hensman', 'Barton Everest', 'Maza Gang Hideout'],
                     startingTitles: ['Allie Hensman', 'Barton Everest']
                 });
                 this.player1.selectDeck(deck1);
@@ -35,8 +41,8 @@ describe('JobAction', function() {
                 this.player2.moveDude(this.allie, this.maza.uuid);
             });
 
-            describe('leaving posses after job', function() {
-                beforeEach(function() {
+            describe('leaving posses after job', function(this: Fixture) {
+                beforeEach(function(this: Fixture) {
                     this.player1.clickPrompt('Pass');
                     this.player2.clickMenu(this.desRow, 'Use ability');
                     this.player2.clickCard(this.allie, 'play area');
@@ -44,104 +50,104 @@ describe('JobAction', function() {
                     this.player1.clickPrompt('No');
                 });
 
-                it ('dudes should leave after onSuccessful() handler is done', function() {
-                    expect(this.allie.bounty).toBe(2);
+                it ('dudes should leave after onSuccessful() handler is done', function(this: Fixture) {
+                    expect(dude(this.allie).bounty).toBe(2);
                 });
             });
 
-            describe('selecting posses', function() {
-                beforeEach(function() {
+            describe('selecting posses', function(this: Fixture) {
+                beforeEach(function(this: Fixture) {
                     this.player1.clickMenu(this.coachAction, 'Use ability');
                     this.player1.clickCard(this.tommy, 'play area');
                     this.player1.clickCard(this.jake, 'play area');
                 });
 
-                it ('booted dudes not at mark location are not selectable', function() {
+                it ('booted dudes not at mark location are not selectable', function(this: Fixture) {
                     expect(this.player1).not.toAllowSelect(this.olivia);
                 });
 
-                it ('dudes in location not adjacent to mark location are not selectable', function() {
+                it ('dudes in location not adjacent to mark location are not selectable', function(this: Fixture) {
                     this.player1.clickPrompt('Done');
                     expect(this.player2).not.toAllowSelect(this.allie);
                 });
             });
 
-            describe('deciding to oppose', function() {
-                beforeEach(function() {
+            describe('deciding to oppose', function(this: Fixture) {
+                beforeEach(function(this: Fixture) {
                     this.player1.clickMenu(this.coachAction, 'Use ability');
                     this.player1.clickCard(this.tommy, 'play area');
                     this.player1.clickCard(this.jake, 'play area');
                     this.player1.clickPrompt('Done');
-                    this.jobAbility = this.game.shootout.options.jobAbility;   
+                    this.jobAbility = defined(defined(this.game.shootout).options.jobAbility);
                     this.jobAbility.setResult = jasmine.createSpy('setResult');
                 });
 
-                describe('unopposed', function() {
-                    beforeEach(function() {
+                describe('unopposed', function(this: Fixture) {
+                    beforeEach(function(this: Fixture) {
                         this.player2.clickPrompt('No');
                     });
 
-                    it('should succeed the job', function() {
+                    it('should succeed the job', function(this: Fixture) {
                         expect(this.jobAbility.setResult).toHaveBeenCalledWith(true, jasmine.any(Object));
                     });
 
-                    it('should send dudes home booted', function() {
+                    it('should send dudes home booted', function(this: Fixture) {
                         expect(this.tommy.booted).toBe(true);
-                        expect(this.tommy.gamelocation).toBe(this.player1.player.outfit.uuid);
+                        expect(this.tommy.gamelocation).toBe(this.player1.player.requireOutfit().uuid);
                         expect(this.jake.booted).toBe(true);
-                        expect(this.jake.gamelocation).toBe(this.player1.player.outfit.uuid);
+                        expect(this.jake.gamelocation).toBe(this.player1.player.requireOutfit().uuid);
                     });
                 });
 
-                describe('when no opposing dudes are selected', function() {
-                    beforeEach(function() {
+                describe('when no opposing dudes are selected', function(this: Fixture) {
+                    beforeEach(function(this: Fixture) {
                         this.player2.clickPrompt('Yes');
                         this.player2.clickPrompt('Done');
                     });
 
-                    it('should end shootout and give noon actiom prompt', function() {
+                    it('should end shootout and give noon actiom prompt', function(this: Fixture) {
                         expect(this.player2).toHavePromptButton('Pass');
-                    });                    
+                    });
 
-                    it('should succeed the job', function() {
+                    it('should succeed the job', function(this: Fixture) {
                         expect(this.jobAbility.setResult).toHaveBeenCalledWith(true, jasmine.any(Object));
                     });
 
-                    it('should send dudes home booted', function() {
+                    it('should send dudes home booted', function(this: Fixture) {
                         expect(this.tommy.booted).toBe(true);
-                        expect(this.tommy.gamelocation).toBe(this.player1.player.outfit.uuid);
+                        expect(this.tommy.gamelocation).toBe(this.player1.player.requireOutfit().uuid);
                         expect(this.jake.booted).toBe(true);
-                        expect(this.jake.gamelocation).toBe(this.player1.player.outfit.uuid);
+                        expect(this.jake.gamelocation).toBe(this.player1.player.requireOutfit().uuid);
                     });
                 });
 
-                describe('opposed', function() {
-                    beforeEach(function() {
+                describe('opposed', function(this: Fixture) {
+                    beforeEach(function(this: Fixture) {
                         this.player2.clickPrompt('Yes');
                         this.player2.clickCard(this.barton, 'play area');
                         this.player2.clickPrompt('Done');
                     });
 
-                    describe('posse empty in shootout plays', function() {
-                        beforeEach(function() {
-                            this.removeFromPosse(this.barton);
+                    describe('posse empty in shootout plays', function(this: Fixture) {
+                        beforeEach(function(this: Fixture) {
+                            this.removeFromPosse(dude(this.barton));
                             this.player1.clickPrompt('Pass');
                         });
 
-                        it('should succeed the job', function() {
+                        it('should succeed the job', function(this: Fixture) {
                             expect(this.jobAbility.setResult).toHaveBeenCalledWith(true, jasmine.any(Object));
                         });
 
-                        it('should send dudes home booted', function() {
+                        it('should send dudes home booted', function(this: Fixture) {
                             expect(this.tommy.booted).toBe(true);
-                            expect(this.tommy.gamelocation).toBe(this.player1.player.outfit.uuid);
+                            expect(this.tommy.gamelocation).toBe(this.player1.player.requireOutfit().uuid);
                             expect(this.jake.booted).toBe(true);
-                            expect(this.jake.gamelocation).toBe(this.player1.player.outfit.uuid);
+                            expect(this.jake.gamelocation).toBe(this.player1.player.requireOutfit().uuid);
                         });
                     });
 
-                    describe('posse running home', function() {
-                        beforeEach(function() {
+                    describe('posse running home', function(this: Fixture) {
+                        beforeEach(function(this: Fixture) {
                             this.completeShootoutPlaysStep();
                             this.player1.clickCard(this.tommy, 'play area');
                             this.completeShootoutDrawStep();
@@ -149,30 +155,30 @@ describe('JobAction', function() {
                             this.completeTakeYerLumpsStep();
                         });
 
-                        it('is leader\'s posse', function() {
+                        it('is leader\'s posse', function(this: Fixture) {
                             this.eachPlayerInShootoutLoseWinOrder(player => {
                                 if(player.name === this.player1.name) {
                                     player.clickPrompt('All dudes run');
                                 } else {
                                     player.clickPrompt('Done');
                                 }
-                            });                           
+                            });
                             expect(this.jobAbility.setResult).toHaveBeenCalledWith(false, jasmine.any(Object));
                         });
 
-                        it('is mark\'s posse', function() {
+                        it('is mark\'s posse', function(this: Fixture) {
                             this.eachPlayerInShootoutLoseWinOrder(player => {
                                 if(player.name === this.player2.name) {
                                     player.clickPrompt('All dudes run');
                                 } else {
                                     player.clickPrompt('Done');
                                 }
-                            });                           
+                            });
                             expect(this.jobAbility.setResult).toHaveBeenCalledWith(true, jasmine.any(Object));
                             expect(this.tommy.booted).toBe(true);
-                            expect(this.tommy.gamelocation).toBe(this.player1.player.outfit.uuid);
+                            expect(this.tommy.gamelocation).toBe(this.player1.player.requireOutfit().uuid);
                             expect(this.jake.booted).toBe(true);
-                            expect(this.jake.gamelocation).toBe(this.player1.player.outfit.uuid);
+                            expect(this.jake.gamelocation).toBe(this.player1.player.requireOutfit().uuid);
                         });
                     });
                 });

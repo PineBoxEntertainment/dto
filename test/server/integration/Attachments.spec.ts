@@ -1,7 +1,11 @@
-describe('attachments', function() {
-    integration(function() {
-        describe('when an attachment is placed', function() {
-            beforeEach(function() {
+import type {IntegrationContext} from '../../helpers/integrationhelper.js';
+import type DrawCard = require('../../../server/game/drawcard.js');
+
+interface Fixture extends IntegrationContext { jake: DrawCard; tommy: DrawCard; revolver: DrawCard; shotgun: DrawCard; }
+describe('attachments', function(this: Fixture) {
+    integration(function(this: Fixture) {
+        describe('when an attachment is placed', function(this: Fixture) {
+            beforeEach(function(this: Fixture) {
                 const deck = this.buildDeck({
                     outfitTitle: 'Law Dogs',
                     cardTitles: ['Law Dogs', 'Jake Smiley', 'Tommy Harden', 'Pearl-Handled Revolver', 'Shotgun'],
@@ -24,14 +28,14 @@ describe('attachments', function() {
                 this.player1.clickCard(this.jake, 'play area');
             });
 
-            it('should apply the attachment effect', function() {
+            it('should apply the attachment effect', function(this: Fixture) {
                 expect(this.tommy.bullets).toBe(2);
                 expect(this.jake.isStud()).toBe(true);
             });
         });
 
-        describe('when an attachment exceeds the weapon limit', function() {
-            beforeEach(function() {
+        describe('when an attachment exceeds the weapon limit', function(this: Fixture) {
+            beforeEach(function(this: Fixture) {
                 const deck = this.buildDeck({
                     outfitTitle: 'Law Dogs',
                     cardTitles: ['Law Dogs', 'Jake Smiley', 'Tommy Harden', 'Pearl-Handled Revolver', 'Shotgun'],
@@ -56,14 +60,14 @@ describe('attachments', function() {
                 this.player1.clickPrompt('Done');
             });
 
-            it('should discard the attachment', function() {
+            it('should discard the attachment', function(this: Fixture) {
                 expect(this.shotgun.location).toBe('discard pile');
                 expect(this.tommy.attachments).not.toContain(this.shotgun);
             });
         });
 
-        describe('when the card an attachment is placed on leaves play', function() {
-            beforeEach(function() {
+        describe('when the card an attachment is placed on leaves play', function(this: Fixture) {
+            beforeEach(function(this: Fixture) {
                 const deck = this.buildDeck({
                     outfitTitle: 'Law Dogs',
                     cardTitles: ['Law Dogs', 'Jake Smiley', 'Tommy Harden', 'Shotgun'],
@@ -83,7 +87,7 @@ describe('attachments', function() {
                 this.player1.dragCard(this.tommy, 'dead pile');
             });
 
-            it('should place the attachment in discard', function() {
+            it('should place the attachment in discard', function(this: Fixture) {
                 expect(this.shotgun.location).toBe('discard pile');
                 expect(this.player1.player.discardPile).toContain(this.shotgun);
             });

@@ -1,9 +1,13 @@
-const Hands = require('../../helpers/Hands');
+import type {IntegrationContext} from '../../helpers/integrationhelper.js';
+import type DrawCard = require('../../../server/game/drawcard.js');
 
-describe('Take Yer Lumps', function() {
-    integration({ numOfPlayers: 2 }, function() {
-        describe('step', function() {
-            beforeEach(function() {
+interface Fixture extends IntegrationContext { clyde: DrawCard; jake: DrawCard; jacqueline: DrawCard; baker: DrawCard; pedro: DrawCard; pinnedDowns: DrawCard[]; }
+import Hands = require('../../helpers/Hands');
+
+describe('Take Yer Lumps', function(this: Fixture) {
+    integration({ numOfPlayers: 2 }, function(this: Fixture) {
+        describe('step', function(this: Fixture) {
+            beforeEach(function(this: Fixture) {
                 const deck1 = this.buildDeck({
                     outfitTitle: 'Law Dogs',
                     cardTitles: ['Law Dogs', 'Clyde Owens', 'Jake Smiley', 'Jacqueline Isham'],
@@ -11,7 +15,7 @@ describe('Take Yer Lumps', function() {
                 });
                 const deck2 = this.buildDeck({
                     outfitTitle: 'The Sloane Gang',
-                    cardTitles: ['The Sloane Gang', 'Allie Hensman', 'Baker Andrews', 'Pedro', 'Pinned Down', 'Pinned Down'], 
+                    cardTitles: ['The Sloane Gang', 'Allie Hensman', 'Baker Andrews', 'Pedro', 'Pinned Down', 'Pinned Down'],
                     startingTitles: ['Allie Hensman', 'Baker Andrews']
                 });
                 this.player1.selectDeck(deck1);
@@ -49,56 +53,56 @@ describe('Take Yer Lumps', function() {
                 this.player2.clickPrompt('Done');
             });
 
-            describe('when taking casualties', function() {
-                beforeEach(function() {
+            describe('when taking casualties', function(this: Fixture) {
+                beforeEach(function(this: Fixture) {
                     this.completeShootoutPlaysStep();
                     this.player1.clickCard(this.clyde, 'play area');
                 });
 
-                describe('game should', function() {
-                    beforeEach(function() {
+                describe('game should', function(this: Fixture) {
+                    beforeEach(function(this: Fixture) {
                         this.player1.prepareHand(Hands.getHand(this.player1, Hands.HighCard));
                         this.player2.prepareHand(Hands.getHand(this.player2, Hands.TwoOfKind));
                         this.player1.clickPrompt('Ready');
                         this.player2.clickPrompt('Ready');
                         this.completeShootoutResolutionStep();
                     });
-    
-                    it('show yes/no prompt if selected casualties will cover more than required', function() {
+
+                    it('show yes/no prompt if selected casualties will cover more than required', function(this: Fixture) {
                         this.player1.clickPrompt('Ace');
                         this.player1.clickCard(this.clyde, 'play area');
                         expect(this.player1.player.promptState.menuTitle).toContain('will cover more');
                         expect(this.player1).toHavePromptButton('Yes');
                     });
-                });                
+                });
 
-                describe('game should', function() {
-                    beforeEach(function() {
+                describe('game should', function(this: Fixture) {
+                    beforeEach(function(this: Fixture) {
                         this.player1.prepareHand(Hands.getHand(this.player1, Hands.HighCard));
                         this.player2.prepareHand(Hands.getHand(this.player2, Hands.FullHouse));
                         this.player1.clickPrompt('Ready');
                         this.player2.clickPrompt('Ready');
                         this.completeShootoutResolutionStep();
                     });
-    
-                    it('show yes/no prompt if selected casualties will not cover all', function() {
+
+                    it('show yes/no prompt if selected casualties will not cover all', function(this: Fixture) {
                         this.player1.clickPrompt('Discard');
                         this.player1.clickCard(this.clyde, 'play area');
                         expect(this.player1.player.promptState.menuTitle).toContain('will not cover');
                         expect(this.player1).toHavePromptButton('Yes');
                     });
-    
-                    it('continue with the casualties step', function() {
+
+                    it('continue with the casualties step', function(this: Fixture) {
                         this.player1.clickPrompt('Ace');
                         this.player1.clickCard(this.clyde, 'play area');
                         expect(this.player1.player.promptState.menuTitle).not.toContain('Do you want to continue?');
                         expect(this.player1).not.toHavePromptButton('Yes');
                     });
-                });                
+                });
             });
 
-            describe('when resolving first casualties', function() {
-                beforeEach(function() {
+            describe('when resolving first casualties', function(this: Fixture) {
+                beforeEach(function(this: Fixture) {
                     this.player1.clickPrompt('Pass');
                     this.player2.clickMenu(this.pinnedDowns[0], 'Use ability');
                     this.player2.clickCard(this.clyde, 'play area');
@@ -107,20 +111,20 @@ describe('Take Yer Lumps', function() {
                     this.player2.clickCard(this.jacqueline, 'play area');
                     this.player1.clickPrompt('Pass');
                     this.player2.clickPrompt('Pass');
-                    this.player1.clickCard(this.clyde, 'play area'); 
+                    this.player1.clickCard(this.clyde, 'play area');
                     this.player1.prepareHand(Hands.getHand(this.player1, Hands.HighCard));
                     this.player2.prepareHand(Hands.getHand(this.player2, Hands.Straight));
                     this.player1.clickPrompt('Ready');
                     this.player2.clickPrompt('Ready');
-                    this.completeShootoutResolutionStep();                                            
+                    this.completeShootoutResolutionStep();
                 });
 
-                it('correct cards should be selectable', function() {
+                it('correct cards should be selectable', function(this: Fixture) {
                     expect(this.player1.player.getSelectableCards()).toContain(this.clyde);
                     expect(this.player1.player.getSelectableCards()).toContain(this.jacqueline);
                     expect(this.player1.player.getSelectableCards()).not.toContain(this.jake);
-                });                
-            });      
+                });
+            });
         });
     });
 });
