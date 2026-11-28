@@ -10,13 +10,13 @@ export interface MatchableCard {
     title?: string;
     facedown?: boolean;
     parent?: unknown;
-    attachments: unknown[];
+    attachments?: unknown[];
     controller: MatchingController;
     game: { shootout?: unknown };
     hasKeyword(keyword: string): boolean;
     isUnique(): boolean;
-    isInLeaderPosse(): boolean | null | undefined;
-    isInOpposingPosse(): boolean | null | undefined;
+    isInLeaderPosse?(): boolean | null | undefined;
+    isInOpposingPosse?(): boolean | null | undefined;
     isParticipating(): boolean | null | undefined;
     isWanted(): boolean;
 }

@@ -6,14 +6,14 @@ import type {ActionPlayer} from './cardActions.js';
 import type {ReactionPlayer} from './triggeredAbilities.js';
 
 export interface SpellCard extends SelectableCard {
-    title: string;
+    title?: string;
     location: string;
-    canCastSpell?(spell: SpellCard): boolean;
-    getSkillForCard?(spell: SpellCard): string;
+    canCastSpell?(spell: SpellCard): boolean | null | undefined;
+    getSkillForCard?(spell: SpellCard): string | undefined;
 }
 export interface SpellPlayer<Card extends SpellCard> {
     cardsInPlay: Card[];
-    pullForSkill<Context>(difficulty: number | undefined, skillName: string,
+    pullForSkill<Context>(difficulty: number | undefined, skillName: string | undefined,
         properties: {successHandler(context: Context): unknown; failHandler(context: Context): unknown; pullingDude: Card; source: Card},
         context: Context): void;
 }

@@ -74,6 +74,8 @@ export interface ManagedEffect {
     cancel(): void;
     setActive(active: boolean, targets: EffectTarget[]): void;
     gameAction: string | ((target: never, context: never) => string);
+    match: EffectTarget | EffectTarget[] | ((target: never, context: never) => unknown);
+    addAndApplyTarget(target: EffectTarget): void;
     effect: {title?: string};
     getSummary(): unknown;
     removeTarget(target: EffectTarget): void;

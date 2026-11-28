@@ -27,6 +27,7 @@ export interface BoardDude extends BoardCard {
     getGameLocation(): AdjacencyLocation | null | undefined;
 }
 export interface BoardGame<Card extends BoardDude = BoardDude> {
+    shootout?: unknown;
     townsquare: AdjacencyLocation;
     findCardInPlayByUuid(uuid: string): Card | null | undefined;
     filterCardsInPlay(condition: (card: Card) => unknown): Card[];

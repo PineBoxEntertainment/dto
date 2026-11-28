@@ -417,7 +417,7 @@ class DrawCard extends BaseCard {
         return this.getAttachmentsByKeywords(keywords).length > 0;
     }
 
-    private hasBeenTraded(attachment: DrawCard): boolean {
+    protected hasBeenTraded(attachment: DrawCard): boolean {
         if(!attachment.wasTraded) { throw new TypeError('Trading goods require trade status'); }
         return attachment.wasTraded();
     }

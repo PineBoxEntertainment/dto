@@ -1,16 +1,36 @@
-const DrawCard = require('./drawcard.js');
-const TradingPrompt = require('./gamesteps/highnoon/tradingprompt.js');
-const GameActions = require('./GameActions');
-const {ShootoutStatuses, Tokens} = require('./Constants');
-const NullEvent = require('./NullEvent.js');
-const SpellCard = require('./spellcard.js');
-const ActionCard = require('./actioncard.js');
-const AbilityDsl = require('./abilitydsl.js');
-const PhaseNames = require('./Constants/PhaseNames.js');
-const PlayingTypes = require('./Constants/PlayingTypes.js');
+import type TownsquareCard = require('./townsquarecard.js');
+import type Player = require('./player.js');
+import type Spectator = require('./spectator.js');
+import type AnonymousSpectator = require('./anonymousspectator.js');
+import type {EngineCardData, NumericStat} from './types/physicalCards.js';
+import type {MovementOptions} from './types/movementActions.js';
+import type {AdjacencyLocation} from './types/board.js';
+import type Event = require('./event.js');
+import type {AbilityTriggerEvent} from './types/triggeredAbilities.js';
+type Viewer = Player | Spectator | AnonymousSpectator;
+type SkillBonus = number | ((skill: string) => NumericStat);
+type MoveLocation = AdjacencyLocation & {isTownSquare(): boolean};
+import DrawCard = require('./drawcard.js');
+import TradingPrompt = require('./gamesteps/highnoon/tradingprompt.js');
+import GameActions = require('./GameActions');
+import Constants = require('./Constants/index.js');
+const {ShootoutStatuses, Tokens} = Constants;
+import NullEvent = require('./NullEvent.js');
+import SpellCard = require('./spellcard.js');
+import ActionCard = require('./actioncard.js');
+import AbilityDsl = require('./abilitydsl.js');
+import PhaseNames = require('./Constants/PhaseNames.js');
+import PlayingTypes = require('./Constants/PlayingTypes.js');
 
 class DudeCard extends DrawCard {
-    constructor(owner, cardData) {
+    gritFunc: ((grit: number, context: unknown) => NumericStat) | null;
+    currentDeedInfluence: number;
+    acceptedCallout: boolean;
+    skillKfBonuses: {bonus: SkillBonus; source: unknown}[];
+    skillKfConditions: {condition: (card: DrawCard) => unknown; skillnameOrKF: string}[];
+    studReferenceArray: {source: unknown; shooter: string | null | undefined}[];
+    spellFunc: (spell: SpellCard) => boolean | null | undefined;
+    constructor(owner: Player, cardData: EngineCardData) {
         super(owner, cardData);
 
         this.gritFunc = null;
@@ -46,13 +66,13 @@ class DudeCard extends DrawCard {
 
     get bullets() {
         let tempBullets = super.bullets;
-        if(this.maxBullets && this.maxBullets < tempBullets) {
+        if(this.maxBullets && this.maxBullets < Number(tempBullets)) {
             return this.maxBullets;
         }
         return tempBullets;
     }
 
-    set bullets(amount) {
+    set bullets(amount: NumericStat) {
         super.bullets = amount;
     }
 
@@ -67,11 +87,12 @@ class DudeCard extends DrawCard {
         return this.currentDeedInfluence;
     }
 
-    set deedInfluence(amount) {
+    set deedInfluence(amount: number) {
         this.currentDeedInfluence = amount;
     }
 
-    getStat(statName) {
+    getStat(statName: string | undefined): NumericStat {
+        if(statName === undefined) { throw new TypeError('A stat name is required'); }
         if(statName.startsWith('skill:')) {
             const skillName = statName.split(':')[1];
             return this.getSkillRating(skillName);
@@ -81,7 +102,7 @@ class DudeCard extends DrawCard {
             case 'influence': 
                 return this.influence;
             case 'influence:deed': 
-                return this.influence + this.deedInfluence;
+                return Number(this.influence) + this.deedInfluence;
             case 'bullets':
                 return this.bullets;
             case 'bounty':
@@ -100,7 +121,7 @@ class DudeCard extends DrawCard {
         return skills;
     }
 
-    getSkillRating(skillNameOrKF) {
+    getSkillRating(skillNameOrKF: string) {
         const baseSkillRating = this.keywords.getSkillRating(skillNameOrKF);
         if(baseSkillRating === null || baseSkillRating === undefined) {
             return;
@@ -108,7 +129,7 @@ class DudeCard extends DrawCard {
         return baseSkillRating;
     }
 
-    getSkillCheckBonus(skillNameOrKF) {
+    getSkillCheckBonus(skillNameOrKF: string) {
         return this.skillKfBonuses.reduce((aggregator, bonus) => {
             if(typeof(bonus.bonus) === 'function') {
                 return aggregator + (bonus.bonus(skillNameOrKF) || 0);
@@ -117,7 +138,7 @@ class DudeCard extends DrawCard {
         }, 0);
     }
 
-    getSkillForCard(spellOrGadget) {
+    getSkillForCard(spellOrGadget: DrawCard) {
         const condObj = this.skillKfConditions.find(condObj => condObj.condition(spellOrGadget));
         if(condObj) {
             return condObj.skillnameOrKF;
@@ -139,15 +160,15 @@ class DudeCard extends DrawCard {
         }
     }
 
-    getKungFuRating() {
+    getKungFuRating(_card?: DrawCard) {
         return this.getSkillRating('kung fu');
     }
 
-    belongsToGang(gang) {
-        return this.gang_code.includes(gang);
+    belongsToGang(gang: string | 0 | undefined) {
+        return this.gang_code.some(value => value === gang);
     }
 
-    canPerformSkillOn(spellOrGadget) {
+    canPerformSkillOn(spellOrGadget: DrawCard) {
         const skillName = this.getSkillForCard(spellOrGadget);
         if(!skillName) {
             return false;
@@ -161,15 +182,15 @@ class DudeCard extends DrawCard {
      * @param {AbilityContext} context This context is needed for specific cards (e.g. Lorena Corbett)
      * @returns {number}
      */
-    getGrit(context) {
-        const currentGrit = this.value + this.bullets + this.influence;
+    getGrit(context?: unknown): NumericStat {
+        const currentGrit = Number(this.value) + Number(this.bullets) + Number(this.influence);
         if(this.gritFunc) {
             return this.gritFunc(currentGrit, context);
         }
         return currentGrit;
     }
 
-    modifyDeedInfluence(amount, applying = true) {
+    modifyDeedInfluence(amount: number, applying = true) {
         this.currentDeedInfluence += amount;
 
         let params = {
@@ -178,6 +199,30 @@ class DudeCard extends DrawCard {
             applying: applying
         };
         this.game.raiseEvent('onCardDeedInfluenceChanged', params);
+    }
+
+    private requireSingleTarget(target: DrawCard | TownsquareCard | (DrawCard | TownsquareCard)[] | null | undefined): DrawCard | TownsquareCard {
+        if(!target || Array.isArray(target)) { throw new TypeError('This action requires one target'); }
+        return target;
+    }
+
+    private requireDudeTarget(target: DrawCard | TownsquareCard | (DrawCard | TownsquareCard)[] | null | undefined): DudeCard {
+        if(!(target instanceof DudeCard)) { throw new TypeError('A callout requires a dude'); }
+        return target;
+    }
+
+    private requireTradeTargets(target: DrawCard | TownsquareCard | (DrawCard | TownsquareCard)[] | null | undefined): DrawCard[] {
+        if(!Array.isArray(target)) { throw new TypeError('Trading requires an attachment collection'); }
+        return target.map(card => {
+            if(!(card instanceof DrawCard)) { throw new TypeError('Trading requires physical cards'); }
+            return card;
+        });
+    }
+
+    private requireHome() {
+        const outfit = this.controller.outfit;
+        if(!outfit) { throw new TypeError('A dude requires its controller outfit'); }
+        return outfit;
     }
 
     setupDudeCardAbilities() {
@@ -191,7 +236,7 @@ class DudeCard extends DrawCard {
             handler: context => {
                 this.game.resolveGameAction(GameActions.moveDude({ 
                     card: this, 
-                    targetUuid: context.target.uuid, 
+                    targetUuid: this.requireSingleTarget(context.target).uuid, 
                     options: { 
                         isCardEffect: false
                     } 
@@ -206,7 +251,7 @@ class DudeCard extends DrawCard {
             condition: () => this.game.currentPhase === PhaseNames.HighNoon && !this.booted,
             target: {
                 activePromptTitle: 'Select dude to call out',
-                cardCondition: card => card.getType() === 'dude' && this.gamelocation &&
+                cardCondition: card => card instanceof DudeCard && card.getType() === 'dude' && !!this.gamelocation &&
                     card.gamelocation === this.gamelocation &&
                     (!this.game.isHome(this.gamelocation, card.controller) || card.canBeCalledOutAtHome()) &&
                     card.uuid !== this.uuid &&
@@ -219,7 +264,7 @@ class DudeCard extends DrawCard {
             handler: context => {
                 this.game.resolveGameAction(GameActions.callOut({ 
                     caller: this, 
-                    callee: context.target, 
+                    callee: this.requireDudeTarget(context.target), 
                     isCardEffect: false 
                 }), context);
             },
@@ -236,18 +281,20 @@ class DudeCard extends DrawCard {
                 activePromptTitle: 'Select attachment(s) to trade',
                 multiSelect: true,
                 numCards: 0,
-                cardCondition: card => this.canTradeGoods(card)
+                cardCondition: card => card instanceof DrawCard && this.canTradeGoods(card)
             },
             targetController: 'current',
             handler: context => {
-                this.game.queueStep(new TradingPrompt(this.game, context.player, context.target));
+                this.game.queueStep(new TradingPrompt(this.game, context.player, this.requireTradeTargets(context.target)));
             },
             player: this.controller,
             printed: false
         });  
     }
 
-    createSnapshot(clone, cloneBaseAttributes = true) {
+    createSnapshot(): DudeCard;
+    createSnapshot<Clone extends DudeCard>(clone: Clone, cloneBaseAttributes?: boolean): Clone;
+    createSnapshot(clone?: DudeCard, cloneBaseAttributes = true): DudeCard {
         if(!clone) {
             clone = new DudeCard(this.owner, this.cardData);
         }
@@ -261,30 +308,30 @@ class DudeCard extends DrawCard {
         return clone;
     }
 
-    addStudEffect(source, shooterType) {
+    addStudEffect(source: unknown, shooterType: string | null | undefined) {
         this.studReferenceArray.unshift({ source: source, shooter: shooterType});
         this.game.raiseEvent('onDudeBecomesStud', { card: this });
     }
 
-    removeStudEffect(source) {
+    removeStudEffect(source: unknown) {
         this.studReferenceArray = this.studReferenceArray.filter(studRef => studRef.source !== source);
     }
 
-    sendHome(options = {}, context) {
+    sendHome(options: MovementOptions<object> = {}, context?: object) {
         if(this.isAtHome()) {
             if(options.needToBoot) {
                 this.game.resolveGameAction(GameActions.bootCard({ card: this }), context).thenExecute(() =>
                     this.game.addMessage('{0} sends {1} home booted', this.controller, this));                
             }
         } else {
-            this.game.resolveGameAction(GameActions.moveDude({ card: this, targetUuid: this.controller.outfit.uuid, options }), context);
+            this.game.resolveGameAction(GameActions.moveDude({ card: this, targetUuid: this.requireHome().uuid, options }), context);
         }
         if(options.fromPosse && this.game.shootout && !options.isAfterJob) {
             this.game.resolveGameAction(GameActions.removeFromPosse({ card: this }), context);
         } 
     }
 
-    moveToLocation(destinationUuid, options = {}) {
+    moveToLocation(destinationUuid: string, options: MovementOptions<object> = {}) {
         let origin = this.getGameLocation();
         if(origin) {
             origin.removeDude(this);
@@ -297,7 +344,7 @@ class DudeCard extends DrawCard {
         }
     }
 
-    upgrade(expDude) {
+    upgrade(expDude: DudeCard) {
         expDude.controller.moveCard(expDude, 'play area', { raiseEvents: false });
 
         expDude.shootoutStatus = this.shootoutStatus;
@@ -318,7 +365,7 @@ class DudeCard extends DrawCard {
                     effect.match = effect.match.filter(matchTarget => matchTarget !== this);
                     effect.match.push(expDude);
                 }
-            } else if(this.equals(effect.match)) {
+            } else if(typeof effect.match !== 'function' && this.equals(effect.match)) {
                 effect.match = expDude;
             }
         });
@@ -331,7 +378,7 @@ class DudeCard extends DrawCard {
         this.controller.moveCard(this, 'discard pile', { raiseEvents: false });
     }
 
-    canRejectCallout(fromDude, canReject) {
+    canRejectCallout(fromDude: DudeCard, canReject: boolean) {
         if(!canReject) {
             return false;
         }
@@ -342,14 +389,14 @@ class DudeCard extends DrawCard {
         return this.canRefuseWithoutGoingHomeBooted() || (this.allowGameAction('boot', tempContext) && this.allowGameAction('moveDude', tempContext));
     }
 
-    canTradeGoods(card) {
+    canTradeGoods(card: DrawCard) {
         return card.getType() === 'goods' && 
         this.equals(card.parent) &&
-        !card.wasTraded() &&
+        !this.hasBeenTraded(card) &&
         !card.cannotBeTraded();        
     }
 
-    callOut(card, canReject = true) {
+    callOut(card: DudeCard, canReject = true) {
         this.game.raiseEvent('onDudeCalledOut', { caller: this, callee: card, canReject: canReject });
         this.shootoutStatus = ShootoutStatuses.CallingOut;
         card.shootoutStatus = ShootoutStatuses.CalledOut;
@@ -360,7 +407,7 @@ class DudeCard extends DrawCard {
         }
     }
 
-    acceptCallout(player, targetUuid) {
+    acceptCallout(player: Player, targetUuid: string) {
         let targetDude = player.findCardInPlayByUuid(targetUuid);
         this.acceptedCallout = true;
         this.game.addMessage('{0} uses {1} to call out {2} who accepts', this.owner, this, targetDude);
@@ -368,14 +415,14 @@ class DudeCard extends DrawCard {
         return true;
     }
 
-    rejectCallout(player, targetUuid) {
+    rejectCallout(player: Player, targetUuid: string) {
         let targetDude = player.findCardInPlayByUuid(targetUuid);
         this.shootoutStatus = ShootoutStatuses.None;
         targetDude.shootoutStatus = ShootoutStatuses.None;
         this.acceptedCallout = false;
         this.game.addMessage('{0} uses {1} to call out {2} who refuses', this.controller, this, targetDude);
         if(!targetDude.canRefuseWithoutGoingHomeBooted()) {
-            this.game.resolveGameAction(GameActions.sendHome({ card: targetDude, options: { isCardEffect: false, reason: 'callout_reject' } })).thenExecute(event => {
+            this.game.resolveGameAction(GameActions.sendHome({ card: targetDude, options: { isCardEffect: false, reason: 'callout_reject' } })).thenExecute((event: {handlerReplaced: boolean}) => {
                 if(!event.handlerReplaced) {
                     this.game.addMessage('{0}\'s dude {1} runs home to mama after they refused callout from {2}', targetDude.controller, targetDude, this);
                 }
@@ -437,7 +484,7 @@ class DudeCard extends DrawCard {
     }    
 
     // what can be in `moveOptions` can be found in `player.moveDude()`
-    canMoveWithoutBooting(moveOptions) {
+    canMoveWithoutBooting(moveOptions: MovementOptions<object> & {dude?: DudeCard; origin?: MoveLocation; destination?: MoveLocation}) {
         return this.options.contains('canMoveWithoutBooting', moveOptions);
     }
 
@@ -473,7 +520,7 @@ class DudeCard extends DrawCard {
         };
     }
 
-    requirementsToMove(origin, destination, options = {}) {
+    requirementsToMove(origin: MoveLocation, destination: MoveLocation, options: MovementOptions<object> = {}) {
         if(origin.uuid === destination.uuid) {
             return { canMove: false };
         }
@@ -498,10 +545,10 @@ class DudeCard extends DrawCard {
                 return { canMove: true, needToBoot: true };
             } 
             if(origin.isTownSquare()) {
-                if(destination.uuid === this.controller.outfit.uuid) {
+                if(destination.uuid === this.requireHome().uuid) {
                     return { canMove: true, needToBoot: true };
                 }
-            } else if(origin.uuid !== this.controller.outfit.uuid) {
+            } else if(origin.uuid !== this.requireHome().uuid) {
                 return { canMove: true, needToBoot: true };
             }
             return { canMove: true, needToBoot: false };
@@ -548,7 +595,7 @@ class DudeCard extends DrawCard {
         return { canJoin: false };
     }
 
-    canLeadJob(player) {
+    canLeadJob(player: Player) {
         if(!this.controller.equals(player)) {
             return false;
         }
@@ -558,7 +605,7 @@ class DudeCard extends DrawCard {
         return true;
     }
 
-    moveToShootoutLocation(options = {}) {
+    moveToShootoutLocation(options: MovementOptions<object> = {}) {
         let shootout = this.game.shootout;
         if(this.gamelocation === shootout.gamelocation) {
             return true;
@@ -604,8 +651,8 @@ class DudeCard extends DrawCard {
         this.game.raiseEvent('onCardBountyChanged', { card: this, amount: realAmount * -1 });
     }
 
-    collectBounty(player) {
-        this.game.raiseEvent('onBountyCollected', { card: this, collector: player }, event => {
+    collectBounty(player: Player) {
+        this.game.raiseEvent('onBountyCollected', { card: this, collector: player }, (event: {collector: Player; card: DudeCard}) => {
             event.collector.modifyGhostRock(event.card.bounty);
             event.card.game.addMessage('{0} collects {1} GR bounty for {2}.', event.collector, event.card.bounty, event.card);
         });
@@ -645,7 +692,7 @@ class DudeCard extends DrawCard {
         return this.hasKeyword('kung fu');
     }
 
-    canCastSpell(spell) {
+    canCastSpell(spell: DrawCard) {
         if(!(spell instanceof SpellCard)) {
             return false;
         }
@@ -654,7 +701,7 @@ class DudeCard extends DrawCard {
             this.spellFunc(spell);
     }
 
-    canPerformTechnique(card) {
+    canPerformTechnique(card: DrawCard) {
         if(!(card instanceof ActionCard) || !card.hasKeyword('technique')) {
             return false;
         }
@@ -662,15 +709,15 @@ class DudeCard extends DrawCard {
         return kfRating !== null && kfRating !== undefined;    
     }
 
-    cannotCastSpell(spell) {
+    cannotCastSpell(spell: DrawCard) {
         return this.options.contains('cannotCastSpell', spell);
     }
 
-    addSkillKfBonus(bonus, source) {
+    addSkillKfBonus(bonus: SkillBonus, source: unknown) {
         this.skillKfBonuses.push({ bonus, source });
     }
 
-    removeSkillKfBonus(source) {
+    removeSkillKfBonus(source: unknown) {
         this.skillKfBonuses = this.skillKfBonuses.filter(bonus => bonus.source !== source);
     }
 
@@ -682,7 +729,7 @@ class DudeCard extends DrawCard {
         super.leavesPlay();
 
         if(this.isParticipating()) {
-            this.game.raiseEvent('onDudeLeftPosse', { card: this, shootout: this.game.shootout }, event => {
+            this.game.raiseEvent('onDudeLeftPosse', { card: this, shootout: this.game.shootout }, (event: {shootout: NonNullable<DudeCard['game']['shootout']>; card: DudeCard}) => {
                 event.shootout.removeFromPosse(event.card);
             });
         }
@@ -690,7 +737,7 @@ class DudeCard extends DrawCard {
         this.studReferenceArray.unshift({ source: 'default', shooter: this.cardData.shooter});
     }
 
-    getSummary(activePlayer) {
+    getSummary(activePlayer: Viewer) {
         let drawCardSummary = super.getSummary(activePlayer);
 
         let publicSummary = {
@@ -705,4 +752,4 @@ class DudeCard extends DrawCard {
     }    
 }
 
-module.exports = DudeCard;
+export = DudeCard;

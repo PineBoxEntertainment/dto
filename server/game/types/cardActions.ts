@@ -10,7 +10,7 @@ import type BaseAbility = require('../baseability.js');
 // Capabilities consumed by card actions, not the full card/shootout engine.
 export interface ActionCard extends SelectableCard {
     location: string;
-    controller: MatchingController & {canPlayCheatinResolution(): boolean};
+    controller: MatchingController & {canPlayCheatinResolution(): boolean | undefined};
     parent?: {getType(): string | undefined} | null;
     isAnyBlank(): boolean;
     isTotem(): boolean;
@@ -50,6 +50,8 @@ export type CardActionProperties<Card extends SelectableCard, Player extends Sel
     AbilityDefinitionProperties<Card, Player, CardActionContext<Card, Player, Game, Name, Source>,
         BaseAbility<Card, Player, CardActionContext<Card, Player, Game, Name, Source>, Name>, Name> & {
             title?: string;
+            targetController?: 'any' | 'current' | 'opponent';
+            player?: Player;
             playType?: ActionPlayType | ActionPlayType[];
             triggeringPlayer?: TriggeringPlayer;
             condition?: (context: CardActionContext<Card, Player, Game, Name, Source>) => unknown;

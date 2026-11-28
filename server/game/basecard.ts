@@ -10,16 +10,16 @@ import Locations = require('./gamelocation.js');
 import type ShoppinCardAction = require('./PlayActions/ShoppinCardAction.js');
 import type TriggeredAbility = require('./triggeredability.js');
 import type {EngineCardData} from './types/physicalCards.js';
-import type {SelectableCard, CardMatchProperties, ActionNames, ActionCombination} from './types/selectors.js';
-import type {ActionCard, CardActionProperties} from './types/cardActions.js';
-import type {JobCard, JobProperties} from './types/jobs.js';
-import type {SpellCard, SpellProperties} from './types/spells.js';
-import type {AbilityTriggerEvent, ReactionCard, TraitReactionCard, ReactionProperties} from './types/triggeredAbilities.js';
+import type {CardMatchProperties, ActionNames, ActionCombination} from './types/selectors.js';
+import type {CardActionProperties} from './types/cardActions.js';
+import type {JobProperties} from './types/jobs.js';
+import type {SpellProperties} from './types/spells.js';
+import type {AbilityTriggerEvent, ReactionProperties} from './types/triggeredAbilities.js';
 import type {EffectProperties, EffectTarget, EffectLocation, EffectPhase, ManagedEffect} from './types/effects.js';
 import type {AbilityPlayType} from './types/resolution.js';
 import type {PromptButton} from './types/prompts.js';
-type CardTarget = DrawCard & SelectableCard & SpellCard;
-type PhysicalSource = CardTarget & ActionCard & JobCard<Player> & TraitReactionCard<Player>;
+type CardTarget = DrawCard | TownsquareCard;
+type PhysicalSource = DrawCard;
 type Action = CardAction<CardTarget, Player, Game, string, PhysicalSource>;
 type Reaction = TriggeredAbility<CardTarget, Player, AbilityTriggerEvent, Game, string, PhysicalSource>;
 type ActionProperties = CardActionProperties<CardTarget, Player, Game, string, PhysicalSource>;
@@ -103,7 +103,7 @@ class BaseCard extends CardState {
         return card && this.uuid === card.uuid;
     }
 
-    registerEvents(events: RegisteredMethods<this>) {
+    registerEvents<Context extends BaseCard>(this: Context, events: RegisteredMethods<Context>) {
         this.eventsForRegistration = events;
     }
 

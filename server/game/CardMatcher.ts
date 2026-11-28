@@ -2,6 +2,16 @@ import Matcher = require('./Matcher.js');
 import type { MatchableCard, MatchingContext, CardCondition, CardMatchProperties, CardPredicate } from './types/selectors.js';
 
 class CardMatcher {
+    private static requireAttachments(card: MatchableCard): unknown[] {
+        if(!card.attachments) { throw new TypeError('An attachment matcher requires an attachment collection'); }
+        return card.attachments;
+    }
+    private static requirePosseState(card: MatchableCard, method: 'isInLeaderPosse' | 'isInOpposingPosse') {
+        const predicate = card[method];
+        if(!predicate) { throw new TypeError('A posse matcher requires posse state'); }
+        return predicate.call(card);
+    }
+
     static isMatch<Card extends MatchableCard, Context>(card: Card, properties: CardMatchProperties<Card, Context>): boolean | null | undefined {
         return (
             Matcher.containsValue(properties.type, card.getType()) &&
@@ -11,9 +21,9 @@ class CardMatcher {
             Matcher.anyValue(properties.keyword, keyword => card.hasKeyword(keyword)) &&
             Matcher.allValues(properties.allKeywords, keyword => card.hasKeyword(keyword)) &&
             Matcher.containsValue(properties.unique, card.isUnique()) &&
-            Matcher.anyValue(properties.hasAttachments, hasAttachments => hasAttachments === (card.attachments.length > 0)) &&
-            Matcher.anyValue(properties.inLeaderPosse, inLeaderPosse => card.isInLeaderPosse() === inLeaderPosse) &&
-            Matcher.anyValue(properties.inOpposingPosse, inOpposingPosse => card.isInOpposingPosse() === inOpposingPosse) &&
+            Matcher.anyValue(properties.hasAttachments, hasAttachments => hasAttachments === (CardMatcher.requireAttachments(card).length > 0)) &&
+            Matcher.anyValue(properties.inLeaderPosse, inLeaderPosse => CardMatcher.requirePosseState(card, 'isInLeaderPosse') === inLeaderPosse) &&
+            Matcher.anyValue(properties.inOpposingPosse, inOpposingPosse => CardMatcher.requirePosseState(card, 'isInOpposingPosse') === inOpposingPosse) &&
             Matcher.anyValue(properties.participating, participating => !card.game.shootout || card.isParticipating() === participating) &&
             Matcher.anyValue(properties.wanted, wanted => card.getType() === 'dude' && card.isWanted() === wanted) &&
             Matcher.containsValue(properties.facedown, card.facedown) &&
