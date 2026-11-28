@@ -1,4 +1,12 @@
-class AtomicEvent {
+import type { EventNode, EventParent, EventEmitter, EventHandler } from './types/events';
+
+class AtomicEvent implements EventNode {
+    cancelled: boolean;
+    childEvents: EventNode[];
+    attachedEvents: EventNode[];
+    params: object;
+    parent?: EventParent | null;
+    parentEvent?: EventNode;
     constructor() {
         this.cancelled = false;
         this.childEvents = [];
@@ -10,7 +18,7 @@ class AtomicEvent {
         return !this.cancelled && this.childEvents.every(event => event.resolved);
     }
 
-    addChildEvent(event) {
+    addChildEvent(event: EventNode): void {
         this.params = Object.assign({}, event.params, this.params);
         Object.assign(this, this.params);
 
@@ -18,7 +26,7 @@ class AtomicEvent {
         this.childEvents.push(event);
     }
 
-    emitTo(emitter, suffix) {
+    emitTo(emitter: EventEmitter, suffix?: string): void {
         for(let event of this.childEvents) {
             event.emitTo(emitter, suffix);
         }
@@ -41,9 +49,9 @@ class AtomicEvent {
         }
     }
 
-    replaceHandler(handler) {
+    replaceHandler(handler: EventHandler): void {
         if(this.childEvents.length !== 0) {
-            this.childEvents[0].replaceHandler(handler);
+            this.childEvents[0].replaceHandler?.(handler);
         }
     }
 
@@ -59,21 +67,25 @@ class AtomicEvent {
         }
     }
 
-    onChildCancelled(event) {
+    onChildCancelled(event: EventNode): void {
         this.childEvents = this.childEvents.filter(e => e !== event);
         this.cancel();
     }
 
-    getConcurrentEvents() {
-        return this.childEvents.reduce((concurrentEvents, event) => concurrentEvents.concat(event.getConcurrentEvents()), []);
+    getConcurrentEvents(): EventNode[] {
+        return this.childEvents.reduce<EventNode[]>((concurrentEvents, event) => concurrentEvents.concat(event.getConcurrentEvents()), []);
     }
 
-    getPrimaryEvent() {
+    getPrimaryEvent(): EventNode | undefined {
         return this.childEvents[0];
     }
 
-    thenExecute(func) {
-        this.childEvents[0].thenExecute(func);
+    thenExecute(func: EventHandler): this {
+        const primaryEvent = this.getPrimaryEvent();
+        if(!primaryEvent) {
+            throw new Error('Cannot add a post handler to an empty atomic event');
+        }
+        primaryEvent.thenExecute(func);
         return this;
     }
 
@@ -82,4 +94,4 @@ class AtomicEvent {
     }
 }
 
-module.exports = AtomicEvent;
+export = AtomicEvent;

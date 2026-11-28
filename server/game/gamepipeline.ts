@@ -1,10 +1,14 @@
-class GamePipeline {
+import type { PipelineStep, QueuedStep, PipelineDebugInfo, StepDebugInfo, PromptMethod, PromptId } from './types/pipeline';
+
+class GamePipeline<Player = unknown, Card = unknown, MenuArg = unknown> {
+    pipeline: QueuedStep<Player, Card, MenuArg>[];
+    queue: QueuedStep<Player, Card, MenuArg>[];
     constructor() {
         this.pipeline = [];
         this.queue = [];
     }
 
-    initialise(steps) {
+    initialise(steps: QueuedStep<Player, Card, MenuArg> | QueuedStep<Player, Card, MenuArg>[]): void {
         if(!Array.isArray(steps)) {
             steps = [steps];
         }
@@ -16,7 +20,7 @@ class GamePipeline {
         return this.pipeline.length;
     }
 
-    getCurrentStep() {
+    getCurrentStep(): PipelineStep<Player, Card, MenuArg> | undefined {
         var step = this.pipeline[0];
 
         if(typeof (step) === 'function') {
@@ -28,12 +32,12 @@ class GamePipeline {
         return step;
     }
 
-    queueStep(step) {
+    queueStep(step: QueuedStep<Player, Card, MenuArg>): void {
         if(this.pipeline.length === 0) {
             this.pipeline.unshift(step);
         } else {
             var currentStep = this.getCurrentStep();
-            if(currentStep.queueStep) {
+            if(currentStep?.queueStep) {
                 currentStep.queueStep(step);
             } else {
                 this.queue.push(step);
@@ -54,7 +58,7 @@ class GamePipeline {
 
         var step = this.getCurrentStep();
 
-        if(step.cancelStep && step.isComplete) {
+        if(step?.cancelStep && step.isComplete) {
             step.cancelStep();
             if(!step.isComplete()) {
                 return;
@@ -64,17 +68,17 @@ class GamePipeline {
         this.pipeline.shift();
     }
 
-    clearSelectedCards(player) {
+    clearSelectedCards(player: Player): void {
         if(this.pipeline.length > 0) {
             var step = this.getCurrentStep();
-            step.clearSelectedCards(player);
+            step?.clearSelectedCards(player);
         }   
     }
 
-    handleCardClicked(player, card) {
+    handleCardClicked(player: Player, card: Card): boolean {
         if(this.pipeline.length > 0) {
             var step = this.getCurrentStep();
-            if(step.onCardClicked(player, card) !== false) {
+            if(step && step.onCardClicked(player, card) !== false) {
                 return true;
             }
         }
@@ -82,11 +86,11 @@ class GamePipeline {
         return false;
     }
 
-    handleMenuCommand(player, arg, method, promptId) {
+    handleMenuCommand(player: Player, arg: MenuArg, method?: PromptMethod, promptId?: PromptId): boolean {
         if(this.pipeline.length > 0) {
             var step = this.getCurrentStep();
 
-            if(!step.isCorrectPrompt(promptId)) {
+            if(!step || !step.isCorrectPrompt(promptId)) {
                 return false;
             }
 
@@ -98,7 +102,7 @@ class GamePipeline {
         return false;
     }
 
-    continue() {
+    continue(): boolean {
         if(this.queue.length > 0) {
             this.pipeline = this.queue.concat(this.pipeline);
             this.queue = [];
@@ -109,7 +113,7 @@ class GamePipeline {
 
             // Explicitly check for a return of false - if no return values is
             // defined then just continue to the next step.
-            if(currentStep.continue() === false) {
+            if(currentStep && currentStep.continue() === false) {
                 if(this.queue.length === 0) {
                     return false;
                 }
@@ -122,17 +126,21 @@ class GamePipeline {
         return true;
     }
 
-    getDebugInfo() {
+    getDebugInfo(): PipelineDebugInfo {
         return {
             pipeline: this.pipeline.map(step => this.getDebugInfoForStep(step)),
             queue: this.queue.map(step => this.getDebugInfoForStep(step))
         };
     }
 
-    getDebugInfoForStep(step) {
+    getDebugInfoForStep(step: QueuedStep<Player, Card, MenuArg>): StepDebugInfo {
         let name = step.constructor.name;
+        if(typeof step === 'function') {
+            return step.toString();
+        }
+
         if(step.pipeline) {
-            let result = {};
+            let result: { [name: string]: PipelineDebugInfo } = {};
             result[name] = step.pipeline.getDebugInfo();
             return result;
         }
@@ -141,12 +149,8 @@ class GamePipeline {
             return step.getDebugInfo();
         }
 
-        if(typeof (step) === 'function') {
-            return step.toString();
-        }
-
         return name;
     }
 }
 
-module.exports = GamePipeline;
+export = GamePipeline;

@@ -1,4 +1,10 @@
-class SimultaneousEvents {
+import type { EventNode, EventParent, EventEmitter, EventHandler } from './types/events';
+
+class SimultaneousEvents implements EventNode {
+    childEvents: EventNode[];
+    postHandlers: EventHandler[];
+    parent?: EventParent | null;
+    parentEvent?: EventNode;
     constructor() {
         this.childEvents = [];
         this.postHandlers = [];
@@ -8,12 +14,12 @@ class SimultaneousEvents {
         return this.childEvents.filter(event => !event.cancelled);
     }
 
-    addChildEvent(event) {
+    addChildEvent(event: EventNode): void {
         event.parentEvent = this;
         this.childEvents.push(event);
     }
 
-    emitTo(emitter, suffix) {
+    emitTo(emitter: EventEmitter, suffix?: string): void {
         for(let event of this.activeChildEvents) {
             event.emitTo(emitter, suffix);
         }
@@ -53,17 +59,17 @@ class SimultaneousEvents {
         }
     }
 
-    getConcurrentEvents() {
-        return this.activeChildEvents.reduce((concurrentEvents, event) => {
+    getConcurrentEvents(): EventNode[] {
+        return this.activeChildEvents.reduce<EventNode[]>((concurrentEvents, event) => {
             return concurrentEvents.concat(event.getConcurrentEvents());
         }, []);
     }
 
-    getPrimaryEvent() {
+    getPrimaryEvent(): EventNode | undefined {
         return this.activeChildEvents[0];
     }
 
-    thenExecute(func) {
+    thenExecute(func: EventHandler): this {
         this.postHandlers.push(func);
         return this;
     }
@@ -73,4 +79,4 @@ class SimultaneousEvents {
     }
 }
 
-module.exports = SimultaneousEvents;
+export = SimultaneousEvents;

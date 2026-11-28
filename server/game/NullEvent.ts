@@ -1,4 +1,8 @@
-class NullEvent {
+import type { EventNode, EventEmitter, EventHandler } from './types/events';
+
+class NullEvent implements EventNode {
+    attachedEvents: EventNode[];
+    cancelled: boolean;
     constructor() {
         this.attachedEvents = [];
         this.cancelled = false;
@@ -8,17 +12,17 @@ class NullEvent {
         return false;
     }
 
-    addChildEvent() {
+    addChildEvent(_event: EventNode): void {
     }
 
-    emitTo() {
+    emitTo(_emitter: EventEmitter, _suffix?: string): void {
     }
 
     cancel() {
         this.cancelled = true;
     }
 
-    replaceHandler() {
+    replaceHandler(_handler: EventHandler): void {
     }
 
     executeHandler() {
@@ -35,10 +39,10 @@ class NullEvent {
         return this;
     }
 
-    thenAttachEvent() {
+    thenAttachEvent(_event: EventNode): void {
     }
 
-    thenExecute() {
+    thenExecute(_handler: EventHandler): this {
         return this;
     }
 
@@ -50,4 +54,4 @@ class NullEvent {
     }
 }
 
-module.exports = NullEvent;
+export = NullEvent;

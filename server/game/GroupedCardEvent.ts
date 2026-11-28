@@ -1,12 +1,14 @@
-const Event = require('./event.js');
+import Event = require('./event');
+import type { EventNode } from './types/events';
 
-class GroupedCardEvent extends Event {
-    removeCard(card) {
+class GroupedCardEvent<Card = unknown> extends Event<{ cards: Card[] }> {
+    declare cards: Card[];
+    removeCard(card: unknown): void {
         this.cards = this.cards.filter(c => c !== card);
 
         let primaryEvents = this.childEvents.map(event => event.getPrimaryEvent());
         for(let event of primaryEvents) {
-            if(event.card === card) {
+            if(event && event.card === card) {
                 event.cancel();
             }
         }
@@ -16,7 +18,7 @@ class GroupedCardEvent extends Event {
         }
     }
 
-    replaceCards(newCards) {
+    replaceCards(newCards: Card[]): void {
         if(newCards.length !== this.childEvents.length) {
             return;
         }
@@ -31,10 +33,10 @@ class GroupedCardEvent extends Event {
         this.cards = newCards;
     }
 
-    onChildCancelled(event) {
+    onChildCancelled(event: EventNode): void {
         super.onChildCancelled(event);
         this.removeCard(event.card);
     }
 }
 
-module.exports = GroupedCardEvent;
+export = GroupedCardEvent;

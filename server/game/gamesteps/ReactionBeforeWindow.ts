@@ -1,18 +1,23 @@
-const BaseStep = require('./basestep.js');
-const GamePipeline = require('../gamepipeline.js');
-const SimpleStep = require('./simplestep.js');
+import BaseStep = require('./basestep');
+import type { EventNode, EventWindowGame, TriggeredAbilityType } from '../types/events';
+import type { QueuedStep, StepResult, PromptMethod, PromptId } from '../types/pipeline';
+import GamePipeline = require('../gamepipeline');
+import SimpleStep = require('./simplestep');
 
 //Comprehensive Rules React Priorities
 // 1) Traits with "instead"
 // 2) Reacts with "instead"
 // 3) Other traits
 // 4) Other reacts
-class ReactionBeforeWindow extends BaseStep {
-    constructor(game, event, postHandlerFunc = () => true) {
+class ReactionBeforeWindow<Player = unknown, Card = unknown, MenuArg = unknown> extends BaseStep<EventWindowGame, Player, Card, MenuArg> {
+    event: EventNode;
+    pipeline: GamePipeline<Player, Card, MenuArg>;
+    postHandlerFunc: () => StepResult;
+    constructor(game: EventWindowGame, event: EventNode, postHandlerFunc: () => StepResult = () => true) {
         super(game);
 
         this.event = event;
-        this.pipeline = new GamePipeline();
+        this.pipeline = new GamePipeline<Player, Card, MenuArg>();
         this.pipeline.initialise([
             new SimpleStep(game, () => this.executeBeforeHandlers()),
             new SimpleStep(game, () => this.openAbilityWindow('traitbeforereaction')), // Traits with "instead" go here
@@ -24,7 +29,7 @@ class ReactionBeforeWindow extends BaseStep {
         this.postHandlerFunc = postHandlerFunc;
     }
 
-    queueStep(step) {
+    queueStep(step: QueuedStep<Player, Card, MenuArg>): void {
         this.pipeline.queueStep(step);
     }
 
@@ -32,11 +37,11 @@ class ReactionBeforeWindow extends BaseStep {
         return this.pipeline.length === 0;
     }
 
-    onCardClicked(player, card) {
+    onCardClicked(player: Player, card: Card): boolean {
         return this.pipeline.handleCardClicked(player, card);
     }
 
-    onMenuCommand(player, arg, method, promptId) {
+    onMenuCommand(player: Player, arg: MenuArg, method?: PromptMethod, promptId?: PromptId): boolean {
         return this.pipeline.handleMenuCommand(player, arg, method, promptId);
     }
 
@@ -48,7 +53,7 @@ class ReactionBeforeWindow extends BaseStep {
         return this.pipeline.continue();
     }
 
-    openAbilityWindow(abilityType) {
+    openAbilityWindow(abilityType: TriggeredAbilityType): void {
         if(this.event.cancelled) {
             return;
         }
@@ -85,7 +90,9 @@ class ReactionBeforeWindow extends BaseStep {
     }
 
     executeBeforeHandlers() {
-        let handlers = this.game.beforeEventHandlers[this.event.name];
+        // Wrapper events have no name; preserve the legacy property lookup.
+        const eventName = String(this.event.name);
+        let handlers = this.game.beforeEventHandlers[eventName];
         if(handlers && handlers.length > 0) {
             handlers.forEach(handler => {
                 if(!handler.toRemove && handler.condition(this.event)) {
@@ -95,9 +102,9 @@ class ReactionBeforeWindow extends BaseStep {
                     }
                 }
             });
-            this.game.beforeEventHandlers[this.event.name] = handlers.filter(handler => !handler.toRemove);
+            this.game.beforeEventHandlers[eventName] = handlers.filter(handler => !handler.toRemove);
         }
     }
 }
 
-module.exports = ReactionBeforeWindow;
+export = ReactionBeforeWindow;
