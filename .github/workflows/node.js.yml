@@ -1,40 +1,52 @@
-# This workflow will do a clean install of node dependencies, build the source code and run tests across different versions of node
-# For more information see: https://help.github.com/actions/language-and-framework-guides/using-nodejs-with-github-actions
-
-name: Node.js CI
-
+name: DTO migration checks
 on:
   push:
-    branches: [ master ]
   pull_request:
-    branches: [ master, development ]
+  workflow_dispatch:
+  workflow_call:
+
+permissions:
+  contents: read
 
 jobs:
   build:
-
-    runs-on: ubuntu-latest
-
     strategy:
+      fail-fast: false
       matrix:
-        node-version: [12.x]
-        # TODO M2 currently builds only with 12.x, check also 14.x and 15.x
-        # See supported Node.js release schedule at https://nodejs.org/en/about/releases/
-
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
     steps:
-    - uses: actions/checkout@v2
-      with:
-        submodules: recursive
-    - name: Use Node.js ${{ matrix.node-version }}
-      uses: actions/setup-node@v1
-      with:
-        node-version: ${{ matrix.node-version }}
-    - run: npm ci
-    - run: npm run test
-    - name: Give permissions for reviewdog
-      run: |
-        sudo chown -R root:root $GITHUB_WORKSPACE
-    - name: Run eslint with reviewdog
-      uses: reviewdog/action-eslint@v1.0.0
-      with:
-        github_token: ${{ secrets.GITHUB_TOKEN }}
-        reporter: github-pr-review # Change reporter.
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            client/package-lock.json
+      - run: npm install --global npm@11.6.4
+      - run: npm ci
+      - run: npm ci --prefix client
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm test
+      - name: Start temporary MongoDB for the API features
+        if: runner.os == 'Linux'
+        run: docker run --detach --name dto-ci-mongo --publish 127.0.0.1:27017:27017 mongo:4.4
+      - run: npm run test:features
+        if: runner.os == 'Linux'
+      - run: npm run build
+      - run: npm run verify-build
+      - run: npm --prefix dtdb-data test
+      - run: npm --prefix client run lint
+      - run: npm --prefix client run check:source
+      - run: npm --prefix client run test:tooling
+      - run: npm --prefix client test -- --runInBand
+      - run: npm --prefix client run build
+      - run: node tools/package-runtime.js
+      - name: Save the tested runtime
+        if: runner.os == 'Linux' && github.event_name == 'workflow_dispatch'
+        uses: actions/upload-artifact@v4
+        with:
+          name: dto-runtime-${{ github.sha }}
+          path: .release

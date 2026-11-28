@@ -14,18 +14,20 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v2
+        with:
+          ref: ${{ inputs.branch }}
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24.x
       - name: Update version and commit
         run: |
           git config user.email "$GITHUB_ACTOR@users.noreply.github.com"
           git config user.name "$GITHUB_ACTOR"
+          npm install --global npm@11.6.4
           npm version patch --git-tag-version false
           VERSION=$(node -p "require('./package.json').version")
-          echo "module.exports = {" > version.js
-          dateNow=$(date +"%Y-%m-%d")
-          echo "    releaseDate:'${dateNow}'," >> version.js
-          echo "    build:'${VERSION}'" >> version.js
-          echo "}" >> version.js
-          git add version.js
+          node tools/write-version.js
+          git add version.json
           git add package.json
           git add package-lock.json
           git commit -m "bump version to ${VERSION}"

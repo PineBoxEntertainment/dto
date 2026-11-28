@@ -2,8 +2,10 @@ FROM node:24-bookworm-slim AS build
 WORKDIR /usr/src/townsquare
 COPY package.json package-lock.json ./
 RUN npm install --global npm@11.6.4 && npm ci
+COPY client/package.json client/package-lock.json ./client/
+RUN npm --prefix client ci
 COPY . .
-RUN npm run build && node tools/package-runtime.js && npm prune --omit=dev
+RUN npm run build && npm --prefix client run build && node tools/package-runtime.js client/dist && npm prune --omit=dev
 
 FROM node:24-bookworm-slim AS runtime
 WORKDIR /usr/src/townsquare

@@ -14,7 +14,7 @@ function packageRuntime(clientDirectory, assetsDirectory) {
             throw new Error('Missing runtime input: ' + required);
         }
     }
-    const client = clientDirectory ? path.resolve(clientDirectory) : path.join(root, 'public');
+    const client = clientDirectory ? path.resolve(clientDirectory) : path.join(root, 'client', 'dist');
     if(!fs.existsSync(path.join(client, 'index.html'))) {
         throw new Error('Build the client first and supply its dist directory, or populate public/index.html');
     }
@@ -22,7 +22,7 @@ function packageRuntime(clientDirectory, assetsDirectory) {
     assert.deepStrictEqual(readMetadata(path.join(client, 'server-version.json')), readMetadata(path.join(root, 'dist/version.json')),
         'Client release does not match the compiled server; rebuild the client with matching server metadata');
     const assets = assetsDirectory ? path.resolve(assetsDirectory) :
-        (clientDirectory ? path.resolve(client, '..', 'assets') : client);
+        (fs.existsSync(path.join(client, 'img/cards/cardback.jpg')) ? client : path.resolve(client, '..', 'assets'));
     for(const filename of ['img/cards/cardback.jpg', 'img/icons/ghostrock.png']) {
         if(!fs.existsSync(path.join(assets, filename))) {
             throw new Error('Missing client static asset: ' + filename +

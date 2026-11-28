@@ -5,10 +5,14 @@ testoutput
 mongodb
 .git
 .release
-test
-features
 coverage
 .nyc_output
 server/logs
 config/*
 !config/default.json5
+
+client/node_modules
+client/dist
+client/out
+client/test-results
+dtdb-data/node_modules
