@@ -1,5 +1,7 @@
 
-function createEachPlayerTargetingForCardType(cardType) {
+import type { AbilityTargetMessageProperties, AbilityMessageContext } from '../types/abilities.js';
+
+function createEachPlayerTargetingForCardType(cardType: string): NonNullable<AbilityTargetMessageProperties<AbilityMessageContext>['messages']> {
     return {
         noneSelected: `{targetSelection.choosingPlayer} chooses no ${cardType} for {source}`,
         selected: '{targetSelection.choosingPlayer} chooses {targetSelection.value} for {source}',
@@ -11,7 +13,7 @@ function createEachPlayerTargetingForCardType(cardType) {
     };
 }
 
-function createEachPlayerSecretTargetingForCardType(cardType) {
+function createEachPlayerSecretTargetingForCardType(cardType: string) {
     let result = createEachPlayerTargetingForCardType(cardType);
     return Object.assign(result, {
         selected: `{targetSelection.choosingPlayer} chooses ${cardType} for {source}`
@@ -24,4 +26,4 @@ const Messages = {
     eachPlayerSecretTargetingForCardType: createEachPlayerSecretTargetingForCardType
 };
 
-module.exports = Messages;
+export = Messages;

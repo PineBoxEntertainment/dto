@@ -1,17 +1,21 @@
-class AbilityMessage {
-    static create(formatOrProperties) {
+import type { AbilityMessageContext, AbilityMessageProperties, AbilityMessageSpec, AbilityMessageOutput,
+    AbilityMessageOutputter, AbilityMessageArg } from './types/abilities.js';
+
+class AbilityMessage<Context extends AbilityMessageContext = AbilityMessageContext> implements AbilityMessageOutput<Context> {
+    args: AbilityMessageArg<Context>[];
+    format: string;
+    type: string;
+    static create<Context extends AbilityMessageContext = AbilityMessageContext>(formatOrProperties?: AbilityMessageSpec<Context>): AbilityMessageOutput<Context> {
         class NullValue {
-            output() {
+            output(_outputter: AbilityMessageOutputter, _context: Context): void {
                 // no-op.
             }
         }
 
         class FunctionAdapter {
-            constructor(outputFunc) {
-                this.outputFunc = outputFunc;
-            }
+            constructor(private outputFunc: (context: Context) => unknown) {}
 
-            output(outputter, context) {
+            output(_outputter: AbilityMessageOutputter, context: Context): void {
                 this.outputFunc(context);
             }
         }
@@ -25,13 +29,13 @@ class AbilityMessage {
         }
 
         if(typeof(formatOrProperties) === 'string') {
-            return new AbilityMessage({ format: formatOrProperties });
+            return new AbilityMessage<Context>({ format: formatOrProperties });
         }
 
-        return new AbilityMessage(formatOrProperties);
+        return new AbilityMessage<Context>(formatOrProperties);
     }
 
-    constructor(properties) {
+    constructor(properties: AbilityMessageProperties<Context>) {
         this.args = this.createArgs(properties.format, properties.args || {});
         this.format = this.translateNamedArgs(properties.format, this.args);
         this.type = properties.type || 'message';
@@ -39,7 +43,7 @@ class AbilityMessage {
         this.validateNamedArgs(properties.format, this.args);
     }
 
-    translateNamedArgs(format, args) {
+    translateNamedArgs(format: string, args: AbilityMessageArg<Context>[]): string {
         let result = format;
         let index = 0;
 
@@ -51,7 +55,7 @@ class AbilityMessage {
         return result;
     }
 
-    validateNamedArgs(format, args) {
+    validateNamedArgs(format: string, args: AbilityMessageArg<Context>[]): void {
         let definedArgNames = args.map(arg => arg.name);
         let usedArgNames = this.getUsedArgNames(format);
         let undefinedArgNames = usedArgNames.filter(argName => !definedArgNames.includes(argName));
@@ -61,7 +65,7 @@ class AbilityMessage {
         }
     }
 
-    getUsedArgNames(format) {
+    getUsedArgNames(format: string): string[] {
         let result = [];
         let namedArgRegex = /{(\w+)}/g;
         let match;
@@ -73,8 +77,8 @@ class AbilityMessage {
         return result;
     }
 
-    createArgs(format, customArgsHash) {
-        const standardArgs = [
+    createArgs(format: string, customArgsHash: Record<string, (context: Context) => unknown>): AbilityMessageArg<Context>[] {
+        const standardArgs: AbilityMessageArg<Context>[] = [
             { name: 'player', getValue: context => context.player },
             { name: 'source', getValue: context => context.source },
             { name: 'target', getValue: context => context.target }
@@ -86,8 +90,8 @@ class AbilityMessage {
         return standardArgs.concat(optionalArgs).concat(targetSelectionArgs).concat(customArgs);
     }
 
-    getOptionalArgs(format) {
-        const optionalArgTypes = [
+    getOptionalArgs(format: string): AbilityMessageArg<Context>[] {
+        const optionalArgTypes: AbilityMessageArg<Context>[] = [
             { name: 'opponent', getValue: context => context.opponent },
             { name: 'chosenPlayer', getValue: context => context.chosenPlayer },
             { name: 'searchTarget', getValue: context => context.searchTarget }
@@ -96,22 +100,22 @@ class AbilityMessage {
         return optionalArgTypes.filter(argType => format.includes(`{${argType.name}}`));
     }
 
-    getTargetSelectionArgs(format) {
-        let args = [];
+    getTargetSelectionArgs(format: string): AbilityMessageArg<Context>[] {
+        let args: AbilityMessageArg<Context>[] = [];
         let regex = /{targetSelection\.(\w+)}/g;
         let match;
         while((match = regex.exec(format)) !== null) {
             let property = match[1];
             args.push({
                 name: `targetSelection.${property}`,
-                getValue: context => context.currentTargetSelection && context.currentTargetSelection[property]
+                getValue: context => context.currentTargetSelection && Reflect.get(context.currentTargetSelection, property)
             });
         }
 
         return args;
     }
 
-    output(outputter, context) {
+    output(outputter: AbilityMessageOutputter, context: Context): void {
         let args = this.generateArgValues(context);
 
         if(this.type === 'message') {
@@ -121,9 +125,9 @@ class AbilityMessage {
         }
     }
 
-    generateArgValues(context) {
+    generateArgValues(context: Context): unknown[] {
         return this.args.map(arg => arg.getValue(context));
     }
 }
 
-module.exports = AbilityMessage;
+export = AbilityMessage;

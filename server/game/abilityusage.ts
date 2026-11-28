@@ -1,10 +1,21 @@
+interface UsageProperties { limit?: number; repeatable?: boolean; isLimitForRound?: boolean }
+interface UsageEmitter {
+    on(name: string, handler: () => void): unknown;
+    removeListener(name: string, handler: () => void): unknown;
+}
+
 class AbilityUsage {
+    limit: number;
+    repeatable: boolean;
+    useCount: number;
+    resetHandler: () => void;
+    eventName: string;
     static createDefault() {
         return new AbilityUsage({ limit: 0, repeatable: true });
     }
 
-    constructor(properties, playType = []) {
-        this.limit = properties.limit;
+    constructor(properties: UsageProperties, playType: readonly string[] = []) {
+        this.limit = properties.limit ?? 0;
         this.repeatable = !!properties.repeatable;
         if(!this.limit) {
             if(this.repeatable) {
@@ -49,15 +60,15 @@ class AbilityUsage {
         this.useCount = 0;
     }
 
-    registerEvents(eventEmitter, eventName) {
+    registerEvents(eventEmitter: UsageEmitter, eventName?: string): void {
         this.eventName = eventName || this.eventName;
         eventEmitter.on(this.eventName, this.resetHandler);
     }
 
-    unregisterEvents(eventEmitter) {
+    unregisterEvents(eventEmitter: UsageEmitter): void {
         eventEmitter.removeListener(this.eventName, this.resetHandler);
         this.reset();
     }
 }
 
-module.exports = AbilityUsage;
+export = AbilityUsage;
