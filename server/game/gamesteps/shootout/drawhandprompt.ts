@@ -1,15 +1,23 @@
-const PhaseNames = require('../../Constants/PhaseNames');
-const UiPrompt = require('../uiprompt');
+import type {DrawHandCard, DrawHandPlayer, DrawHandGame, DrawCount} from '../../types/drawHands.js';
+import type {PromptInfo} from '../../types/prompts.js';
+import PhaseNames = require('../../Constants/PhaseNames.js');
+import UiPrompt = require('../uiprompt.js');
 
-class DrawHandPrompt extends UiPrompt {
-    constructor(game, drawCounts) {
+class DrawHandPrompt<Card extends DrawHandCard = DrawHandCard,
+    Player extends DrawHandPlayer<Card> = DrawHandPlayer<Card>, Game extends DrawHandGame<Card, Player> = DrawHandGame<Card, Player>> extends UiPrompt<Card, Player, Game> {
+    players: Player[];
+    drawCounts: DrawCount<Player>[];
+    selectedCards: Record<string, Card[]>;
+    promptInfo: PromptInfo;
+
+    constructor(game: Game, drawCounts?: DrawCount<Player>[]) {
         super(game);
         this.players = game.getPlayers();
-        this.drawCounts = drawCounts;
-        if(!this.drawCounts) {
+        this.drawCounts = drawCounts || [];
+        if(!drawCounts) {
             this.drawCounts = this.players.map(player => {
                 return { player: player, number: 5, handDrawn: false, handRedrawn: false };
-            });            
+            });
         }
         this.selectedCards = {};
         this.players.forEach(player => {
@@ -19,15 +27,18 @@ class DrawHandPrompt extends UiPrompt {
         this.promptInfo = {};
     }
 
-    activeCondition(player) {
+    activeCondition(player: Player) {
         return !player.drawHandSelected;
     }
 
-    getDrawCount(player) {
-        return this.drawCounts.find(drawCount => drawCount.player === player);
+    getDrawCount(player: Player) {
+        const count = this.drawCounts.find(drawCount => drawCount.player === player);
+        if(!count) { throw new TypeError('The draw-hand prompt has no count for this player'); }
+        return count;
     }
 
-    activePrompt(player) {
+    activePrompt(player?: Player) {
+        if(!player) { throw new TypeError('A draw-hand prompt requires an active player'); }
         if(!this.getDrawCount(player).handDrawn) {
             let drawCount = this.getDrawCount(player);
             return {
@@ -47,7 +58,7 @@ class DrawHandPrompt extends UiPrompt {
                 selectCard: true,
                 popupStayOpen: true
             };
-        } 
+        }
         return {
             menuTitle: 'Reveal draw hand?',
             promptInfo: this.promptInfo,
@@ -76,20 +87,20 @@ class DrawHandPrompt extends UiPrompt {
         }
 
         return super.continue();
-    }    
-
-    updateDrawCount(player, amount = 0) {
-        let drawCount = this.getDrawCount(player);
-        drawCount.number += amount;
-        drawCount.number = drawCount.number < 5 ? 5 : drawCount.number;        
     }
 
-    onCardClicked(player, card) {
+    updateDrawCount(player: Player, amount = 0) {
+        let drawCount = this.getDrawCount(player);
+        drawCount.number += amount;
+        drawCount.number = drawCount.number < 5 ? 5 : drawCount.number;
+    }
+
+    onCardClicked(player: Player, card: Card) {
         if(card.location !== 'draw hand') {
             return false;
         }
 
-        if(!this.getDrawCount(player).handRedrawn && this.selectedCards[player.name].length >= this.getDrawCount(player).redraw && 
+        if(!this.getDrawCount(player).handRedrawn && this.selectedCards[player.name].length >= Number(this.getDrawCount(player).redraw) &&
             !this.selectedCards[player.name].includes(card)) {
             return false;
         }
@@ -102,16 +113,16 @@ class DrawHandPrompt extends UiPrompt {
         player.setSelectedCards(this.selectedCards[player.name]);
     }
 
-    clearSelectedCards(player) {
+    clearSelectedCards(player: Player) {
         this.selectedCards[player.name] = [];
     }
 
-    highlightSelectableCards(player) {
+    highlightSelectableCards(player: Player) {
         player.selectCard = true;
         player.setSelectableCards(player.drawHand);
     }
 
-    onMenuCommand(player, arg) {
+    onMenuCommand(player: Player, arg: unknown) {
         if(arg === 'draw') {
             const drawCount = this.getDrawCount(player);
             player.drawCardsToDrawHand(drawCount.number).thenExecute(() => {
@@ -140,9 +151,9 @@ class DrawHandPrompt extends UiPrompt {
                 this.game.addMessage('{0} discards {1} to redraw {2} cards', player, playerSelectedCards, numberToRedraw);
             });
             this.getDrawCount(player).handRedrawn = true;
-            this.selectedCards[player.name] = [];            
+            this.selectedCards[player.name] = [];
             player.clearSelectedCards();
-            player.clearSelectableCards();                            
+            player.clearSelectableCards();
             return false;
         }
         if(arg === 'revealdraw') {
@@ -153,7 +164,7 @@ class DrawHandPrompt extends UiPrompt {
                 return false;
             }
             this.promptInfo = {};
-            player.drawHandSelected = true;   
+            player.drawHandSelected = true;
             this.game.addMessage('{0} is ready to reveal their draw hand', player);
             return true;
         }
@@ -161,19 +172,28 @@ class DrawHandPrompt extends UiPrompt {
     }
 
     handleSolo() {
+        const automaton = this.game.automaton;
+        if(!automaton) { throw new TypeError('A Solo draw-hand prompt requires an automaton'); }
         if(this.game.currentPhase === PhaseNames.Gambling) {
-            this.onMenuCommand(this.game.automaton, 'revealdraw');
+            this.onMenuCommand(automaton, 'revealdraw');
         }
-        if(this.game.shootout) {
-            const drawCount = this.getDrawCount(this.game.automaton);
-            this.game.automaton.makeDrawHand(drawCount.number, drawCount.redraw);
-            this.game.automaton.drawHandSelected = true;
-        }     
+        if('shootout' in this.game && this.game.shootout) {
+            const drawCount = this.getDrawCount(automaton);
+            automaton.makeDrawHand(drawCount.number, drawCount.redraw);
+            automaton.drawHandSelected = true;
+        }
     }
 
     canHandleSolo() {
-        return super.canHandleSolo() && this.game.automaton.getOpponent().drawHandSelected;
+        return super.canHandleSolo() && this.opponentIsReady();
+    }
+
+    private opponentIsReady() {
+        if(!this.game.automaton) { throw new TypeError('A Solo draw-hand prompt requires an automaton'); }
+        const selected: unknown = Reflect.get(this.game.automaton.getOpponent(), 'drawHandSelected');
+        if(selected !== undefined && typeof selected !== 'boolean') { throw new TypeError('Draw-hand readiness must be boolean'); }
+        return selected;
     }
 }
 
-module.exports = DrawHandPrompt;
+export = DrawHandPrompt;

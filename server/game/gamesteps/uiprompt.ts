@@ -93,7 +93,7 @@ class UiPrompt<Card = unknown, Player extends PromptPlayer<Card> = PromptPlayer<
         return promptId.toLowerCase() === this.promptId.toLowerCase();
     }
 
-    canHandleSolo() {
+    canHandleSolo(): boolean | undefined {
         return !this.soloCompleted;
     }    
 

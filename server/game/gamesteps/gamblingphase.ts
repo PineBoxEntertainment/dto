@@ -16,7 +16,7 @@ class GamblingPhase<Card extends PhaseCard = PhaseCard, Player extends PhasePlay
         this.initialise([
             new SimpleStep<Game, Player, Card>(game, () => this.ante()),
             new SimpleStep<Game, Player, Card>(game, () => this.game.drawHands(5, null, 'lowball')),
-            new DrawHandPrompt(game),
+            new DrawHandPrompt<Card, Player, Game>(game),
             new SimpleStep<Game, Player, Card>(game, () => this.game.revealHands()),
             new SimpleStep<Game, Player, Card>(game, () => this.cheatinResolutions()),
             new SimpleStep<Game, Player, Card>(game, () => this.determineWinner()),

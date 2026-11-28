@@ -1,8 +1,25 @@
-const ShootoutStatuses = require('../../Constants/ShootoutStatuses');
+import DudeCard = require('../../dudecard.js');
+import type DrawCard = require('../../drawcard.js');
+import type {NumericStat} from '../../types/physicalCards.js';
+interface PossePlayer {
+    findCardInPlayByUuid(uuid: string): DrawCard | undefined;
+    bulletBonusesAreSwitched(): unknown;
+    onlyShooterContributes(): unknown;
+}
+interface PosseShootout {useInfluence?: boolean}
+import ShootoutStatuses = require('../../Constants/ShootoutStatuses.js');
 /** @typedef {import('../../dudecard')} DudeCard */
 
 class ShootoutPosse {
-    constructor(shootout, player, isLeading) {
+    shootout: PosseShootout;
+    player: PossePlayer;
+    posse: string[];
+    shooter: DudeCard | null;
+    studBonus: number;
+    drawBonus: number;
+    shooterBonus: number;
+    isLeading: boolean;
+    constructor(shootout: PosseShootout, player: PossePlayer, isLeading: boolean) {
         this.shootout = shootout;
         this.player = player;
         this.posse = [];
@@ -13,13 +30,13 @@ class ShootoutPosse {
         this.isLeading = isLeading;
     }
 
-    isInPosse(card) {
+    isInPosse(card: DrawCard) {
         if(card.getType() === 'dude') {
             return this.posse.includes(card.uuid);
         }
         if(card.getType() === 'goods' || card.getType() === 'spell') {
             return this.posse.some(dudeUuid => {
-                let dude = this.player.findCardInPlayByUuid(dudeUuid);
+                let dude = this.getDude(dudeUuid);
                 return dude && dude.hasAttachment(attachment => attachment.uuid === card.uuid);
             });
         }
@@ -30,32 +47,32 @@ class ShootoutPosse {
         return this.posse.length === 0;
     }
 
-    addToPosse(dude) {
+    addToPosse(dude: DudeCard) {
         this.posse.push(dude.uuid);
         if(this.isLeading) {
             dude.shootoutStatus = ShootoutStatuses.LeaderPosse;
         } else {
             dude.shootoutStatus = ShootoutStatuses.MarkPosse;
-        }      
+        }
     }
 
-    removeFromPosse(dude) {
+    removeFromPosse(dude: DudeCard) {
         this.posse = this.posse.filter(posseDudeUuid => posseDudeUuid !== dude.uuid);
         dude.shootoutStatus = ShootoutStatuses.None;
     }
 
-    findShooter(stud = true) {
+    findShooter(stud = true): DudeCard | 0 | undefined {
         let dudes = this.getDudes();
         if(dudes.length === 0) {
             return 0;
         }
-        const possibleShooters = [];
-        const otherDudes = [];
-        const otherTypeDudes = [];
+        const possibleShooters: DudeCard[] = [];
+        const otherDudes: DudeCard[] = [];
+        const otherTypeDudes: DudeCard[] = [];
         dudes.forEach(dude => {
             let rating = this.shootout.useInfluence ? dude.influence : dude.bullets;
             if((dude.isStud() && stud) || (dude.isDraw() && !stud)) {
-                if(rating > 0) {
+                if(Number(rating) > 0) {
                     possibleShooters.push(dude);
                 } else {
                     otherDudes.push(dude);
@@ -71,7 +88,7 @@ class ShootoutPosse {
                 }
                 let rating = this.shootout.useInfluence ? dude.influence : dude.bullets;
                 let shooterRating = this.shootout.useInfluence ? shooter.influence : shooter.bullets;
-                return rating > shooterRating ? dude : shooter;
+                return Number(rating) > Number(shooterRating) ? dude : shooter;
             });
         }
         if(otherDudes.length > 0) {
@@ -82,12 +99,12 @@ class ShootoutPosse {
         }
     }
 
-    getStudBonus(checkSwitched = true) {
+    getStudBonus(checkSwitched = true): NumericStat {
         if(checkSwitched && this.player.bulletBonusesAreSwitched()) {
             return this.getDrawBonus(false);
         }
-        let shooterBonus = 0;
-        let tempShooter = this.shooter;
+        let shooterBonus: NumericStat = 0;
+        let tempShooter: DudeCard | 0 | null | undefined = this.shooter;
         if(!tempShooter) {
             tempShooter = this.findShooter();
             if(!tempShooter) {
@@ -101,9 +118,9 @@ class ShootoutPosse {
             return shooterBonus;
         }
 
-        let baseBonus = this.studBonus + shooterBonus;
+        let baseBonus = this.studBonus + Number(shooterBonus);
         return this.posse.reduce((bonus, dudeUuid) => {
-            let dude = this.player.findCardInPlayByUuid(dudeUuid);
+            let dude = this.getDude(dudeUuid);
             if(dude && dude.isStud() && !dude.doesNotProvideBulletRatings()) {
                 // if dude is shooter, bonus was already counted
                 return bonus += dude !== tempShooter ? 1 : 0;
@@ -112,12 +129,12 @@ class ShootoutPosse {
         }, baseBonus);
     }
 
-    getDrawBonus(checkSwitched = true) {
+    getDrawBonus(checkSwitched = true): NumericStat {
         if(checkSwitched && this.player.bulletBonusesAreSwitched()) {
             return this.getStudBonus(false);
         }
-        let shooterBonus = 0;
-        let tempShooter = this.shooter;
+        let shooterBonus: NumericStat = 0;
+        let tempShooter: DudeCard | 0 | null | undefined = this.shooter;
         if(!tempShooter) {
             tempShooter = this.findShooter(false);
             if(!tempShooter) {
@@ -131,9 +148,9 @@ class ShootoutPosse {
             return shooterBonus;
         }
 
-        let baseBonus = this.drawBonus + shooterBonus;
+        let baseBonus = this.drawBonus + Number(shooterBonus);
         return this.posse.reduce((bonus, dudeUuid) => {
-            let dude = this.player.findCardInPlayByUuid(dudeUuid);
+            let dude = this.getDude(dudeUuid);
             if(dude && dude.isDraw() && !dude.doesNotProvideBulletRatings()) {
                 // if dude is shooter, bonus was already counted
                 return bonus += dude !== tempShooter ? 1 : 0;
@@ -142,7 +159,7 @@ class ShootoutPosse {
         }, baseBonus);
     }
 
-    pickShooter(shooter) {
+    pickShooter(shooter: DudeCard) {
         this.shooter = shooter;
         if(this.isLeading) {
             shooter.shootoutStatus = ShootoutStatuses.LeaderShooter;
@@ -153,27 +170,27 @@ class ShootoutPosse {
             until: {
                 onShootoutRoundFinished: () => true
             },
-            match: this.shooter,
+            match: shooter,
             effect: ability.effects.dynamicBullets(() => this.shooterBonus)
         }));
     }
 
-    getTotalStat(stat) {
-        return this.getDudes().reduce((memo, dude) => memo + dude.getStat(stat), 0);
+    getTotalStat(stat: string) {
+        return this.getDudes().reduce((memo, dude) => memo + Number(dude.getStat(stat)), 0);
     }
 
-    actOnPosse(action, exception = () => false) {
-        this.posse.map(dudeUuid => this.player.findCardInPlayByUuid(dudeUuid)).filter(dude => dude && !exception(dude)).forEach(dude => action(dude));
+    actOnPosse(action: (dude: DudeCard) => unknown, exception: (dude: DudeCard) => unknown = () => false) {
+        this.getDudes(dude => !exception(dude)).forEach(dude => action(dude));
     }
-    
+
     /**
      * Returns dudes in the posse matching the `condition`.
      *
      * @param {(dude: DudeCard) => boolean} condition - condition that the dude should match.
      * @returns {Array.<DudeCard>} - array of dudes matching condition.
-     */    
-    getDudes(condition = () => true) {
-        return this.posse.map(dudeUuid => this.player.findCardInPlayByUuid(dudeUuid)).filter(card => card && condition(card));
+     */
+    getDudes(condition: (dude: DudeCard) => unknown = () => true): DudeCard[] {
+        return this.posse.map(dudeUuid => this.getDude(dudeUuid)).filter((card): card is DudeCard => !!card && !!condition(card));
     }
 
     /**
@@ -182,9 +199,10 @@ class ShootoutPosse {
      * @param {(dude: DrawCard) => boolean} condition - condition that the attachment should match.
      * @returns {Array.<DrawCard>} - array of attachments matching condition.
      */
-    getAttachments(condition = () => true) {
+    getAttachments(condition: (card: DrawCard) => unknown = () => true) {
         const attachments = this.getDudes().map(dude => dude.attachments);
-        return [].concat(...attachments).filter(card => card && condition(card));
+        const allAttachments: DrawCard[] = [];
+        return allAttachments.concat(...attachments).filter(card => card && condition(card));
     }
 
     /**
@@ -193,8 +211,8 @@ class ShootoutPosse {
      * @param {(card: DrawCard) => boolean} condition - condition that the card should match.
      * @returns {Array.<DrawCard>} - array of cards matching condition.
      */
-    getCards(condition = () => true) {
-        return this.getDudes().reduce((result, dude) => {
+    getCards(condition: (card: DrawCard) => unknown = () => true) {
+        return this.getDudes().reduce<DrawCard[]>((result, dude) => {
             result = result.concat(dude.attachments.filter(att => condition(att)));
             if(condition(dude)) {
                 result.push(dude);
@@ -208,17 +226,23 @@ class ShootoutPosse {
      *
      * @param {(dude: DudeCard) => boolean} predicate - predicate that the dude should match.
      * @returns {boolean} - true if there is dude matchinf the `predicate`, false otherwise.
-     */       
-    findInPosse(predicate = () => true) {
-        return this.posse.map(dudeUuid => this.player.findCardInPlayByUuid(dudeUuid)).find(card => card && predicate(card));
+     */
+    findInPosse(predicate: (dude: DudeCard) => unknown = () => true) {
+        return this.posse.map(dudeUuid => this.getDude(dudeUuid)).find(card => card && predicate(card));
+    }
+
+    private getDude(uuid: string) {
+        const card = this.player.findCardInPlayByUuid(uuid);
+        if(card && !(card instanceof DudeCard)) { throw new TypeError('A posse entry must refer to a dude'); }
+        return card;
     }
 
     resetForTheRound() {
         if(this.shooter && this.shooter.isParticipating()) {
             this.shooter.shootoutStatus = ShootoutStatuses.LeaderPosse;
             this.shooter = null;
-        }        
+        }
     }
 }
 
-module.exports = ShootoutPosse;
+export = ShootoutPosse;

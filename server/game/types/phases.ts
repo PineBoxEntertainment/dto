@@ -1,3 +1,4 @@
+import type {DrawHandPlayer, DrawHandGame, SoloDrawHand} from './drawHands.js';
 import type {PlayWindowCard, PlayWindowPlayer, PlayWindowGame, PlayWindowEvents} from './playWindows.js';
 import type {PhaseName} from '../../types/cards.js';
 import type {QueuedStep} from './pipeline.js';
@@ -10,7 +11,7 @@ export interface PhaseCard extends RoundPromptCard, PlayWindowCard {
     applyAnyLocationPersistentEffects(): void;
     applyPersistentEffects(): void;
 }
-export interface PhasePlayer<Card extends PhaseCard = PhaseCard> extends RoundPromptPlayer<Card>, PlayWindowPlayer<Card> {
+export interface PhasePlayer<Card extends PhaseCard = PhaseCard> extends RoundPromptPlayer<Card>, PlayWindowPlayer<Card>, DrawHandPlayer<Card> {
     phase: PhaseIdentifier | '';
     cardsInPlay: Card[];
     outfit?: Card;
@@ -50,8 +51,8 @@ export interface PhaseEvents<Player> extends PlayWindowEvents<Player> {
     onSetupDrawDeckShuffled: {player: Player};
     onHandsizeLimitChecked: undefined;
 }
-export interface PhaseGame<Card extends PhaseCard = PhaseCard, Player extends PhasePlayer<Card> = PhasePlayer<Card>> extends RoundPromptGame<Card, Player>, PlayWindowGame<Card, Player> {
-    automaton?: Player & import('./roundPrompts.js').SoloRoundChoices<Card, Player> & {handlePlayWindow(window: import('./playWindows.js').PlayWindowState<Player>): unknown};
+export interface PhaseGame<Card extends PhaseCard = PhaseCard, Player extends PhasePlayer<Card> = PhasePlayer<Card>> extends RoundPromptGame<Card, Player>, PlayWindowGame<Card, Player>, DrawHandGame<Card, Player> {
+    automaton?: Player & import('./roundPrompts.js').SoloRoundChoices<Card, Player> & SoloDrawHand<Player> & {handlePlayWindow(window: import('./playWindows.js').PlayWindowState<Player>): unknown};
     currentPhase: PhaseIdentifier | '';
     allCards: Card[];
     getPlayers(): Player[];
