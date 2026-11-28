@@ -1,5 +1,5 @@
 const EventEmitter = require('events');
-const zmq = require('zeromq');
+const zmq = require('zeromq/v5-compat');
 const config = require('config');
 const logger = require('../log.js');
 const { spawnSync } = require('child_process');
@@ -13,16 +13,19 @@ class ZmqSocket extends EventEmitter {
         this.version = version;
         this.socket = zmq.socket('dealer');
         this.socket.identity = process.env.SERVER || config.nodeIdentity;
-        this.socket.monitor(500, 0);
-
-        this.socket.connect(`tcp://${config.mqHost}:${config.mqPort}`, err => {
-            if(err) {
-                logger.info(err);
-            }
-        });
+        this.socket.monitor();
 
         this.socket.on('connect', this.onConnect.bind(this));
         this.socket.on('message', this.onMessage.bind(this));
+
+        // The compatibility API reports connection failures through events;
+        // connect() itself is synchronous and does not accept a callback.
+        this.socket.on('error', err => logger.error(err));
+        try {
+            this.socket.connect(`tcp://${config.mqHost}:${config.mqPort}`);
+        } catch(err) {
+            logger.info(err);
+        }
     }
 
     send(command, arg) {

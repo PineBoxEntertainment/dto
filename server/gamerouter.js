@@ -1,4 +1,4 @@
-const zmq = require('zeromq');
+const zmq = require('zeromq/v5-compat');
 const router = zmq.socket('router');
 const logger = require('./log.js');
 const monk = require('monk');

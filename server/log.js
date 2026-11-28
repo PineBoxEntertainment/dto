@@ -4,7 +4,7 @@ const { combine, timestamp, simple, colorize, errors } = winston.format;
 
 let rotate = new (winston.transports.DailyRotateFile)({
     filename: 'townsquare-%DATE%.log',
-    dirname: __dirname + '/logs',
+    dirname: process.env.TOWNSQUARE_LOG_DIR || __dirname + '/logs',
     datePattern: 'YYYY-MM-DD',
     maxSize: '20m',
     maxFiles: '14d',

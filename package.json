@@ -4,12 +4,15 @@
   "description": "Doomtown:Reloaded Card Game Server",
   "main": "index.js",
   "engines": {
-    "node": "^14.0.0"
+    "node": "24.x"
   },
+  "packageManager": "npm@11.6.4",
   "scripts": {
+    "start": "node ./index.js",
+    "game": "node ./server/gamenode/index.js",
     "test": "npm run jasmine",
     "coverage": "nyc npm run test",
-    "jasmine": "cross-env JASMINE_CONFIG_PATH=./jasmine.json jasmine",
+    "jasmine": "cross-env JASMINE_CONFIG_PATH=./jasmine.json TOWNSQUARE_LOG_DIR=./testoutput/logs jasmine",
     "lint": "eslint server/ test/server/ --ext=js",
     "lint-fix": "eslint server/ test/server/ --ext=js --fix",
     "pack-lobby": "node ./pack.js"
@@ -58,7 +61,7 @@
     "uuid": "^8.3.2",
     "winston": "^3.8.2",
     "winston-daily-rotate-file": "^4.7.1",
-    "zeromq": "^5.2.8"
+    "zeromq": "^6.8.0"
   },
   "devDependencies": {
     "chai": "^4.1.2",

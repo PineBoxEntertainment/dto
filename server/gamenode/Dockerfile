@@ -1,10 +1,10 @@
-FROM node:latest
+FROM node:24-bookworm-slim
 RUN mkdir -p /usr/src/node
 WORKDIR /usr/src/node
 COPY package.json /usr/src/node/
 COPY package-lock.json /usr/src/node/
 
-RUN npm install
+RUN npm install --global npm@11.6.4 && npm ci
 COPY . /usr/src/node
 EXPOSE 9500
 
