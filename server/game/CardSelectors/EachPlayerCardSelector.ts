@@ -1,16 +1,19 @@
-const BaseCardSelector = require('./BaseCardSelector.js');
+import type { SelectableCard, SelectionContext, DefaultedSelectorProperties } from '../types/selectors.js';
+import BaseCardSelector = require('./BaseCardSelector.js');
 
-class EachPlayerCardSelector extends BaseCardSelector {
-    constructor(properties) {
+class EachPlayerCardSelector<Card extends SelectableCard = SelectableCard, Context extends SelectionContext<Card> = SelectionContext<Card>> extends BaseCardSelector<Card, Context> {
+    numCardsPerPlayer: number;
+
+    constructor(properties: DefaultedSelectorProperties<Card, Context>) {
         super(properties);
         this.numCardsPerPlayer = properties.numCards;
     }
 
-    canTarget(card, context, selectedCards) {
+    canTarget(card: Card, context: Context, selectedCards?: Card[]): boolean {
         return super.canTarget(card, context, selectedCards || []) && !this.isPlayerSatisfied(card, selectedCards || []);
     }
 
-    isPlayerSatisfied(card, selectedCards) {
+    isPlayerSatisfied(card: Card, selectedCards: Card[]): boolean {
         let count = selectedCards.filter(selectedCard => selectedCard.controller.equals(card.controller)).length;
         return count >= this.numCardsPerPlayer;
     }
@@ -20,11 +23,11 @@ class EachPlayerCardSelector extends BaseCardSelector {
             `Select ${this.numCardsPerPlayer} cards controlled by each player`;
     }
 
-    hasEnoughSelected(selectedCards, numPlayers) {
+    hasEnoughSelected(selectedCards: Card[], numPlayers: number): boolean {
         return selectedCards.length === 0 && this.optional || selectedCards.length === (numPlayers * this.numCardsPerPlayer);
     }
 
-    hasEnoughTargets(context) {
+    hasEnoughTargets(context: Context): boolean {
         return this.optional || context.game.getPlayers().every(player => {
             let playerCards = context.game.allCards.filter(card => card.controller.equals(player));
             let matchingCards = playerCards.filter(card => super.canTarget(card, context));
@@ -32,9 +35,9 @@ class EachPlayerCardSelector extends BaseCardSelector {
         });
     }
 
-    hasReachedLimit(selectedCards, numPlayers) {
+    hasReachedLimit(selectedCards: Card[], numPlayers: number): boolean {
         return selectedCards.length >= (numPlayers * this.numCardsPerPlayer);
     }
 }
 
-module.exports = EachPlayerCardSelector;
+export = EachPlayerCardSelector;

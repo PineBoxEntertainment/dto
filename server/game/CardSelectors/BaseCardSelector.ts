@@ -1,4 +1,5 @@
-const CardMatcher = require('../CardMatcher');
+import type { SelectableCard, SelectionContext, DefaultedSelectorProperties, CardPredicate, SelectorGameAction } from '../types/selectors.js';
+import CardMatcher = require('../CardMatcher.js');
 
 const AllowedSpecialTargets = [
     'location',
@@ -11,7 +12,14 @@ const TownsquareTargets = ['townsquare', 'location'];
  * Base class that represents card selection requirements and the behaviours of
  * their associated prompts.
  */
-class BaseCardSelector {
+class BaseCardSelector<Card extends SelectableCard = SelectableCard, Context extends SelectionContext<Card> = SelectionContext<Card>> {
+    cardType: string[];
+    gameAction: SelectorGameAction<Card, Context>;
+    singleController: boolean;
+    isCardEffect: boolean;
+    optional: boolean;
+    cardCondition: CardPredicate<Card, Context>;
+
     /**
      * @param {Object} properties
      * @param {Function} properties.cardCondition
@@ -28,16 +36,12 @@ class BaseCardSelector {
      * indicates whether the selector is part of a card effect and thus should
      * check for card immunity
      */
-    constructor(properties) {
-        this.cardType = properties.cardType;
+    constructor(properties: DefaultedSelectorProperties<Card, Context>) {
+        this.cardType = Array.isArray(properties.cardType) ? properties.cardType : [properties.cardType];
         this.gameAction = properties.gameAction;
         this.singleController = properties.singleController;
         this.isCardEffect = properties.isCardEffect;
         this.optional = !!properties.optional;
-
-        if(!Array.isArray(properties.cardType)) {
-            this.cardType = [properties.cardType];
-        }
 
         if(this.isSpecialTarget()) {
             this.cardCondition = CardMatcher.createMatcher({ 
@@ -61,7 +65,7 @@ class BaseCardSelector {
      * @param {Array} selectedCards
      * @returns {boolean}
      */
-    canTarget(card, context, selectedCards) {
+    canTarget(card: Card, context: Context, selectedCards?: Card[]): boolean {
         if(context) {
             context.selectedCards = selectedCards || [];
         }
@@ -73,7 +77,7 @@ class BaseCardSelector {
         );
     }
 
-    buildSpecialTargetCondition(properties) {
+    buildSpecialTargetCondition(properties: DefaultedSelectorProperties<Card, Context>): CardPredicate<Card, Context> | CardPredicate<Card, Context>[] {
         if(typeof(properties.cardCondition) === 'function') {
             return properties.cardCondition;
         }
@@ -84,7 +88,7 @@ class BaseCardSelector {
         return this.cardType.length === 1 && BaseCardSelector.isAllowedSpecialTarget(this.cardType[0]);
     }
 
-    isAllowedForGameAction(card, context) {
+    isAllowedForGameAction(card: Card, context: Context): boolean {
         if(!this.isCardEffect) {
             return true;
         }
@@ -94,11 +98,11 @@ class BaseCardSelector {
         return this.checkGameAction(card, context, this.gameAction);
     }
 
-    checkGameAction(card, context, action) {
+    checkGameAction(card: Card, context: Context, action: SelectorGameAction<Card, Context>): boolean {
         if(typeof(action) === 'function') {
-            return card.allowGameAction(this.gameAction(card, context), context);
+            return card.allowGameAction(action(card, context), context);
         }
-        if(action && (action.or || action.and)) {
+        if(action && typeof action === 'object' && !Array.isArray(action) && (action.or || action.and)) {
             let partial = false;
             if(action.or) {
                 action.or = Array.isArray(action.or) ? action.or : [action.or];
@@ -121,7 +125,7 @@ class BaseCardSelector {
      * @param {AbilityContext} context
      * @returns {BaseCard[]}
      */
-    getEligibleTargets(context) {
+    getEligibleTargets(context: Context): Card[] {
         return context.game.allCards.filter(card => this.canTarget(card, context));
     }
 
@@ -134,7 +138,7 @@ class BaseCardSelector {
      * the number of players in the game
      * @returns {boolean}
      */
-    hasEnoughSelected(selectedCards) {
+    hasEnoughSelected(selectedCards: Card[], _numPlayers?: number): boolean {
         return this.optional || selectedCards.length > 0;
     }
 
@@ -144,7 +148,7 @@ class BaseCardSelector {
      * @param {AbilityContext} context
      * @returns {boolean}
      */
-    hasEnoughTargets(context) {
+    hasEnoughTargets(context: Context): boolean {
         if(this.cardType.some(cardType => TownsquareTargets.includes(cardType)) && 
             this.canTarget(context.game.townsquare.locationCard, context)) {
             return true;
@@ -180,7 +184,7 @@ class BaseCardSelector {
      * the new card being considered for selection
      * @returns {boolean}
      */
-    wouldExceedLimit() {
+    wouldExceedLimit(_selectedCards: Card[], _card: Card): boolean {
         return false;
     }
 
@@ -191,7 +195,7 @@ class BaseCardSelector {
      * @param {integer} numPlayers
      * @returns {boolean}
      */
-    hasReachedLimit() {
+    hasReachedLimit(_selectedCards: Card[], _numPlayers?: number): boolean {
         return false;
     }
 
@@ -201,7 +205,7 @@ class BaseCardSelector {
      * @param {BaseCard[]} cards
      * @returns {*}
      */
-    formatSelectParam(cards) {
+    formatSelectParam(cards: Card[]): Card | Card[] | undefined {
         return cards;
     }
 
@@ -212,17 +216,17 @@ class BaseCardSelector {
      * @param {BaseCard} card
      * @returns {boolean}
      */
-    checkForSingleController(selectedCards, card) {
-        if(!this.singleController || (selectedCards || []).length === 0) {
+    checkForSingleController(selectedCards: Card[] | undefined, card: Card): boolean {
+        if(!this.singleController || !selectedCards || selectedCards.length === 0) {
             return true;
         }
 
         return card.controller.equals(selectedCards[0].controller);
     }
 
-    static isAllowedSpecialTarget(target) {
-        return AllowedSpecialTargets.includes(target);
+    static isAllowedSpecialTarget(target: unknown): boolean {
+        return typeof target === 'string' && AllowedSpecialTargets.includes(target);
     }
 }
 
-module.exports = BaseCardSelector;
+export = BaseCardSelector;

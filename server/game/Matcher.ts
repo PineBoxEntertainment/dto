@@ -1,10 +1,12 @@
+import type { MatchValue } from './types/selectors.js';
+
 class Matcher {
     /**
      * Returns true if the expected value exists and equals the actual value. If
      * the expected value is an array, it returns true if the actual value is
      * contained in that array.
      */
-    static containsValue(expected, actual) {
+    static containsValue<Value>(expected: MatchValue<Value>, actual: Value): boolean {
         if(expected === undefined) {
             return true;
         }
@@ -21,7 +23,7 @@ class Matcher {
      * predicate function. If the expected value is an array, it returns true if
      * at least one value in the array matches the passed predicate function.
      */
-    static anyValue(expected, predicate) {
+    static anyValue<Value>(expected: MatchValue<Value>, predicate: (value: Value) => boolean): boolean {
         if(expected === undefined) {
             return true;
         }
@@ -38,7 +40,7 @@ class Matcher {
      * predicate function. If the expected value is an array, it returns true if
      * all values in the array matches the passed predicate function.
      */
-    static allValues(expected, predicate) {
+    static allValues<Value>(expected: MatchValue<Value>, predicate: (value: Value) => boolean): boolean {
         if(expected === undefined) {
             return true;
         }
@@ -51,4 +53,4 @@ class Matcher {
     }    
 }
 
-module.exports = Matcher;
+export = Matcher;

@@ -1,31 +1,8 @@
-const Matcher = require('./Matcher.js');
+import Matcher = require('./Matcher.js');
+import type { MatchableCard, MatchingContext, CardCondition, CardMatchProperties, CardPredicate } from './types/selectors.js';
 
-/** @typedef {import('./AbilityContext')} AbilityContext */
-/** @typedef {import('./basecard')} BaseCard */
-
-/** 
- * @typedef {Object} CardMatcherProps
- * Represents a properties that should match card presented to
- * be selected.
- *
- * Properties:
- * @property {string} location - string that represents card location.
- * @property {string} controller - string that represents card controller. 
- * @property {(card: BaseCard, context: AbilityContext) => boolean} condition - 
- *          optional condition with parameters `card` and `context`.
- * @property {boolean} keyword - .
- * @property {boolean} booted - .
- * @property {boolean} unique - .
- * @property {boolean} hasAttachments - .
- * @property {boolean} inLeaderPosse - .
- * @property {boolean} inOpposingPosse - .
- * @property {boolean} participating - .
- * @property {boolean} wanted - .
- * @property {boolean} facedown - .
- * @property {boolean} parent - .
- */
 class CardMatcher {
-    static isMatch(card, properties) {
+    static isMatch<Card extends MatchableCard, Context>(card: Card, properties: CardMatchProperties<Card, Context>): boolean {
         return (
             Matcher.containsValue(properties.type, card.getType()) &&
             Matcher.containsValue(properties.booted, card.booted) &&
@@ -45,7 +22,7 @@ class CardMatcher {
         );
     }
 
-    static createMatcher(propertiesOrFunc) {
+    static createMatcher<Card extends MatchableCard = MatchableCard, Context extends MatchingContext = MatchingContext>(propertiesOrFunc: CardCondition<Card, Context>): CardPredicate<Card, Context> {
         if(typeof(propertiesOrFunc) === 'function') {
             return propertiesOrFunc;
         }
@@ -64,7 +41,7 @@ class CardMatcher {
      * attached to a particular card based on the properties passed. It defaults
      * to only allowing attachments on dudes.
      */
-    static createAttachmentMatcher(properties) {
+    static createAttachmentMatcher<Card extends MatchableCard = MatchableCard, Context extends MatchingContext = MatchingContext>(properties: CardMatchProperties<Card, Context>): CardPredicate<Card, Context> {
         let defaultedProperties = Object.assign({ type: 'dude' }, properties);
         return function(card, context) {
             return (
@@ -74,7 +51,7 @@ class CardMatcher {
         };
     }
 
-    static attachmentControllerMatches(controllerProp, card, context) {
+    static attachmentControllerMatches<Card extends MatchableCard, Context extends MatchingContext>(controllerProp: Card['controller'] | 'any' | 'current' | 'opponent', card: Card, context: Context): boolean {
         switch(controllerProp) {
             case 'any':
                 return true;
@@ -88,4 +65,9 @@ class CardMatcher {
     }
 }
 
-module.exports = CardMatcher;
+namespace CardMatcher {
+    // Retain the type name used by the remaining JavaScript ability JSDoc.
+    export type CardMatcherProps<Card extends MatchableCard = MatchableCard, Context extends MatchingContext = MatchingContext> = CardMatchProperties<Card, Context>;
+}
+
+export = CardMatcher;
