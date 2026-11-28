@@ -77,5 +77,5 @@ export interface PlayTypePlayer<Card> {
 }
 export interface PlayTypeGame<Card extends SelectableCard, Player> extends AbilityDefinitionGame<Card, Player> {
     currentPlayWindow?: unknown;
-    getCurrentPlayWindowName(): string;
+    getCurrentPlayWindowName(): string | undefined;
 }

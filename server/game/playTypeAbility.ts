@@ -100,7 +100,8 @@ class PlayTypeAbility<Card extends SelectableCard = SelectableCard,
             if(!this.game.currentPlayWindow) {
                 return false;
             }
-            let allowedTypes = AllowedTypesForPhase[this.game.getCurrentPlayWindowName()];
+            const windowName = this.game.getCurrentPlayWindowName();
+            let allowedTypes = windowName === undefined ? undefined : AllowedTypesForPhase[windowName];
             if(!allowedTypes) {
                 return false;
             }

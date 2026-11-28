@@ -608,6 +608,7 @@ class DudeCard extends DrawCard {
 
     moveToShootoutLocation(options: MovementOptions = {}) {
         let shootout = this.game.shootout;
+        if(!shootout) { throw new TypeError('Moving to a posse requires a shootout'); }
         if(this.gamelocation === shootout.gamelocation) {
             return true;
         }
