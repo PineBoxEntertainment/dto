@@ -22,7 +22,7 @@ class CardMatcher {
         );
     }
 
-    static createMatcher<Card extends MatchableCard = MatchableCard, Context extends MatchingContext = MatchingContext>(propertiesOrFunc: CardCondition<Card, Context>): CardPredicate<Card, Context> {
+    static createMatcher<Card extends MatchableCard = MatchableCard, Context extends MatchingContext | undefined = MatchingContext>(propertiesOrFunc: CardCondition<Card, Context>): CardPredicate<Card, Context> {
         if(typeof(propertiesOrFunc) === 'function') {
             return propertiesOrFunc;
         }
@@ -51,13 +51,15 @@ class CardMatcher {
         };
     }
 
-    static attachmentControllerMatches<Card extends MatchableCard, Context extends MatchingContext>(controllerProp: Card['controller'] | 'any' | 'current' | 'opponent', card: Card, context: Context): boolean {
+    static attachmentControllerMatches<Card extends MatchableCard>(controllerProp: Card['controller'] | 'any' | 'current' | 'opponent', card: Card, context: MatchingContext | undefined): boolean {
         switch(controllerProp) {
             case 'any':
                 return true;
             case 'current':
+                if(!context) { throw new TypeError('A current-controller matcher requires a context'); }
                 return card.controller.equals(context.player);
             case 'opponent':
+                if(!context) { throw new TypeError('An opponent-controller matcher requires a context'); }
                 return !card.controller.equals(context.player);
         }
 

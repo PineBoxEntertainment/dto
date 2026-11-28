@@ -1,5 +1,15 @@
-const UiPrompt = require('./uiprompt.js');
-const CardSelector = require('../CardSelector.js');
+import UiPrompt = require('./uiprompt.js');
+import CardSelector = require('../CardSelector.js');
+import type BaseCardSelector = require('../CardSelectors/BaseCardSelector.js');
+import type { SelectableCard, SelectionContext } from '../types/selectors.js';
+import type { CardSelectionPlayer, CardSelectionGame, CardSelectionProperties, PromptInfo, SelectionVisibilityRule } from '../types/prompts.js';
+
+type Defaults<Card, Player, MenuArg> = {
+    additionalButtons: import('../types/prompts.js').PromptButton<Card>[];
+    onSelect: (player: Player, cards: Card | Card[] | undefined) => unknown;
+    onMenuCommand: (player: Player, arg: MenuArg) => unknown;
+    onCancel: (player: Player) => unknown;
+};
 
 /**
  * General purpose prompt that asks the user to select 1 or more cards.
@@ -46,11 +56,31 @@ const CardSelector = require('../CardSelector.js');
  * autoSelect         - boolean that ensures that the card is automatically selected
  *                      if it is the only selectable card.
  */
-class SelectCardPrompt extends UiPrompt {
-    constructor(game, choosingPlayer, properties) {
+class SelectCardPrompt<Card extends SelectableCard = SelectableCard,
+    Player extends Omit<CardSelectionPlayer<Card>, 'getOpponent'> & { getOpponent(): Player } = CardSelectionPlayer<Card>,
+    Context extends SelectionContext<Card> | undefined = undefined,
+    Game extends CardSelectionGame<Card, Player> = CardSelectionGame<Card, Player>, MenuArg = unknown>
+    extends UiPrompt<Card, Player, Game, MenuArg> {
+    numPlayers: number;
+    choosingPlayer: Player;
+    forSolo?: boolean;
+    promptInfo: PromptInfo;
+    properties: CardSelectionProperties<Card, Player, Context, MenuArg> & Defaults<Card, Player, MenuArg>;
+    promptTitle: string | undefined;
+    context: Context;
+    selector: BaseCardSelector<Card, Context> & { numCards?: number };
+    selectedCards: Card[];
+    autoSelect: boolean | undefined;
+    mustSelect: Card[];
+    onlyMustSelectMayBeChosen?: boolean;
+    cannotUnselectMustSelect?: boolean;
+    revealTargets: boolean | undefined;
+    revealFunc: SelectionVisibilityRule<Card> | null;
+    previouslySelectedCards: Card[] | undefined;
+    constructor(game: Game, choosingPlayer: Player, input: CardSelectionProperties<Card, Player, Context, MenuArg>) {
         super(game);
 
-        properties = Object.assign(this.defaultProperties(), properties);
+        const properties = Object.assign(this.defaultProperties(), input);
 
         this.numPlayers = this.game.getNumberOfPlayers();
         this.choosingPlayer = choosingPlayer;
@@ -69,13 +99,14 @@ class SelectCardPrompt extends UiPrompt {
 
         this.properties = properties;
         this.promptTitle = properties.promptTitle;
-        this.context = properties.context;
-        this.selector = properties.selector || CardSelector.for(properties);
+        // The conditional input type requires a context unless Context includes undefined.
+        this.context = properties.context as Context;
+        this.selector = properties.selector || CardSelector.for<Card, Context>(properties);
         this.selectedCards = [];
         this.autoSelect = properties.autoSelect;
         this.mustSelect = properties.mustSelect || [];
         if(this.mustSelect.length > 0) {
-            if(this.selector.hasReachedLimit(this.mustSelect, this.numPlayers) && this.mustSelect.length > this.selector.numCards) {
+            if(this.selector.hasReachedLimit(this.mustSelect, this.numPlayers) && typeof this.selector.numCards === 'number' && this.mustSelect.length > this.selector.numCards) {
                 this.onlyMustSelectMayBeChosen = true;
             } else {
                 this.selectedCards = [...this.mustSelect];
@@ -87,7 +118,7 @@ class SelectCardPrompt extends UiPrompt {
         this.savePreviouslySelectedCards();
     }
 
-    defaultProperties() {
+    defaultProperties(): Defaults<Card, Player, MenuArg> {
         return {
             additionalButtons: [],
             onSelect: () => true,
@@ -125,12 +156,12 @@ class SelectCardPrompt extends UiPrompt {
         this.choosingPlayer.setSelectableCards(selectableCards);
 
         if(this.revealTargets && !this.revealFunc) {
-            this.revealFunc = (card, player) => player === this.choosingPlayer && player.getSelectableCards().includes(card);
+            this.revealFunc = (card, viewer) => viewer === this.choosingPlayer && this.choosingPlayer.getSelectableCards().includes(card);
             this.game.cardVisibility.addRule(this.revealFunc);
         }
     }
 
-    activeCondition(player) {   
+    activeCondition(player: Player) {   
         return player === this.choosingPlayer;
     }
 
@@ -152,7 +183,7 @@ class SelectCardPrompt extends UiPrompt {
         return { menuTitle: this.properties.waitingPromptTitle || 'Waiting for opponent' };
     }
 
-    onCardClicked(player, card) {
+    onCardClicked(player: Player, card: Card): boolean | void {
         if(player !== this.choosingPlayer) {
             return false;
         }
@@ -170,7 +201,7 @@ class SelectCardPrompt extends UiPrompt {
         }
     }
 
-    checkCardCondition(card) {
+    checkCardCondition(card: Card) {
         if(this.onlyMustSelectMayBeChosen && !this.mustSelect.includes(card)) {
             return false;
         }
@@ -186,7 +217,7 @@ class SelectCardPrompt extends UiPrompt {
         );
     }
 
-    selectCard(card) {
+    selectCard(card: Card): boolean {
         if(this.selector.hasReachedLimit(this.selectedCards, this.numPlayers) && !this.selectedCards.includes(card)) {
             return false;
         }
@@ -213,28 +244,37 @@ class SelectCardPrompt extends UiPrompt {
         this.choosingPlayer.setSelectedCards(this.selectedCards);
 
         if(this.properties.onCardToggle) {
-            this.properties.onCardToggle(this.forSolo ? this.game.automaton : this.choosingPlayer, card);
+            this.properties.onCardToggle(this.callbackPlayer(), card);
         }
 
         return true;
     }
 
+    private callbackPlayer(): Player {
+        if(this.forSolo) {
+            const automaton = this.game.automaton;
+            if(!automaton) { throw new Error('A Solo card prompt requires its automaton'); }
+            return automaton;
+        }
+        return this.choosingPlayer;
+    }
+
     fireOnSelect() {
         let cardParam = this.selector.formatSelectParam(this.selectedCards);
-        if(this.properties.onSelect(this.forSolo ? this.game.automaton : this.choosingPlayer, cardParam)) {
+        if(this.properties.onSelect(this.callbackPlayer(), cardParam)) {
             this.complete();
         } else {
             this.clearSelection();
         }
     }
 
-    onMenuCommand(player, arg) {
+    onMenuCommand(player: Player, arg: MenuArg): boolean | void {
         if(player !== this.choosingPlayer) {
             return false;
         }
 
         if(this.forSolo) {
-            player = this.game.automaton;
+            player = this.callbackPlayer();
         }
 
         if(arg !== 'done') {
@@ -283,4 +323,4 @@ class SelectCardPrompt extends UiPrompt {
     }
 }
 
-module.exports = SelectCardPrompt;
+export = SelectCardPrompt;

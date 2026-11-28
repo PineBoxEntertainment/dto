@@ -144,3 +144,46 @@ export interface TargetingGame<Card extends SelectableCard, Player> extends Choo
     promptForSelect<Context extends SelectionContext<Card>>(player: Player, properties: TargetSelectPrompt<Card, Player, Context>): void;
 }
 export type SpecialTarget = Extract<SelectorCardType, 'townsquare' | 'location' | 'currentHome'>;
+
+export interface CardSelectionPlayer<Card> extends PromptPlayer<Card> {
+    getOpponent(): CardSelectionPlayer<Card>;
+    selectedCards: Card[] | undefined;
+    setSelectedCards(cards: Card[] | undefined): void;
+    clearSelectedCards(): void;
+    getSelectableCards(): Card[];
+    setSelectableCards(cards: Card[]): void;
+    clearSelectableCards(): void;
+}
+export type SelectionVisibilityRule<Card> = (card: Card, viewer: unknown) => boolean;
+export interface CardSelectionGame<Card, Player> extends UiPromptGame<Player> {
+    allCards: Card[];
+    getNumberOfPlayers(): number;
+    cardVisibility: {
+        addRule(rule: SelectionVisibilityRule<Card>): void;
+        removeRule(rule: SelectionVisibilityRule<Card>): void;
+    };
+}
+export interface CardSelectionCallbacks<Card, Player, MenuArg> {
+    onSelect?: (player: Player, cards: Card | Card[] | undefined) => unknown;
+    onMenuCommand?: (player: Player, arg: MenuArg) => unknown;
+    onCancel?: (player: Player) => unknown;
+    onCardToggle?: (player: Player, card: Card) => unknown;
+}
+// Context-free prompts pass undefined to predicates; supplied contexts keep their
+// concrete type. Whole-game target enumeration still requires a real context.
+export type CardSelectionProperties<Card extends SelectableCard, Player, Context extends SelectionContext<Card> | undefined, MenuArg = unknown> =
+    SelectorProperties<Card, Context> & CardSelectionCallbacks<Card, Player, MenuArg> &
+    (undefined extends Context ? { context?: Context } : { context: Context }) & {
+        selector?: BaseCardSelector<Card, Context> & { numCards?: number };
+        source?: PromptSource | null;
+        promptTitle?: string;
+        promptInfo?: PromptInfo;
+        activePromptTitle?: string;
+        waitingPromptTitle?: string;
+        additionalButtons?: PromptButton<Card>[];
+        additionalControls?: PromptControl[];
+        doneButtonText?: string;
+        ordered?: boolean;
+        mustSelect?: Card[];
+        autoSelect?: boolean;
+    };

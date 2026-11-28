@@ -1,7 +1,7 @@
 import type { SelectableCard, SelectionContext, DefaultedSelectorProperties } from '../types/selectors.js';
 import BaseCardSelector = require('./BaseCardSelector.js');
 
-class ExactlyXCardSelector<Card extends SelectableCard = SelectableCard, Context extends SelectionContext<Card> = SelectionContext<Card>> extends BaseCardSelector<Card, Context> {
+class ExactlyXCardSelector<Card extends SelectableCard = SelectableCard, Context extends SelectionContext<Card> | undefined = SelectionContext<Card>> extends BaseCardSelector<Card, Context> {
     numCards: number;
 
     constructor(numCards: number, properties: DefaultedSelectorProperties<Card, Context>) {
@@ -18,7 +18,7 @@ class ExactlyXCardSelector<Card extends SelectableCard = SelectableCard, Context
         return selectedCards.length === 0 && this.optional || selectedCards.length === this.numCards;
     }
 
-    hasEnoughTargets(context: Context): boolean {
+    hasEnoughTargets(context: NonNullable<Context>): boolean {
         let numMatchingCards = context.game.allCards.reduce((total, card) => {
             if(this.canTarget(card, context)) {
                 return total + 1;

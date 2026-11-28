@@ -1,4 +1,4 @@
-const CardVisibility = require ('../../server/game/CardVisibility');
+const CardVisibility = require ('../../server/game/cardvisibility.js');
 
 describe('CardVisibility', function() {
     beforeEach(function() {

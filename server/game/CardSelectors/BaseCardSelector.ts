@@ -12,7 +12,7 @@ const TownsquareTargets = ['townsquare', 'location'];
  * Base class that represents card selection requirements and the behaviours of
  * their associated prompts.
  */
-class BaseCardSelector<Card extends SelectableCard = SelectableCard, Context extends SelectionContext<Card> = SelectionContext<Card>> {
+class BaseCardSelector<Card extends SelectableCard = SelectableCard, Context extends SelectionContext<Card> | undefined = SelectionContext<Card>> {
     cardType: string[];
     gameAction: SelectorGameAction<Card, Context>;
     singleController: boolean;
@@ -125,7 +125,7 @@ class BaseCardSelector<Card extends SelectableCard = SelectableCard, Context ext
      * @param {AbilityContext} context
      * @returns {BaseCard[]}
      */
-    getEligibleTargets(context: Context): Card[] {
+    getEligibleTargets(context: NonNullable<Context>): Card[] {
         return context.game.allCards.filter(card => this.canTarget(card, context));
     }
 
@@ -148,7 +148,7 @@ class BaseCardSelector<Card extends SelectableCard = SelectableCard, Context ext
      * @param {AbilityContext} context
      * @returns {boolean}
      */
-    hasEnoughTargets(context: Context): boolean {
+    hasEnoughTargets(context: NonNullable<Context>): boolean {
         if(this.cardType.some(cardType => TownsquareTargets.includes(cardType)) && 
             this.canTarget(context.game.townsquare.locationCard, context)) {
             return true;
