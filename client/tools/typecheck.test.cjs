@@ -2,6 +2,7 @@ const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const path = require('node:path');
 const ts = require('typescript');
+const fs = require('node:fs');
 
 const root = path.resolve(__dirname, '..');
 
@@ -19,7 +20,10 @@ function diagnostics(config, code, extension = '.ts') {
     host.fileExists = file => path.resolve(file) === filename || exists(file);
     host.getSourceFile = (file, languageVersion, ...args) => path.resolve(file) === filename
         ? ts.createSourceFile(file, code, languageVersion, true) : source(file, languageVersion, ...args);
-    const program = ts.createProgram([filename, path.join(root, 'types/assets.d.ts'), ...(code.includes('ApiRequest') ? ['types/deck-helper.d.ts', 'types/toastr.d.ts'].map(file => path.join(root, file)) : [])], parsed.options, host);
+    const declarations = config === 'tsconfig.json'
+        ? fs.readdirSync(path.join(root, 'types')).filter(file => file.endsWith('.d.ts')).map(file => path.join(root, 'types', file))
+        : [path.join(root, 'types/assets.d.ts')];
+    const program = ts.createProgram([filename, ...declarations], parsed.options, host);
     return ts.getPreEmitDiagnostics(program);
 }
 
@@ -27,7 +31,7 @@ test('browser checking accepts typed JSX and styles, rejects wrong props and ser
     const source = "import RadioButton from './Components/Form/RadioButton'; import './less/site.less';";
     assert.deepEqual(diagnostics('tsconfig.json', source + ' const element = <RadioButton selected />;', '.tsx'), []);
     assert(diagnostics('tsconfig.json', source + ' const element = <RadioButton selected="yes" />;', '.tsx').some(d => d.code === 2769 || d.code === 2322));
-    const globals = diagnostics('tsconfig.json', "process.cwd(); describe('test', () => {});");
+    const globals = diagnostics('tsconfig.json', "import './ReduxActions/socket'; process.cwd(); describe('test', () => {});");
     assert(globals.filter(d => d.code === 2591 || d.code === 2593 || d.code === 2582 || d.code === 2304).length >= 2);
     assert(diagnostics('tsconfig.json', "import './missing-style.lss';").some(d => d.code === 2882));
 });
@@ -57,4 +61,11 @@ test('API descriptors preserve request and success action pairing', () => {
     const source = "import type {ApiRequest} from './ReduxActions/types';";
     assert.deepEqual(diagnostics('tsconfig.json', source + "const action: ApiRequest = {types:['LOGIN_ACCOUNT','ACCOUNT_LOGGEDIN'],APIParams:{url:'/api/account/login'}};"), []);
     assert(diagnostics('tsconfig.json', source + "const action: ApiRequest = {types:['LOGIN_ACCOUNT','DECK_SAVED'],APIParams:{url:'/api/account/login'}};").some(d => d.code === 2322));
+});
+
+test('typed action creators check command tuples and socket callbacks', () => {
+    const source = "import {sendGameMessage,sendSocketMessage} from './ReduxActions/socket';";
+    assert.deepEqual(diagnostics('tsconfig.json', source + "sendGameMessage('drop','card','hand',null,null);sendSocketMessage('selectdeck','game','deck',true);"), []);
+    assert(diagnostics('tsconfig.json', source + "sendGameMessage('changeStat','control','three');").some(d => d.code === 2345));
+    assert(diagnostics('tsconfig.json', source + "sendSocketMessage('selectdeck','game',123);").some(d => d.code === 2345));
 });

@@ -94,6 +94,11 @@ test('late card catalogue formats short references and validates with the instal
     expect(formatted.decks[0].outfit).toBe(outfit);
     expect(formatted.decks[0].drawCards[0].card).toBe(dude);
     expect(formatted.decks[0].status).toMatchObject({ basicRules: false, drawCount: 1, noBannedCards: true });
+    const waiting = cards({ decks: [deck], cards: { outfit, dude }, restrictedList: [restricted] },
+        { type: 'RECEIVE_DECKS', response: { decks: [deck] } });
+    expect(waiting.decks[0].status).toEqual({});
+    const packsLast = cards(waiting, { type: 'RECEIVE_PACKS', response: { packs: [{ code: 'test', name: 'Test', available: '2020-01-01' }] } });
+    expect(packsLast.decks[0].status).toMatchObject({ drawCount: 1, noBannedCards: true });
 });
 
 test('clearing a timer cancels its callback and preserves explicit null state', () => {

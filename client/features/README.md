@@ -5,7 +5,8 @@ These Cucumber/Selenium files predate the client migration. They are not run by
 
 The local Playwright suite in `e2e/migration.spec.cjs` replaces the site-loading
 monitor and representative registration validation cases. It also covers invalid
-login, authenticated navigation/history and actual deck selection/game startup
+login/logout, authenticated navigation/history and actual deck selection/game startup,
+network reconnection and leaving a game
 against disposable local services. Its monitoring assertion uses the Doomtown
 title, replacing the unrelated Game of Thrones title in the old feature.
 

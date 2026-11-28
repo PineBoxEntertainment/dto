@@ -12,7 +12,8 @@ function games(state: GamesState = {}, action: AppAction): GamesState {
             return Object.assign({}, state, {
                 connecting: true,
                 connected: false,
-                gameHost: action.host
+                gameHost: action.host,
+                socket: action.socket
             });
         case 'GAME_SOCKET_CONNECT_FAILED':
             return Object.assign({}, state, {

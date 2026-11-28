@@ -68,6 +68,17 @@ test('login, navigation and browser history keep the session', async ({ page }) 
     await expect(page.locator('.deck-row').filter({ hasText: 'Browser test deck' })).toBeVisible();
 });
 
+test('logout clears stored credentials and reconnects an anonymous lobby', async ({ page }) => {
+    await login(page);
+    await page.getByRole('button', { name: 'client_e2e', exact: true }).click();
+    await page.getByRole('link', { name: 'Logout', exact: true }).click();
+    await expect(page.getByText('You were successfully logged out, redirecting you shortly.', { exact: true })).toBeVisible();
+    await expect(page.getByTitle('Lobby is connected', { exact: true })).toBeVisible();
+    expect(await page.evaluate(() => [localStorage.getItem('token'), localStorage.getItem('refreshToken')])).toEqual([null, null]);
+    await page.getByRole('link', { name: 'Play', exact: true }).click();
+    await expect(page.getByRole('button', { name: 'New Game', exact: true })).toBeDisabled();
+});
+
 test('deck selection starts a real game through lobby and game sockets', async ({ page }) => {
     const api = {};
     const packets = [];
@@ -122,4 +133,15 @@ test('deck selection starts a real game through lobby and game sockets', async (
     fs.mkdirSync(test.info().outputDir, { recursive: true });
     fs.writeFileSync(path.join(test.info().outputDir, 'wire-fixtures.json'), JSON.stringify(fixtures, null, 2));
     expect(checkWireFixtures(fixtures)).toHaveLength(8);
+
+    // Exercise Socket.IO's real Manager lifecycle with both owned connections.
+    await page.context().setOffline(true);
+    await expect(page.getByTitle('Game server is connected', { exact: true })).toHaveCount(0);
+    await page.context().setOffline(false);
+    await expect(page.getByTitle('Game server is connected', { exact: true })).toBeVisible();
+    await expect(page.getByTitle('Lobby is connected', { exact: true })).toBeVisible();
+    await expect(page.locator('.inset-pane .menu-pane')).toBeVisible();
+    await page.getByRole('link', { name: 'Leave Game', exact: true }).click();
+    await expect(page.getByRole('button', { name: 'New Game', exact: true })).toBeEnabled();
+    await expect(page.getByTitle('Game server is not needed at this time', { exact: true })).toBeVisible();
 });

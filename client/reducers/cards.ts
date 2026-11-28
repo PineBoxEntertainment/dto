@@ -66,9 +66,12 @@ export default function(state: CardsState = { decks: [] }, action: AppAction): C
             return newState;
         }
         case 'RECEIVE_PACKS':
-            return Object.assign({}, state, {
+            newState = Object.assign({}, state, {
                 packs: action.response.packs
             });
+            newState.decks = processDecks(newState.decks, newState);
+            newState.standaloneDecks = processDecks(newState.standaloneDecks, newState);
+            return newState;
         case 'RECEIVE_RESTRICTED_LIST':
             newState = Object.assign({}, state, {
                 restrictedList: action.response.restrictedList

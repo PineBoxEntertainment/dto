@@ -3,6 +3,8 @@ import type { ApiRequest, AppThunk } from './types';
 import type { Credentials } from '../contracts/api';
 import type { RefreshToken } from '../contracts/data';
 import { connectLobby, authenticateSocket } from './socket';
+import { closeClientSocket } from './transport';
+import { closeGameSocket } from './game';
 
 export function registerAccount(user: Credentials & { email: string; enableGravatar: boolean }): ApiRequest {
     return {
@@ -44,8 +46,8 @@ export function logoutAccount(tokenId: string): ApiRequest {
     };
 }
 
-export function logout(): AppThunk {
-    return (dispatch, getState) => {
+export function logout(): AppThunk<Promise<void>> {
+    return async (dispatch, getState) => {
         const state = getState();
 
         if(!state.auth.refreshToken) {
@@ -54,16 +56,12 @@ export function logout(): AppThunk {
 
         if(state.lobby.socket) {
             state.lobby.socket.closing = true;
-            state.lobby.socket.disconnect();
-
-            dispatch(connectLobby());
+            closeClientSocket(state.lobby.socket);
         }
 
-        if(state.games.socket) {
-            state.games.socket.disconnect();
-        }
-
-        return dispatch(logoutAccount(state.auth.refreshToken.id));
+        dispatch(closeGameSocket());
+        await dispatch(logoutAccount(state.auth.refreshToken.id));
+        dispatch(connectLobby());
     };
 }
 
@@ -128,11 +126,12 @@ export function verifyAuthentication(): ApiRequest {
     };
 }
 
-export function authenticate(): AppThunk {
-    return dispatch => {
-        dispatch(verifyAuthentication());
-
-        return dispatch(authenticateSocket());
+export function authenticate(): AppThunk<Promise<void>> {
+    return async (dispatch, getState) => {
+        await dispatch(verifyAuthentication());
+        if(getState().api.ACCOUNT_VERIFY_AUTH?.success) {
+            dispatch(authenticateSocket());
+        }
     };
 }
 
