@@ -1,6 +1,9 @@
 import type {AdjacencyEffect} from './types/cardText.js';
 
 class NullLocation<Card = unknown> {
+    get uuid(): string | undefined {
+        return undefined;
+    }
     adjacencyMap: Map<string, AdjacencyEffect[]>;
     occupants: string[];
     constructor() {

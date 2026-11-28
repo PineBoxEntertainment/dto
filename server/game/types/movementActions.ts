@@ -33,8 +33,8 @@ export interface PutIntoPlayOptions {
 }
 export interface ActionShootout {
     leaderPlayer: unknown;
-    shootoutLocation: {uuid: string};
-    isJob(): boolean;
+    shootoutLocation: {uuid?: string};
+    isJob(): boolean | undefined;
     isBreakinAndEnterin(card: MovementCard): boolean;
     addToPosse(card: MovementCard): unknown;
     removeFromPosse(card: MovementCard): unknown;

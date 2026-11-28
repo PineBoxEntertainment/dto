@@ -1,11 +1,11 @@
-import type {PhaseCard, PhasePlayer, PhaseGame, PhaseIdentifier} from '../types/phases.js';
+import type {PhaseCard, PhasePlayer, PhaseIdentifier, PhaseFrameGame, PhaseParticipant} from '../types/phases.js';
 import type {QueuedStep, PromptMethod, PromptId} from '../types/pipeline.js';
 import BaseStep = require('./basestep.js');
 import GamePipeline = require('../gamepipeline.js');
 import SimpleStep = require('./simplestep.js');
 
-class Phase<Card extends PhaseCard = PhaseCard, Player extends PhasePlayer<Card> = PhasePlayer<Card>,
-    Game extends PhaseGame<Card, Player> = PhaseGame<Card, Player>> extends BaseStep<Game, Player, Card> {
+class Phase<Card = PhaseCard, Player extends PhaseParticipant = PhasePlayer,
+    Game extends PhaseFrameGame<Player> = PhaseFrameGame<Player>> extends BaseStep<Game, Player, Card> {
     name: PhaseIdentifier;
     pipeline: GamePipeline<Player, Card>;
     constructor(game: Game, name: PhaseIdentifier) {

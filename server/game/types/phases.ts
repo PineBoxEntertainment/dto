@@ -5,6 +5,15 @@ import type {QueuedStep} from './pipeline.js';
 import type {RoundPromptCard, RoundPromptPlayer, RoundPromptGame} from './roundPrompts.js';
 
 export type PhaseIdentifier = PhaseName | 'setup';
+// The phase pipeline itself does not require setup, upkeep, or play-window capabilities.
+export interface PhaseParticipant {phase?: PhaseIdentifier | ''}
+export interface PhaseFrameGame<Player extends PhaseParticipant> {
+    currentPhase: string | undefined;
+    getPlayers(): Player[];
+    isPhaseSkipped(name: PhaseIdentifier): boolean;
+    raiseEvent(name: 'onPhaseStarted' | 'onPhaseEnded' | 'onAtEndOfPhase', properties: {phase: PhaseIdentifier}): unknown;
+    addAlert(type: string, format: string, ...args: unknown[]): unknown;
+}
 
 export interface PhaseCard extends RoundPromptCard, PlayWindowCard {
     options: {contains(name: string): unknown};

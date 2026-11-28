@@ -3,8 +3,8 @@ import type { SelectableCard, SelectorMode, CardMatchProperties } from './select
 import type { ChoosingPlayer, PromptSource, PromptButton, CardSelectionProperties } from './prompts.js';
 import type { LeavingCard, LeavingPlayer, LeavingOpponent } from './movementActions.js';
 import type { ActionProperties, ActionContext, CardLocation } from './gameActions.js';
-import type { ThenGame, ActionContract } from './actionComposition.js';
-import type { AbilityMessageSpec } from './abilities.js';
+import type { ActionContract } from './actionComposition.js';
+import type { AbilityMessageSpec, AbilityMessageOutputter } from './abilities.js';
 import type { EventNode } from './events.js';
 
 export type SearchCard = LeavingCard & SelectableCard & {controller: SearchPlayer; owner: SearchPlayer};
@@ -18,7 +18,9 @@ export interface SearchPlayer extends LeavingPlayer, Omit<ChoosingPlayer<SearchC
     shuffleDiscardToDrawDeck(suppressEvents?: boolean): unknown;
     searchDrawDeck(amount: number): SearchCard[];
 }
-export interface SearchGame extends ThenGame<SearchCard, SearchPlayer> {
+export interface SearchGame extends AbilityMessageOutputter {
+    getPlayers(): SearchPlayer[];
+    queueSimpleStep(handler: () => unknown): unknown;
     cardVisibility: {
         addRule(rule: VisibilityRule<VisibilityCard, VisibilityPlayer>): void;
         removeRule(rule: VisibilityRule<VisibilityCard, VisibilityPlayer>): void;

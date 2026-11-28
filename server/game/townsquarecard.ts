@@ -8,6 +8,7 @@ class TownsquareCard<Dude extends BoardDude = BoardDude, Game extends BoardGame<
     uuid: string;
     location: string;
     gamelocation: string;
+    declare shootoutStatus?: (typeof import('./Constants/ShootoutStatuses.js'))[keyof typeof import('./Constants/ShootoutStatuses.js')];
     declare gameLocationObject?: AdjacencyLocation | null;
     constructor(game: Game) {
         super();

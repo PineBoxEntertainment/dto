@@ -12,7 +12,7 @@ export interface PossePromptShootout {
     leaderPlayer: {id?: string | number; name?: string} | null | undefined;
     opposingPlayer: {id?: string | number; name?: string} | null | undefined;
     cancelled: boolean;
-    isJob(): boolean;
+    isJob(): boolean | undefined;
     isInShootout(card: DrawCard): boolean | undefined;
     getPosseByPlayer(player: Player): unknown;
     endShootout(): unknown;

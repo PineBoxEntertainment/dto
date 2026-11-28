@@ -635,8 +635,9 @@ class BaseCard extends CardState {
         return this.game.shootout && this.game.shootout.isInOpposingPosse(this);
     }
 
-    isLeader() {
-        return this.game.shootout && this.game.shootout.leader === this;
+    isLeader(): boolean | null | undefined {
+        const card: BaseCard = this;
+        return this.game.shootout && this.game.shootout.leader === card;
     }
 
     isMark() {

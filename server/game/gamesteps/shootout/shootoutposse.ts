@@ -18,8 +18,8 @@ class ShootoutPosse {
     studBonus: number;
     drawBonus: number;
     shooterBonus: number;
-    isLeading: boolean;
-    constructor(shootout: PosseShootout, player: PossePlayer, isLeading: boolean) {
+    isLeading: boolean | undefined;
+    constructor(shootout: PosseShootout, player: PossePlayer, isLeading?: boolean) {
         this.shootout = shootout;
         this.player = player;
         this.posse = [];
@@ -30,7 +30,7 @@ class ShootoutPosse {
         this.isLeading = isLeading;
     }
 
-    isInPosse(card: DrawCard) {
+    isInPosse(card: {uuid: string; getType(): string | undefined}) {
         if(card.getType() === 'dude') {
             return this.posse.includes(card.uuid);
         }
