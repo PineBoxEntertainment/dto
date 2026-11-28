@@ -4,7 +4,7 @@ export interface VisibilityCard {
     location?: string;
     facedown?: boolean;
     controller: MatchingController;
-    getType(): string;
+    getType(): string | undefined;
 }
 export interface VisibilityPlayer {
     drawHandRevealed?: boolean;
@@ -18,4 +18,4 @@ export interface VisibilityGame<Player> {
     getPlayers(): Player[];
     isSolo(): boolean;
 }
-export type VisibilityRule<Card, Player> = (card: Card, player: Player) => boolean | undefined;
+export type VisibilityRule<Card, Player> = (card: Card, player: Player) => boolean | null | undefined;

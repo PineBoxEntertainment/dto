@@ -2,7 +2,7 @@ import Matcher = require('./Matcher.js');
 import type { MatchableCard, MatchingContext, CardCondition, CardMatchProperties, CardPredicate } from './types/selectors.js';
 
 class CardMatcher {
-    static isMatch<Card extends MatchableCard, Context>(card: Card, properties: CardMatchProperties<Card, Context>): boolean {
+    static isMatch<Card extends MatchableCard, Context>(card: Card, properties: CardMatchProperties<Card, Context>): boolean | null | undefined {
         return (
             Matcher.containsValue(properties.type, card.getType()) &&
             Matcher.containsValue(properties.booted, card.booted) &&
@@ -51,7 +51,7 @@ class CardMatcher {
         };
     }
 
-    static attachmentControllerMatches<Card extends MatchableCard>(controllerProp: Card['controller'] | 'any' | 'current' | 'opponent', card: Card, context: MatchingContext | undefined): boolean {
+    static attachmentControllerMatches<Card extends MatchableCard>(controllerProp: Card['controller'] | 'any' | 'current' | 'opponent', card: Card, context: MatchingContext | undefined): boolean | null | undefined {
         switch(controllerProp) {
             case 'any':
                 return true;

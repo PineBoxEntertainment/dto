@@ -28,8 +28,8 @@ export interface DeckSearchContext<Card> extends SelectionState<Card> {
     selectedCards: Card[];
 }
 export interface DeckSearchingPlayer<Card> {
-    searchDrawDeck(condition: (card: Card) => boolean): Card[];
-    searchDrawDeck(count: number, condition?: (card: Card) => boolean): Card[];
+    searchDrawDeck(condition: (card: Card) => boolean | null | undefined): Card[];
+    searchDrawDeck(count: number, condition?: (card: Card) => boolean | null | undefined): Card[];
     shuffleDrawDeck(): unknown;
 }
 export interface DeckSearchingGame<Card extends SelectableCard, Player> {

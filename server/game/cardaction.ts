@@ -106,7 +106,7 @@ class CardAction<Card extends SelectableCard = ActionCard,
             if(this.card.getType() === 'goods' && this.card.parent && this.card.parent.getType() === 'outfit') {
                 return true;
             }
-            if(CardTypesForShootout.includes(this.card.getType())) {
+            if(CardTypesForShootout.some(type => type === this.card.getType())) {
                 return this.game.shootout.isInShootout(this.card);
             }
         }        

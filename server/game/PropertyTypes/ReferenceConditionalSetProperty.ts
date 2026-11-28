@@ -1,13 +1,13 @@
 interface Source { uuid?: string }
-interface Reference<Context> { source: string | undefined; condition: ((context: Context) => unknown) | null }
-class ReferenceConditionalSetProperty<Context = unknown> {
-    references: Map<string, Reference<Context>[]>;
+interface Reference<Context, Result> { source: string | undefined; condition: ((context: Context) => Result | boolean) | null }
+class ReferenceConditionalSetProperty<Context = unknown, Result = unknown> {
+    references: Map<string, Reference<Context, Result>[]>;
 
     constructor() {
-        this.references = new Map<string, Reference<Context>[]>();
+        this.references = new Map<string, Reference<Context, Result>[]>();
     }
 
-    add(key: string, source?: Source | null, condition: ((context: Context) => unknown) | null = () => true) {
+    add(key: string, source?: Source | null, condition: ((context: Context) => Result | boolean) | null = () => true) {
         let lowerCaseKey = key.toLowerCase();
         let currentRefArray = this.references.get(lowerCaseKey) || [];
         currentRefArray.unshift({ source: (source ? source.uuid : ''), condition });
@@ -27,13 +27,13 @@ class ReferenceConditionalSetProperty<Context = unknown> {
         }
     }
 
-    contains(key: string, conditionContext: Context) {
+    contains(key: string, conditionContext?: Context) {
         let lowerCaseValue = key.toLowerCase();
         let currentRefArray = this.references.get(lowerCaseValue);
         if(!currentRefArray || currentRefArray.length === 0) {
             return false;
         }
-        return !currentRefArray[0].condition || currentRefArray[0].condition(conditionContext);
+        return !currentRefArray[0].condition || currentRefArray[0].condition(conditionContext as Context);
     }
 
     getReferenceArray(key: string) {
@@ -58,7 +58,7 @@ class ReferenceConditionalSetProperty<Context = unknown> {
     }
 
     clone() {
-        let clonedSet = new ReferenceConditionalSetProperty<Context>();
+        let clonedSet = new ReferenceConditionalSetProperty<Context, Result>();
         clonedSet.references = new Map(this.references);
         return clonedSet;
     }

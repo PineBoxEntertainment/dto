@@ -12,6 +12,7 @@ export interface EffectSource extends EffectTarget {
     uuid: string;
 }
 export interface EffectTarget {
+    uuid?: string;
     getGameElementType(): 'card' | 'player' | 'game' | 'shootout';
     location?: string;
     controller?: EffectController;
@@ -72,6 +73,7 @@ export interface ManagedEffect {
     reapply(targets: EffectTarget[]): void;
     cancel(): void;
     setActive(active: boolean, targets: EffectTarget[]): void;
+    gameAction: string | ((target: never, context: never) => string);
     effect: {title?: string};
     getSummary(): unknown;
     removeTarget(target: EffectTarget): void;

@@ -65,13 +65,13 @@ class BaseCardSelector<Card extends SelectableCard = SelectableCard, Context ext
      * @param {Array} selectedCards
      * @returns {boolean}
      */
-    canTarget(card: Card, context: Context, selectedCards?: Card[]): boolean {
+    canTarget(card: Card, context: Context, selectedCards?: Card[]): boolean | null | undefined {
         if(context) {
             context.selectedCards = selectedCards || [];
         }
 
         return (
-            this.cardType.includes(card.getType()) &&
+            this.cardType.some(type => type === card.getType()) &&
             this.cardCondition(card, context) &&
             this.isAllowedForGameAction(card, context)
         );
@@ -216,7 +216,7 @@ class BaseCardSelector<Card extends SelectableCard = SelectableCard, Context ext
      * @param {BaseCard} card
      * @returns {boolean}
      */
-    checkForSingleController(selectedCards: Card[] | undefined, card: Card): boolean {
+    checkForSingleController(selectedCards: Card[] | undefined, card: Card): boolean | null | undefined {
         if(!this.singleController || !selectedCards || selectedCards.length === 0) {
             return true;
         }

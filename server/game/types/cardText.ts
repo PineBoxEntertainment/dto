@@ -10,7 +10,7 @@ export interface TextDefinitionCard<Properties, Action> {
 }
 export interface NullController {
     id: string | number;
-    equals(other: unknown): unknown;
+    equals(other: unknown): boolean | null | undefined;
 }
 export interface AdjacencyEffect {
     source: unknown;

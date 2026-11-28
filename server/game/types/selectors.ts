@@ -2,9 +2,9 @@ import type { CardType } from '../../types/cards.js';
 
 // Capabilities used by matching/selection, not declarations of the whole engine.
 export type MatchValue<Value> = Value | Value[] | undefined;
-export interface MatchingController { equals(other: unknown): boolean }
+export interface MatchingController { equals(other: unknown): boolean | null | undefined }
 export interface MatchableCard {
-    getType(): string;
+    getType(): string | undefined;
     booted?: boolean;
     location?: string;
     title?: string;
@@ -15,13 +15,13 @@ export interface MatchableCard {
     game: { shootout?: unknown };
     hasKeyword(keyword: string): boolean;
     isUnique(): boolean;
-    isInLeaderPosse(): boolean;
-    isInOpposingPosse(): boolean;
-    isParticipating(): boolean;
+    isInLeaderPosse(): boolean | null | undefined;
+    isInOpposingPosse(): boolean | null | undefined;
+    isParticipating(): boolean | null | undefined;
     isWanted(): boolean;
 }
 export interface MatchingContext { player?: unknown }
-export type CardPredicate<Card, Context> = (card: Card, context: Context) => boolean;
+export type CardPredicate<Card, Context> = (card: Card, context: Context) => boolean | null | undefined;
 export interface CardMatchProperties<Card extends MatchableCard, Context> {
     type?: MatchValue<string>;
     booted?: MatchValue<boolean>;

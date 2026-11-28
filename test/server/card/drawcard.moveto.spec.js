@@ -6,7 +6,7 @@ describe('DrawCard', function () {
         this.testCard = { code: '111', title: 'test 1' };
         this.gameSpy = jasmine.createSpyObj('game', ['raiseEvent']);
         this.card = new DrawCard({ game: this.gameSpy }, this.testCard);
-        spyOn(this.card.events, 'register');
+        spyOn(this.card.events, 'registerRuntime');
         spyOn(this.card.events, 'unregisterAll');
     });
 
@@ -95,7 +95,7 @@ describe('DrawCard', function () {
                     });
 
                     it('should not register events', function() {
-                        expect(this.card.events.register).not.toHaveBeenCalled();
+                        expect(this.card.events.registerRuntime).not.toHaveBeenCalled();
                     });
 
                     it('should not unregister events', function() {
@@ -109,7 +109,7 @@ describe('DrawCard', function () {
                     });
 
                     it('should register events', function() {
-                        expect(this.card.events.register).toHaveBeenCalledWith(['foo', 'bar']);
+                        expect(this.card.events.registerRuntime).toHaveBeenCalledWith(['foo', 'bar']);
                     });
 
                     it('should not unregister events', function() {
@@ -129,7 +129,7 @@ describe('DrawCard', function () {
                     });
 
                     it('should not register events', function() {
-                        expect(this.card.events.register).not.toHaveBeenCalled();
+                        expect(this.card.events.registerRuntime).not.toHaveBeenCalled();
                     });
 
                     it('should not unregister events', function() {
@@ -143,7 +143,7 @@ describe('DrawCard', function () {
                     });
 
                     it('should not register events', function() {
-                        expect(this.card.events.register).not.toHaveBeenCalled();
+                        expect(this.card.events.registerRuntime).not.toHaveBeenCalled();
                     });
 
                     it('should unregister events', function() {

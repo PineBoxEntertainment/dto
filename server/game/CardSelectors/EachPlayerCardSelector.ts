@@ -9,7 +9,7 @@ class EachPlayerCardSelector<Card extends SelectableCard = SelectableCard, Conte
         this.numCardsPerPlayer = properties.numCards;
     }
 
-    canTarget(card: Card, context: Context, selectedCards?: Card[]): boolean {
+    canTarget(card: Card, context: Context, selectedCards?: Card[]): boolean | null | undefined {
         return super.canTarget(card, context, selectedCards || []) && !this.isPlayerSatisfied(card, selectedCards || []);
     }
 

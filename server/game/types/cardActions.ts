@@ -11,7 +11,7 @@ import type BaseAbility = require('../baseability.js');
 export interface ActionCard extends SelectableCard {
     location: string;
     controller: MatchingController & {canPlayCheatinResolution(): boolean};
-    parent?: {getType(): string} | null;
+    parent?: {getType(): string | undefined} | null;
     isAnyBlank(): boolean;
     isTotem(): boolean;
     getGameLocation(): unknown;

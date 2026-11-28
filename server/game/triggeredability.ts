@@ -21,7 +21,7 @@ class TriggeredAbility<Card extends SelectableCard = ReactionCard,
     game: Game;
     card: Source;
     when: Record<string, ((event: Event) => boolean) | undefined> | undefined;
-    playerFunc: (player: Player) => boolean;
+    playerFunc: (player: Player) => boolean | null | undefined;
     eventType: TriggeredAbilityType;
     location: string[];
     declare events?: {name: string; handler: (event: Event) => void}[] | null;
@@ -62,7 +62,7 @@ class TriggeredAbility<Card extends SelectableCard = ReactionCard,
             action: 'hand'
         };
 
-        let defaultedLocation = location || DefaultLocationForType[card.getType()] || ['play area'];
+        let defaultedLocation = location || (card.getType() === 'action' ? DefaultLocationForType.action : undefined) || ['play area'];
 
         if(!Array.isArray(defaultedLocation)) {
             return [defaultedLocation];

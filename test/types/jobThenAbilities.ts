@@ -10,7 +10,7 @@ interface Event {resolved: boolean; value: number}
 export function checkJobs(game: Game, player: Player, card: Card, parent: Parent, event: Event): void {
     const job = new JobAction<Card, Player, Game>(game, card, {
         onSuccess: (result, context) => context?.source.code === result.mark.code,
-        leaderCondition: leader => leader.canLeadJob(player)
+        leaderCondition: leader => !!leader.canLeadJob?.(player)
     });
     const context = job.createContext(player);
     context.costs.bootLeader = card;

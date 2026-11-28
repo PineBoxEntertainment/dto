@@ -24,7 +24,7 @@ type Action = CardAction<CardTarget, Player, Game, string, PhysicalSource>;
 type Reaction = TriggeredAbility<CardTarget, Player, AbilityTriggerEvent, Game, string, PhysicalSource>;
 type ActionProperties = CardActionProperties<CardTarget, Player, Game, string, PhysicalSource>;
 type ReactProperties = ReactionProperties<CardTarget, Player, Game, AbilityTriggerEvent, string, PhysicalSource>;
-type LastingProperties = Omit<EffectProperties<EffectTarget, BaseCard, Game>, 'duration'> & {duration?: EffectProperties['duration']};
+type LastingProperties = Omit<EffectProperties<EffectTarget, BaseCard, Game>, 'duration'> & {duration?: EffectProperties['duration']; recalculateWhen?: string[]};
 type EffectFactory = (ability: typeof AbilityDsl) => LastingProperties;
 type Ability = {playTypePlayed(): AbilityPlayType | undefined};
 type MethodName<Context> = {[Name in keyof Context]: Context[Name] extends (...args: never[]) => unknown ? Name : never}[keyof Context] & string;
@@ -150,7 +150,7 @@ class BaseCard extends CardState {
      *
      * @param {import('./spelljobaction').SpellJobActionAbilityProperties} properties
      */ 
-    spellJobAction(this: PhysicalSource, properties: ConstructorParameters<typeof SpellJobAction<CardTarget, Player, Game, string, PhysicalSource>>[2]) {
+    spellJobAction(this: PhysicalSource, properties: SpellJobAction.Properties<CardTarget, Player, Game, string, PhysicalSource>) {
         properties.printed = properties.printed || properties.printed === false ? properties.printed : true;
         properties.triggeringPlayer = properties.triggeringPlayer || (this.hasKeyword('totem') ? 'any' : undefined);
         var spell = new SpellJobAction(this.game, this, properties);
@@ -219,7 +219,7 @@ class BaseCard extends CardState {
      * Defines a special play action that can occur when the card is outside the
      * play area.
      */
-    playAction(this: PhysicalSource, properties: ConstructorParameters<typeof CustomPlayAction<CardTarget, Player, Game, string, PhysicalSource>>[2]) {
+    playAction(this: PhysicalSource, properties: Omit<ActionProperties, 'condition'> & {condition?: (context: Parameters<Action['executeHandler']>[0]) => boolean}) {
         this.abilities.playActions.push(new CustomPlayAction(this.game, this, properties));
     }
 

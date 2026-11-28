@@ -13,12 +13,16 @@ class EventRegistrar<Context extends object> {
     constructor(public game: RegistrarEmitter, public context: Context) {}
 
     register(events: (MethodName<Context> | Record<string, MethodName<Context>>)[]): void {
+        this.registerRuntime(events);
+    }
+
+    registerRuntime(events: (string | Record<string, string>)[]): void {
         for(let event of events) {
             if(typeof event === 'string') {
-                this.registerEvent(event);
+                this.bindEvent(event);
             } else {
                 for(let [eventName, methodName] of Object.entries(event)) {
-                    this.registerEvent(eventName, methodName);
+                    this.bindEvent(eventName, methodName);
                 }
             }
         }
@@ -27,6 +31,10 @@ class EventRegistrar<Context extends object> {
     registerEvent(eventName: MethodName<Context>): void;
     registerEvent(eventName: string, methodName: MethodName<Context>): void;
     registerEvent(eventName: string, methodName?: MethodName<Context>): void {
+        this.bindEvent(eventName, methodName);
+    }
+
+    private bindEvent(eventName: string, methodName?: string): void {
         const method: unknown = Reflect.get(this.context, methodName || eventName);
         if(typeof method !== 'function') {
             throw new Error(`Cannot bind event handler for ${eventName}`);

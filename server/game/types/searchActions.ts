@@ -19,8 +19,8 @@ export interface SearchPlayer extends LeavingPlayer, Omit<ChoosingPlayer<SearchC
 }
 export interface SearchGame extends ThenGame<SearchCard, SearchPlayer> {
     cardVisibility: {
-        addRule(rule: (card: SearchCard, viewer: unknown) => boolean): void;
-        removeRule(rule: (card: SearchCard, viewer: unknown) => boolean): void;
+        addRule(rule: (card: SearchCard, viewer: unknown) => boolean | null | undefined): void;
+        removeRule(rule: (card: SearchCard, viewer: unknown) => boolean | null | undefined): void;
     };
     getArrayAsText(values: CardLocation | CardLocation[]): string;
     isCardVisible(card: SearchCard, player: SearchPlayer): boolean;

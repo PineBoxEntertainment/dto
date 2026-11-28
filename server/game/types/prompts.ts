@@ -155,7 +155,7 @@ export interface CardSelectionPlayer<Card> extends PromptPlayer<Card> {
     setSelectableCards(cards: Card[]): void;
     clearSelectableCards(): void;
 }
-export type SelectionVisibilityRule<Card> = (card: Card, viewer: unknown) => boolean;
+export type SelectionVisibilityRule<Card> = (card: Card, viewer: unknown) => boolean | null | undefined;
 export interface CardSelectionGame<Card, Player> extends UiPromptGame<Player> {
     allCards: Card[];
     getNumberOfPlayers(): number;

@@ -14,7 +14,7 @@ export type TriggerConditions<Event extends AbilityTriggerEvent> = Partial<Recor
 export interface ReactionCard<Player = unknown> extends SelectableCard {
     location: string;
     controller: MatchingController & {availableGrifterActions: number};
-    canUseControllerAbilities(player: Player): boolean;
+    canUseControllerAbilities(player: Player): boolean | null | undefined;
     isAnyBlank(): boolean;
 }
 export interface TraitReactionCard<Player = unknown> extends ReactionCard<Player> {isTraitBlank(): boolean}

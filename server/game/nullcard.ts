@@ -152,7 +152,7 @@ class NullCard {
         return false;
     }
 
-    canAttach(..._args: unknown[]) {
+    canAttach(..._args: unknown[]): boolean | null | undefined {
         return false;
     }
 

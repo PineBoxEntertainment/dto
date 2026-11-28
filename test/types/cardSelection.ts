@@ -25,7 +25,7 @@ export function verifyCardSelection(context: Context): void {
         parent: context.source,
         condition: (card, ctx) => card.code === ctx.source.code && ctx.round > 0
     });
-    const matched: boolean = matcher(context.source, context);
+    const matched: boolean | null | undefined = matcher(context.source, context);
     const selector = CardSelector.for<Card, Context>({
         mode: 'single',
         cardCondition: (card, ctx) => card.stat >= ctx.source.stat,
