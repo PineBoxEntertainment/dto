@@ -6,7 +6,9 @@ const { checkSource } = require('./check-source.mts');
 
 const root = path.resolve(__dirname, '..');
 test('source policy rejects unchecked files, exclusions, suppressions and broad declarations', () => {
-    const fixture = fs.mkdtempSync(path.join(root, 'out', 'source-policy-'));
+    const output = path.join(root, 'out');
+    fs.mkdirSync(output, { recursive: true });
+    const fixture = fs.mkdtempSync(path.join(output, 'source-policy-'));
     const config = { compilerOptions: { strict: true, allowJs: false, skipLibCheck: false }, include: ['**/*.ts', '**/*.tsx'] };
     const save = (file, value) => fs.writeFileSync(path.join(fixture, file), value);
     save('tsconfig.json', JSON.stringify(config));

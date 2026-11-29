@@ -5,7 +5,9 @@ const path = require('node:path');
 const verify = require('./verify-release.cjs');
 
 test('production verification rejects incomplete, instrumented and mismatched artifacts', () => {
-    const root = fs.mkdtempSync(path.resolve(__dirname, '../out/release-check-'));
+    const output = path.resolve(__dirname, '../out');
+    fs.mkdirSync(output, { recursive: true });
+    const root = fs.mkdtempSync(path.join(output, 'release-check-'));
     const save = (file, data) => fs.writeFileSync(path.join(root, file), data);
     const metadata = JSON.stringify({ releaseDate: '2026-10-20', build: '1.2.3' });
     const html = '<script src=/bundle.js></script><link href=/bundle.css rel=stylesheet>';
