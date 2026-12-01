@@ -38,7 +38,7 @@ export interface GameSummary {
     gameTimeLimit?: number | string;
 }
 
-export interface CardMenuButton extends CardMenuItem {text?: string | number; disabled?: boolean; menuIcon?: string}
+export interface CardMenuButton extends CardMenuItem {text?: string | number; disabled?: boolean; menuIcon?: string | null}
 
 export interface CardSelection {
     selected?: boolean;

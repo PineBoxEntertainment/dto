@@ -8,6 +8,14 @@ interface Fixture {
 }
 import Game = require('../../../server/game/game.js');
 import Player = require('../../../server/game/player.js');
+import HandResult = require('../../../server/game/handresult.js');
+
+function lowballRank(values: (number | null)[]) {
+    return new HandResult(values.map((value, index) => ({
+        value, suit: index % 2 ? 'Hearts' : 'Spades', uuid: String(index), code: 'fixture',
+        getType: () => value === null ? 'joker' : 'dude'
+    })), true).getHandRank();
+}
 
 describe('Game', function(this: Fixture) {
     beforeEach(function(this: Fixture) {
@@ -18,6 +26,21 @@ describe('Game', function(this: Fixture) {
     });
 
     describe('resolveTiebreaker()', function(this: Fixture) {
+        for(const [name, first, second] of [
+            ['two-pair kickers', [10, 10, 6, 6, 3], [10, 10, 6, 6, null]],
+            ['high-card tiebreakers', [13, 9, 7, 5, 1], [13, 9, 7, 5, null]]
+        ] as const) {
+            it(`compares ${name} with a lowball joker in either player order`, function(this: Fixture) {
+                this.player1.getHandRank.and.returnValue(lowballRank([...first]));
+                this.player2.getHandRank.and.returnValue(lowballRank([...second]));
+                for(const lowball of [true, false]) {
+                    const expected = {winner: lowball ? this.player2 : this.player1,
+                        loser: lowball ? this.player1 : this.player2, decision: 'tiebreaker'} as const;
+                    expect(this.game.resolveTiebreaker(this.player1, this.player2, lowball)).toEqual(expected);
+                    expect(this.game.resolveTiebreaker(this.player2, this.player1, lowball)).toEqual(expected);
+                }
+            });
+        }
         describe('when both players have same rank modifiers (sign)', function(this: Fixture) {
             it('should be exact tie if both rank modifiers are negative', function(this: Fixture) {
                 this.player1.rankModifier = -1;

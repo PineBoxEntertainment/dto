@@ -47,6 +47,9 @@ test('socket commands preserve argument pairing and hidden cards exclude identit
     assert(diagnostics('tsconfig.json', socket + "socket.emit('game', 'changeStat', 'ghostrock', 'one');").length > 0);
     assert(diagnostics('tsconfig.json', socket + "socket.emit('startgame', 1);").length > 0);
     assert(diagnostics('tsconfig.json', "import type {HiddenCard} from './contracts/game'; const card: HiddenCard = {uuid:'x',tokens:{},facedown:true,code:'private'};").length > 0);
+    const menu = "import type {CardMenuButton} from './contracts/game'; const menu: CardMenuButton = ";
+    assert.deepEqual(diagnostics('tsconfig.json', menu + "{text:'Use ability',method:'useAbility',disabled:true,menuIcon:null};"), []);
+    assert(diagnostics('tsconfig.json', menu + '{menuIcon:false};').some(d => d.code === 2322));
 });
 
 test('captured-wire compiler checks reject malformed handoffs and card responses', () => {

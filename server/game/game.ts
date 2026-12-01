@@ -820,19 +820,27 @@ class Game extends EventEmitter {
         if(!firstRank.tiebreaker || !secondRank.tiebreaker) {
             return { decision: 'exact tie' };
         }
-        for(let i = 0; i < firstRank.tiebreaker.length; i++) {
-            if(Number(firstRank.tiebreaker![i]) > Number(secondRank.tiebreaker![i])) {
+        for(let i = 0; i < Math.max(firstRank.tiebreaker.length, secondRank.tiebreaker.length); i++) {
+            const firstValue = Number(firstRank.tiebreaker[i] ?? 0);
+            const secondValue = Number(secondRank.tiebreaker[i] ?? 0);
+            if(firstValue > secondValue) {
                 return isForLowball ? { winner: player2, loser: player1, decision: 'tiebreaker' } : { winner: player1, loser: player2, decision: 'tiebreaker' };
             }
-            if(Number(firstRank.tiebreaker![i]) < Number(secondRank.tiebreaker![i])) {
+            if(firstValue < secondValue) {
                 return isForLowball ? { winner: player1, loser: player2, decision: 'tiebreaker' } : { winner: player2, loser: player1, decision: 'tiebreaker' };
             }
         }
-        for(let i = 0; i < (firstRank.tiebreakerHighCards || []).length; i++) {
-            if(Number(firstRank.tiebreakerHighCards![i].value) > Number(secondRank.tiebreakerHighCards![i].value)) {
+        const firstHighCards = firstRank.tiebreakerHighCards || [];
+        const secondHighCards = secondRank.tiebreakerHighCards || [];
+        // Lowball jokers have a printed null value and are omitted from the
+        // evaluator's kicker arrays. Compare that missing value as zero in either order.
+        for(let i = 0; i < Math.max(firstHighCards.length, secondHighCards.length); i++) {
+            const firstValue = Number(firstHighCards[i]?.value ?? 0);
+            const secondValue = Number(secondHighCards[i]?.value ?? 0);
+            if(firstValue > secondValue) {
                 return isForLowball ? { winner: player2, loser: player1, decision: 'tiebreaker' } : { winner: player1, loser: player2, decision: 'tiebreaker' };
             }
-            if(Number(firstRank.tiebreakerHighCards![i].value) < Number(secondRank.tiebreakerHighCards![i].value)) {
+            if(firstValue < secondValue) {
                 return isForLowball ? { winner: player1, loser: player2, decision: 'tiebreaker' } : { winner: player2, loser: player1, decision: 'tiebreaker' };
             }
         }
