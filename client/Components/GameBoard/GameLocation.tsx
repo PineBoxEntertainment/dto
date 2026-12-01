@@ -1,13 +1,14 @@
-import type { CardView } from '../../contracts/game';
+import type { CardView, TownSquareState } from '../../contracts/game';
 import type { CardCallbacks, BoardPlayer, SendGameMessage } from './types';
 import { connect } from '../../ReduxActions/connect';
-export interface LocationProps extends CardCallbacks {location: CardView | {uuid?: string; name?: string; code?: never; facedown?: boolean; type_code?: never}; className?: string; source?: string; side?: string; style?: React.CSSProperties; thisPlayer?: BoardPlayer; otherPlayer?: BoardPlayer; isOutOfTown?: boolean; hasLeftDeed?: boolean; hasRightDeed?: boolean; order?: number | null; setTownsquareComponent?: (component: GameLocation | null) => void; onClick?: (card: CardView) => void; cardLocation?: string}
+export interface LocationProps extends CardCallbacks {location: CardView | TownSquareState | {uuid?: string; name?: string; code?: never; facedown?: boolean; type_code?: never}; className?: string; source?: string; side?: string; style?: React.CSSProperties; thisPlayer?: BoardPlayer; otherPlayer?: BoardPlayer; spectating?: boolean; isOutOfTown?: boolean; hasLeftDeed?: boolean; hasRightDeed?: boolean; order?: number | null; setTownsquareComponent?: (component: GameLocation | null) => void; onClick?: (card: CardView) => void; cardLocation?: string}
 type Props = LocationProps & {sendGameMessage: SendGameMessage};
 interface State {width: string | number}
 import React from 'react';
 
 import Card from './Card';
 import Droppable from './Droppable';
+import TownSquareStatus from './TownSquareStatus';
 
 import * as actions from '../../actions';
 
@@ -107,6 +108,15 @@ export class GameLocation extends React.Component<Props, State> {
     }
 
     getLocation(isCard: boolean) {
+        if('controllable' in this.props.location) {
+            const square = this.props.location;
+            return <div className='townsquare-content'>
+                <TownSquareStatus square={ square } />
+                { square.attachments.length > 0 && <div className='townsquare-attachments' aria-label='Town Square attachments'>
+                    { square.attachments.map(card => this.getCardLocation(card)) }
+                </div> }
+            </div>;
+        }
         let locationClass = 'location';
         const imageClass = 'location-image';
         let frameClass = 'location-frame';
@@ -137,13 +147,19 @@ export class GameLocation extends React.Component<Props, State> {
 
         if(this.props.className === 'townsquare') {
             className = 'townsquare-wrapper';
+            const square = this.props.location;
+            if('controllable' in square && square.controller) {
+                const relation = this.props.spectating ? 'neutral' : square.controller.id === this.props.thisPlayer?.id ? 'friendly' : 'opposing';
+                className += ` townsquare-controlled-${relation}`;
+            }
         } else {
             className = 'location-wrapper';
         }
         const style: React.CSSProperties = {...this.props.style};
         style.width = this.state.width;
         const cardRegEx = /\d{5}/;
-        const isCard = cardRegEx.test(this.props.location.code || '') || !!this.props.location.facedown;
+        const isCard = 'code' in this.props.location && cardRegEx.test(this.props.location.code || '') ||
+            'facedown' in this.props.location && !!this.props.location.facedown;
         const showBgTexture = this.props.thisPlayer && this.props.thisPlayer.showBgTexture;
         if(!showBgTexture) {
             style.backgroundColor = 'rgba(0, 0, 0, 0.3)';

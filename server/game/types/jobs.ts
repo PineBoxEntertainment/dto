@@ -4,7 +4,6 @@ import type {RedirectTargetEvent} from './abilityDefinitions.js';
 
 export interface JobCandidate<Player> extends SelectableCard {canLeadJob?(player: Player): boolean}
 export interface JobCard<Player> extends ActionCard {
-    parent?: JobCard<Player> | null;
     canLeadJob?(player: Player): boolean;
 }
 export interface JobResult<Card> {cancelled?: boolean; mark: Card; leader: import('../dudecard.js'); jobUnopposed?: boolean | null}

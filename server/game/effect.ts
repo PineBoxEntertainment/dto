@@ -58,6 +58,7 @@ class Effect<Target extends EffectTarget = EffectTarget, Source extends EffectSo
     isConditional: boolean;
     isStateDependent: boolean | undefined;
     appliedInitialTargets: boolean;
+    includeTownSquare: boolean;
     constructor(game: Game, source: Source, properties: EffectProperties<Target, Source, Game>) {
         this.game = game;
         this.source = source;
@@ -87,6 +88,7 @@ class Effect<Target extends EffectTarget = EffectTarget, Source extends EffectSo
         this.isConditional = !!properties.condition || this.targetType === 'player' && typeof(properties.match) === 'function';
         this.isStateDependent = this.isConditional || this.effect.isStateDependent;
         this.appliedInitialTargets = false;
+        this.includeTownSquare = !!properties.includeTownSquare;
     }
 
     static flattenProperties<Target extends EffectTarget, Source extends EffectSource, Game>(properties: EffectProperties<Target, Source, Game>) {
@@ -170,6 +172,9 @@ class Effect<Target extends EffectTarget = EffectTarget, Source extends EffectSo
     }
 
     isValidTarget(target: Target) {
+        if(target.uuid === 'townsquare' && !this.includeTownSquare) {
+            return false;
+        }
         if(this.targetType === 'card' && target.getGameElementType() === 'card') {
             if(!this.targetLocation.includes('any') && (target.location === undefined || !this.targetLocation.includes(target.location))) {
                 return false;

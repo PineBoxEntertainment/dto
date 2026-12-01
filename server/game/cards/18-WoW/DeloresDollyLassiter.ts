@@ -1,25 +1,26 @@
-import { requireCard } from '../../types/cardScripts.js';
+import { requireAbility, requireCard } from '../../types/cardScripts.js';
 import type AbilityDsl = require('../../abilitydsl.js');
-import DudeCard = require('../../dudecard.js');
 import GameActions = require('../../GameActions/index.js');
-
+import DudeCard = require('../../dudecard.js');
 class DeloresDollyLassiter extends DudeCard {
     static code = '26007';
     setupCardAbilities(ability: typeof AbilityDsl) {
         this.action({
-            title: 'Delores "Dolly" Lassiter',
-            playType: 'noon',
-            cost: ability.costs.payGhostRock(1),
-            condition: () => this.location === 'play area' && this.locationCard?.getType() === 'deed' && requireCard(this.locationCard).booted,
-            message: context =>
-                this.game.addMessage('{0} uses {1}, unbooting {2} and allowing its abilities to be used again.',
-                    context.player, this, this.locationCard),
+            title: 'Noon: Refresh this deed', playType: 'noon', cost: ability.costs.payGhostRock(1), condition: () => this.isAtDeed(),
             handler: context => {
-                this.game.resolveGameAction(GameActions.unbootCard({ card: requireCard(this.locationCard) }), context);
-                requireCard(this.locationCard).resetAbilities();
+                const deed = requireCard(this.locationCard);
+                this.game.resolveGameAction(GameActions.unbootCard({ card: deed }), context);
+                const usages = [...deed.abilities.actions, ...deed.abilities.reactions].map(action => action.usage).filter(usage => usage.limit > 0);
+                this.untilEndOfRound(requireAbility(context), () => ({ match: deed, effect: {
+                    apply: () => {
+                        usages.forEach(usage => usage.limit++);
+                    },
+                    unapply: () => {
+                        usages.forEach(usage => usage.limit--);
+                    }
+                } }));
             }
         });
     }
 }
-
 export = DeloresDollyLassiter;

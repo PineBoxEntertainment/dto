@@ -28,6 +28,26 @@ module.exports = async function seed(serverRoot, uri, password) {
         const personalDeck = { ...standalone[0] };
         delete personalDeck.standaloneDeckId;
         await db.collection('decks').insertMany(['client_e2e', 'probe_e2e'].map(username => ({ ...personalDeck, username, name: 'Browser test deck', lastUpdated: new Date() })));
+        const cards = source.getCards();
+        const byCode = code => {
+            const card = cards.find(card => card.code === code);
+            if(!card) {
+                throw new Error(`Missing browser fixture card ${code}`);
+            }
+            return card;
+        };
+        const filler = personalDeck.drawCards.filter(entry => !['26023', '09022', '09033'].includes(entry.card.code))
+            .map(entry => ({ ...entry, starting: 0 }));
+        let toRemove = filler.reduce((sum, entry) => sum + entry.count, 0) - 46;
+        for(const entry of [...filler].reverse()) {
+            const removed = Math.min(Math.max(toRemove, 0), entry.count);
+            entry.count -= removed; toRemove -= removed;
+        }
+        const harryDeck = { outfit: cards.find(card => card.title === 'The Sloane Gang' && card.type_code === 'outfit'),
+            drawCards: [...filler.filter(entry => entry.count > 0), { card: byCode('26023'), count: 1, starting: 1 },
+                { card: byCode('09022'), count: 1, starting: 1 }, { card: byCode('09033'), count: 4, starting: 0 }] };
+        await db.collection('decks').insertMany(['client_e2e', 'probe_e2e'].map(username => ({ ...harryDeck, username,
+            name: 'Harry control test deck', lastUpdated: new Date() })));
     } finally {
         await connection.close();
     }

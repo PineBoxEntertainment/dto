@@ -1,39 +1,15 @@
-import { requireCard, requireContext, requireDude } from '../../types/cardScripts.js';
+import { requireDude } from '../../types/cardScripts.js';
 import type AbilityDsl = require('../../abilitydsl.js');
-import SpellCard = require('../../spellcard.js');
 import GameActions = require('../../GameActions/index.js');
-
+import SpellCard = require('../../spellcard.js');
 class ClearOut extends SpellCard {
     static code = '26045';
-
     setupCardAbilities(ability: typeof AbilityDsl) {
-        this.spellAction({
-            title: 'Clear Out!',
-            playType: 'noon',
-            cost: ability.costs.bootSelf(),
-            target: {
-                activePromptTitle: 'Select a dude to clear out!',
-                waitingPromptTitle: 'Waiting for opponent to select a dude',
-                cardCondition: {
-                    controller: 'opponent',
-                    condition: card => card.gamelocation === this.gamelocation
-                },
-                cardType: 'dude'
-            },
-            difficulty: context => (requireDude(context.target).getGrit(context) ?? 0),
-            onSuccess: context => {
-                this.game.resolveGameAction(GameActions.moveDude(
-                    { card: requireDude(context.target), targetUuid: requireContext(requireCard(context.target).controller.outfit).uuid }
-                ), context).thenExecute(() => {
-                    this.game.addMessage('{0} uses {1} to move {2} home.', context.player, this, context.target);
-                    if(requireContext(context.totalPullValue) - 6 >= requireContext(context.difficulty)) {
-                        this.game.resolveGameAction(GameActions.bootCard({ card: requireDude(context.target) }), context)
-                            .thenExecute(() => this.game.addMessage('{0} also boots {1}.', this, context.target));
-                    }
-                });
-            }
+        this.spellAction({ title: 'Noon: Send an opposing dude home', playType: 'noon', cost: ability.costs.bootSelf(),
+            target: { activePromptTitle: 'Choose an opposing dude here', cardType: 'dude', gameAction: 'sendHome', cardCondition: { location: 'play area', controller: 'opponent', condition: card => card.gamelocation === this.gamelocation } },
+            difficulty: context => Number(requireDude(context.target).getGrit(context)),
+            onSuccess: context => this.game.resolveGameAction(GameActions.sendHome({ card: requireDude(context.target), options: { needToBoot: Number(context.totalPullValue) >= Number(context.difficulty) + 6 } }), context)
         });
     }
 }
-
 export = ClearOut;

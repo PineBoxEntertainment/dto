@@ -1,54 +1,31 @@
-import { requireCard, requireDude } from '../../types/cardScripts.js';
-import ActionCard = require('../../actioncard.js');
+import { requireAbility, requireDude } from '../../types/cardScripts.js';
 import GameActions = require('../../GameActions/index.js');
 import StandardActions = require('../../PlayActions/StandardActions.js');
-
+import ActionCard = require('../../actioncard.js');
 class UnexpectedAllies extends ActionCard {
     static code = '26056';
-
     setupCardAbilities() {
-        this.action({
-            title: 'Unexpected Allies',
-            playType: 'cheatin resolution',
-            target: {
-                activePromptTitle: 'Choose a dude to target with Unexpected Allies.',
-                cardCondition: {
-                    location: 'discard pile',
-                    controller: 'current'
-                },
-                cardType: 'dude'
-            },
+        this.action({ title: 'Cheatin\' Resolution: Unexpected Allies', playType: 'cheatin resolution',
+            target: { activePromptTitle: 'Choose a dude from your discard pile', cardType: 'dude', cardCondition: { location: 'discard pile', controller: 'current' } },
             handler: context => {
-                if(this.game.shootout) {
-                    this.game.promptForYesNo(this.controller, {
-                        title: 'Do you want to have the dude join your posse?',
-                        onYes: player => {
-                            this.game.resolveStandardAbility(StandardActions.putIntoPlay({
-                                playType: 'ability',
-                                abilitySourceType: 'card'
-                            }, () => {
-                                this.game.resolveGameAction(GameActions.joinPosse({ card: requireDude(context.target) }), context);
-                            }), player, requireCard(context.target));
-                            if(context.player.modifyRank(2, context)) {
-                                this.game.addMessage('{0} uses {1} to have {2} join the posse and increases their hand rank by 2.',
-                                    player, this, context.target);
-                            } else {
-                                this.game.addMessage('{0} uses {1} to have {2} join the posse, but their hand rank could not be modified.',
-                                    player, this, context.target);
-                            }
-                        },
-                        onNo: player => {
-                            this.game.resolveGameAction(GameActions.addToHand({ card: requireDude(context.target) }), context);
-                            this.game.addMessage('{0} uses {1} to put {2} into their hand.', player, this, context.target);
-                        }
+                const dude = requireDude(context.target);
+                this.game.resolveGameAction(GameActions.addToHand({ card: dude }), context).thenExecute(() => {
+                    if(!this.game.shootout) {
+                        return;
+                    }
+                    const shootout = this.game.shootout;
+                    this.game.promptForYesNo(context.player, { title: 'Pay all costs to have this dude join your posse?',
+                        onYes: player => this.game.resolveStandardAbility(StandardActions.putIntoPlay({ playType: 'ability', abilitySourceType: 'card', targetLocationUuid: shootout.gamelocation }, () => {
+                            this.game.resolveGameAction(GameActions.joinPosse({ card: dude }), context).thenExecute(event => {
+                                if(!event.isNull() && dude.isParticipating()) {
+                                    this.untilEndOfShootoutRound(requireAbility(context), ability => ({ match: player, effect: ability.effects.modifyHandRankMod(2) }));
+                                }
+                            });
+                        }), player, dude), source: this
                     });
-                } else {
-                    this.game.resolveGameAction(GameActions.addToHand({ card: requireDude(context.target) }), context);
-                    this.game.addMessage('{0} uses {1} to put {2} into their hand.', context.player, this, context.target);
-                }
+                });
             }
         });
     }
 }
-
 export = UnexpectedAllies;

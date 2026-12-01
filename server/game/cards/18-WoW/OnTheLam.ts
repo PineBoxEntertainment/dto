@@ -1,43 +1,25 @@
-import { requireBoardCard, requireCard, requireDude } from '../../types/cardScripts.js';
-import ActionCard = require('../../actioncard.js');
+import { requireDude, requireBoardCard } from '../../types/cardScripts.js';
 import GameActions = require('../../GameActions/index.js');
-
+import ActionCard = require('../../actioncard.js');
 class OnTheLam extends ActionCard {
     static code = '26053';
-
     setupCardAbilities() {
-        this.action({
-            title: 'On The Lam',
-            playType: ['noon'],
-            target: {
-                activePromptTitle: 'Choose a dude.',
-                cardCondition: {
-                    location: 'play area',
-                    controller: 'any'
-                },
-                cardType: 'dude'
-            },
+        this.action({ title: 'Noon: Increase bounty and offer a move', playType: 'noon',
+            target: { activePromptTitle: 'Choose a dude', cardType: 'dude', gameAction: 'addBounty', cardCondition: { location: 'play area' } },
             handler: context => {
-                this.game.resolveGameAction(GameActions.addBounty({ card: requireDude(context.target) }), context);
-                this.game.promptForLocation(requireCard(context.target).controller, {
-                    activePromptTitle: 'Choose a location to move ' + requireBoardCard(context.target).title + ' to from On The Lam.',
-                    waitingPromptTitle: 'Waiting for opponent to choose destination.',
-                    cardCondition: {
-                        location: 'play area'
-                    },
-                    onSelect: (player, location) => {
-                        this.game.resolveGameAction(GameActions.moveDude({
-                            card: requireDude(context.target),
-                            targetUuid: requireBoardCard(location).uuid
-                        }), context);
-                        this.game.addMessage('{0} uses {1} to bounty {2}, and then {3} moves {2} to {4}',
-                            this.controller, this, context.target, requireCard(context.target).controller, location);
-                        return true;
-                    }
+                const dude = requireDude(context.target);
+                this.game.resolveGameAction(GameActions.addBounty({ card: dude }), context).thenExecute(() => {
+                    this.game.promptForYesNo(dude.controller, { title: 'Move this dude to another location?',
+                        onYes: player => this.game.promptForLocation(player, { activePromptTitle: 'Choose another location',
+                            cardCondition: card => card.uuid !== dude.gamelocation,
+                            onSelect: (_player, location) => {
+                                this.game.resolveGameAction(GameActions.moveDude({ card: dude, targetUuid: requireBoardCard(location).uuid }), context); return true;
+                            }, source: this
+                        }), source: this
+                    });
                 });
             }
         });
     }
 }
-
 export = OnTheLam;

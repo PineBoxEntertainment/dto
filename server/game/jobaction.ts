@@ -1,4 +1,5 @@
 import CardAction = require('./cardaction.js');
+import { isDudeCard } from './types/physicalCards.js';
 import type {ActionPlayer, SelfActionPlayer, CardActionContext} from './types/cardActions.js';
 import type {JobCandidate, JobCard, JobGame, JobResult, JobProperties} from './types/jobs.js';
 
@@ -69,7 +70,7 @@ class JobAction<Card extends JobCandidate<Player> = JobCard<unknown>,
         const jobCard = this.card;
         if(jobCard.getType() === 'dude' || (jobCard.parent && jobCard.parent.getType() === 'dude')) {
             const leader = jobCard.getType() === 'dude' ? jobCard : jobCard.parent;
-            if(!leader) {
+            if(!isDudeCard(leader)) {
                 throw new TypeError('A job requires a leader');
             }
             this.startJob(leader, context.target, context);

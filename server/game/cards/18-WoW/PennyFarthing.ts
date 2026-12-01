@@ -1,45 +1,15 @@
-import { requireBoardCard, requireDude } from '../../types/cardScripts.js';
+import { requireDude, requireBoardCard } from '../../types/cardScripts.js';
 import type AbilityDsl = require('../../abilitydsl.js');
-import GoodsCard = require('../../goodscard.js');
 import GameActions = require('../../GameActions/index.js');
-
+import GoodsCard = require('../../goodscard.js');
 class PennyFarthing extends GoodsCard {
     static code = '26041';
-
     setupCardAbilities(ability: typeof AbilityDsl) {
-        this.whileAttached({
-            condition: () => this.gamelocation === this.game.townsquare.uuid,
-            effect: ability.effects.modifyInfluence(1)
-        });
-        this.action({
-            title: 'Penny Farthing',
-            playType: 'noon',
-            cost: [
-                ability.costs.bootSelf(),
-                ability.costs.discardFromHand()
-            ],
-            handler: context => {
-                this.game.promptForLocation(context.player, {
-                    activePromptTitle: 'Choose a location to move to.',
-                    waitingPromptTitle: 'Waiting for opponent to move.',
-                    cardCondition: {
-                        location: 'play area',
-                        condition: card => card.isAdjacent(this.gamelocation)
-                    },
-                    cardType: ['location', 'townsquare'],
-                    onSelect: (player, location) => {
-                        this.game.resolveGameAction(GameActions.moveDude({
-                            card: requireDude(this.parent),
-                            targetUuid: requireBoardCard(location).uuid
-                        }), context);
-                        this.game.addMessage('{0} uses {1}, discarding {2} to move {3} to {4}.',
-                            player, this, context.costs.discardFromHand, this.parent, location);
-                        return true;
-                    }
-                });
-            }
+        this.whileAttached({ condition: () => this.gamelocation === 'townsquare', effect: ability.effects.modifyInfluence(1) });
+        this.action({ title: 'Noon: Ride to an adjacent location', playType: 'noon', cost: [ability.costs.bootSelf(), ability.costs.discardFromHand()],
+            target: { activePromptTitle: 'Choose an adjacent location', cardType: ['deed', 'outfit', 'townsquare'], cardCondition: card => card.isLocationCard() && this.isAdjacent(card.uuid) },
+            handler: context => this.game.resolveGameAction(GameActions.moveDude({ card: requireDude(this.parent), targetUuid: requireBoardCard(context.target).uuid }), context)
         });
     }
 }
-
 export = PennyFarthing;

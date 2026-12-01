@@ -6,6 +6,7 @@ export interface AdjacencyLocation {
     attach(uuid: string, source: unknown, type: string): void;
     detach(uuid: string, source: unknown, type: string): void;
     isAdjacent(uuid: string): boolean | undefined;
+    determineController?(): BoardController | undefined;
 }
 export interface BoardCard {
     uuid: string;

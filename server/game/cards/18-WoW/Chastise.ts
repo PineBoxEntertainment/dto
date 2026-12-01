@@ -1,38 +1,14 @@
-import { requireAbility, requireCard, requireDude } from '../../types/cardScripts.js';
+import { requireAbility, requireDude } from '../../types/cardScripts.js';
+import { isDudeCard } from '../../types/physicalCards.js';
 import type AbilityDsl = require('../../abilitydsl.js');
 import SpellCard = require('../../spellcard.js');
-
 class Chastise extends SpellCard {
     static code = '26047';
-
     setupCardAbilities(ability: typeof AbilityDsl) {
-        this.spellAction({
-            title: 'Chastise',
-            playType: 'noon',
-            cost: ability.costs.bootSelf(),
-            target: {
-                activePromptTitle: 'Select a dude to chastise.',
-                waitingPromptTitle: 'Waiting for opponent to select a dude.',
-                cardCondition: {
-                    location: 'play area',
-                    controller: 'opponent',
-                    condition: card => card.isWanted() && card.isNearby(requireDude(this.parent).gamelocation)
-                },
-                cardType: 'dude'
-            },
-            difficulty: 9,
-            onSuccess: (context) => {
-                this.applyAbilityEffect(requireAbility(context), ability => ({
-                    match: requireCard(context.target),
-                    effect: [
-                        ability.effects.modifyBullets(-1),
-                        ability.effects.modifyInfluence(-1)
-                    ]
-                }));
-                this.game.addMessage('{0} uses {1} to chastise {2}, who gets -1 influence and -1 bullets', context.player, this, context.target);
-            }
+        this.spellAction({ title: 'Noon: Chastise a wanted dude', playType: 'noon', cost: ability.costs.bootSelf(), difficulty: 9,
+            target: { activePromptTitle: 'Choose a nearby wanted dude', cardType: 'dude', cardCondition: { location: 'play area', wanted: true, condition: card => isDudeCard(card) && card.isNearby(this.gamelocation) } },
+            onSuccess: context => this.applyAbilityEffect(requireAbility(context), ability => ({ targetController: 'any', match: requireDude(context.target), effect: [ability.effects.modifyInfluence(-1), ability.effects.modifyBullets(-1)] }))
         });
     }
 }
-
 export = Chastise;

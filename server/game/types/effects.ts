@@ -42,6 +42,7 @@ export interface EffectDefinition<Target extends EffectTarget = EffectTarget, So
 }
 export type NestedEffects<Target extends EffectTarget, Source extends EffectSource, Game> = EffectDefinition<Target, Source, Game> | NestedEffects<Target, Source, Game>[];
 export interface EffectProperties<Target extends EffectTarget = EffectTarget, Source extends EffectSource = EffectSource, Game = unknown> {
+    includeTownSquare?: boolean;
     match?: Target | Target[] | ((target: Target, context: EffectContext<Source, Game>) => unknown);
     duration: EffectDuration;
     until?: NamedDurationHandlers & StoredDurationHandlers;
@@ -85,6 +86,7 @@ export interface ManagedEffect {
     isAppliedTo(target: EffectTarget): boolean;
 }
 export interface EffectEngineGame extends EffectTarget {
+    townsquare?: {locationCard: EffectTarget};
     allCards: (EffectTarget & { location: string | undefined; isDirty: boolean; clearDirty(): void })[];
     shootout?: EffectTarget | null;
     getPlayers(): (EffectTarget & { resetCheatinResInfo(): void })[];

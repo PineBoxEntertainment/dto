@@ -28,7 +28,7 @@ class SpellCard extends HeartsCard {
             if(this.isTotem()) {
                 return card.canAttachTotems(this);
             }
-            if(!card.canPerformSkillOn) {
+            if(!('canPerformSkillOn' in card) || typeof card.canPerformSkillOn !== 'function') {
                 throw new TypeError('A spell caster requires a skill check');
             }
             return card.canPerformSkillOn(this);
@@ -38,7 +38,7 @@ class SpellCard extends HeartsCard {
             }
             return card.controller.equals(this.controller) &&
                 this.game.getDudesAtLocation(card.gamelocation).find((dude: DudeCard) =>
-                    dude.canPerformSkillOn(this) && !dude.booted
+                    dude.controller.equals(player) && dude.canPerformSkillOn(this) && !dude.booted
                 );
         }
         return false;

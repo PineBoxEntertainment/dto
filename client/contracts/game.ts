@@ -188,11 +188,25 @@ export interface PendingGameState extends Omit<GameSummary, 'started'> {
     started?: false;
 }
 
+export interface TownSquareState {
+    uuid: 'townsquare';
+    name: 'Town Square';
+    controllable: boolean;
+    control: number;
+    controller: {id: string | number; name: string} | null;
+    attachments: CardView[];
+}
+
+export const defaultTownSquare: TownSquareState = {
+    uuid: 'townsquare', name: 'Town Square', controllable: false, control: 0, controller: null, attachments: []
+};
+
 export interface RunningGameState extends Omit<GameSummary, 'started' | 'players' | 'soloPlayer' | 'messages'> {
     started: true;
     players: Record<string, PlayerView>;
     messages: GameMessage[];
     shootout: ShootoutView | null;
+    townsquare?: TownSquareState;
     winner?: string;
     cancelPromptUsed?: boolean;
     round: number;

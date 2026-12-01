@@ -38,7 +38,7 @@ class Malison extends SpellCard {
                 }
                 const eventHandler = () => {
                     if(this.parent) {
-                        this.parent.modifyInfluence(1);
+                        requireDude(this.parent).modifyInfluence(1);
                         this.game.addMessage('{0} gains 1 influence on {1} thanks to {2}', this.controller, this.parent, this);
                     }
                 };

@@ -1,33 +1,29 @@
+import { requireDude } from '../../types/cardScripts.js';
+import { isDudeCard } from '../../types/physicalCards.js';
 import type { CardScriptEvent } from '../../types/gameEvents.js';
 import type AbilityDsl = require('../../abilitydsl.js');
+import GameActions = require('../../GameActions/index.js');
 import DeedCard = require('../../deedcard.js');
-
 class DrBabcocksOffice extends DeedCard {
     static code = '26032';
     setupCardAbilities(ability: typeof AbilityDsl) {
-        this.reaction<CardScriptEvent<'onCardDiscarded'>>({
-            title: 'Dr. Babcock\'s Office',
-            triggerBefore: true,
-            when: {
-                onCardDiscarded: event => event.card.getType() === 'dude' &&
-                    event.originalLocation === 'play area' &&
-                    event.card.controller === this.controller &&
-                    event.isCasualty
-            },
-            cost: ability.costs.bootSelf(),
+        this.reaction<CardScriptEvent<'onCardDiscarded'>>({ title: 'React: Return a casualty to hand', triggerBefore: true, cost: ability.costs.bootSelf(),
+            when: { onCardDiscarded: event => isDudeCard(event.card) && event.card.controller === this.controller && event.isCasualty && event.originalLocation === 'play area' },
             handler: context => {
-                const saveEventHandler = context.event.handler;
+                if(!GameActions.returnCardToHand({ card: requireDude(context.event.card) }).allow(context)) {
+                    return;
+                }
                 context.replaceHandler(event => {
-                    if(context.player.moveCardWithContext(event.card, 'hand', context)) {
-                        this.game.addMessage('{0} uses {1}, returning {2} to hand instead of discarding them as a casualty.', context.player, this, context.event.card);
-                    } else {
-                        this.game.addMessage('{0} uses {1}, but an effect prevented {2} from returning to hand.', context.player, this, context.event.card);
-                        saveEventHandler(event);
+                    const dude = requireDude(event.card);
+                    if(dude.bounty) {
+                        dude.collectBounty(dude.controller.getOpponent());
                     }
+                    this.game.queueSimpleStep(() => {
+                        this.game.resolveGameAction(GameActions.returnCardToHand({ card: dude }), context);
+                    });
                 });
             }
         });
     }
 }
-
 export = DrBabcocksOffice;

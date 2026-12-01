@@ -21,7 +21,7 @@ export interface MovementOptions<Context = ActionContext> extends ActionOptions 
     context?: Context;
 }
 export interface PutIntoPlayOptions {
-    targetParent?: import('../drawcard.js') | null;
+    targetParent?: import('./physicalCards.js').AttachmentHost | null;
     booted?: boolean;
     targetLocationUuid?: string;
     target?: string;

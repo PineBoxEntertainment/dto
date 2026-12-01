@@ -1,42 +1,21 @@
-import { requireCard, requireDude, requireOpponent } from '../../types/cardScripts.js';
+import { requireDude, requireCard } from '../../types/cardScripts.js';
+import { isDudeCard } from '../../types/physicalCards.js';
 import type AbilityDsl = require('../../abilitydsl.js');
-import ActionCard = require('../../actioncard.js');
 import GameActions = require('../../GameActions/index.js');
-
+import ActionCard = require('../../actioncard.js');
 class MyHorseDontLikeYaEither extends ActionCard {
     static code = '26054';
-
     setupCardAbilities(ability: typeof AbilityDsl) {
-        this.action({
-            title: 'My Horse Don\'t Like Ya Either',
-            playType: 'noon',
-            cost: ability.costs.boot({
-                type: 'goods',
-                location: 'play area',
-                controller: 'current',
-                condition: card => card.hasKeyword('horse') && this.isCardAtLocationWithOpposingDudes(card)
-            }),
+        this.action({ title: 'Noon: My Horse Don\'t Like Ya, Either', playType: 'noon',
+            cost: ability.costs.boot<import('../../types/cardScripts.js').ScriptContext>((card, context) => card.hasKeyword('Horse') && card.controller === this.controller && isDudeCard(card.parent) && card.parent.controller === this.controller &&
+                (!context.target || (card.parent.gamelocation === requireDude(context.target).gamelocation && Number(requireDude(context.target).value) < Number(card.value)))),
+            target: { activePromptTitle: 'Choose a dude for your rider to call out', cardType: 'dude', gameAction: 'callout',
+                cardCondition: { location: 'play area', controller: 'opponent', condition: card => isDudeCard(card) && this.controller.cardsInPlay.some(horse =>
+                    horse.hasKeyword('Horse') && !horse.booted && isDudeCard(horse.parent) && horse.parent.controller === this.controller && horse.parent.gamelocation === card.gamelocation && Number(card.value) < Number(horse.value)) } },
             handler: context => {
-                this.game.promptForSelect(context.player, {
-                    activePromptTitle: 'Select a dude to call out.',
-                    waitingPromptTitle: 'Waiting for opponent to select a dude to call out.',
-                    cardCondition: card => card.location === 'play area' && card.gamelocation === requireCard(context.costs.boot).gamelocation &&
-                        card.controller === requireOpponent(context.player),
-                    cardType: 'dude',
-                    onSelect: (player, card) => {
-                        this.game.addMessage('{0} uses {1}, booting {2}\'s {3} to call out {4}',
-                            player, this, requireCard(context.costs.boot).parent, context.costs.boot, card);
-                        this.game.resolveGameAction(GameActions.callOut({ caller: requireDude(requireCard(context.costs.boot).parent), callee: requireDude(card) }), context);
-                        return true;
-                    }
-                });
+                const horse = requireCard(context.costs.boot); this.game.resolveGameAction(GameActions.callOut({ caller: requireDude(horse.parent), callee: requireDude(context.target) }), context);
             }
         });
     }
-
-    isCardAtLocationWithOpposingDudes(card: {gamelocation: string}) {
-        return this.game.getDudesAtLocation(card.gamelocation, dude => dude.controller === requireOpponent(this.controller)).length > 0;
-    }
 }
-
 export = MyHorseDontLikeYaEither;

@@ -7,7 +7,7 @@ class LangrisheTheater extends DeedCard {
         this.persistentEffect({
             targetController: 'any',
             condition: () => true,
-            match: card => card.getType() === 'dude' && card.hasKeyword('abomination') && this.equals(card.locationCard),
+            match: card => card.getType() === 'dude' && card.hasKeyword('abomination') && card.gamelocation === this.uuid,
             effect: ability.effects.modifyBullets(-1)
         });
     }

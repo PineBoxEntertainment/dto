@@ -430,9 +430,9 @@ class Game extends EventEmitter {
     /** @param {(card: import('./drawcard.js') | import('./townsquarecard.js')) => unknown} condition
      * @returns {(import('./types/board.js').AdjacencyLocation | null | undefined)[]} */
     findLocations(condition: (card: CardTarget) => unknown) {
-        const foundLocations = this.filterCardsInPlay(card => condition(card));
+        const foundLocations: CardTarget[] = this.filterCardsInPlay(card => card.isLocationCard() && condition(card));
         if(condition(this.townsquare.locationCard)) {
-            foundLocations.concat();
+            foundLocations.push(this.townsquare.locationCard);
         }
         return foundLocations.map(locationCard => locationCard.getGameLocation());
     }
@@ -1803,6 +1803,7 @@ class Game extends EventEmitter {
                 gameType: this.gameType,
                 showHand: this.showHand,
                 shootout: shootoutState,
+                townsquare: this.townsquare.locationCard.getState(activePlayer),
                 spectators: this.getSpectators().map(spectator => {
                     return {
                         id: spectator.id,

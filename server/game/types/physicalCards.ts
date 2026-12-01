@@ -10,7 +10,7 @@ export interface EngineCardData extends Partial<Omit<CardData, 'cost'>> {
     cost?: PrintedNumber;
 }
 
-export type AttachmentHost = DrawCard & {canPerformSkillOn?(card: DrawCard): boolean};
+export type AttachmentHost = (DrawCard | import('../townsquarecard.js')) & {canPerformSkillOn?(card: DrawCard): boolean};
 export interface EngineDeckCardEntry {card: EngineCardData; count: number; starting?: number}
 export interface EngineDeckData {
     outfit?: EngineCardData | null;

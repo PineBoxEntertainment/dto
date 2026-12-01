@@ -2,6 +2,7 @@ import type {RootState} from '../../reducers';
 import type {BoundActions} from '../../ReduxActions/connect';
 import type {ContextMenuItem} from '../../reducers/state';
 import type {CardView, PlayerView, RunningGameState, PromptButton, PromptCard} from '../../contracts/game';
+import {defaultTownSquare} from '../../contracts/game';
 import type {CardMessageFragment, UserDetails} from '../../contracts/data';
 import type {CardMenuItem, GameCommandPayloads} from '../../contracts/socket';
 import type {BoardPlayer, EffectsObject, MenuOwner} from './types';
@@ -402,7 +403,7 @@ export class GameBoard extends React.Component<Props, State> {
                     </div>
 
                     <div className='townsquare-container'>
-                        <GameLocation location={ {uuid:'townsquare', name:'Town Square'} }
+                        <GameLocation location={ game.townsquare || defaultTownSquare } spectating={ this.spectating }
                             cardLocation='townsquare' className='townsquare'
                             handleMenuChange={ this.handleMenuChange }
                             onMouseOver={ this.onMouseOver }

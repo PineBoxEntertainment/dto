@@ -1,6 +1,6 @@
-import DudeCard = require('../../dudecard.js');
 import { requireAbility, requireDudes } from '../../types/cardScripts.js';
 import type AbilityDsl = require('../../abilitydsl.js');
+import type DudeCard = require('../../dudecard.js');
 import SpellCard = require('../../spellcard.js');
 import GameActions = require('../../GameActions/index.js');
 
@@ -9,34 +9,33 @@ class StrengthOfFellowship extends SpellCard {
 
     setupCardAbilities(ability: typeof AbilityDsl) {
         this.spellAction({
-            title: 'Strength of Fellowship',
+            title: 'Shootout: Make your dudes studs',
             playType: 'shootout',
             cost: ability.costs.bootSelf(),
-            target: {
-                activePromptTitle: 'Choose dudes to make studs.',
-                cardCondition: {
-                    location: 'play area',
-                    controller: 'current',
-                    condition: card => card instanceof DudeCard && card.isParticipating() && !card.booted
-                },
-                cardType: 'dude',
-                multiSelect: true,
-                numCards: 0
-            },
             difficulty: 8,
             onSuccess: context => {
-                const studDudes: DudeCard[] = [];
-                const action = GameActions.simultaneously(
-                    requireDudes(context.target).map(card => GameActions.bootCard({ card: card }).thenExecute(() => {
-                        studDudes.push(card);
-                    }))
-                );
-                this.game.resolveGameAction(action, context).thenExecute(() => {
-                    this.applyAbilityEffect(requireAbility(context), ability => ({
-                        match: studDudes,
-                        effect: ability.effects.setAsStud()
-                    }));
-                    this.game.addMessage('{0} uses {1} to make {2} a stud(s).', context.player, this, studDudes);
+                this.game.promptForSelect(context.player, {
+                    activePromptTitle: 'Choose any number of your dudes to boot',
+                    cardType: 'dude',
+                    multiSelect: true,
+                    numCards: 0,
+                    gameAction: 'boot',
+                    cardCondition: {location: 'play area', controller: 'current', participating: true, booted: false},
+                    onSelect: (player, cards) => {
+                        const booted: DudeCard[] = [];
+                        const boots = requireDudes(cards).map(card => GameActions.bootCard({card}).thenExecute(() => {
+                            booted.push(card);
+                        }));
+                        this.game.resolveGameAction(GameActions.simultaneously(boots), context).thenExecute(() => {
+                            this.applyAbilityEffect(requireAbility(context), ability => ({
+                                match: booted,
+                                effect: ability.effects.setAsStud()
+                            }));
+                            this.game.addMessage('{0} uses {1} to make {2} studs.', player, this, booted);
+                        });
+                        return true;
+                    },
+                    source: this
                 });
             }
         });
