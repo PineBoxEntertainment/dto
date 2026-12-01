@@ -16,7 +16,7 @@ class Fort51 extends OutfitCard {
                 resolvedAbility.selectAnotherTarget(context.player, context, {
                     activePromptTitle: 'Select a dude',
                     waitingPromptTitle: 'Waiting for opponent to select dude',
-                    cardCondition: card => isDudeCard(card) && (card.location === 'play area' && card.controller !== this.controller && this.isAllowedInfluence(Number(card.influence), Number(context.event.gadget.cost))),
+                    cardCondition: card => isDudeCard(card) && (card.location === 'play area' && card.controller !== this.controller && this.isAllowedInfluence(Number(card.influence), Number(context.event.gadget.getPrintedStat('cost')))),
                     cardType: 'dude',
                     gameAction: 'addBounty',
                     onSelect: (player, card) => {

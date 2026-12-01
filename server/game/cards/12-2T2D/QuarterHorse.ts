@@ -10,7 +10,7 @@ class QuarterHorse extends GoodsCard {
             when: {
                 onDudesReturnAfterJob: event => event.job.jobSuccessful &&
                     this.parent?.controller === event.job.leaderPlayer &&
-                    event.job.mark !== this.parent?.controller.getOutfitCard()
+                    event.job.mark !== requireDude(this.parent).controller.getOutfitCard()
             },
             cost: ability.costs.bootSelf(),
             message: context => this.game.addMessage('{0} uses {1} to prevent {2} from going home booted after job', context.player, this, this.parent),

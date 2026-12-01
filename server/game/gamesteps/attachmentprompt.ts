@@ -6,10 +6,10 @@ import type TownsquareCard = require('../townsquarecard.js');
 import type {PutIntoPlayOptions} from '../types/movementActions.js';
 import type {PlayingType} from '../types/reducers.js';
 interface AttachmentParameters extends PutIntoPlayOptions {scientist?: DudeCard}
-type Completed = (attachment: DrawCard, target: DrawCard, parameters: AttachmentParameters) => unknown;
-function requirePhysicalTarget(card: DrawCard | TownsquareCard | (DrawCard | TownsquareCard)[] | undefined): DrawCard {
-    if(!card || Array.isArray(card) || card.getType() === 'townsquare') {
-        throw new TypeError('An attachment requires one physical target');
+type Completed = (attachment: DrawCard, target: DrawCard | TownsquareCard, parameters: AttachmentParameters) => unknown;
+function requireAttachmentTarget(card: DrawCard | TownsquareCard | (DrawCard | TownsquareCard)[] | undefined): DrawCard | TownsquareCard {
+    if(!card || Array.isArray(card)) {
+        throw new TypeError('An attachment requires one target');
     }
     if(!('attachments' in card)) {
         throw new TypeError('An attachment target must support physical attachments');
@@ -40,13 +40,14 @@ class AttachmentPrompt extends UiPrompt<DrawCard, Player, Game> {
     }
 
     continue() {
-        this.game.promptForSelect(this.player, {
+        const properties: Parameters<Game['promptForLocation']>[1] = {
             activePromptTitle: 'Select target for attachment',
+            cardType: this.attachmentCard.isTotem() ? ['dude', 'location'] : ['dude', 'deed', 'outfit'],
             cardCondition: (card: DrawCard | TownsquareCard) => 'attachments' in card && this.player.canAttach(this.attachmentCard, card, this.playingType) &&
                 (this.targetLocation === '' || this.targetLocation === card.gamelocation),
             onSelect: (player: Player, selected: DrawCard | TownsquareCard | (DrawCard | TownsquareCard)[] | undefined) => {
-                const card = requirePhysicalTarget(selected);
-                player.attach(this.attachmentCard, card, this.playingType, (attachment: DrawCard, target: DrawCard) =>
+                const card = requireAttachmentTarget(selected);
+                player.attach(this.attachmentCard, card, this.playingType, (attachment: DrawCard, target: DrawCard | TownsquareCard) =>
                     this.onAttachCompleted(attachment, target, this.params), this.params.scientist);
                 return true;
             },
@@ -64,7 +65,12 @@ class AttachmentPrompt extends UiPrompt<DrawCard, Player, Game> {
                 }
             },
             source: this.attachmentCard
-        });
+        };
+        if(this.attachmentCard.isTotem()) {
+            this.game.promptForLocation(this.player, properties);
+        } else {
+            this.game.promptForSelect(this.player, properties);
+        }
     }
 }
 

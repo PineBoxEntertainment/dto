@@ -2,6 +2,7 @@ import type DrawCard = require('./drawcard.js');
 import DrawCardClass = require('./drawcard.js');
 import type DudeCard = require('./dudecard.js');
 import type TownsquareCard = require('./townsquarecard.js');
+import type { AttachmentHost } from './types/physicalCards.js';
 import type OutfitCard = require('./outfitcard.js');
 import {isDudeCard, isDeedCard} from './types/physicalCards.js';
 import type {EngineDeckData, NumericStat} from './types/physicalCards.js';
@@ -24,7 +25,7 @@ import TechniqueCardClass = require('./techniquecard.js');
 import type {PromptSource} from './types/prompts.js';
 type PlayAction = ReturnType<DrawCard['getPlayActions']>[number];
 type PlayContext = import('./types/standardPlay.js').StandardPlayContext;
-interface DiscardOptions extends ActionOptions {discardExactly?: boolean; title?: string; activePromptTitle?: string; waitingPromptTitle?: string; source?: PromptSource; condition?: (card: DrawCard) => unknown}
+interface DiscardOptions extends ActionOptions {discardExactly?: boolean; required?: boolean; title?: string; activePromptTitle?: string; waitingPromptTitle?: string; source?: PromptSource; condition?: (card: DrawCard) => unknown}
 type InventHandler = (context: PullContext, scientist: DudeCard) => unknown;
 
 import Spectator = require('./spectator.js');
@@ -539,6 +540,10 @@ class Player extends Spectator<EngineUser> {
             discardExactly: false
         };
         const updatedOptions = Object.assign(defaultOptions, options);
+        const discardContext = options.required ? this.createContext(context) : undefined;
+        const eligible = (card: DrawCard) => card.location === 'hand' && card.controller.equals(this) &&
+            (!options.condition || !!options.condition(card)) &&
+            (!options.required || GameActions.discardCard({card, options}).allow(discardContext));
         this.game.promptForSelect(this, {
             promptTitle: updatedOptions.title,
             numCards: number,
@@ -546,8 +551,8 @@ class Player extends Spectator<EngineUser> {
             activePromptTitle: updatedOptions.activePromptTitle ||
                 number > 1 ? 'Select cards to discard' : 'Select a card to discard',
             waitingPromptTitle: updatedOptions.waitingPromptTitle || 'Waiting for opponent to discard card(s)',
-            cardCondition: card => card instanceof DrawCardClass && card.location === 'hand' && card.controller.equals(this) &&
-                !!(!options.condition || options.condition(card)),
+            cardCondition: card => card instanceof DrawCardClass && eligible(card),
+            onCancel: () => !options.required || !this.hand.some(eligible),
             onSelect: (p, cards) => {
                 if(!Array.isArray(cards) || !cards.every((card): card is DrawCard => card instanceof DrawCardClass)) {
                     return false;
@@ -665,7 +670,7 @@ class Player extends Spectator<EngineUser> {
         if(!card || card.getType() === 'townsquare') {
             throw new TypeError('Player outfit is not on the board');
         }
-        if(!('attachments' in card)) {
+        if(!(card instanceof DrawCardClass)) {
             throw new TypeError('Player outfit requires a physical card');
         }
         return card;
@@ -924,7 +929,7 @@ class Player extends Spectator<EngineUser> {
             booted: !!params.booted
         };
         const updatedParams = Object.assign(params, defaultParams);
-        const onAttachCompleted = (card: DrawCard, target: DrawCard, params: CorePutIntoPlayOptions) => {
+        const onAttachCompleted = (card: DrawCard, target: AttachmentHost, params: CorePutIntoPlayOptions) => {
             if(params.playingType === PlayingTypes.Shoppin) {
                 this.game.addMessage('{0} does Shoppin\' to attach {1} to {2}{3}', this, card, target, costText);
             } else {
@@ -950,6 +955,8 @@ class Player extends Spectator<EngineUser> {
                     const target = updatedParams.context.target;
                     if(target instanceof DrawCardClass) {
                         updatedParams.targetParent = target;
+                    } else if(target === this.game.townsquare.locationCard) {
+                        updatedParams.targetParent = this.game.townsquare.locationCard;
                     }
                 }
                 if(updatedParams.targetParent && this.canAttach(card, updatedParams.targetParent, updatedParams.playingType)) {
@@ -1122,7 +1129,7 @@ class Player extends Spectator<EngineUser> {
         });
     }
 
-    canAttach(attachment: DrawCard, card: DrawCard, playingType: PlayingType | 'attachLegend') {
+    canAttach(attachment: DrawCard, card: AttachmentHost, playingType: PlayingType | 'attachLegend') {
         if(!attachment || !card || card === attachment) {
             return false;
         }
@@ -1136,7 +1143,8 @@ class Player extends Spectator<EngineUser> {
         }
 
         if(playingType === PlayingTypes.Shoppin) {
-            if(!card.locationCard || !card.locationCard.controller.equals(attachment.controller)) {
+            const location = card instanceof DrawCardClass ? card.locationCard : card;
+            if(!location.controller.equals(attachment.controller)) {
                 return false;
             }
             if(card.booted && (attachment.getType() !== 'spell' || !attachment.isTotem()) && !attachment.isImprovement()) {
@@ -1147,7 +1155,7 @@ class Player extends Spectator<EngineUser> {
         return true;
     }
 
-    attach(attachment: DrawCard | undefined, card: DrawCard, playingType: PlayingType | 'attachLegend', attachCallback?: (attachment: DrawCard, target: DrawCard, playingType: PlayingType | 'attachLegend') => unknown, defaultScientist?: DudeCard) {
+    attach(attachment: DrawCard | undefined, card: AttachmentHost, playingType: PlayingType | 'attachLegend', attachCallback?: (attachment: DrawCard, target: AttachmentHost, playingType: PlayingType | 'attachLegend') => unknown, defaultScientist?: DudeCard) {
         if(!card || !attachment || !this.canAttach(attachment, card, playingType)) {
             return false;
         }
@@ -1166,11 +1174,11 @@ class Player extends Spectator<EngineUser> {
         return true;
     }
 
-    performAttach(attachment: DrawCard, card: DrawCard, playingType: PlayingType | 'attachLegend', attachCallback?: (attachment: DrawCard, target: DrawCard, playingType: PlayingType | 'attachLegend') => unknown) {
+    performAttach(attachment: DrawCard, card: AttachmentHost, playingType: PlayingType | 'attachLegend', attachCallback?: (attachment: DrawCard, target: AttachmentHost, playingType: PlayingType | 'attachLegend') => unknown) {
         const originalLocation = attachment.location;
         const originalParent = attachment.parent;
 
-        if(!attachment.controller.equals(card.controller)) {
+        if(card instanceof DrawCardClass && !attachment.controller.equals(card.controller)) {
             this.game.takeControl(card.controller, attachment);
         }
 
@@ -1794,7 +1802,8 @@ class Player extends Spectator<EngineUser> {
             return memo + card.control;
         }, this.control);
 
-        return control;
+        const square = this.game.townsquare.locationCard;
+        return control + (square.controller.equals(this) ? square.control : 0);
     }
 
     getTotalInfluence() {

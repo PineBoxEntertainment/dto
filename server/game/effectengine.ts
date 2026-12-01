@@ -55,6 +55,9 @@ class EffectEngine<Game extends EffectEngineGame = EffectEngineGame> {
         if(this.game.shootout) {
             validTargets = validTargets.concat([this.game.shootout]);
         }
+        if(this.game.townsquare) {
+            validTargets.push(this.game.townsquare.locationCard);
+        }
         return validTargets.concat(this.game.getPlayers()).concat([this.game]);
     }
 

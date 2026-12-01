@@ -1,4 +1,4 @@
-import { requireOpponent } from '../../types/cardScripts.js';
+import { requireCard, requireOpponent } from '../../types/cardScripts.js';
 import type AbilityDsl = require('../../abilitydsl.js');
 import ActionCard = require('../../actioncard.js');
 import GameActions = require('../../GameActions/index.js');
@@ -7,7 +7,7 @@ class InnerStruggle extends ActionCard {
     setupCardAbilities(ability: typeof AbilityDsl) {
         this.traitReaction({
             when: {
-                onDrawHandsRevealed: () => this.parent && this.parent.controller.isCheatin() &&
+                onDrawHandsRevealed: () => this.parent && requireCard(this.parent).controller.isCheatin() &&
                     !this.owner.isCheatin() && !this.booted && (this.bootOutsideShootout() || this.game.shootout)
             },
             location: 'play area',

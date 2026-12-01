@@ -435,6 +435,17 @@ const Effects = {
     },
     calloutCannotBeRefused: optionEffect('calloutCannotBeRefused', 'Callout cannot be Refused'),
     cannotRefuseCallout: optionEffect('cannotRefuseCallout', 'Cannot refuse callouts'),
+    additionalCalloutRefusalDiscardCost: function(amount: number) {
+        return {
+            title: `Refusing this dude's callout costs ${amount} additional discard(s)`,
+            apply: function(card: DudeCard) {
+                card.calloutRefusalDiscardCost += amount;
+            },
+            unapply: function(card: DudeCard) {
+                card.calloutRefusalDiscardCost -= amount;
+            }
+        };
+    },
     cannotBePickedAsShooter: optionEffect('cannotBePickedAsShooter', 'Cannot be picked Shooter'),
     cannotInventGadgets: optionEffect('cannotInventGadgets', 'Cannot invent Gadgets'),
     cannotCastSpell: optionEffect('cannotCastSpell', 'Cannot cast some spells'),
@@ -1389,6 +1400,18 @@ const Effects = {
     increaseCost: function(properties: ReducerProperties<DrawCard, StandardPlayContext>) {
         properties.isIncrease = true;
         return this.reduceCost(properties);
+    },
+    enableTownSquareControl: function() {
+        return {
+            title: 'Town Square can be controlled and is worth 1 control point',
+            targetType: 'game' as const,
+            apply: function(game: Game, context: FactoryContext) {
+                game.townsquare.locationCard.controlSources.add(context.source.uuid);
+            },
+            unapply: function(game: Game, context: FactoryContext) {
+                game.townsquare.locationCard.controlSources.delete(context.source.uuid);
+            }
+        };
     },
     skipPhase: function(name: EffectPhase) {
         return {

@@ -1,54 +1,27 @@
-import { requireAbility, requireContext, requireDude, requireShootout } from '../../types/cardScripts.js';
+import { requireShootout } from '../../types/cardScripts.js';
 import type AbilityDsl = require('../../abilitydsl.js');
-import SpellCard = require('../../spellcard.js');
 import GameActions = require('../../GameActions/index.js');
-
+import SpellCard = require('../../spellcard.js');
 class VengefulPack extends SpellCard {
     static code = '26049';
-    resolutionUsedThisRound = false;
-
     setupCardAbilities(ability: typeof AbilityDsl) {
-        this.traitReaction({
-            title: 'Vengeful Pack Resolution Discard',
-            triggerBefore: true,
-            when: {
-                onCardDiscarded: event => event.card === this && event.isCasualty && this.resolutionUsedThisRound
-            },
-            handler: context => {
-                const token = context.player.placeToken('Gunslinger', requireContext(requireShootout(this.game).shootoutLocation.uuid));
-                this.game.resolveGameAction(GameActions.joinPosse({ card: requireDude(token), options: { moveToPosse: false } }), context);
-                this.game.addMessage('{0} uses {1} to call a {2} into the shootout', context.player, this, token);
-            }
-        });
-
-        this.spellAction({
-            title: 'Vengeful Pack',
-            playType: 'resolution',
-            cost: ability.costs.bootSelf(),
-            difficulty: 5,
+        this.spellAction({ title: 'Resolution: Prepare a vengeful Gunslinger', playType: 'resolution', cost: ability.costs.bootSelf(), difficulty: 5,
             onSuccess: context => {
-                this.lastingEffect(requireAbility(context), _ability => ({
-                    until: {
-                        onShootoutRoundFinished: () => true
-                    },
-                    match: this,
-                    effect: this.vengefulPackEffect()
-                }));
+                const shootout = requireShootout(this.game), round = shootout.round;
+                const discarded = (event: { card: unknown; isCasualty?: boolean }) => {
+                    if(event.card !== this || !event.isCasualty || this.game.shootout !== shootout || shootout.round !== round) {
+                        return;
+                    }
+                    this.game.removeListener('onCardDiscarded', discarded);
+                    const gunslinger = context.player.placeToken('Gunslinger', shootout.gamelocation);
+                    this.game.resolveGameAction(GameActions.joinPosse({ card: gunslinger, options: { moveToPosse: false } }), context);
+                };
+                this.game.on('onCardDiscarded', discarded);
+                const cleanup = () => this.game.removeListener('onCardDiscarded', discarded);
+                this.game.once('onShootoutRoundFinished', cleanup);
+                this.game.once('onShootoutPhaseFinished', cleanup);
             }
         });
-    }
-
-    vengefulPackEffect() {
-        return {
-            title: 'Vengeful Pack Effect',
-            apply: () => {
-                this.resolutionUsedThisRound = true;
-            },
-            unapply: () => {
-                this.resolutionUsedThisRound = false;
-            }
-        };
     }
 }
-
 export = VengefulPack;

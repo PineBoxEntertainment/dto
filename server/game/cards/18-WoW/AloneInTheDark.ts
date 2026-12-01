@@ -1,49 +1,44 @@
-import { requireAbility, requireCard, requireDude, requireOpponent, requireShootout } from '../../types/cardScripts.js';
+import { requireAbility, requireDude, requireShootout } from '../../types/cardScripts.js';
 import type AbilityDsl = require('../../abilitydsl.js');
 import SpellCard = require('../../spellcard.js');
-
 class AloneInTheDark extends SpellCard {
     static code = '26046';
-
     setupCardAbilities(ability: typeof AbilityDsl) {
-        this.spellAction({
-            title: 'Alone in the Dark',
-            playType: 'shootout',
-            cost: ability.costs.bootSelf(),
-            target: {
-                activePromptTitle: 'Select a target.',
-                waitingPromptTitle: 'Waiting for opponent to select a dude.',
-                cardCondition: {
-                    location: 'play area',
-                    controller: 'opponent',
-                    condition: card => card.isParticipating()
-                },
-                cardType: 'dude'
-            },
-            difficulty: context => (requireDude(context.target).getGrit(context) ?? 0),
+        this.spellAction({ title: 'Shootout: Isolate an opposing dude', playType: 'shootout', cost: ability.costs.bootSelf(),
+            target: { activePromptTitle: 'Choose an opposing dude', cardType: 'dude', cardCondition: { location: 'play area', controller: 'opponent', participating: true } },
+            difficulty: context => Number(requireDude(context.target).getGrit(context)),
             onSuccess: context => {
-                // TODO: This is a bit of a hack; right now just checking if >1 dude.  Need to check if all dudes were affected and undo.
-                if((requireShootout(this.game).getPosseByPlayer(requireOpponent(this.controller))?.getDudes().length ?? 0) > 1) {
-                    this.applyAbilityEffect(requireAbility(context), ability => ({
-                        match: requireCard(context.target),
-                        effect: ability.effects.doesNotProvideBulletRatings()
-                    }));
-                    this.lastingEffect(requireAbility(context), ability => ({
-                        until: {
-                            onShootoutRoundFinished: () => true
-                        },
-                        match: requireCard(context.target),
-                        effect: ability.effects.cannotBeChosenAsCasualty()
-                    }));
-                    this.game.addMessage('{0} uses {1}, removing {2}\'s bullet contribution and making them immune to casualties.',
-                        context.player, this, context.target);
-                } else {
-                    this.game.addMessage('{0} uses {1}, but its effect is cancelled since all opposing dudes are affected.',
-                        context.player, this);
+                const shootout = requireShootout(this.game);
+                this.untilEndOfShootoutRound(requireAbility(context), ability => ({ targetController: 'any', match: requireDude(context.target), effect: [
+                    { ...ability.effects.doesNotProvideBulletRatings(this), title: 'Alone in the Dark: no bullets' },
+                    { ...ability.effects.cannotBeChosenAsCasualty(this), title: 'Alone in the Dark: no casualties' }
+                ] }));
+                const check = () => {
+                    if(this.game.shootout !== shootout) {
+                        return;
+                    }
+                    const effects = this.game.effectEngine.effects.filter(effect => effect.effect.title?.startsWith('Alone in the Dark:'));
+                    for(const player of this.game.getPlayers()) {
+                        const dudes = shootout.getPosseByPlayer(player)?.getDudes() || [];
+                        if(dudes.length && dudes.every(dude => effects.some(effect => effect.effect.title === 'Alone in the Dark: no bullets' && effect.isAppliedTo(dude)))) {
+                            this.game.effectEngine.unapplyAndRemove(effect => effects.includes(effect) && dudes.some(dude => effect.isAppliedTo(dude)));
+                        }
+                    }
+                };
+                const events = ['onDudeJoinedPosse', 'onDudeLeftPosse', 'onCardAbilityResolved', 'onCardTakenControl'];
+                for(const event of events) {
+                    this.game.on(event, check);
                 }
+                const cleanup = () => {
+                    for(const event of events) {
+                        this.game.removeListener(event, check);
+                    }
+                };
+                this.game.once('onShootoutRoundFinished', cleanup);
+                this.game.once('onShootoutPhaseFinished', cleanup);
+                check();
             }
         });
     }
 }
-
 export = AloneInTheDark;

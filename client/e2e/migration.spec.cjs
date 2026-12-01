@@ -502,10 +502,10 @@ function observeGameStates(page) {
     });
     return states;
 }
-async function chooseTestDeck(page) {
+async function chooseTestDeck(page, name = 'Browser test deck') {
     await page.getByText('Select deck...', {exact:true}).first().click();
-    await page.locator('#decks-modal .deck-row').filter({hasText:'Browser test deck'}).click();
-    await expect(page.locator('.player-row .deck-selection').filter({hasText:'Browser test deck'})).toBeVisible();
+    await page.locator('#decks-modal .deck-row').filter({hasText:name}).click();
+    await expect(page.locator('.player-row .deck-selection').filter({hasText:name})).toBeVisible();
     await expect(page.locator('#decks-modal')).not.toBeVisible();
 }
 async function leaveBoard(page) {
@@ -516,6 +516,123 @@ async function leaveBoard(page) {
     }
     await expect(page.getByRole('button', {name:'New Game',exact:true})).toBeEnabled();
 }
+
+test('Harry Town Square control, Totems, ties, and reconnects reach both seats and spectators', async ({page,browser}) => {
+    test.setTimeout(120000);
+    const opponentContext = await browser.newContext(), spectatorContext = await browser.newContext();
+    await stubExternal(opponentContext); await stubExternal(spectatorContext);
+    const opponent = await opponentContext.newPage(), spectator = await spectatorContext.newPage();
+    const errors = [];
+    opponent.on('pageerror', error => errors.push(error.message)); spectator.on('pageerror', error => errors.push(error.message));
+    const states = observeGameStates(page);
+    const prompt = browserPage => browserPage.locator('.inset-pane');
+    const card = (browserPage, uuid) => browserPage.locator(`[data-card-uuid="${uuid}"]`).first();
+    async function chat(browserPage, command) {
+        const input = browserPage.getByPlaceholder('Chat...', {exact:true});
+        await input.fill(command); await input.press('Enter');
+    }
+    async function moveToSquare(browserPage, uuid) {
+        await chat(browserPage, '/move');
+        await expect(prompt(browserPage)).toContainText('Select a dude to move');
+        await card(browserPage, uuid).click();
+        await prompt(browserPage).getByRole('button', {name:'Town Square',exact:true}).click();
+    }
+    try {
+        await login(page); await login(opponent,'probe_e2e'); await login(spectator,'viewer_e2e');
+        await page.goto('/play'); await page.getByRole('button',{name:'New Game',exact:true}).click();
+        await page.getByPlaceholder('Game Name').fill('Harry control acceptance');
+        await page.getByRole('button',{name:'Start',exact:true}).click();
+        await chooseTestDeck(page,'Harry control test deck');
+        await opponent.goto('/play');
+        await opponent.locator('.game-row').filter({hasText:'Harry control acceptance'}).getByRole('button',{name:'Join',exact:true}).click();
+        await chooseTestDeck(opponent,'Harry control test deck');
+        await page.getByRole('button',{name:'Start',exact:true}).click();
+        await expect(page.locator('.game-board')).toBeVisible(); await expect(opponent.locator('.game-board')).toBeVisible();
+        await spectator.goto('/play');
+        await spectator.locator('.game-row').filter({hasText:'Harry control acceptance'}).getByRole('button',{name:'Watch',exact:true}).click();
+        await expect(spectator.locator('.game-board')).toBeVisible();
+        for(const player of [page,opponent]) {
+            await prompt(player).getByRole('button',{name:'Done',exact:true}).click();
+        }
+        for(let step = 0; step < 20; step++) {
+            if(states.at(-1)?.players.client_e2e.phase === 'high noon') {
+                break;
+            }
+            let clicked = false;
+            for(const player of [page,opponent]) {
+                for(const label of ['Ready','Pass','Done','client_e2e']) {
+                    const button = prompt(player).getByRole('button',{name:label,exact:true});
+                    if(await button.isVisible() && states.at(-1)?.players.client_e2e.phase !== 'high noon') {
+                        await button.click(); clicked = true; break;
+                    }
+                }
+            }
+            if(!clicked) {
+                await expect.poll(()=>states.at(-1)?.players.client_e2e.phase).toBe('high noon');
+                break;
+            }
+        }
+        await expect.poll(()=>states.at(-1)?.players.client_e2e.phase).toBe('high noon');
+        const myCards = states.at(-1).players.client_e2e.cardPiles.cardsInPlay;
+        const harry = myCards.find(card=>card.code === '26023'), shaman = myCards.find(card=>card.code === '09022');
+        const otherHarry = states.at(-1).players.probe_e2e.cardPiles.cardsInPlay.find(card=>card.code === '26023');
+        await moveToSquare(page,harry.uuid); await moveToSquare(page,shaman.uuid);
+        for(const viewer of [page,opponent,spectator]) {
+            await expect(viewer.locator('.townsquare-status')).toContainText('Controlled by client_e2e');
+            await expect(viewer.locator('.townsquare-control')).toHaveText('1');
+            await expect(viewer.locator('.townsquare-control img')).toHaveAttribute('alt', 'CP');
+        }
+        await expect(page.locator('.townsquare-wrapper')).toHaveClass(/townsquare-controlled-friendly/);
+        await expect(opponent.locator('.townsquare-wrapper')).toHaveClass(/townsquare-controlled-opposing/);
+        await expect(spectator.locator('.townsquare-wrapper')).toHaveClass(/townsquare-controlled-neutral/);
+        // Manual drawing only prepares a deterministic hand; planting uses the normal shopping play.
+        for(let draw = 0; draw < 10 && !states.at(-1).players.client_e2e.cardPiles.hand.some(card=>card.code === '09033'); draw++) {
+            const count = states.at(-1).players.client_e2e.cardPiles.hand.length;
+            await chat(page,'/draw 3');
+            await expect.poll(()=>states.at(-1).players.client_e2e.cardPiles.hand.length).toBeGreaterThan(count);
+        }
+        const trail = states.at(-1).players.client_e2e.cardPiles.hand.find(card=>card.code === '09033');
+        expect(trail).toBeDefined();
+        if(await prompt(opponent).getByRole('button',{name:'Pass',exact:true}).isVisible()) {
+            await prompt(opponent).getByRole('button',{name:'Pass',exact:true}).click();
+        }
+        // Hands overlap: use the exposed left edge instead of a covered card centre.
+        await card(page,trail.uuid).locator('.card').first().click({position:{x:4,y:20}});
+        await card(page,trail.uuid).locator('.menu-item').filter({hasText:"Shoppin' play"}).click();
+        await prompt(page).getByRole('button',{name:'Town Square',exact:true}).click();
+        for(const viewer of [page,opponent,spectator]) {
+            await expect(viewer.locator(`.townsquare-attachments [data-card-uuid="${trail.uuid}"]`)).toBeVisible();
+        }
+        await page.screenshot({path:test.info().outputPath('harry-controlled.png'),fullPage:true});
+        await moveToSquare(opponent,otherHarry.uuid);
+        await expect(page.locator('.townsquare-status')).toContainText('Uncontrolled');
+        await expect(page.locator('.townsquare-control')).toHaveText('1');
+        for(const [owner, uuid] of [[page,harry.uuid],[opponent,otherHarry.uuid]]) {
+            await chat(owner,'/blank trait');
+            await expect(prompt(owner)).toContainText('Select a card');
+            await card(owner,uuid).click();
+        }
+        for(const viewer of [page,opponent,spectator]) {
+            await expect(viewer.locator('.townsquare-control')).toHaveCount(0);
+            await expect(viewer.locator(`.townsquare-attachments [data-card-uuid="${trail.uuid}"]`)).toBeVisible();
+        }
+        await spectator.reload();
+        await spectator.locator('.game-row').filter({hasText:'Harry control acceptance'}).getByRole('button',{name:'Watch',exact:true}).click();
+        await expect(spectator.locator(`.townsquare-attachments [data-card-uuid="${trail.uuid}"]`)).toBeVisible();
+        await page.setViewportSize({width:760,height:900});
+        await expect(page.locator('.townsquare-status')).toBeVisible();
+        const geometry = await page.locator('.townsquare-status').evaluate(node => ({width:node.getBoundingClientRect().width,
+            parent:node.parentElement.getBoundingClientRect().width}));
+        expect(geometry.width).toBeLessThanOrEqual(geometry.parent);
+        await page.screenshot({path:test.info().outputPath('harry-uncontrolled-narrow.png'),fullPage:true});
+        expect(checkWireFixtures({running:states.at(-1)})).toEqual(['running']);
+        expect(errors).toEqual([]);
+        await page.setViewportSize({width:1280,height:900});
+        await leaveBoard(spectator); await leaveBoard(opponent); await leaveBoard(page);
+    } finally {
+        await opponentContext.close(); await spectatorContext.close();
+    }
+});
 test('two players and a spectator preserve private hands and player-only controls', async ({page,browser}) => {
     const opponentContext = await browser.newContext(), spectatorContext = await browser.newContext();
     await stubExternal(opponentContext);await stubExternal(spectatorContext);

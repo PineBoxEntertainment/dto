@@ -13,7 +13,7 @@ export interface StandardPlayProperties extends PutIntoPlayOptions {
     playType?: PlayingType;
     abilitySourceType?: string;
     targetProperties?: TargetProperties<PlayTarget, Player, StandardPlayContext>;
-    targetParent?: DrawCard;
+    targetParent?: import('./physicalCards.js').AttachmentHost;
     scientist?: import('../dudecard.js');
     reduceAmount?: number;
     minimum?: number;

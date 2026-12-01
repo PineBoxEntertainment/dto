@@ -16,23 +16,16 @@ class SundayBest extends GoodsCard {
             title: 'Sunday Best',
             when: { onPhaseStarted: event => event.phase === PhaseNames.Production },
             cost: ability.costs.bootSelf(),
+            target: {
+                activePromptTitle: 'Select where this dude should move to.',
+                cardType: ['deed', 'outfit', 'townsquare'],
+                cardCondition: card => card.isLocationCard() && this.isAdjacent(card.uuid)
+            },
             handler: context => {
-                this.game.promptForLocation(context.player, {
-                    activePromptTitle: 'Select where this dude should move to.',
-                    waitingPromptTitle: 'Waiting for opponent to use Sunday Best.',
-                    cardCondition: {
-                        location: 'play area',
-                        condition: card => card.isAdjacent(this.gamelocation)
-                    },
-                    cardType: ['location', 'townsquare'],
-                    onSelect: (player, location) => {
-                        this.game.resolveGameAction(GameActions.moveDude({
-                            card: requireDude(this.parent),
-                            targetUuid: requireBoardCard(location).uuid
-                        }), context);
-                        this.game.addMessage('{0} uses {1} to move {2} to {3}.', player, this, this.parent, location);
-                        return true;
-                    }
+                const dude = requireDude(this.parent);
+                const destination = requireBoardCard(context.target);
+                this.game.resolveGameAction(GameActions.moveDude({card: dude, targetUuid: destination.uuid}), context).thenExecute(() => {
+                    this.game.addMessage('{0} uses {1} to move {2} to {3}.', context.player, this, dude, destination);
                 });
             }
         });

@@ -3,6 +3,7 @@ import type {PlayingType} from '../types/cards.js';
 import type Player = require('./player.js');
 import PlayingTypes = require('./Constants/PlayingTypes.js');
 import HeartsCard = require('./heartscard.js');
+import DrawCard = require('./drawcard.js');
 
 class GoodsCard extends HeartsCard {
     canAttach(player: Player, card: AttachmentHost, playingType?: PlayingType) {
@@ -19,12 +20,12 @@ class GoodsCard extends HeartsCard {
             return card.getType() === 'deed' || card.getType() === 'outfit';
         }
 
-        if(card.getType() !== 'dude') {
+        if(!(card instanceof DrawCard) || card.getType() !== 'dude') {
             return false;
         }
 
         if(this.isGadget() && playingType === PlayingTypes.Shoppin) {
-            if(!card.canPerformSkillOn) {
+            if(!('canPerformSkillOn' in card) || typeof card.canPerformSkillOn !== 'function') {
                 throw new TypeError('An inventor requires a skill check');
             }
             if(!card.canPerformSkillOn(this) || card.cannotInventGadgets()) {

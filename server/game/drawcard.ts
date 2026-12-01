@@ -56,7 +56,7 @@ class DrawCard extends BaseCard {
     declare traded?: boolean;
     options: ReferenceConditionalSetProperty<unknown, CardFlag>;
     declare starting?: boolean;
-    declare parent?: DrawCard | null;
+    declare parent?: AttachmentHost | null;
     declare attachmentRestrictions?: CardPredicate<AttachmentHost, AttachmentContext>[];
     constructor(owner: Player, cardData: EngineCardData) {
         super(owner, cardData);
@@ -87,7 +87,7 @@ class DrawCard extends BaseCard {
     }
 
     get controller() {
-        if(this.parent) {
+        if(this.parent instanceof DrawCard) {
             this.controller = this.parent.controller;
         }
         return this.controllingPlayer;
@@ -256,7 +256,7 @@ class DrawCard extends BaseCard {
         return this.minCost;
     }
 
-    moveTo(targetLocation: CardLocation, raiseEvents = true, parent?: DrawCard | null) {
+    moveTo(targetLocation: CardLocation, raiseEvents = true, parent?: AttachmentHost | null) {
         const originalLocation = this.location;
         const originalParent = this.parent;
 
@@ -327,6 +327,7 @@ class DrawCard extends BaseCard {
      */
     whileAttached<Target extends EffectTarget = DrawCard>(properties: WhileAttachedProperties<Target>) {
         this.persistentEffect<Target>({
+            includeTownSquare: this.isTotem(),
             condition: () => !!this.parent && (!this.isTotem() || !this.isNotPlanted()) && (!properties.condition || properties.condition()),
             match: (card, context) => {
                 if(this.isTotem()) {
@@ -345,7 +346,7 @@ class DrawCard extends BaseCard {
         });
     }
 
-    private requireParent(): DrawCard {
+    private requireParent(): AttachmentHost {
         if(!this.parent) {
             throw new TypeError('An attachment requires a parent');
         }
@@ -354,10 +355,13 @@ class DrawCard extends BaseCard {
 
     clearBlank(type: string) {
         super.clearBlank(type);
-        this.attachments.forEach(attachment => {
-            if(!attachment.canAttach(this.controller, this)) {
-                this.controller.discardCard(attachment);
-            }
+        // Restore persistent restrictions in onCardBlankToggled before checking attachments.
+        this.game.queueSimpleStep(() => {
+            this.attachments.forEach(attachment => {
+                if(!attachment.canAttach(this.controller, this)) {
+                    this.controller.discardCard(attachment);
+                }
+            });
         });
     }
 
@@ -376,7 +380,7 @@ class DrawCard extends BaseCard {
         if(this.getType() === 'action' && !this.hasKeyword('condition') && !this.hasKeyword('technique')) {
             return false;
         }
-        if(card.getType() !== 'dude' && card.getType() !== 'outfit' && card.getType() !== 'deed') {
+        if(card.getType() !== 'dude' && card.getType() !== 'outfit' && card.getType() !== 'deed' && !(card.getType() === 'townsquare' && this.isTotem())) {
             return false;
         }
 

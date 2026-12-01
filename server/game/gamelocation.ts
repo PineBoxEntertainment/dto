@@ -199,6 +199,30 @@ class TownSquare<Dude extends BoardDude = BoardDude, Game extends BoardGame<Dude
         return true;
     }
 
+    determineController(): Dude['controller'] | undefined {
+        if(!this.locationCard.controllable) {
+            return;
+        }
+        const totals = new Map<Dude['controller'], number>();
+        for(const dude of this.getDudes()) {
+            const influence = Number(dude.getStat('influence'));
+            if(Number.isFinite(influence) && influence > 0) {
+                totals.set(dude.controller, (totals.get(dude.controller) || 0) + influence);
+            }
+        }
+        let highest = 0;
+        let controller: Dude['controller'] | undefined;
+        for(const [player, influence] of totals) {
+            if(influence > highest) {
+                highest = influence;
+                controller = player;
+            } else if(influence === highest) {
+                controller = undefined;
+            }
+        }
+        return controller;
+    }
+
     north() {
         for(const [key, value] of this.adjacencyMap.entries()) {
             if(typeof value === 'string' && value === 'north') {

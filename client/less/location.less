@@ -269,6 +269,48 @@
     }    
 }
 
+.townsquare-content {
+  align-self: stretch;
+  min-width: 0;
+  padding: 4px 8px;
+}
+
+.townsquare-status {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  padding: 4px 10px;
+  border-radius: 4px;
+  background: rgba(0, 0, 0, 0.45);
+  color: white;
+  text-align: center;
+  pointer-events: none;
+
+  .townsquare-title { font-weight: bold; }
+  .townsquare-controller { overflow-wrap: anywhere; min-width: 0; }
+  .townsquare-control {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    white-space: nowrap;
+    img { width: 20px; height: 20px; }
+  }
+}
+
+.townsquare-attachments {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding-top: 8px;
+}
+
+.townsquare-controlled-friendly { box-shadow: 0 0 12px rgba(0,0,0,0.75), inset 0 0 0 2px #72b8eb; }
+.townsquare-controlled-opposing { box-shadow: 0 0 12px rgba(0,0,0,0.75), inset 0 0 0 2px #e9ad50; }
+.townsquare-controlled-neutral { box-shadow: 0 0 12px rgba(0,0,0,0.75), inset 0 0 0 2px #b9afcb; }
+
 .sidewalk {
   background-image: url('/img/sidewalk_deed.png');
   background-repeat: repeat-y;

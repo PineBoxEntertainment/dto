@@ -1,58 +1,57 @@
-import { requireBoardCard, requireCards, requireDudes } from '../../types/cardScripts.js';
+import { requireBoardCard, requireDudes } from '../../types/cardScripts.js';
 import type AbilityDsl = require('../../abilitydsl.js');
 import GoodsCard = require('../../goodscard.js');
 import GameActions = require('../../GameActions/index.js');
+import type DudeCard = require('../../dudecard.js');
 
 class DinglersDirigible extends GoodsCard {
     static code = '26044';
 
     setupCardAbilities(ability: typeof AbilityDsl) {
         this.action({
-            title: 'Dingler\'s Dirigible',
+            title: 'Noon: Transport your dudes',
             playType: 'noon',
             cost: ability.costs.bootSelf(),
             target: {
-                activePromptTitle: 'Choose location to move to.',
-                cardCondition: {
-                    location: 'play area',
-                    condition: card => card.gamelocation !== this.gamelocation
-                },
-                cardType: 'location'
+                activePromptTitle: 'Choose another location',
+                cardType: ['deed', 'outfit', 'townsquare'],
+                cardCondition: card => card.isLocationCard() && card.uuid !== this.gamelocation
             },
             handler: context => {
+                const origin = this.gamelocation;
+                const destination = requireBoardCard(context.target);
                 this.game.promptForSelect(context.player, {
-                    activePromptTitle: 'Select dudes at your location.',
-                    waitingPromptTitle: 'Waiting for opponent to select dudes to move.',
+                    activePromptTitle: 'Choose any number of your dudes here',
+                    cardType: 'dude',
                     multiSelect: true,
                     numCards: 0,
-                    cardCondition: card => card.controller === context.player && card.gamelocation === this.gamelocation,
-                    cardType: 'dude',
+                    gameAction: 'moveDude',
+                    cardCondition: {location: 'play area', controller: 'current', condition: card => card.gamelocation === origin},
                     onSelect: (player, cards) => {
-                        const moveAction = GameActions.simultaneously(
-                            requireDudes(cards).map(card => GameActions.moveDude({
-                                card: card,
-                                targetUuid: requireBoardCard(context.target).gamelocation
-                            }))
-                        );
-                        this.game.resolveGameAction(moveAction).thenExecute(() => {
-                            this.game.addMessage('{0} uses {1} to move {2} to {3}.', player, this, cards, context.target);
-                            context.player.pull((_c, _v, pullSuit) => {
-                                if(pullSuit === 'Clubs') {
-                                    const bootAction = GameActions.simultaneously(
-                                        requireCards(cards).map(card => GameActions.bootCard({ card: card }))
-                                    );
-                                    this.game.resolveGameAction(bootAction).thenExecute(() => {
-                                        this.game.addMessage('{0} pulled a club and boots all the dudes.', this);
-                                    });
+                        const moved: DudeCard[] = [];
+                        const moves = requireDudes(cards).map(card => GameActions.moveDude({
+                            card, targetUuid: destination.uuid
+                        }).thenExecute(() => {
+                            if(card.gamelocation === destination.uuid) {
+                                moved.push(card);
+                            }
+                        }));
+                        this.game.resolveGameAction(GameActions.simultaneously(moves), context).thenExecute(() => {
+                            this.game.addMessage('{0} uses {1} to move {2} to {3}.', player, this, moved, destination);
+                            player.pull((pulled, _value, suit) => {
+                                player.handlePulledCard(pulled);
+                                if(suit === 'Clubs') {
+                                    this.game.resolveGameAction(GameActions.simultaneously(moved.map(card =>
+                                        GameActions.bootCard({card}))), context);
                                 }
                             }, true);
                         });
                         return true;
-                    }
+                    },
+                    source: this
                 });
             }
         });
     }
 }
-
 export = DinglersDirigible;

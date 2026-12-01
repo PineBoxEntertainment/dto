@@ -1,7 +1,8 @@
 import {getPaidCostCards} from '../types/cardCosts.js';
 import type DrawCard = require('../drawcard.js');
 function isPhysicalCard(card: unknown): card is DrawCard {
-    return typeof card === 'object' && card !== null && 'attachments' in card && Array.isArray(card.attachments);
+    return typeof card === 'object' && card !== null && 'attachments' in card && Array.isArray(card.attachments) &&
+        'getType' in card && typeof card.getType === 'function' && card.getType() !== 'townsquare';
 }
 import type { CardCostContext, CardCostAction, CardCostName, CardCostResolution, CostCard } from '../types/cardCosts.js';
 class ParentCost<Context extends CardCostContext = CardCostContext> {
@@ -35,7 +36,8 @@ class ParentCost<Context extends CardCostContext = CardCostContext> {
 
     getParentToBoot(context: Context) {
         const parentToBoot = context.source.isTotem() ? context.source.locationCard : context.source.parent;
-        return isPhysicalCard(parentToBoot) ? parentToBoot : context.source.parent;
+        const parent = isPhysicalCard(parentToBoot) ? parentToBoot : context.source.parent;
+        return isPhysicalCard(parent) ? parent : undefined;
     }
 }
 

@@ -6,7 +6,7 @@ class FoolMeOnce extends ActionCard {
     setupCardAbilities() {
         this.traitReaction({
             when: {
-                onDrawHandsRevealed: () => this.parent && this.parent.getType() === 'outfit' && this.parent.controller.isCheatin()
+                onDrawHandsRevealed: () => this.parent && this.parent.getType() === 'outfit' && requireCard(this.parent).controller.isCheatin()
             },
             ignoreActionCosts: true,
             handler: context => {

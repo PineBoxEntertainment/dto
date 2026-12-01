@@ -1,29 +1,14 @@
-import { requireOpponent, requireShootout } from '../../types/cardScripts.js';
+import { findOpponent } from '../../types/cardScripts.js';
 import type AbilityDsl = require('../../abilitydsl.js');
 import DudeCard = require('../../dudecard.js');
-
 class WongFeeLee extends DudeCard {
     static code = '26002';
-
     setupCardAbilities(ability: typeof AbilityDsl) {
         this.persistentEffect({
-            condition: () => this.game.shootout,
+            condition: () => (this.game.shootout?.getPosseSize(this.controller) || 0) > 0,
             match: this,
-            effect: ability.effects.dynamicSkillRating('kung fu', () => this.getDudesInPosse())
+            effect: ability.effects.dynamicSkillRating('kung fu', () => this.game.shootout?.getPosseByPlayer(findOpponent(this.controller))?.getDudes().length || 0)
         });
     }
-
-    getDudesInPosse() {
-        if(!this.game.shootout) {
-            return 0;
-        }
-        const posse = requireShootout(this.game).getPosseByPlayer(requireOpponent(this.controller));
-
-        if(posse) {
-            return posse.getDudes().length;
-        }
-        return 0;
-    }
 }
-
 export = WongFeeLee;

@@ -9,7 +9,7 @@ class HydroPuncher extends GoodsCard {
     static code = '18028';
     setupCardAbilities(ability: typeof AbilityDsl) {
         this.whileAttached({
-            condition: () => this.parent?.getAttachmentsByKeywords(['weapon']).length === 2,
+            condition: () => this.parent instanceof DrawCard && this.parent.getAttachmentsByKeywords(['weapon']).length === 2,
             effect: ability.effects.setAsStud()
         });
         this.whileAttached({

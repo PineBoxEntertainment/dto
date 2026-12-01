@@ -1,42 +1,16 @@
-import DrawCard = require('../../drawcard.js');
-import { requireAbility, requireCard } from '../../types/cardScripts.js';
+import { requireAbility, requireDude } from '../../types/cardScripts.js';
+import type AbilityDsl = require('../../abilitydsl.js');
 import DudeCard = require('../../dudecard.js');
-
 class GabriellePerivale extends DudeCard {
     static code = '26011';
-    setupCardAbilities() {
+    setupCardAbilities(ability: typeof AbilityDsl) {
         this.action({
-            title: 'Gabrielle Perivale',
-            playType: 'shootout',
-            target: {
-                activePromptTitle: 'Select a Mystical goods to boot.',
-                cardCondition: {
-                    location: 'play area',
-                    condition: card => card instanceof DrawCard && card.parent === this && card.hasKeyword('mystical') && !card.booted
-                },
-                cardType: 'goods',
-                gameAction: 'boot'
-            },
-            handler: context => {
-                requireAbility(context).selectAnotherTarget(context.player, context, {
-                    activePromptTitle: 'Select a dude to affect.',
-                    waitingPromptTitle: 'Waiting for opponent select a dude.',
-                    cardCondition: card => card.location === 'play area' && card.getType() === 'dude' && card.isOpposing(context.player),
-                    onSelect: (_, card) => {
-                        this.applyAbilityEffect(requireAbility(context), ability => ({
-                            match: requireCard(card),
-                            effect: [
-                                ability.effects.modifyBullets(-1 * (this.bullets ?? 0)),
-                                ability.effects.modifyInfluence(-1 * (this.influence ?? 0))
-                            ]
-                        }));
-                        this.game.addMessage('{0} uses {1} to reduce {2}\'s influence and bullets.', context.player, this, card);
-                        return true;
-                    }
-                });
-            }
+            title: 'Shootout: Boot Mystical goods', playType: 'shootout',
+            cost: ability.costs.boot(card => card.parent === this && card.getType() === 'goods' && card.hasKeyword('Mystical')),
+            target: { activePromptTitle: 'Choose an opposing dude', cardType: 'dude', cardCondition: { location: 'play area', controller: 'opponent', participating: true } },
+            handler: context => this.applyAbilityEffect(requireAbility(context), ability => ({ match: requireDude(context.target),
+                effect: [ability.effects.modifyBullets(-Number(this.bullets)), ability.effects.modifyInfluence(-Number(this.influence))] }))
         });
     }
 }
-
 export = GabriellePerivale;

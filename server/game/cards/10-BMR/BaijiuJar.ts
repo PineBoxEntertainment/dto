@@ -1,11 +1,12 @@
 import type AbilityDsl = require('../../abilitydsl.js');
 import GoodsCard = require('../../goodscard.js');
+import DrawCard = require('../../drawcard.js');
 
 class BaijiuJar extends GoodsCard {
     static code = '18026';
     setupCardAbilities(ability: typeof AbilityDsl) {
         this.whileAttached({
-            condition: () => this.parent?.locationCard.hasKeyword('Saloon'),
+            condition: () => this.parent instanceof DrawCard && this.parent.locationCard.hasKeyword('Saloon'),
             effect: [
                 ability.effects.modifyValue(3),
                 ability.effects.modifyInfluence(1)

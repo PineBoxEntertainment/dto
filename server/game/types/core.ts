@@ -30,10 +30,10 @@ export interface EngineFrame {
 }
 export interface AdditionalPile {cards: DrawCard[]; title?: string; area?: string; private?: boolean}
 export interface CorePutIntoPlayOptions extends Omit<PutIntoPlayOptions, 'context'> {
-    context?: EngineFrame; booted?: boolean; force?: boolean; targetParent?: DrawCard | null;
+    context?: EngineFrame; booted?: boolean; force?: boolean; targetParent?: import('./physicalCards.js').AttachmentHost | null;
     scientist?: DudeCard; isEffectExpiration?: boolean; originalLocation?: string;
 }
-export interface MoveCardOptions {bottom?: boolean; isDupe?: boolean; raiseEvents?: boolean; parent?: DrawCard | null; isPull?: boolean}
+export interface MoveCardOptions {bottom?: boolean; isDupe?: boolean; raiseEvents?: boolean; parent?: import('./physicalCards.js').AttachmentHost | null; isPull?: boolean}
 export type CardCallback = (cards: DrawCard[]) => unknown;
 export interface PullContext extends Pick<EngineFrame, 'source' | 'ability' | 'totalPullValue'> {player: Player; source?: DrawCard | null; pull?: import('./techniques.js').PullInfo}
 export interface PullProperties<Context extends PullContext = PullContext> {

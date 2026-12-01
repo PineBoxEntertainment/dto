@@ -33,14 +33,11 @@ const StandardActions = {
     }
 };
 
-function isPhysicalTarget(card: PlayTarget): card is DrawCard {
-    return typeof Reflect.get(card.controller, 'canAttach') === 'function';
-}
-
 function attTargetProperties(attachment: DrawCard, targetLocationUuid: string | undefined, playingType: PlayingType): TargetProperties<PlayTarget, Player, StandardPlayContext> {
     return {
         activePromptTitle: 'Select target for attachment',
-        cardCondition: card => isPhysicalTarget(card) && card.controller.canAttach(attachment, card, playingType) &&
+        cardType: attachment.isTotem() ? ['dude', 'location'] : ['dude', 'deed', 'outfit'],
+        cardCondition: (card, context) => (context?.player || attachment.controller).canAttach(attachment, card, playingType) &&
             (!targetLocationUuid || targetLocationUuid === card.gamelocation)
     };
 }

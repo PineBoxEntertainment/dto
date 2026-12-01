@@ -1,41 +1,21 @@
 import { requireDude } from '../../types/cardScripts.js';
+import { isDudeCard } from '../../types/physicalCards.js';
 import type { CardScriptEvent } from '../../types/gameEvents.js';
-import DudeCard = require('../../dudecard.js');
 import GameActions = require('../../GameActions/index.js');
-
+import DudeCard = require('../../dudecard.js');
 class LenNuanez extends DudeCard {
     static code = '26024';
     setupCardAbilities() {
-        this.reaction<CardScriptEvent<'onGadgetInvented'>>({
-            title: 'Weapon React: Len Nuanez',
-            when: { onGadgetInvented: event => event.scientist === this && event.gadget.hasKeyword('weapon') },
-            target: {
-                activePromptTitle: 'Choose a nearby dude to give the gadget to.',
-                cardCondition: {
-                    location: 'play area',
-                    controller: 'current',
-                    condition: card => card.isNearby(this.gamelocation)
-                },
-                cardType: 'dude'
-            },
-            message: context =>
-                this.game.addMessage('{0} uses {1} to give the invented gadget weapon to {2}.', context.player, this, context.target),
+        this.reaction<CardScriptEvent<'onGadgetInvented'>>({ title: 'React: Attach the invented Weapon',
+            when: { onGadgetInvented: event => event.scientist === this && event.gadget.hasKeyword('Weapon') },
+            target: { activePromptTitle: 'Choose a nearby dude', cardType: 'dude', cardCondition: { location: 'play area', condition: card => isDudeCard(card) && card.isNearby(this.gamelocation) } },
             handler: context => {
-                context.player.attach(context.event.gadget, requireDude(context.target), 'ability', () =>
-                    this.game.addMessage('{0} uses {1} to move {2} from {3} to {4}.',
-                        context.player, this, context.event.gadget, this, context.target)
-                );
+                context.player.attach(context.event.gadget, requireDude(context.target), 'ability');
             }
         });
-        this.reaction<CardScriptEvent<'onGadgetInvented'>>({
-            title: 'Experimental React: Len Nuanez',
-            when: { onGadgetInvented: event => event.scientist === this && event.gadget.hasKeyword('experimental') },
-            message: context => this.game.addMessage('{0} uses {1} to unboot himself.', context.player, this),
-            handler: context => {
-                this.game.resolveGameAction(GameActions.unbootCard({ card: this }), context);
-            }
+        this.reaction({ title: 'React: Unboot Len', when: { onGadgetInvented: event => event.scientist === this && event.gadget.hasKeyword('Experimental') },
+            handler: context => this.game.resolveGameAction(GameActions.unbootCard({ card: this }), context)
         });
     }
 }
-
 export = LenNuanez;

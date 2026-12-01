@@ -27,6 +27,7 @@ class DudeCard extends DrawCard {
     gritFunc: ((grit: number, context: unknown) => NumericStat) | null;
     currentDeedInfluence: number;
     acceptedCallout: boolean;
+    calloutRefusalDiscardCost: number;
     skillKfBonuses: {bonus: SkillBonus; source: unknown}[];
     skillKfConditions: {condition: (card: DrawCard) => unknown; skillnameOrKF: string; source?: BaseCard}[];
     studReferenceArray: {source: unknown; shooter: string | null | undefined}[];
@@ -38,6 +39,7 @@ class DudeCard extends DrawCard {
         this.currentDeedInfluence = 0;
 
         this.acceptedCallout = false;
+        this.calloutRefusalDiscardCost = 0;
         this.skillKfBonuses = [];
         this.skillKfConditions = [];
         this.studReferenceArray = [];
@@ -314,6 +316,7 @@ class DudeCard extends DrawCard {
         clone = super.createSnapshot(clone, cloneBaseAttributes);
 
         clone.currentUpkeep = this.currentUpkeep;
+        clone.calloutRefusalDiscardCost = this.calloutRefusalDiscardCost;
         if(cloneBaseAttributes) {
             clone.studReferenceArray = this.studReferenceArray;
         }
@@ -398,6 +401,9 @@ class DudeCard extends DrawCard {
         if(fromDude.calloutCannotBeRefused(this) || this.cannotRefuseCallout(fromDude)) {
             return false;
         }
+        if(fromDude.calloutRefusalDiscardCost > 0 && fromDude.getCalloutRefusalDiscardCards(this.controller).length < fromDude.calloutRefusalDiscardCost) {
+            return false;
+        }
         const tempContext = { game: this.game, player: this.controller };
         return this.canRefuseWithoutGoingHomeBooted() || (this.allowGameAction('boot', tempContext) && this.allowGameAction('moveDude', tempContext));
     }
@@ -436,6 +442,63 @@ class DudeCard extends DrawCard {
         if(!(targetDude instanceof DudeCard)) {
             return false;
         }
+        if(targetDude.booted || !targetDude.canRejectCallout(this, true)) {
+            return this.acceptCallout(player, targetUuid);
+        }
+        const discardCost = this.calloutRefusalDiscardCost;
+        if(discardCost > 0) {
+            const context = { game: this.game, player, source: this, resolutionStage: 'cost' as const };
+            const resumeDecision = () => {
+                if(!targetDude.booted && targetDude.canRejectCallout(this, true)) {
+                    player.decideCallout(this, targetDude);
+                } else {
+                    this.acceptCallout(player, targetUuid);
+                }
+            };
+            this.game.promptForSelect(player, {
+                activePromptTitle: `Discard ${discardCost} card(s) to refuse the callout`,
+                context,
+                mode: 'exactly',
+                numCards: discardCost,
+                multiSelect: true,
+                isCardEffect: false,
+                cardCondition: card => card instanceof DrawCard && this.getCalloutRefusalDiscardCards(player).includes(card),
+                onSelect: (_player, selected) => {
+                    if(!Array.isArray(selected) || selected.length !== discardCost || new Set(selected).size !== discardCost ||
+                        !selected.every((card): card is DrawCard => card instanceof DrawCard && this.getCalloutRefusalDiscardCards(player).includes(card))) {
+                        return false;
+                    }
+                    const payment = this.game.resolveGameAction(GameActions.simultaneously(selected.map(card => GameActions.discardCard({
+                        card, options: { isCardEffect: false }
+                    }))), context);
+                    // A cancelled event skips its post-handlers, so check payment in a separate step.
+                    this.game.queueSimpleStep(() => {
+                        if(payment.resolved) {
+                            this.finishRejectCallout(targetDude);
+                        } else {
+                            resumeDecision();
+                        }
+                    });
+                    return true;
+                },
+                onCancel: () => {
+                    resumeDecision();
+                    return true;
+                },
+                source: this
+            });
+            return true;
+        }
+        return this.finishRejectCallout(targetDude);
+    }
+
+    private getCalloutRefusalDiscardCards(player: Player) {
+        const context = { game: this.game, player, source: this, resolutionStage: 'cost' as const };
+        return player.hand.filter(card => card.controller === player && card.location === 'hand' &&
+            GameActions.discardCard({ card, options: { isCardEffect: false } }).allow(context));
+    }
+
+    private finishRejectCallout(targetDude: DudeCard) {
         this.shootoutStatus = ShootoutStatuses.None;
         targetDude.shootoutStatus = ShootoutStatuses.None;
         this.acceptedCallout = false;
