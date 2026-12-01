@@ -1,0 +1,33 @@
+import { requireContext, requireOpponent, requireDude } from '../../types/cardScripts.js';
+import { requireShootout } from '../../types/cardScripts.js';
+import ActionCard = require('../../actioncard.js');
+import GameActions = require('../../GameActions/index.js');
+class Outgunned extends ActionCard {
+    static code = '12019';
+    setupCardAbilities() {
+        this.action({
+            title: 'Outgunned',
+            playType: ['resolution'],
+            ifCondition: () => requireShootout(this.game).getPosseStat(this.controller, 'bullets') > requireShootout(this.game).getPosseStat(requireOpponent(this.controller), 'bullets'),
+            ifFailMessage: context => {
+                this.game.addMessage('{0} uses {1} but it does not have any effect because their posse\'s total bullets is not more than the opposing posse\'s', context.player, this);
+            },
+            handler: context => {
+                const shooter = requireDude(requireContext(requireShootout(this.game).getPosseByPlayer(context.player)).shooter);
+                if(!shooter.booted) {
+                    const event = this.game.resolveGameAction(GameActions.bootCard({ card: shooter }), context).thenExecute(() => {
+                        if(context.player.modifyRank(2, context)) {
+                            this.game.addMessage('{0} uses {1} and boots their shooter {2} to increase hand rank by 2; Current hand rank is {3}', context.player, this, shooter, context.player.getTotalRank());
+                        }
+                    });
+                    if(event.isNull()) {
+                        this.game.addMessage('{0} uses {1} it does not have any effect because their shooter {2} cannot be booted', context.player, this, shooter);
+                    }
+                } else {
+                    this.game.addMessage('{0} uses {1} but it does not have any effect because their shooter {2} is booted', context.player, this, shooter);
+                }
+            }
+        });
+    }
+}
+export = Outgunned;

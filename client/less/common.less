@@ -36,9 +36,27 @@
   vertical-align: middle;
 }
 
+#decks-modal .modal-dialog {
+  width: calc(100% - 40px);
+  max-width: 960px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
 .deck-popup {
   color: #1E1E1E;
   background-color: #999999;
+
+  .modal-header {
+    background-color: @brand-tertiary;
+  }
+
+  .modal-body {
+    max-height: calc(100vh - 160px);
+    overflow-y: auto;
+    scrollbar-gutter: stable;
+    padding-right: @modal-inner-padding + @scrollbar-width;
+  }
 }
 
 .deck-list-header {

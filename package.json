@@ -2,17 +2,30 @@
   "name": "townsquare",
   "version": "1.2.0",
   "description": "Doomtown:Reloaded Card Game Server",
-  "main": "index.js",
+  "main": "dist/index.js",
+  "type": "commonjs",
   "engines": {
-    "node": "^14.0.0"
+    "node": "24.x"
   },
+  "packageManager": "npm@11.6.4",
   "scripts": {
-    "test": "npm run jasmine",
+    "build": "node tools/build.js production",
+    "build:test": "node tools/build.js test",
+    "build:watch": "node tools/build.js production --watch",
+    "check-source": "node tools/check-source.js",
+    "typecheck": "npm run check-source && tsc -p tsconfig.test.json --noEmit",
+    "verify-build": "node tools/verify-build.js",
+    "dev": "node tools/dev.js lobby",
+    "dev:game": "node tools/dev.js game",
+    "start": "node --enable-source-maps ./dist/index.js",
+    "game": "node --enable-source-maps ./dist/server/gamenode/index.js",
+    "test": "npm run build:test && npm run jasmine",
+    "test:features": "npm run build:test && node tools/run-features.js",
     "coverage": "nyc npm run test",
-    "jasmine": "cross-env JASMINE_CONFIG_PATH=./jasmine.json jasmine",
-    "lint": "eslint server/ test/server/ --ext=js",
-    "lint-fix": "eslint server/ test/server/ --ext=js --fix",
-    "pack-lobby": "node ./pack.js"
+    "jasmine": "cross-env JASMINE_CONFIG_PATH=./jasmine.compiled.json TOWNSQUARE_LOG_DIR=./testoutput/logs node --enable-source-maps ./node_modules/jasmine/bin/jasmine.js",
+    "lint": "eslint index.ts version.ts server/ test/ features/ types/ tools/ ecosystem.config.cjs eslint.config.mjs --max-warnings=0",
+    "lint-fix": "npm run lint -- --fix",
+    "pack-lobby": "npm run build && node tools/package-runtime.js"
   },
   "repository": {
     "type": "git",
@@ -30,6 +43,16 @@
     "url": "https://github.com/mmeldo/townsquare/issues"
   },
   "homepage": "https://github.com/mmeldo/townsquare#readme",
+  "nyc": {
+    "include": [
+      ".test-dist/server/**/*.js"
+    ],
+    "exclude": [
+      ".test-dist/test/**",
+      "node_modules/**"
+    ],
+    "excludeAfterRemap": false
+  },
   "dependencies": {
     "@sendgrid/mail": "^7.6.0",
     "bcrypt": "^5.0.1",
@@ -40,6 +63,7 @@
     "express": "^4.17.1",
     "jimp": "^0.16.2",
     "jsonwebtoken": "^9.0.1",
+    "lodash": "4.17.21",
     "lodash.range": "^3.2.0",
     "lodash.sample": "^4.2.1",
     "lodash.shuffle": "^4.2.0",
@@ -58,14 +82,30 @@
     "uuid": "^8.3.2",
     "winston": "^3.8.2",
     "winston-daily-rotate-file": "^4.7.1",
-    "zeromq": "^5.2.8"
+    "zeromq": "^6.8.0"
   },
   "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "@stylistic/eslint-plugin": "5.10.0",
+    "@types/bcrypt": "5.0.2",
+    "@types/bson": "1.0.11",
+    "@types/config": "3.3.5",
+    "@types/express": "4.17.25",
+    "@types/jasmine": "2.8.24",
+    "@types/jsonwebtoken": "9.0.10",
+    "@types/mongodb": "3.6.20",
+    "@types/node": "24.19.1",
+    "@types/passport": "1.0.17",
+    "@types/passport-jwt": "4.0.1",
+    "@types/request": "2.48.8",
     "chai": "^4.1.2",
     "cucumber": "^4.2.1",
-    "eslint": "^6.8.0",
+    "eslint": "10.13.0",
     "faker": "^4.1.0",
+    "globals": "17.13.0",
     "jasmine": "^2.8.0",
-    "nyc": "^15.1.0"
+    "nyc": "^15.1.0",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.71.2"
   }
 }

@@ -1,0 +1,12 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "outDir": ".test-dist",
+    "types": ["node", "jasmine"],
+    "sourceMap": false,
+    "inlineSourceMap": true,
+    "inlineSources": true
+  },
+  "include": ["index.ts", "version.ts", "server/**/*.ts", "test/**/*.ts", "features/**/*.ts", "types/**/*.d.ts"],
+  "exclude": ["node_modules", "dist", ".test-dist", "dtdb-data"]
+}

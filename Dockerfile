@@ -1,10 +1,18 @@
-FROM node:latest
-RUN mkdir -p /usr/src/lobby
-WORKDIR /usr/src/lobby
-COPY package.json /usr/src/lobby/
-COPY package-lock.json /usr/src/lobby/
-RUN npm install
-COPY . /usr/src/lobby
-EXPOSE 4000
+FROM node:24-bookworm-slim AS build
+WORKDIR /usr/src/townsquare
+COPY package.json package-lock.json ./
+RUN npm install --global npm@11.6.4 && npm ci
+COPY client/package.json client/package-lock.json ./client/
+RUN npm --prefix client ci
+COPY . .
+RUN npm run build && npm --prefix client run build && node tools/package-runtime.js client/dist && npm prune --omit=dev
 
-CMD [ "npm", "start" ]
+FROM node:24-bookworm-slim AS runtime
+WORKDIR /usr/src/townsquare
+COPY --from=build /usr/src/townsquare/.release/ ./
+COPY --from=build /usr/src/townsquare/node_modules/ ./node_modules/
+ENV NODE_ENV=production
+RUN chown -R node:node /usr/src/townsquare/server/logs
+USER node
+EXPOSE 4000
+CMD ["node", "--enable-source-maps", "dist/index.js"]

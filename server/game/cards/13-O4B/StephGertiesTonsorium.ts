@@ -1,0 +1,30 @@
+import { requireCard } from '../../types/cardScripts.js';
+import type AbilityDsl = require('../../abilitydsl.js');
+import DeedCard = require('../../deedcard.js');
+import GameActions = require('../../GameActions/index.js');
+class StephGertiesTonsorium extends DeedCard {
+    static code = '21038';
+    setupCardAbilities(ability: typeof AbilityDsl) {
+        this.action({
+            title: 'Noon: Steph & Gertie\'s Tonsorium',
+            playType: ['noon'],
+            cost: ability.costs.bootSelf(),
+            condition: () => this.controller.hand.length,
+            target: {
+                activePromptTitle: 'Select card',
+                cardCondition: { location: 'hand', controller: 'current' }
+            },
+            handler: context => {
+                const chosenTarget = requireCard(context.target);
+                context.player.shuffleCardIntoDeck(chosenTarget);
+                const cardToDiscard = context.player.drawDeck[0];
+                this.game.resolveGameAction(GameActions.discardCard({
+                    card: cardToDiscard
+                }), context).thenExecute(() => {
+                    this.game.addMessage('{0} uses {1} to shuffle card to deck and discard {2} from top of the deck', context.player, this, cardToDiscard);
+                });
+            }
+        });
+    }
+}
+export = StephGertiesTonsorium;

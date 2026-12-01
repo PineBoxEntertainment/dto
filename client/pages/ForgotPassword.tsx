@@ -1,0 +1,73 @@
+import type { RootState } from '../reducers';
+import type { BoundActions } from '../ReduxActions/connect';
+import TimedComponent from '../Components/Site/TimedComponent';
+import React from 'react';
+import { connect } from '../ReduxActions/connect';
+import ReCAPTCHA from '../Components/Form/Captcha';
+
+import AlertPanel from '../Components/Site/AlertPanel';
+import Panel from '../Components/Site/Panel';
+import Form from '../Components/Form/Form';
+
+import * as actions from '../actions';
+
+type OwnProps = object;
+type Props = ReturnType<typeof mapStateToProps> & BoundActions<typeof actions> & OwnProps;
+type State = { captcha: string };
+class ForgotPassword extends TimedComponent<Props, State> {
+    static displayName = 'ForgotPassword';
+    constructor(props: Props) {
+        super(props);
+
+        this.state = {
+            captcha: ''
+        };
+
+        this.onSubmit = this.onSubmit.bind(this);
+    }
+
+    onCaptchaChange(value: string | null) {
+        this.setState({ captcha: value || '' });
+    }
+
+    onSubmit(state: import('../Components/Form/values').FormValues['forgotpassword']) {
+        this.props.forgotPassword({ username: state.username, captcha: this.state.captcha });
+    }
+
+    render() {
+        const errorBar = this.props.apiSuccess === false ? <AlertPanel type='error' message={ this.props.apiMessage } /> : null;
+        const successBar = this.props.apiSuccess ? <AlertPanel type='success' message='Your request was submitted.  If the username you entered is registered with the site, an email will be sent to the address registered on the account, detailing what to do next.' /> : null;
+
+        if(this.props.apiSuccess) {
+            return <div className='col-sm-6 col-sm-offset-3'>{ successBar }</div>;
+        }
+
+        return (
+            <div>
+                <div className='col-sm-6 col-sm-offset-3'>
+                    { errorBar }
+                    { this.props.apiSuccess === false ? null : <AlertPanel type='info' message='To start the password recovery process, please enter your username and click the submit button.' /> }
+                    <Panel title='Forgot password'>
+                        <Form name='forgotpassword' buttonClass='col-sm-offset-2 col-sm-3' buttonText='Submit' onSubmit={ this.onSubmit } apiLoading={ this.props.apiLoading }>
+                            <div className='form-group'>
+                                <div className='col-sm-offset-2 col-sm-3'>
+                                    <ReCAPTCHA sitekey='6LfqD6AaAAAAAHjKTaVofPrHAOJKL6JQQpWZd3M-' theme='dark' onChange={ this.onCaptchaChange.bind(this) } />
+                                </div>
+                            </div>
+                        </Form>
+                    </Panel>
+                </div>
+            </div>);
+    }
+}
+
+function mapStateToProps(state: RootState) {
+    return {
+        apiLoading: state.api.FORGOTPASSWORD_ACCOUNT ? state.api.FORGOTPASSWORD_ACCOUNT.loading : undefined,
+        apiMessage: state.api.FORGOTPASSWORD_ACCOUNT ? state.api.FORGOTPASSWORD_ACCOUNT.message : undefined,
+        apiSuccess: state.api.FORGOTPASSWORD_ACCOUNT ? state.api.FORGOTPASSWORD_ACCOUNT.success : undefined,
+        socket: state.lobby.socket
+    };
+}
+
+export default connect<ReturnType<typeof mapStateToProps>, typeof actions, OwnProps>(mapStateToProps, actions)(ForgotPassword);
