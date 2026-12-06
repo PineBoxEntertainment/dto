@@ -1,8 +1,68 @@
-name: Prepare DTO dev release
+name: Deploy DTO to dev
 on:
   workflow_dispatch:
+    inputs:
+      deploy:
+        description: Switch dev.doomtown.online after the checks pass
+        type: boolean
+        default: false
 permissions:
   contents: read
 jobs:
   package:
     uses: ./.github/workflows/node.js.yml
+    with:
+      dev_release: true
+
+  deploy:
+    needs: package
+    if: inputs.deploy
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    environment:
+      name: dev
+      url: https://dev.doomtown.online
+    concurrency:
+      group: dto-dev-deployment
+      cancel-in-progress: false
+    steps:
+      - name: Verify the deployment source
+        run: |
+          if [[ "$GITHUB_REPOSITORY" != PineBoxEntertainment/dto || "$GITHUB_REF" != refs/heads/development ]]; then
+            echo 'Dev deployment requires the development branch of PineBoxEntertainment/dto.' >&2
+            exit 1
+          fi
+      - uses: actions/download-artifact@v4
+        with:
+          name: dto-dev-${{ github.sha }}
+          path: release
+      - name: Deploy and verify dev DTO
+        shell: bash
+        env:
+          DTO_DEV_DEPLOY_KEY: ${{ secrets.DTO_DEV_DEPLOY_KEY }}
+          DTO_DEV_KNOWN_HOSTS: ${{ vars.DTO_DEV_KNOWN_HOSTS }}
+        run: |
+          : "${DTO_DEV_DEPLOY_KEY:?Configure the dev deployment SSH key}"
+          : "${DTO_DEV_KNOWN_HOSTS:?Configure the verified dev SSH host key}"
+          cd release
+          sha256sum --check dto-dev.tar.gz.sha256
+          read -r archive_sha _ < dto-dev.tar.gz.sha256
+          [[ "$archive_sha" =~ ^[0-9a-f]{64}$ && "$GITHUB_SHA" =~ ^[0-9a-f]{40}$ ]]
+
+          ssh_dir=$(mktemp -d)
+          trap 'rm -f -- "$ssh_dir/key" "$ssh_dir/known_hosts"; rmdir -- "$ssh_dir"' EXIT
+          umask 077
+          printf '%s\n' "$DTO_DEV_DEPLOY_KEY" > "$ssh_dir/key"
+          printf '%s\n' "$DTO_DEV_KNOWN_HOSTS" > "$ssh_dir/known_hosts"
+          unset DTO_DEV_DEPLOY_KEY DTO_DEV_KNOWN_HOSTS
+          {
+            printf '%s %s\n' "$GITHUB_SHA" "$archive_sha"
+            cat dto-dev.tar.gz
+          } | ssh -T -i "$ssh_dir/key" -o BatchMode=yes -o IdentitiesOnly=yes \
+            -o StrictHostKeyChecking=yes -o UserKnownHostsFile="$ssh_dir/known_hosts" \
+            -o ConnectTimeout=15 -o ServerAliveInterval=15 -o ServerAliveCountMax=4 \
+            trimm@dev.doomtown.online sudo -n /usr/local/sbin/dto-deploy-dev
+
+          curl --fail --silent --show-error --retry 3 --max-time 10 \
+            https://dev.doomtown.online/dto-deployment.json |
+            jq -e --arg commit "$GITHUB_SHA" --arg sha "$archive_sha" '.commit == $commit and .archiveSHA256 == $sha'

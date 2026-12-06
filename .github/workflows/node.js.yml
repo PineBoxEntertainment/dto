@@ -4,6 +4,10 @@ on:
   pull_request:
   workflow_dispatch:
   workflow_call:
+    inputs:
+      dev_release:
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -13,13 +17,13 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, windows-latest]
+        os: ["${{ inputs.dev_release && 'ubuntu-24.04' || 'ubuntu-latest' }}", windows-latest]
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: 24
+          node-version: "${{ inputs.dev_release && '24.23.0' || '24' }}"
           cache: npm
           cache-dependency-path: |
             package-lock.json
@@ -32,9 +36,14 @@ jobs:
       - run: npm test
       - name: Start temporary MongoDB for the API features
         if: runner.os == 'Linux'
-        run: docker run --detach --name dto-ci-mongo --publish 127.0.0.1:27017:27017 mongo:4.4
+        env:
+          MONGO_IMAGE: "${{ inputs.dev_release && 'mongo:8.0.38-noble' || 'mongo:4.4' }}"
+        run: docker run --detach --name dto-ci-mongo --publish 127.0.0.1:27017:27017 "$MONGO_IMAGE"
       - run: npm run test:features
         if: runner.os == 'Linux'
+      - name: Set dev release metadata
+        if: inputs.dev_release
+        run: node tools/write-version.js --dev
       - run: npm run build
       - run: npm run verify-build
       - run: npm --prefix dtdb-data test
@@ -45,8 +54,31 @@ jobs:
       - run: npm --prefix client run build
       - run: node tools/package-runtime.js
       - name: Save the tested runtime
-        if: runner.os == 'Linux' && github.event_name == 'workflow_dispatch'
+        if: runner.os == 'Linux' && github.event_name == 'workflow_dispatch' && !inputs.dev_release
         uses: actions/upload-artifact@v4
         with:
           name: dto-runtime-${{ github.sha }}
           path: .release
+      - name: Prepare the Ubuntu 24.04 deployment archive
+        if: runner.os == 'Linux' && inputs.dev_release
+        shell: bash
+        run: |
+          python3 -m py_compile tools/deploy-dev.py
+          printf '%s\n' "$GITHUB_SHA" > .release/source-commit
+          (
+            cd .release
+            npm ci --omit=dev --no-audit --no-fund
+            node -e 'require("bcrypt"); require("zeromq");'
+          )
+          tar --hard-dereference -czf dto-dev.tar.gz -C .release .
+          sha256sum dto-dev.tar.gz > dto-dev.tar.gz.sha256
+      - name: Save the dev deployment archive
+        if: runner.os == 'Linux' && inputs.dev_release
+        uses: actions/upload-artifact@v4
+        with:
+          name: dto-dev-${{ github.sha }}
+          path: |
+            dto-dev.tar.gz
+            dto-dev.tar.gz.sha256
+          if-no-files-found: error
+          overwrite: true
