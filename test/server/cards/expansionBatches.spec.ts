@@ -384,23 +384,50 @@ describe('Converted expansion card continuations', () => {
         expect(opposingDude.getGrit({player, ability: action})).toBe(11);
         expect(opposingDude.getGrit({player})).toBe(originalGrit); expect(opposingDude.getGrit({player: opponent, ability: action})).toBe(originalGrit);
     });
-    it('Blood preserves the Offices unopposed-job totem search and mark control increase', () => {
+    it('plants the Office Totem directly on the opposing mark only when the job is unopposed', () => {
         for(const unopposed of [false, true]) {
-            const {game, player, dude} = fixture(); const card = new OfficeOfAncestralAffairs(player, {type_code: 'outfit'});
-            const mark = new DeedCard(player, {type_code: 'deed', control: 1}); mark.location = 'play area'; game.allCards.push(mark);
-            const totem = new SpellCard(player, {type_code: 'spell', keywords: 'Totem'}); totem.location = 'discard pile'; player.discardPile.push(totem);
-            const deckCard = new GoodsCard(player, {type_code: 'goods'}); deckCard.location = 'draw deck'; player.drawDeck = [deckCard]; game.allCards.push(totem, deckCard);
-            spyOn(game, 'promptForSelect').and.callFake((selectedPlayer: Player, properties: Parameters<Game['promptForSelect']>[1]) => {
+            const {game, player, dude} = fixture(true);
+            const opponent = game.getPlayers()[1];
+            opponent.deck = {outfit: {title: 'Other home', wealth: 5}};
+            opponent.initialise();
+
+            const office = new OfficeOfAncestralAffairs(player, {type_code: 'outfit'});
+            const mark = new DeedCard(opponent, {type_code: 'deed', control: 1});
+            mark.location = 'play area';
+            opponent.cardsInPlay.push(mark);
+
+            const totem = new SpellCard(player, {type_code: 'spell', keywords: 'Spirit • Totem', cost: 0});
+            totem.location = 'discard pile';
+            player.discardPile.push(totem);
+            const deckCard = new GoodsCard(player, {type_code: 'goods'});
+            deckCard.location = 'draw deck';
+            player.drawDeck = [deckCard];
+            game.allCards.push(mark, totem, deckCard);
+
+            const search = spyOn(game, 'promptForSelect').and.callFake((selectedPlayer: Player, properties: Parameters<Game['promptForSelect']>[1]) => {
                 properties.onSelect?.(selectedPlayer, totem);
             });
-            const play = spyOn(game, 'resolveStandardAbility').and.stub(), action = card.abilities.actions[0];
+            const chooseLocation = spyOn(game, 'promptForLocation').and.stub();
+            const action = office.abilities.actions[0];
             if(!(action instanceof JobAction)) {
                 throw new Error('Expected Office job');
             }
-            action.onSuccess({mark, leader: dude, jobUnopposed: unopposed}, action.createContext(player)); game.continue();
-            expect(mark.control).toBe(2); expect(play.calls.count()).toBe(unopposed ? 1 : 0);
+
+            expect(player.canAttach(totem, mark, 'ability')).toBe(false);
+            action.onSuccess({mark, leader: dude, jobUnopposed: unopposed}, action.createContext(player));
+            game.continue();
+
+            expect(mark.control).toBe(2);
+            expect(search.calls.count()).toBe(unopposed ? 1 : 0);
+            expect(chooseLocation).not.toHaveBeenCalled();
             if(unopposed) {
-                expect(play.calls.mostRecent().args[2]).toBe(totem);
+                expect(totem.parent).toBe(mark);
+                expect(mark.attachments).toContain(totem);
+                expect(totem.location).toBe('play area');
+                expect(player.discardPile).not.toContain(totem);
+            } else {
+                expect(totem.location).toBe('discard pile');
+                expect(mark.attachments).not.toContain(totem);
             }
         }
     });
