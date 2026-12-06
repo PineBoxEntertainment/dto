@@ -27,7 +27,8 @@ export class PlayerStats extends React.Component<Props> {
     getButton(stat: 'ghostrock' | 'influence' | 'control', name: string, showControls = true) {
         return (
             <div className={ 'state ' + stat }>
-                <span><img src={ '/img/icons/' + name + '.png' } title={ name } alt={ name } /></span>
+                <span><img src={ '/img/icons/' + name + '.png' } title={ name } alt={ name }
+                    width={ stat === 'ghostrock' ? 23 : 20 } height={ stat === 'ghostrock' ? 23 : 21 } /></span>
                 { showControls ? <button className='btn btn-stat' onClick={ this.sendUpdate.bind(this, stat, 'down') }>
                     <img src='/img/icons/minus.png' title='-' alt='-' />
                 </button> : null }
@@ -68,10 +69,10 @@ export class PlayerStats extends React.Component<Props> {
                 { playerAvatar }
                 { this.props.player.firstPlayer || this.props.player.inCheck ? <div className='state badges'>
                     { this.props.player.firstPlayer ? <div className='single-badge'>
-                        <img src='/img/icons/dealer.png'/>
+                        <img src='/img/icons/dealer.png' width={ 21 } height={ 20 } alt='Dealer' title='Dealer' />
                     </div> : null }
                     { this.props.player.inCheck ? <div className='single-badge'>
-                        <img src='/img/icons/noose.png'/>
+                        <img src='/img/icons/noose.png' width={ 21 } height={ 21 } alt='In check' title='In check' />
                     </div> : null }
                 </div> : null }
 

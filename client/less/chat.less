@@ -129,6 +129,19 @@
 .chat-form {
   margin-left: 5px;
   margin-right: 25px;
+
+  .rbt-menu > .dropdown-item {
+    &.active, &:hover, &:focus {
+      .chat-command-syntax {
+        color: inherit;
+      }
+
+      .rbt-highlight-text {
+        color: lighten(@brand-warning, 25%);
+        background-color: transparent;
+      }
+    }
+  }
 }
 
 .chat-status {
