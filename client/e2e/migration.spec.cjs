@@ -123,6 +123,29 @@ test('protected administration routes reject a user without permissions', async 
     }
 });
 
+test('Discord chat fills the space to the bottom of the window', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await page.route('**/api/account/login', async route => {
+        const response = await route.fetch();
+        const json = await response.json();
+        json.user.discord = { server: '123', channel: '456' };
+        await route.fulfill({ response, json });
+    });
+    await login(page);
+    const discord = page.getByTitle('Discord chat embed');
+    for(const viewport of [{ width: 1280, height: 900 }, { width: 390, height: 844 }]) {
+        await page.setViewportSize(viewport);
+        await expect(discord).toBeVisible();
+        await expect.poll(async () => {
+            const box = await discord.boundingBox();
+            return Boolean(box && box.height >= 160 && box.y + box.height >= viewport.height - 1);
+        }).toBe(true);
+    }
+    await page.getByRole('button', { name: 'Lobby', exact: true }).click();
+    await expect(discord).toHaveCount(0);
+    await expect(page.getByPlaceholder('Enter a message...', { exact: true })).toBeVisible();
+});
+
 test('deck import, rename and deletion preserve the saved deck identity', async ({ page }) => {
     await login(page);
     const catalogue = await (await page.request.get('/api/cards')).json();
@@ -161,7 +184,9 @@ test('lobby chat and password-protected joining work for two local users', async
     const message = page.getByPlaceholder('Enter a message...', { exact: true });
     await message.fill('Migration lobby chat');
     await message.press('Enter');
-    await expect(page.locator('.lobby-messages')).toContainText('Migration lobby chat');
+    const history = page.locator('.lobby-messages');
+    await expect(history).toContainText('Migration lobby chat');
+    expect((await history.boundingBox())?.height).toBeGreaterThan(0);
     await page.getByRole('link', { name: 'Play', exact: true }).click();
     await page.getByRole('button', { name: 'New Game', exact: true }).click();
     await page.getByPlaceholder('Game Name').fill('Migration password game');

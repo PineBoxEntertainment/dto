@@ -30,11 +30,7 @@
 }
 
 .lobby-messages {
-  position: absolute;
-  top: 45px;
-  bottom: 50px;
-  left: 20px;
-  right: 20px;
+  max-height: clamp(12rem, 35vh, 30rem);
   font-size: 11px;
   overflow-y: auto;
 }
@@ -94,15 +90,24 @@
   }
 }
 
+.flex-container:has(> .discord) {
+  height: auto;
+  min-height: calc(100vh - @content-top-padding);
+  min-height: calc(100dvh - @content-top-padding);
+}
+
 .discord {
-  margin-bottom: 10px;
+  position: relative;
+  flex: 1 0 16rem;
+
+  iframe {
+    position: absolute;
+    inset: 0;
+  }
 }
 
 .chat-box-container {
-  position: absolute;
-  bottom: 0;
-  left: 15px;
-  right: 15px;
+  flex: 0 0 auto;
 }
 
 .chatwrapper {
