@@ -892,6 +892,10 @@ class Player extends Spectator<EngineUser> {
             }
         }
 
+        if(params.ignoreTotemPlantingRequirements && (!params.targetParent || !this.canAttach(card, params.targetParent, params.playingType || PlayingTypes.Play, true))) {
+            return false;
+        }
+
         if(params.context && params.context.cardToUpgrade) {
             return true;
         }
@@ -959,10 +963,11 @@ class Player extends Spectator<EngineUser> {
                         updatedParams.targetParent = this.game.townsquare.locationCard;
                     }
                 }
-                if(updatedParams.targetParent && this.canAttach(card, updatedParams.targetParent, updatedParams.playingType)) {
-                    this.attach(card, updatedParams.targetParent, updatedParams.playingType, (attachment, target) =>
-                        onAttachCompleted(attachment, target, updatedParams), updatedParams.scientist);
-                } else {
+                if(updatedParams.targetParent && this.attach(card, updatedParams.targetParent, updatedParams.playingType, (attachment, target) =>
+                    onAttachCompleted(attachment, target, updatedParams), updatedParams.scientist, updatedParams.ignoreTotemPlantingRequirements)) {
+                    break;
+                }
+                if(!updatedParams.ignoreTotemPlantingRequirements) {
                     this.game.queueStep(new AttachmentPrompt(this.game, this, card, updatedParams, (attachment, target, params) =>
                         onAttachCompleted(attachment, target, params)));
                 }
@@ -1129,7 +1134,7 @@ class Player extends Spectator<EngineUser> {
         });
     }
 
-    canAttach(attachment: DrawCard, card: AttachmentHost, playingType: PlayingType | 'attachLegend') {
+    canAttach(attachment: DrawCard, card: AttachmentHost, playingType: PlayingType | 'attachLegend', ignoreTotemPlantingRequirements = false) {
         if(!attachment || !card || card === attachment) {
             return false;
         }
@@ -1138,7 +1143,7 @@ class Player extends Spectator<EngineUser> {
             return false;
         }
 
-        if(!attachment.canAttach(this, card, playingType === 'attachLegend' ? undefined : playingType)) {
+        if(!attachment.canAttach(this, card, playingType === 'attachLegend' ? undefined : playingType, ignoreTotemPlantingRequirements)) {
             return false;
         }
 
@@ -1155,8 +1160,8 @@ class Player extends Spectator<EngineUser> {
         return true;
     }
 
-    attach(attachment: DrawCard | undefined, card: AttachmentHost, playingType: PlayingType | 'attachLegend', attachCallback?: (attachment: DrawCard, target: AttachmentHost, playingType: PlayingType | 'attachLegend') => unknown, defaultScientist?: DudeCard) {
-        if(!card || !attachment || !this.canAttach(attachment, card, playingType)) {
+    attach(attachment: DrawCard | undefined, card: AttachmentHost, playingType: PlayingType | 'attachLegend', attachCallback?: (attachment: DrawCard, target: AttachmentHost, playingType: PlayingType | 'attachLegend') => unknown, defaultScientist?: DudeCard, ignoreTotemPlantingRequirements = false) {
+        if(!card || !attachment || !this.canAttach(attachment, card, playingType, ignoreTotemPlantingRequirements)) {
             return false;
         }
 
