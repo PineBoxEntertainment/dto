@@ -175,6 +175,28 @@ describe('Compiled HTTP API', () => {
         expect(records[0].permissions.isAdmin).toBe('true');
     });
 
+    it('returns boolean Gravatar preferences for legacy accounts during login, authentication, and token refresh', async () => {
+        for(const [stored, expected] of [['', false], ['false', false], ['true', true]] as const) {
+            records[0].enableGravatar = stored;
+            const login = await call('/api/account/login', 'POST', {username:'Player', password});
+            expect(login.body.success).toBe(true);
+            const auth = validation.read(validation.string, login.body.token);
+            const checked = await call('/api/account/checkauth', 'POST', {}, auth);
+            const refreshed = await call('/api/account/token', 'POST', {token:login.body.refreshToken});
+            for(const result of [login, checked, refreshed]) {
+                expect(result.status).toBe(200);
+                expect(result.body.success).toBe(true);
+                expect(validation.read(validation.isRecord, result.body.user).enableGravatar).toBe(expected);
+            }
+            for(const value of [auth, refreshed.body.token]) {
+                const claims = jwt.verify(validation.read(validation.string, value), secret);
+                expect(userData(claims)).toBe(true);
+                expect(validation.read(validation.isRecord, claims).enableGravatar).toBe(expected);
+            }
+            expect(records[0].enableGravatar).toBe(stored);
+        }
+    });
+
     it('preserves missing-login-field messages without falling through to a second response', async () => {
         expect((await call('/api/account/login', 'POST', {})).body.message).toBe('Username must be specified');
         expect((await call('/api/account/login', 'POST', { username: 'Player' })).body.message).toBe('Password must be specified');
@@ -294,7 +316,18 @@ describe('Compiled HTTP API', () => {
         const result = await call('/api/account/Player', 'PUT', { data: { email: 'updated@example.com', password: '', enableGravatar: false, settings: { windowTimer: 0, showBgTexture: false, timerSettings: { actions: false } } } }, token());
         expect(result.body.success).toBe(true); expect(result.body.token).toEqual(jasmine.any(String));
         expect(records[0].settings?.windowTimer).toBe(0);
+        expect(records[0].enableGravatar).toBe(false);
+        expect(validation.read(validation.isRecord, result.body.user).enableGravatar).toBe(false);
         expect((await call('/api/account/checkauth', 'POST', {}, String(result.body.token))).body.success).toBe(true);
+    });
+
+    it('rejects string Gravatar preferences on registration and profile updates without storing them', async () => {
+        for(const enableGravatar of ['', 'false', 'true']) {
+            expect((await call('/api/account/register', 'POST', {username:'NewPlayer', email:'new@example.com', password, enableGravatar})).status).toBe(400);
+            expect((await call('/api/account/Player', 'PUT', {data:{email:'player@example.com', enableGravatar}}, token())).status).toBe(400);
+        }
+        expect(records.length).toBe(1);
+        expect(records[0].enableGravatar).toBeUndefined();
     });
 
     it('rejects malformed nested profile and permission fields', async () => {
@@ -342,6 +375,7 @@ describe('Compiled HTTP API', () => {
     it('registers using the existing client fields and downloads a derived avatar URL', async () => {
         const result = await call('/api/account/register', 'POST', { username: 'NewPlayer', email: 'new@example.com', password, enableGravatar: true });
         expect(result.body.success).toBe(true); expect(records.some(record => record.username === 'NewPlayer')).toBe(true);
+        expect(records.find(record => record.username === 'NewPlayer')?.enableGravatar).toBe(true);
         await new Promise<void>(resolve => setImmediate(resolve));
         expect(util.httpRequest).toHaveBeenCalledWith(jasmine.stringMatching(/^https:\/\/www\.gravatar\.com\/avatar\//), { encoding: null });
     });

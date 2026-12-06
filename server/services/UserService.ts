@@ -73,16 +73,18 @@ class UserService extends EventEmitter<{ onBlocklistChanged: [Pick<UserData, 'us
     }
 
     private fromStoredUser(record: StoredUserData): UserData {
+        const enableGravatar = record.enableGravatar === '' || record.enableGravatar === 'false' ? false :
+            record.enableGravatar === 'true' ? true : record.enableGravatar;
         const permissions = record.permissions;
         const isLegacyArray = (value: StoredUserPermissions | LegacyPermissions): value is LegacyPermissions => Array.isArray(value);
         if(permissions === undefined || permissions === null || isLegacyArray(permissions)) {
-            return { ...record, permissions };
+            return { ...record, enableGravatar, permissions };
         }
         // Normalize in memory only; do not rewrite an existing database record.
         // In particular, the string "false" must not become a truthy grant.
         const normalized = Object.fromEntries(Object.entries(permissions).map(([key, value]): [string, boolean | undefined] =>
             [key, value === 'true' ? true : value === 'false' ? false : value]));
-        return { ...record, permissions: normalized };
+        return { ...record, enableGravatar, permissions: normalized };
     }
 
     update(user: UserData) {
