@@ -1,4 +1,4 @@
-name: DTO migration checks
+name: DTO checks
 on:
   push:
   pull_request:
