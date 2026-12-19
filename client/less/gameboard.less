@@ -526,13 +526,20 @@ span.down-arrow {
     display: flex;
     flex-direction: column;
     justify-content: space-between;
-    margin: 10px;
+    margin: @board-drop-margin;
   }
 
   display: flex;
   flex: 1;
   flex-direction: column;
   min-height: 0;
+}
+
+.board-middle > .play-area {
+  display: grid;
+  // Share the widest street or Town Square row while retaining horizontal scrolling.
+  grid-template-columns: min-content;
+  place-content: safe center;
 }
 
 .cliff {

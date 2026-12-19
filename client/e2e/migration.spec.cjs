@@ -542,6 +542,51 @@ async function leaveBoard(page) {
     await expect(page.getByRole('button', {name:'New Game',exact:true})).toBeEnabled();
 }
 
+test('Town Square matches the longer street with a six-dude minimum and grows for crowded rows', async ({page}) => {
+    await page.goto('/play');
+    await expect(page.getByRole('button', {name:'New Game',exact:true})).toBeDisabled();
+    const sizes = await page.evaluate(() => {
+        const cards = count => '<div class="card-wrapper"><div class="card vertical"></div></div>'.repeat(count);
+        const location = count => `<div class="drop-target"><div class="location-wrapper" style="width:100%">
+            <div class="card-row"></div><div class="card-row">${cards(count)}</div></div></div>`;
+        const street = (count, side) => `<div class="player-street ${side}"><div><div class="in-town">
+            ${location(0)}${location(count)}${location(0)}</div></div></div>`;
+        const fixture = document.createElement('div');
+        fixture.className = 'board-middle';
+        fixture.style.cssText = 'display:block;position:fixed;top:0;left:0;visibility:hidden';
+        document.body.append(fixture);
+        function measure(ourDudes, otherDudes, squareDudes, viewportWidth = 1200) {
+            fixture.innerHTML = `<div class="play-area" style="width:${viewportWidth}px;height:600px">
+                ${street(otherDudes, 'other-side')}
+                <div class="townsquare-container"><div class="drop-target"><div class="townsquare-wrapper">
+                <div class="card-row">${cards(squareDudes)}</div><div class="townsquare-content">Town Square</div>
+                <div class="card-row"></div></div></div></div>
+                ${street(ourDudes, 'our-side')}</div>`;
+            const width = selector => fixture.querySelector(selector).getBoundingClientRect().width;
+            return {square:width('.townsquare-container'), wrapper:width('.townsquare-wrapper'),
+                ours:width('.player-street.our-side'), theirs:width('.player-street.other-side'),
+                row:width('.townsquare-wrapper > .card-row'), scroll:fixture.querySelector('.play-area').scrollWidth};
+        }
+        try {
+            return {empty:measure(0,0,0), six:measure(6,0,0), ours:measure(8,0,0), theirs:measure(0,9,0),
+                crowded:measure(0,0,15), narrowStreet:measure(12,0,0,450), narrowSquare:measure(0,0,16,450)};
+        } finally {
+            fixture.remove();
+        }
+    });
+    expect(sizes.empty.square).toBe(sizes.six.ours);
+    expect(sizes.six.square).toBe(sizes.empty.square);
+    expect(sizes.ours.square).toBe(sizes.ours.ours);
+    expect(sizes.theirs.square).toBe(sizes.theirs.theirs);
+    expect(sizes.ours.square).toBeGreaterThan(sizes.empty.square);
+    expect(sizes.crowded.wrapper).toBe(sizes.crowded.row);
+    expect(sizes.crowded.square).toBeGreaterThan(sizes.empty.square);
+    expect(sizes.narrowStreet.square).toBe(sizes.narrowStreet.ours);
+    expect(sizes.narrowStreet.scroll).toBe(sizes.narrowStreet.square);
+    expect(sizes.narrowSquare.wrapper).toBe(sizes.narrowSquare.row);
+    expect(sizes.narrowSquare.scroll).toBe(sizes.narrowSquare.square);
+});
+
 test('Harry Town Square control, Totems, ties, and reconnects reach both seats and spectators', async ({page,browser}) => {
     test.setTimeout(120000);
     const opponentContext = await browser.newContext(), spectatorContext = await browser.newContext();
@@ -601,6 +646,8 @@ test('Harry Town Square control, Totems, ties, and reconnects reach both seats a
         const myCards = states.at(-1).players.client_e2e.cardPiles.cardsInPlay;
         const harry = myCards.find(card=>card.code === '26023'), shaman = myCards.find(card=>card.code === '09022');
         const otherHarry = states.at(-1).players.probe_e2e.cardPiles.cardsInPlay.find(card=>card.code === '26023');
+        const townSquare = page.locator('.townsquare-wrapper');
+        const initialSquareWidth = (await townSquare.boundingBox()).width;
         await moveToSquare(page,harry.uuid); await moveToSquare(page,shaman.uuid);
         for(const viewer of [page,opponent,spectator]) {
             await expect(viewer.locator('.townsquare-status')).toContainText('Controlled by client_e2e');
@@ -632,6 +679,7 @@ test('Harry Town Square control, Totems, ties, and reconnects reach both seats a
         await moveToSquare(opponent,otherHarry.uuid);
         await expect(page.locator('.townsquare-status')).toContainText('Uncontrolled');
         await expect(page.locator('.townsquare-control')).toHaveText('1');
+        expect((await townSquare.boundingBox()).width).toBeGreaterThanOrEqual(initialSquareWidth - 1);
         for(const [owner, uuid] of [[page,harry.uuid],[opponent,otherHarry.uuid]]) {
             await chat(owner,'/blank trait');
             await expect(prompt(owner)).toContainText('Select a card');

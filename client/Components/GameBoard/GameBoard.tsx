@@ -6,7 +6,6 @@ import {defaultTownSquare} from '../../contracts/game';
 import type {CardMessageFragment, UserDetails} from '../../contracts/data';
 import type {CardMenuItem, GameCommandPayloads} from '../../contracts/socket';
 import type {BoardPlayer, EffectsObject, MenuOwner} from './types';
-import type {GameLocation as TownsquareLocation} from './GameLocation';
 type Props = ReturnType<typeof mapStateToProps> & BoundActions<typeof actions>;
 type HoverObject = EffectsObject | PromptCard | CardMessageFragment;
 interface State {cardToZoom?: PromptCard; showEffectsWindows: boolean; effectsObject?: EffectsObject; showMessages: boolean; lastMessageCount: number; newMessages: number; ootExpanded: boolean}
@@ -53,7 +52,6 @@ const placeholderPlayer: BoardPlayer = {
 };
 
 export class GameBoard extends React.Component<Props, State> {
-    townsquare: TownsquareLocation | null = null;
     componentWithMenu: MenuOwner | null = null;
     get game(): RunningGameState | undefined {
         return this.props.currentGame?.started ? this.props.currentGame : undefined;
@@ -69,7 +67,6 @@ export class GameBoard extends React.Component<Props, State> {
         this.onCardClick = this.onCardClick.bind(this);
         this.handleDrawPopupChange = this.handleDrawPopupChange.bind(this);
         this.handleMenuChange = this.handleMenuChange.bind(this);
-        this.handleTownsquareWidth = this.handleTownsquareWidth.bind(this);
         this.onDragDrop = this.onDragDrop.bind(this);
         this.onCommand = this.onCommand.bind(this);
         this.onConcedeClick = this.onConcedeClick.bind(this);
@@ -85,7 +82,6 @@ export class GameBoard extends React.Component<Props, State> {
         this.onMessagesClick = this.onMessagesClick.bind(this);
         this.onOutfitCardClick = this.onOutfitCardClick.bind(this);
         this.onPauseClick = this.onPauseClick.bind(this);
-        this.setTownsquareComponent = this.setTownsquareComponent.bind(this);
         this.getUpdatedEffectsObject = this.getUpdatedEffectsObject.bind(this);
 
         this.state = {
@@ -184,10 +180,6 @@ export class GameBoard extends React.Component<Props, State> {
         }
     }
 
-    setTownsquareComponent(tsComponent: TownsquareLocation | null) {
-        this.townsquare = tsComponent;
-    }
-
     onConcedeClick() {
         this.props.sendGameMessage('concede');
     }
@@ -269,17 +261,6 @@ export class GameBoard extends React.Component<Props, State> {
             this.componentWithMenu = component;
         } else {
             this.componentWithMenu = null;
-        }
-    }
-
-    handleTownsquareWidth() {
-        if(this.townsquare) {
-            const widthMy = document.getElementById('mystreet')?.clientWidth || 0;
-            const widthOther = document.getElementById('otherstreet')?.clientWidth || 0;
-            const width = Math.max(0, Math.max(widthMy, widthOther) - 20);
-            if(this.townsquare.state.width !== width) {
-                this.townsquare.setState({width});
-            }
         }
     }
 
@@ -399,7 +380,7 @@ export class GameBoard extends React.Component<Props, State> {
                     <div id='otherstreet' className='player-street other-side'>
                         <PlayerStreet onMouseOver={ this.onMouseOver } onMouseOut={ this.onMouseOut } onClick={ this.onCardClick } onDragDrop={ this.onDragDrop }
                             onMenuItemClick={ this.onMenuItemClick } className='other-side' owner={ otherPlayer } otherPlayer={ otherPlayer }
-                            handleMenuChange={ this.handleMenuChange } handleTownsquareWidth={ this.handleTownsquareWidth } thisPlayer={ thisPlayer }/>
+                            handleMenuChange={ this.handleMenuChange } thisPlayer={ thisPlayer }/>
                     </div>
 
                     <div className='townsquare-container'>
@@ -411,7 +392,6 @@ export class GameBoard extends React.Component<Props, State> {
                             onDragDrop={ this.onDragDrop }
                             onMenuItemClick={ this.onMenuItemClick }
                             onClick={ this.onCardClick }
-                            setTownsquareComponent = { this.setTownsquareComponent }
                             otherPlayer={ otherPlayer }
                             thisPlayer={ thisPlayer }/>
                     </div>
@@ -419,7 +399,7 @@ export class GameBoard extends React.Component<Props, State> {
                     <div id='mystreet' className='player-street'>
                         <PlayerStreet onMouseOver={ this.onMouseOver } onMouseOut={ this.onMouseOut } onClick={ this.onCardClick } onDragDrop={ this.onDragDrop } className='our-side'
                             handleMenuChange={ this.handleMenuChange } onMenuItemClick={ this.onMenuItemClick } owner={ thisPlayer } otherPlayer={ otherPlayer }
-                            handleTownsquareWidth={ this.handleTownsquareWidth } thisPlayer={ thisPlayer }/>
+                            thisPlayer={ thisPlayer }/>
                     </div>
 
                 </div>

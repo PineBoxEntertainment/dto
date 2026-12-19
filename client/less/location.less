@@ -77,18 +77,20 @@
   }  
 
   .card-wrapper {
-    padding: 2px;
+    padding: @location-card-padding;
   }
 }
 
 .townsquare-bg {
   position: absolute;
-  height: 100%;
+  top: @location-margin;
+  right: @location-margin;
+  bottom: @location-margin;
+  left: @location-margin;
   opacity: 0.8;
   border-radius: 4px;
   background-image: url('/img/sidewalk_ts2.png');
   background-size: contain;
-  margin-left: 2px;
 }
 
 .deed-bg {
@@ -228,13 +230,16 @@
 }
 
 .townsquare-container {
-  margin-left: auto;
-  margin-right: auto;
+  // Keep the dude rows within the scrollable play area while allowing the status and attachments to wrap.
+  min-width: min-content;
 }
 
 .townsquare-wrapper {
+  // Match the visible width of an outfit with six dudes and one empty lot on each side.
+  @dude-width: @card-width + 2 * (@card-wrapper-margin + @location-card-padding);
+  @lot-spacing: 2 * (@location-margin + @board-drop-margin);
   min-height: @townsquare-height;
-  min-width: @townsquare-width;
+  min-width: 2 * @location-width + 6 * @dude-width + 2 * @lot-spacing;
   margin: @location-margin;
   border-radius: @location-margin;
 
