@@ -47,7 +47,8 @@ class OfficeOfAncestralAffairs extends OutfitCard {
                             this.game.resolveStandardAbility(StandardActions.putIntoPlay({
                                 playType: 'ability',
                                 abilitySourceType: 'card',
-                                targetParent: mark
+                                targetParent: mark,
+                                ignoreTotemPlantingRequirements: true
                             }, () => {
                                 this.game.addMessage('{0} uses {1} to plant {2} at job mark {3}', context.player, this, card, job.mark);
                             }), context.player, requireCard(card));

@@ -22,6 +22,7 @@ export interface MovementOptions<Context = ActionContext> extends ActionOptions 
 }
 export interface PutIntoPlayOptions {
     targetParent?: import('./physicalCards.js').AttachmentHost | null;
+    ignoreTotemPlantingRequirements?: boolean;
     booted?: boolean;
     targetLocationUuid?: string;
     target?: string;

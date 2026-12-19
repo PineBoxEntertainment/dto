@@ -20,7 +20,7 @@ class SpellCard extends HeartsCard {
         }
     }
 
-    canAttach(player: Player, card: AttachmentHost, playingType?: PlayingType) {
+    canAttach(player: Player, card: AttachmentHost, playingType?: PlayingType, ignoreTotemPlantingRequirements = false) {
         if(!super.canAttach(player, card, undefined)) {
             return false;
         }
@@ -33,7 +33,7 @@ class SpellCard extends HeartsCard {
             }
             return card.canPerformSkillOn(this);
         } else if(card.isLocationCard() && this.isTotem()) {
-            if([PlayingTypes.ValidityCheck, PlayingTypes.Chatcommand].some(type => type === playingType)) {
+            if(ignoreTotemPlantingRequirements || playingType === PlayingTypes.ValidityCheck || playingType === PlayingTypes.Chatcommand) {
                 return true;
             }
             return card.controller.equals(this.controller) &&
