@@ -1,9 +1,8 @@
 import type { CardView, TownSquareState } from '../../contracts/game';
 import type { CardCallbacks, BoardPlayer, SendGameMessage } from './types';
 import { connect } from '../../ReduxActions/connect';
-export interface LocationProps extends CardCallbacks {location: CardView | TownSquareState | {uuid?: string; name?: string; code?: never; facedown?: boolean; type_code?: never}; className?: string; source?: string; side?: string; style?: React.CSSProperties; thisPlayer?: BoardPlayer; otherPlayer?: BoardPlayer; spectating?: boolean; isOutOfTown?: boolean; hasLeftDeed?: boolean; hasRightDeed?: boolean; order?: number | null; setTownsquareComponent?: (component: GameLocation | null) => void; onClick?: (card: CardView) => void; cardLocation?: string}
+export interface LocationProps extends CardCallbacks {location: CardView | TownSquareState | {uuid?: string; name?: string; code?: never; facedown?: boolean; type_code?: never}; className?: string; source?: string; side?: string; style?: React.CSSProperties; thisPlayer?: BoardPlayer; otherPlayer?: BoardPlayer; spectating?: boolean; isOutOfTown?: boolean; hasLeftDeed?: boolean; hasRightDeed?: boolean; order?: number | null; onClick?: (card: CardView) => void; cardLocation?: string}
 type Props = LocationProps & {sendGameMessage: SendGameMessage};
-interface State {width: string | number}
 import React from 'react';
 
 import Card from './Card';
@@ -12,7 +11,7 @@ import TownSquareStatus from './TownSquareStatus';
 
 import * as actions from '../../actions';
 
-export class GameLocation extends React.Component<Props, State> {
+export class GameLocation extends React.Component<Props> {
     constructor(props: Props) {
         super(props);
 
@@ -20,20 +19,6 @@ export class GameLocation extends React.Component<Props, State> {
         this.onMouseOver = this.onMouseOver.bind(this);
         this.onCardClick = this.onCardClick.bind(this);
         this.onDragDrop = this.onDragDrop.bind(this);
-
-        this.state = {
-            width: '100%'
-        };
-    }
-
-    componentDidMount() {
-        if(this.props.className === 'townsquare') {
-            this.props.setTownsquareComponent?.(this);
-        }
-    }
-
-    componentWillUnmount() {
-        this.props.setTownsquareComponent?.(null);
     }
 
     // TODO M2 remove
@@ -142,10 +127,10 @@ export class GameLocation extends React.Component<Props, State> {
     }
 
     render() {
-
+        const isTownsquare = this.props.className === 'townsquare';
         let className;
 
-        if(this.props.className === 'townsquare') {
+        if(isTownsquare) {
             className = 'townsquare-wrapper';
             const square = this.props.location;
             if('controllable' in square && square.controller) {
@@ -155,8 +140,7 @@ export class GameLocation extends React.Component<Props, State> {
         } else {
             className = 'location-wrapper';
         }
-        const style: React.CSSProperties = {...this.props.style};
-        style.width = this.state.width;
+        const style: React.CSSProperties = {...this.props.style, width: isTownsquare ? undefined : '100%'};
         const cardRegEx = /\d{5}/;
         const isCard = 'code' in this.props.location && cardRegEx.test(this.props.location.code || '') ||
             'facedown' in this.props.location && !!this.props.location.facedown;
@@ -182,15 +166,15 @@ export class GameLocation extends React.Component<Props, State> {
                         <img src='img/arrow_move.png'/>
                     </div>
                 }
-                { this.props.className !== 'townsquare' && !this.props.isOutOfTown && showBgTexture &&
+                { !isTownsquare && !this.props.isOutOfTown && showBgTexture &&
                     <div className='deed-bg'>
                         <div className='bg-left'/>
                         <div className='bg-middle'/>
                         <div className='bg-right'/>
                     </div>
                 }
-                { this.props.className === 'townsquare' && showBgTexture &&
-                    <div className='townsquare-bg' style={ style }/>
+                { isTownsquare && showBgTexture &&
+                    <div className='townsquare-bg'/>
                 }
                 <div className={ className } style={ style }>
                     { this.cardsHereByPlayer(this.props.otherPlayer) }

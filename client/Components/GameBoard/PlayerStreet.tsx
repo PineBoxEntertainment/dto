@@ -2,16 +2,8 @@ import React from 'react';
 import GameLocation from './GameLocation';
 import type {LocationProps} from './GameLocation';
 import type {BoardPlayer} from './types';
-export interface StreetProps extends Omit<LocationProps, 'location'> {owner?: BoardPlayer; handleTownsquareWidth?: () => void}
+export interface StreetProps extends Omit<LocationProps, 'location'> {owner?: BoardPlayer}
 export default class PlayerStreet extends React.Component<StreetProps> {
-    componentDidMount() {
-        this.props.handleTownsquareWidth?.();
-    }
-    componentDidUpdate(previous: StreetProps) {
-        if(previous.owner !== this.props.owner) {
-            this.props.handleTownsquareWidth?.();
-        }
-    }
     render() {
         const {owner, thisPlayer, className, style, ...callbacks} = this.props;
         const locations = (owner?.locations || []).filter(location => location.order !== null).sort((a,b) => (a.order ?? 0) - (b.order ?? 0));
