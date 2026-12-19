@@ -8,11 +8,12 @@ let version;
 
 if(process.env.TEAMCITY_VERSION) {
     OctoWebpackPlugin = require('./OctoWebpackPlugin');
-    version = require('./version');
+    version = require('./version.json');
 }
 
 module.exports = {
-    resolve: { extensions: ['.js', '.jsx'] },
+    resolve: { extensions: ['.ts', '.tsx', '.js', '.jsx'],
+        alias: { 'react/jsx-runtime$': require.resolve('react/jsx-runtime') } },
     plugins: (process.env.TEAMCITY_VERSION ? [new OctoWebpackPlugin({ version: version.build })] : []).concat([
         new CleanWebpackPlugin(),
         new HtmlWebpackPlugin({
@@ -43,13 +44,18 @@ module.exports = {
     },
     module: {
         rules: [
-            { test: /\.jsx?/, exclude: /node_modules/, loader: 'babel-loader' },
+            { test: /\.[jt]sx?$/, exclude: /node_modules/, loader: 'babel-loader', options: { envName: 'production' } },
             { test: /.(png|woff(2)?|eot|ttf|svg)(\?[a-z0-9=.]+)?$/, use: 'url-loader?limit=25000' },
             { test: /\.css$/, use: ['style-loader', 'css-loader'] },
             { test: /\.less$/, use: ['style-loader', 'css-loader', 'less-loader'] },
             { test: /\.scss$/, use: ['style-loader', 'css-loader', 'sass-loader'] },
             { test: /\.json/, exclude: /node_modules/, type: 'javascript/auto', use: [require.resolve('json-loader')] },
-            { test: /\.pug$/, include: path.join(__dirname, 'views'), loader: 'pug-loader' }
+            {
+                test: /\.pug$/,
+                include: path.join(__dirname, 'views'),
+                loader: '@webdiscus/pug-loader',
+                options: { basedir: path.join(__dirname, 'views') }
+            }
         ]
     }
 };

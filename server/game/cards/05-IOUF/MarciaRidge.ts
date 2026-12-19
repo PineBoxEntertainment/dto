@@ -1,0 +1,21 @@
+
+import type AbilityDsl = require('../../abilitydsl.js');
+import DudeCard = require('../../dudecard.js');
+class MarciaRidge extends DudeCard {
+    static code = '09018';
+    setupCardAbilities(ability: typeof AbilityDsl) {
+        this.persistentEffect({
+            targetController: 'any',
+            condition: () => this.isInTownSquare() && this.isPlayerControllingTownSquare(),
+            match: card => card.getType() === 'deed' && this.game.townsquare.isAdjacent(card.gamelocation),
+            effect: ability.effects.canUseControllerAbilities(this, player => !!player && typeof player === 'object' && 'equals' in player && typeof player.equals === 'function' && !!player.equals(this.controller))
+        });
+    }
+    isPlayerControllingTownSquare() {
+        const opponent = this.game.getPlayers().find(player => player === this.controller.getOpponent());
+        const playerTSDudes = this.game.townsquare.getDudes().filter(dude => dude && dude.controller.equals(this.controller));
+        const opponentTSDudes = this.game.townsquare.getDudes().filter(dude => dude && dude.controller.equals(opponent));
+        return playerTSDudes.reduce((memo, dude) => memo + Number(dude.influence), 0) > opponentTSDudes.reduce((memo, dude) => memo + Number(dude.influence), 0);
+    }
+}
+export = MarciaRidge;

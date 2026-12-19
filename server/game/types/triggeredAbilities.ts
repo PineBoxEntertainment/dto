@@ -1,0 +1,47 @@
+import type CorePlayer = require('../player.js');
+import type DrawCard = require('../drawcard.js');
+import type { PaymentGame } from './paymentCosts.js';
+import type { NonChoosingOpponent } from './prompts.js';
+import type { SelectableCard } from './selectors.js';
+
+import type { AbilityDefinitionGame, AbilityDefinitionProperties } from './abilityDefinitions.js';
+import type TriggeredAbilityContext = require('../TriggeredAbilityContext.js');
+import type TriggeredAbility = require('../triggeredability.js');
+import type BaseAbility = require('../baseability.js');
+
+// Trigger capabilities retain the actual event object/payload. They do not
+// declare every custom event emitted by individual card implementations.
+export interface AbilityTriggerEvent {name: string; cancelled: boolean; cancel(): void}
+export interface HandlerReplacingEvent<Event> {replaceHandler(handler: (event: Event) => unknown): void}
+export type TriggerEventAtName<Event extends AbilityTriggerEvent, Name extends Event['name']> = Event extends unknown ? Name extends Event['name'] ? Event & {name: Name} : never : never;
+export type TriggerConditions<Event extends AbilityTriggerEvent> = {[Name in Event['name']]?: (event: TriggerEventAtName<Event, Name>) => unknown};
+export interface ReactionCard<_Player = unknown> extends DrawCard {}
+export interface TraitReactionCard<Player = unknown> extends ReactionCard<Player> {isTraitBlank(): boolean}
+export type ReactionPlayer<_Card> = CorePlayer;
+export interface TriggerGame<Card extends SelectableCard, Player, Event extends AbilityTriggerEvent> extends AbilityDefinitionGame<Card, Player>, PaymentGame {
+    on(name: string, handler: (event: Event) => unknown): unknown;
+    removeListener(name: string, handler: (event: Event) => unknown): unknown;
+    registerAbility(ability: object, event: Event): void;
+    wasHeadlineUsed(): boolean;
+}
+export interface TriggeredDefinitionProperties<Card extends SelectableCard, Player, Context, Ability, Event extends AbilityTriggerEvent, Name extends string>
+    extends AbilityDefinitionProperties<Card, Player, Context, Ability, Name> {
+    when?: TriggerConditions<Event>;
+    grifter?: boolean;
+    player?: (player: Player) => boolean;
+    location?: string | string[];
+    ignoreActionCosts?: boolean;
+    limit?: number;
+    repeatable?: boolean;
+    isLimitForRound?: boolean;
+}
+export interface ReactionTitleProperties<Context> {title?: string | ((context: Context) => string | null | undefined)}
+export type SelfReactionPlayer<Card, Player> = Omit<ReactionPlayer<Card>, 'getOpponent'> & {getOpponent(): Player | NonChoosingOpponent};
+export type ReactionContext<Card extends SelectableCard, Player extends SelfReactionPlayer<Card, Player>,
+    Game extends TriggerGame<Card, Player, Event>, Event extends AbilityTriggerEvent & Partial<HandlerReplacingEvent<Event>>, Name extends string, Source extends Card & ReactionCard<Player> = Card & ReactionCard<Player>> =
+    TriggeredAbilityContext<Game, Player, Source, TriggeredAbility<Card, Player, Event, Game, Name, Source>, Event,
+        import('./cardCosts.js').EngineAbilityCosts, Record<Name | 'target', Card>>;
+export type ReactionProperties<Card extends SelectableCard, Player extends SelfReactionPlayer<Card, Player>,
+    Game extends TriggerGame<Card, Player, Event>, Event extends AbilityTriggerEvent & Partial<HandlerReplacingEvent<Event>>, Name extends string, Source extends Card & ReactionCard<Player> = Card & ReactionCard<Player>> =
+    TriggeredDefinitionProperties<Card, Player, ReactionContext<Card, Player, Game, Event, Name, Source>,
+        BaseAbility<Card, Player, ReactionContext<Card, Player, Game, Event, Name, Source>, Name>, Event, Name>;

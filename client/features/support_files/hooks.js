@@ -1,4 +1,3 @@
-/* eslint-disable no-console */
 
 const { After, Before } = require('cucumber');
 const { Builder } = require('selenium-webdriver');

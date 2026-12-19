@@ -15,7 +15,8 @@ services:
     command:
       - node
       - "--inspect=0.0.0.0"
-      - "."
+      - "--enable-source-maps"
+      - "dist/index.js"
   node:
     restart: always
     build:
@@ -28,7 +29,8 @@ services:
     command:
       - node
       - "--inspect=0.0.0.0:9339"
-      - "server/gamenode"      
+      - "--enable-source-maps"
+      - "dist/server/gamenode/index.js"
   mongo:
     image: mongo
     volumes:

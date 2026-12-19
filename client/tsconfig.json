@@ -1,0 +1,37 @@
+{
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": {
+    "lib": [
+      "ES2022",
+      "DOM",
+      "DOM.Iterable"
+    ],
+    "types": [
+      "react",
+      "react-dom"
+    ]
+  },
+  "include": [
+    "*.ts",
+    "*.tsx",
+    "Components/**/*",
+    "pages/**/*",
+    "ReduxActions/**/*",
+    "reducers/**/*",
+    "middleware/**/*",
+    "types/**/*.d.ts",
+    "contracts/**/*.ts"
+  ],
+  "exclude": [
+    "node_modules",
+    "dist",
+    "out",
+    "tools",
+    "e2e",
+    "features",
+    "webpack.*.js",
+    "*.config.*",
+    "OctoWebpackPlugin.js",
+    "**/*.test.*"
+  ]
+}

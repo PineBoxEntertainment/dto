@@ -2,6 +2,8 @@
 
 Web based implementation of the Doomtown card game ([Doomtown Online](https://doomtown.online)).
 
+For local setup, card data, release builds and the migration comparison, see the [DTO migration guide](docs/typescript-migration.md).
+
 ## About
 
 Similarly as ringteki, this is based on the throneteki and uses large parts of the source. 

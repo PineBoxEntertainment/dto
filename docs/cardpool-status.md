@@ -1354,8 +1354,8 @@
 |:heavy_check_mark:   | 26020| Petunia Mallard
 |:heavy_check_mark:   | 26021| Mateo Suarez
 |:heavy_check_mark:   | 26022| Abigail Lloyd
-|:white_check_mark:   | 26023| Harry Highbinder (Only has Sundown CP; no TS control, nor "check" logic.)
-|:white_check_mark:   | 26024| Len Nuanez (LD-dude, ATM.  Also need to combine the reacts together into 1 choice menu.)
+|:heavy_check_mark:  | 26023| Harry Highbinder (Exp. 1)
+|:heavy_check_mark:   | 26024| Len Nuanez
 |:heavy_check_mark:   | 26025| Tsurugi
 |:heavy_check_mark:   | 26026| Blind Mary
 |:heavy_check_mark:   | 26027| Calamity Jane
@@ -1377,7 +1377,7 @@
 |:heavy_check_mark:   | 26043| The Royals' Hoyle
 |:heavy_check_mark:   | 26044| Dingler's Dirigible
 |:heavy_check_mark:   | 26045| Clear Out!
-|:white_check_mark:   | 26046| Alone in the Dark (Need to properly handle all dudes affected)
+|:heavy_check_mark:  | 26046| Alone in the Dark
 |:heavy_check_mark:   | 26047| Chastise
 |:heavy_check_mark:   | 26048| Strength of Fellowship
 |:heavy_check_mark:   | 26049| Vengeful Pack
@@ -1388,7 +1388,7 @@
 |:heavy_check_mark:   | 26054| My Horse Don't Like Ya, Either
 |:heavy_check_mark:   | 26055| I'll Cover Yer Backs!
 |:heavy_check_mark:   | 26056| Unexpected Allies
-|:white_check_mark:   | 26057| Facing Yer Demons (Callout cost increase currently unimplemented)
-|:white_check_mark:   | 26058| STAMPEDE! (Town Square adjacency effect unimplemented)
+|:heavy_check_mark:  | 26057| Facing Yer Demons
+|:heavy_check_mark:  | 26058| STAMPEDE!
 |:heavy_check_mark:   | 26059| Against the Odds
 |:heavy_check_mark:   | 26060| Stand Together
